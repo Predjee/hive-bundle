@@ -15,6 +15,7 @@ use Yiggle\Hive\Ordering\Application\Connection\OrdersElsewhereInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\HiveWooCommerce\Client\WooCommerceClient;
+use Yiggle\HiveWooCommerce\Client\WooCommerceRefusal;
 use Yiggle\HiveWooCommerce\Feed\WooCommerceFeed;
 use Yiggle\HiveWooCommerce\WooCommerce;
 
@@ -53,11 +54,15 @@ final readonly class WebhookController
             throw new AccessDeniedHttpException();
         }
         $id = $request->getPayload()->getInt('id');
-        match ($request->headers->get('X-WC-Webhook-Resource')) {
-            'order' => $this->moveOrder($id),
-            'product' => $this->readProduct($id),
-            default => null,
-        };
+        try {
+            match ($request->headers->get('X-WC-Webhook-Resource')) {
+                'order' => $this->moveOrder($id),
+                'product' => $this->readProduct($id),
+                default => null,
+            };
+        } catch (WooCommerceRefusal) {
+            // Gone there in the meantime. After five errors in a row WooCommerce stops sending messages.
+        }
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Shop\Application\Admin\GiftCard;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shop\Domain\GiftCardCode;
 use Yiggle\Hive\Shop\Domain\GiftCardMove;
@@ -42,7 +43,7 @@ final readonly class GiftCardRows
                 '{balance}' => $this->amount($card->getBalance(), $locale),
                 '{ending}' => GiftCardCode::ending($card->getCode()),
             ]),
-            'sub' => implode(' · ', array_filter([
+            'sub' => Joined::with(' · ', [
                 $this->trans('worth', $locale, [
                     '{amount}' => $this->amount($card->getAmount(), $locale),
                 ]),
@@ -51,7 +52,7 @@ final readonly class GiftCardRows
                 $card->getValidUntil() === null ? null : $this->trans('until', $locale, [
                     '{date}' => $this->clock->dateText($card->getValidUntil(), $locale),
                 ]),
-            ])),
+            ]),
             'badges' => [[
                 'tone' => $tone,
                 'text' => $this->trans('state.' . $state, $locale),

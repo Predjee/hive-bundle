@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Cart;
 
 use Yiggle\Hive\Catalog\Application\View\ProductView;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shop\Domain\PriceStep;
 
@@ -71,7 +72,7 @@ final readonly class SellableItem
      */
     public function name(): string
     {
-        return implode(' · ', array_filter([$this->product->name(), $this->shown->isVariant() ? $this->shown->variantLabel() : '']));
+        return Joined::with(' · ', [$this->product->name(), $this->shown->isVariant() ? $this->shown->variantLabel() : '']);
     }
 
     /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Shipping;
 
+use Yiggle\Hive\Shared\Domain\Joined;
+
 /**
  * Where a customer can collect a parcel.
  *
@@ -26,6 +28,6 @@ final readonly class PickupPoint
 
     public function text(): string
     {
-        return implode(', ', array_filter([$this->name, $this->street, $this->city]));
+        return Joined::with(', ', [$this->name, $this->street, $this->city]);
     }
 }

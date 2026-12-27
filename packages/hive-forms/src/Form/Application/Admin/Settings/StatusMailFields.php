@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Shared\Domain\Joined;
 
 /**
  * The subject and text of one lifecycle mail in a settings section of yours, stored with the form's other mails. A type
@@ -57,7 +58,7 @@ final readonly class StatusMailFields
      */
     public function build(SettingsSectionBuilder $section, ?string $visibleIf = null, string $textHelp = 'yiggle_hive.form.email.status_text_info', string $subjectHelp = 'yiggle_hive.form.email.status_subject_info'): void
     {
-        $condition = implode(' && ', array_filter([$visibleIf, $this->type->isAlwaysOn() ? null : $this->enabledKey() . ' == true']));
+        $condition = Joined::with(' && ', [$visibleIf, $this->type->isAlwaysOn() ? null : $this->enabledKey() . ' == true']);
         $subject = $section->field($this->prefix . 'Subject', 'hive_mail_subject', 'yiggle_hive.form.email.status_subject')->help($subjectHelp);
         $text = $section->field($this->prefix . 'Text', 'hive_mail_text', 'yiggle_hive.form.email.status_text')->help($textHelp);
         if ($condition !== '') {

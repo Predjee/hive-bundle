@@ -9,6 +9,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 
 /**
@@ -90,7 +91,7 @@ final readonly class MailAnswerText
     {
         return match (true) {
             \is_array($value) && \array_key_exists('value', $value) => $this->stringify($value['value']),
-            \is_array($value) => implode(', ', array_filter(array_map($this->stringify(...), $value), static fn (string $part): bool => $part !== '')),
+            \is_array($value) => Joined::with(', ', array_map($this->stringify(...), $value)),
             \is_bool($value) => $value ? $this->trans('mail.yes') : $this->trans('mail.no'),
             \is_scalar($value) => (string) $value,
             $value instanceof \DateTimeInterface => SiteClock::dayText($value, $this->translator->getLocale()),

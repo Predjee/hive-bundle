@@ -10,6 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderedGoods;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
 use Yiggle\Hive\Shop\Domain\Model\Withdrawal;
@@ -99,7 +100,7 @@ final readonly class WithdrawalDetailContributor implements SubmissionSectionsIn
             ], $locale),
         ];
 
-        return SubmissionDetailSection::notice(NoticeTone::Problem, implode(' ', array_filter($sentences)));
+        return SubmissionDetailSection::notice(NoticeTone::Problem, Joined::with(' ', $sentences));
     }
 
     /**

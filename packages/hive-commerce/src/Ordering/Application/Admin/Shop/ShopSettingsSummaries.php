@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Shared\Domain\Joined;
 
 /**
  * @internal
@@ -38,10 +39,7 @@ final readonly class ShopSettingsSummaries
      */
     public function of(ShopSettings $settings, string $locale): array
     {
-        $seller = implode(', ', array_filter(
-            [trim($settings->business()->companyName() ?? ''), trim($settings->business()->city() ?? '')],
-            static fn (string $part): bool => $part !== '',
-        ));
+        $seller = Joined::with(', ', [trim($settings->business()->companyName() ?? ''), trim($settings->business()->city() ?? '')]);
         $summaries = [
             self::BUSINESS => new SettingsSummary(self::KEY . 'business.summary', [
                 'missing' => $this->invoices ? \count(self::missingDetails($settings)) : 0,

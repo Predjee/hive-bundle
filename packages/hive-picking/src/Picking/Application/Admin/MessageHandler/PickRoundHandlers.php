@@ -43,10 +43,7 @@ final readonly class PickRoundHandlers
     #[AsMessageHandler(bus: 'sulu_message_bus')]
     public function pick(PickMessage $message): PickRound
     {
-        $round = $this->rounds->get($message->roundId);
-        $round->pick($message->product, $message->units, $message->noMore);
-
-        return $round;
+        return $this->rounds->change($message->roundId, static fn (PickRound $round) => $round->pick($message->product, $message->units, $message->noMore));
     }
 
     /**
@@ -55,23 +52,21 @@ final readonly class PickRoundHandlers
     #[AsMessageHandler(bus: 'sulu_message_bus')]
     public function pack(PackOrderMessage $message): PickRound
     {
-        $round = $this->rounds->get($message->roundId);
-        $order = $round->order($message->orderId);
-        if (! $order->isPicked()) {
-            throw PickingRefused::notPicked();
-        }
-        $units = $order->sendable();
-        if ($units === []) {
-            throw PickingRefused::emptyBox();
-        }
+        // Closed first, so a second picker at the same box is refused while a carrier makes the label.
+        $round = $this->rounds->change($message->roundId, function (PickRound $round) use ($message): void {
+            $round->order($message->orderId)->requirePacked();
+            $round->close($message->orderId, $this->clock->now());
+        });
+        $order = $round->closed($message->orderId);
         try {
-            $this->orders->send($order->getOrderId(), new PackedBox($units, $order->isComplete(), $message->trackingUrl, $message->tellCustomer, $message->withLabel));
-        } catch (\DomainException $refusal) {
-            throw $refusal instanceof RefusedChangeInterface ? $refusal : PickingRefused::because($refusal->getMessage(), $refusal);
+            $this->orders->send($order->getOrderId(), new PackedBox($order->sendable() ?: throw PickingRefused::emptyBox(), $order->isComplete(), $message->trackingUrl, $message->tellCustomer, $message->withLabel));
+        } catch (\Throwable $refusal) {
+            // What was refused stays in the round.
+            $this->rounds->change($message->roundId, static fn (PickRound $round) => $round->takeBack($message->orderId));
+
+            throw $refusal instanceof \DomainException && ! $refusal instanceof RefusedChangeInterface ? PickingRefused::because($refusal->getMessage(), $refusal) : $refusal;
         }
         $this->events->dispatch(new BoxSentEvent($message->orderId, $order->getReference(), $order->unitsByItem()));
-        // What was refused stays in the round.
-        $round->close($message->orderId, $this->clock->now());
 
         return $round;
     }
@@ -79,9 +74,6 @@ final readonly class PickRoundHandlers
     #[AsMessageHandler(bus: 'sulu_message_bus')]
     public function leave(LeaveOrderMessage $message): PickRound
     {
-        $round = $this->rounds->get($message->roundId);
-        $round->close($message->orderId, $this->clock->now());
-
-        return $round;
+        return $this->rounds->change($message->roundId, fn (PickRound $round) => $round->close($message->orderId, $this->clock->now()));
     }
 }

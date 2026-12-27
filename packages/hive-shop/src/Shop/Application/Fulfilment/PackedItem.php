@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
+use Yiggle\Hive\Shared\Domain\Joined;
 
 /**
  * One product in a parcel, however many lines of the order it is on.
@@ -43,7 +44,7 @@ final readonly class PackedItem
         foreach ($goods as $left) {
             $line = $left->line;
             $key = $line->getItemReference() . '|' . $line->getLabel();
-            $packed[$key] = new self(($packed[$key]->quantity ?? 0) + $left->units, $line->getLabel(), $line->getArticleNumber(), implode("\n", array_filter([$packed[$key]->customerText ?? null, $line->getCustomerText()])) ?: null, $line->getContents());
+            $packed[$key] = new self(($packed[$key]->quantity ?? 0) + $left->units, $line->getLabel(), $line->getArticleNumber(), Joined::with("\n", [$packed[$key]->customerText ?? null, $line->getCustomerText()]) ?: null, $line->getContents());
         }
 
         return array_values($packed);

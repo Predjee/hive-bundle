@@ -46,8 +46,10 @@ final readonly class OrderHandling implements OrderHandlingInterface
     public function sendPart(string $orderId, array $units, ?string $trackingUrl = null, bool $tellCustomer = true): void
     {
         $submissionUuid = ($this->fulfilments->ofOrder($orderId) ?? throw FulfilmentNotPossible::alreadyMoved())->getSubmissionUuid();
-        [, $order] = $this->goodsOf($submissionUuid, FulfilmentState::Sent);
-        $this->sendParcel($submissionUuid, $this->parcels->perLine($order, $units), true, $trackingUrl, $tellCustomer);
+        $this->exclusively($submissionUuid, function () use ($submissionUuid, $units, $trackingUrl, $tellCustomer): void {
+            [, $order] = $this->goodsOf($submissionUuid, FulfilmentState::Sent);
+            $this->sendParcel($submissionUuid, $this->parcels->perLine($order, $units), true, $trackingUrl, $tellCustomer);
+        });
     }
 
     #[\Override]
@@ -70,6 +72,25 @@ final readonly class OrderHandling implements OrderHandlingInterface
      */
     public function moveSubmission(string $submissionUuid, FulfilmentState $state, ?string $trackingUrl, bool $tellCustomer): void
     {
+        $this->exclusively($submissionUuid, fn () => $this->moveGoods($submissionUuid, $state, $trackingUrl, $tellCustomer));
+    }
+
+    /**
+     * @param array<int, int> $units       by the id of the line
+     * @param bool            $restFollows false when what is left is not sent any more, which finishes the order
+     *
+     * @throws FulfilmentNotPossible
+     */
+    public function sendParcel(string $submissionUuid, array $units, bool $restFollows, ?string $trackingUrl, bool $tellCustomer): void
+    {
+        $this->exclusively($submissionUuid, fn () => $this->packAndSend($submissionUuid, $units, $restFollows, $trackingUrl, $tellCustomer));
+    }
+
+    /**
+     * @throws FulfilmentNotPossible
+     */
+    private function moveGoods(string $submissionUuid, FulfilmentState $state, ?string $trackingUrl, bool $tellCustomer): void
+    {
         [$fulfilment, $order] = $this->goodsOf($submissionUuid, $state);
         if ($state === FulfilmentState::Open && $this->parcels->takeBackLast($order) && $fulfilment->getState() === $state) {
             return;
@@ -88,12 +109,11 @@ final readonly class OrderHandling implements OrderHandlingInterface
     }
 
     /**
-     * @param array<int, int> $units       by the id of the line
-     * @param bool            $restFollows false when what is left is not sent any more, which finishes the order
+     * @param array<int, int> $units
      *
      * @throws FulfilmentNotPossible
      */
-    public function sendParcel(string $submissionUuid, array $units, bool $restFollows, ?string $trackingUrl, bool $tellCustomer): void
+    private function packAndSend(string $submissionUuid, array $units, bool $restFollows, ?string $trackingUrl, bool $tellCustomer): void
     {
         [$fulfilment, $order] = $this->goodsOf($submissionUuid, FulfilmentState::Sent);
         $now = $this->clock->now();
@@ -106,6 +126,16 @@ final readonly class OrderHandling implements OrderHandlingInterface
         $fulfilment->moveTo(FulfilmentState::Sent, $now, $trackingUrl);
         $this->fulfilments->save($fulfilment);
         $this->news->moved($order, $fulfilment, $now, $tellCustomer);
+    }
+
+    /**
+     * @param \Closure(): void $do
+     *
+     * @throws FulfilmentNotPossible
+     */
+    private function exclusively(string $submissionUuid, \Closure $do): void
+    {
+        $this->fulfilments->exclusively($this->fulfilments->ofSubmission($submissionUuid) ?? throw FulfilmentNotPossible::alreadyMoved(), $do);
     }
 
     /**

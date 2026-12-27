@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Application\OptionSource\SourceOption;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\RoleAnswers;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shop\Application\Shipping\PickupPoint;
 use Yiggle\Hive\Shop\Application\Shipping\PickupPointSearch;
 use Yiggle\Hive\Shop\Application\Shipping\ShippingServices;
@@ -43,7 +44,7 @@ final readonly class PickupPointChoices
         }
 
         return array_map(function (PickupPoint $point) use ($method, $option, $request): SourceOption {
-            $hint = implode(' · ', array_filter([$option->hint, $this->distance($point->meters, $request->locale)]));
+            $hint = Joined::with(' · ', [$option->hint, $this->distance($point->meters, $request->locale)]);
 
             return new SourceOption(new DeliveryChoice($method->getId(), $point->id)->answer(), self::label($option->label, $point), $option->unitMinor, $option->taxCategory, supplyKind: $option->supplyKind)
                 ->asSurcharge()

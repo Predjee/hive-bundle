@@ -129,4 +129,23 @@ final class PickRound
             $this->finishedAt = $at;
         }
     }
+
+    /**
+     * @throws PickingRefused
+     */
+    public function closed(string $orderId): PickOrder
+    {
+        return array_find($this->orders->toArray(), static fn (PickOrder $order): bool => $order->getOrderId() === $orderId && ! $order->isOpen()) ?? throw PickingRefused::notInRound();
+    }
+
+    /**
+     * It did not go out after all.
+     *
+     * @throws PickingRefused
+     */
+    public function takeBack(string $orderId): void
+    {
+        $this->closed($orderId)->reopen();
+        $this->finishedAt = null;
+    }
 }

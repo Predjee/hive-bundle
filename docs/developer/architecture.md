@@ -91,7 +91,7 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 | `Crm` | Who sent and bought what, on Sulu's contacts, with groups and mail consent. |
 | `Account` | What customers see of what is theirs. |
 
-Every slice is a composer package in `packages/hive-<slice>`, with its own `src`, `config`, `migrations` and `templates`
+Every slice is a composer package in `packages/hive-<slice>`, with its own `src`, `config`, `migrations`, `translations` and `templates`
 ([ADR 087](../adr/087-a-package-for-every-slice.md)). They share the namespace `Yiggle\Hive` and this repository; `yiggle/hive-bundle`, the `composer.json` in the root, has no code and
 requires them all. What a package requires follows from its code: run `php tools/packages/update.php` after you use something new. In a file, load what lies beside it with a path from the
 file itself, never from the root.

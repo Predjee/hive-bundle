@@ -1,18 +1,27 @@
 // The keys of the bundle's admin translations, read without a YAML library: the files are nested maps with one
 // key per line, and a value may continue on the lines after its key.
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const KEY_LINE = /^( *)('(?:[^']|'')*'|"[^"]*"|[^\s'"#][^:]*?):(?:\s+(.*))?$/;
 
 export const LOCALES = ['en', 'nl'];
 
+// Every package brings its own texts, each file starts again at the first level.
+function lines(domain, locale) {
+  const packages = new URL('../../../packages/', import.meta.url);
+
+  return readdirSync(packages)
+    .map((name) => new URL(`${name}/translations/${domain}.${locale}.yaml`, packages))
+    .filter((url) => existsSync(url))
+    .flatMap((url) => readFileSync(url, 'utf8').split('\n'));
+}
+
 export function translationKeys(domain, locale) {
-  const url = new URL(`../../../packages/hive-core/translations/${domain}.${locale}.yaml`, import.meta.url);
   const keys = new Set();
   const path = [];
   let openQuote = null;
 
-  for (const line of readFileSync(url, 'utf8').split('\n')) {
+  for (const line of lines(domain, locale)) {
     if (openQuote !== null) {
       if (closesQuote(line, openQuote)) {
         openQuote = null;
@@ -51,10 +60,9 @@ function closesQuote(text, quote) {
  * Key => message, for messages on one line; enough to read their placeholders.
  */
 export function translationMessages(domain, locale) {
-  const url = new URL(`../../../packages/hive-core/translations/${domain}.${locale}.yaml`, import.meta.url);
   const messages = {};
   const path = [];
-  for (const line of readFileSync(url, 'utf8').split('\n')) {
+  for (const line of lines(domain, locale)) {
     const match = KEY_LINE.exec(line);
     if (!match || line.trim().startsWith('#')) {
       continue;

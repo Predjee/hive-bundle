@@ -14,6 +14,7 @@ use Yiggle\Hive\Ordering\Application\OrderLine\SourceGoods;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourcePrice;
 use Yiggle\Hive\Ordering\Application\OrderLine\TaxedOrderLinesInterface;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shop\Application\Cart\CartLineView;
@@ -100,7 +101,7 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface, Taxe
                 quantity: $piece->units,
                 price: $priced($piece->price),
                 itemReference: ShopAvailability::reference($line->itemId)->value,
-                description: mb_strcut(implode(' · ', array_filter([$item->shown->sku(), $piece->name, ...$written, implode(', ', $contents)])), 0, SourceLine::MAX_DESCRIPTION_LENGTH),
+                description: mb_strcut(Joined::with(' · ', [$item->shown->sku(), $piece->name, ...$written, implode(', ', $contents)]), 0, SourceLine::MAX_DESCRIPTION_LENGTH),
                 goods: new SourceGoods($item->shown->sku(), $written === [] ? null : implode("\n", $written), $contents === [] ? null : implode("\n", $contents)),
             );
         }

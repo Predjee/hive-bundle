@@ -12,6 +12,7 @@ use Yiggle\Hive\Picking\Domain\Model\PickRound;
 use Yiggle\Hive\Picking\Domain\PickingRefused;
 use Yiggle\Hive\Picking\Domain\PickRoundNotFound;
 use Yiggle\Hive\Picking\Domain\Repository\PickRoundRepositoryInterface;
+use Yiggle\Hive\Shared\Infrastructure\Doctrine\RowLock;
 
 /**
  * @extends ServiceEntityRepository<PickRound>
@@ -40,6 +41,19 @@ final class DoctrinePickRoundRepository extends ServiceEntityRepository implemen
     public function get(string $id): PickRound
     {
         return $this->find($id) ?? throw PickRoundNotFound::of($id);
+    }
+
+    #[\Override]
+    public function change(string $id, \Closure $change): PickRound
+    {
+        $round = $this->get($id);
+        try {
+            RowLock::change($this->getEntityManager(), $round, $change);
+        } catch (UniqueConstraintViolationException) {
+            throw PickingRefused::taken();
+        }
+
+        return $round;
     }
 
     #[\Override]

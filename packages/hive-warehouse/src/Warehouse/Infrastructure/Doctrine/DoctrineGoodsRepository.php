@@ -66,6 +66,20 @@ final readonly class DoctrineGoodsRepository implements GoodsRepositoryInterface
     }
 
     #[\Override]
+    public function take(Place $place, string $itemId, int $most): int
+    {
+        // A locking read: inside a longer transaction another one shows what was there when that began.
+        $there = $this->em->createQuery('SELECT goods.units FROM ' . PlacedGoods::class . ' goods WHERE goods.place = :place AND goods.itemId = :item')
+            ->setParameter('place', $place->getId())
+            ->setParameter('item', $itemId)
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getSingleColumnResult()[0] ?? 0;
+        $taken = max(0, min($most, (int) $there));
+
+        return $taken > 0 && $this->change($place, $itemId, -$taken) ? $taken : 0;
+    }
+
+    #[\Override]
     public function on(array $placeIds): array
     {
         return $placeIds === [] ? [] : $this->read('goods.place IN (:ids)', $placeIds);

@@ -64,6 +64,8 @@ includes:
 rules:
     # ADR 006 enforcement: query text is a literal string, values are parameters.
     - Yiggle\Hive\Tests\Support\PHPStan\SqlLiteralStringRule
+    # A size "0" is a text like any other.
+    - Yiggle\Hive\Tests\Support\PHPStan\LostZeroRule
 
 services:
     -

@@ -9,6 +9,7 @@ use Yiggle\Hive\Catalog\Application\Product\ItemCardsInterface;
 use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
+use Yiggle\Hive\Shared\Domain\Joined;
 
 /**
  * @internal
@@ -58,7 +59,7 @@ final readonly class ItemCards implements ItemCardsInterface
 
         return new ItemCard(
             $product->id(),
-            implode(' · ', array_unique(array_filter([$product->name(), $item->isVariant() ? $item->variantLabel() : null]))),
+            Joined::with(' · ', array_unique([$product->name(), $item->isVariant() ? $item->variantLabel() : null])),
             $item->sku(),
             $item->withRole(AttributeRole::Barcode)->text ?: null,
             $picture === null ? null : $this->images->picture($picture, $locale),

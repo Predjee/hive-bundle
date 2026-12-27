@@ -6,7 +6,9 @@ namespace Yiggle\Hive\Shop\Application\Shipping;
 
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandling;
 use Yiggle\Hive\Shop\Domain\FulfilmentNotPossible;
+use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\ShippingChoice;
 
 /**
  * @internal
@@ -46,7 +48,17 @@ final readonly class LabelledParcels implements LabelledParcelsInterface
         if ($service === null || $choice === null) {
             throw FulfilmentNotPossible::noService();
         }
-        // Before anything is announced, as a label costs money.
+        // A label costs money, so one at a time and nothing is announced before it may go.
+        $this->fulfilments->exclusively($fulfilment, fn () => $this->labelAndSend($fulfilment, $service, $choice, $units, $restFollows, $tellCustomer));
+    }
+
+    /**
+     * @param array<int, int>|null $units by the id of the line
+     *
+     * @throws FulfilmentNotPossible
+     */
+    private function labelAndSend(Fulfilment $fulfilment, ShippingServiceInterface $service, ShippingChoice $choice, ?array $units, bool $restFollows, bool $tellCustomer): void
+    {
         $this->handling->assertMaySend($fulfilment->getSubmissionUuid());
         $shipment = $this->shipments->next($fulfilment, $choice, $units);
         $label = $service->label($shipment);

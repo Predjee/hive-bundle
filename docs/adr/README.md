@@ -41,6 +41,7 @@ reopen settled questions without new arguments.
 | [086](086-places-and-stock-are-two-numbers.md) | Places and stock are two numbers | Accepted | Warehouse, Catalog, Shop, Picking |
 | [087](087-a-package-for-every-slice.md) | A package for every slice, written from one repository | Accepted | All |
 | [088](088-stripe-is-a-package-with-a-webhook-of-its-own.md) | Stripe is a package, with a webhook of its own | Accepted | Payment |
+| [089](089-a-package-brings-its-own-texts.md) | A package brings its own texts; its screens stay in one build | Accepted | All |
 | [069](069-an-extension-point-answers-one-question.md) | An extension point answers one question and is tagged with its own name | Accepted | `Form`, `Submission`, `Notification`, `Catalog`, `Shared` |
 | [066](066-the-crm-uses-sulus-contacts.md) | The CRM uses Sulu's contacts | Accepted | `Crm`, `Submission` |
 | [067](067-a-customer-proves-an-address.md) | A customer proves an address, and Sulu shows content by who that is | Accepted | `Account`, `Crm` |

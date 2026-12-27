@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\Hive\Shared\Infrastructure\Doctrine\RowLock;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
@@ -80,6 +81,12 @@ final class DoctrineFulfilmentRepository extends ServiceEntityRepository impleme
             ->getResult();
 
         return $fulfilments;
+    }
+
+    #[\Override]
+    public function exclusively(Fulfilment $fulfilment, \Closure $do): mixed
+    {
+        return RowLock::change($this->getEntityManager(), $fulfilment, static fn (): mixed => $do());
     }
 
     #[\Override]

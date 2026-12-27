@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Catalog\Application\View;
 use Yiggle\Hive\Catalog\Domain\AttributeType\PresentedValue;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\CompletenessScore;
+use Yiggle\Hive\Shared\Domain\Joined;
 
 /**
  * A product or one of its variants, resolved for one locale: each value by its property's mode and, where it is
@@ -244,7 +245,7 @@ final readonly class ProductView
      */
     public function variantLabel(): string
     {
-        return implode(' · ', array_filter(array_map(fn (string $code): string => $this->value($code)->text, $this->identity->axes)));
+        return Joined::with(' · ', array_map(fn (string $code): string => $this->value($code)->text, $this->identity->axes));
     }
 
     public function isVariant(): bool

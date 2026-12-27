@@ -47,6 +47,14 @@ final class Packages
     }
 
     /**
+     * @return non-empty-list<string> the texts of every package that has any
+     */
+    public static function translations(string $domain, string $locale): array
+    {
+        return array_values(array_filter(array_map(static fn (string $directory): string => $directory . '/' . $domain . '.' . $locale . '.yaml', self::in('translations')), is_file(...))) ?: throw new \LogicException('No texts: ' . $domain . '.' . $locale);
+    }
+
+    /**
      * As it is within its package, such as `src/Shop/…`.
      */
     public static function relative(string $path): string

@@ -1,0 +1,6 @@
+yiggle_hive:
+  picking:
+    slip:
+      title: 'Packing slip'
+      number: 'Number'
+      product: 'Product'

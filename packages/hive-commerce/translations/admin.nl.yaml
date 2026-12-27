@@ -1,0 +1,793 @@
+yiggle_hive:
+  commerce:
+    navigation:
+      invoices: Facturen
+      sales_report: 'Omzet en btw'
+      discount_codes: 'Kortingscodes'
+      shop_settings: 'Bedrijfsinstellingen'
+      invoice_layout: Factuuropmaak
+    sales_report:
+      period: 'Periode'
+      from: 'Van'
+      until: 'Tot en met'
+      basis: 'Een bestelling telt op de dag dat hij is'
+      periods:
+        this_month: 'Deze maand'
+        last_month: 'Vorige maand'
+        this_quarter: 'Dit kwartaal'
+        last_quarter: 'Vorig kwartaal'
+        this_year: 'Dit jaar'
+        last_year: 'Vorig jaar'
+        custom: 'Andere periode'
+      bases:
+        paid: 'Betaald'
+        placed: 'Geplaatst'
+      net: 'Omzet excl. btw ({currency})'
+      tax: 'Btw'
+      gross: 'Incl. btw'
+      orders: '{count, plural, one {# bestelling} other {# bestellingen}}'
+      refunded: 'Na aftrek van {amount} terugbetaald'
+      charged_back: '{count, plural, one {De bank haalde het geld van # bestelling terug} other {De bank haalde het geld van # bestellingen terug}}, samen {amount}. Dat is hier niet afgetrokken: of dat mag, weet je boekhouder.'
+      per_rate: 'Per land en tarief'
+      per_form: 'Per formulier, vóór terugbetalingen'
+      total: 'Totaal'
+      column:
+        rate: 'Land en tarief'
+        net: 'Excl. btw'
+        tax: 'Btw'
+        gross: 'Incl. btw'
+        form: 'Formulier'
+        orders: 'Bestellingen'
+        sold: 'Incl. btw'
+      scheme:
+        origin: 'Je eigen land'
+        destination: 'Het land van de klant'
+        reverse_charge: 'Btw verlegd'
+        zero_rated: 'Nultarief, zoals export'
+        exempt: 'Vrijgesteld'
+        none: 'Zonder btw'
+      empty: 'Niets verkocht in deze periode'
+      empty_text: 'Kies een andere periode, of tel bestellingen op de dag dat ze zijn geplaatst.'
+      hides_forms: 'Bestellingen van formulieren die je niet mag zien, tellen niet mee.'
+      may_miss: 'Formulieren kunnen inzendingen na een tijd verwijderen, met de bestellingen erbij, dus oudere periodes kunnen onvolledig zijn. Wie de site beheert, bewaart wat betaald is met retention.anonymize_paid.'
+      load_failed: 'De cijfers konden niet worden geladen. Probeer het zo nog eens.'
+      export_xlsx: 'Bestellingen als Excel'
+      export_csv: 'Bestellingen als CSV'
+      export:
+        column:
+          date: 'Datum'
+          kind: 'Wat'
+          number: 'Bestelnummer'
+          form: 'Formulier'
+          country: 'Land van de klant'
+          company: 'Bedrijf'
+          tax_id: 'Btw-nummer'
+          place: 'Btw-land'
+          rate: 'Btw-tarief'
+          scheme: 'Btw-regel'
+          net: 'Excl. btw'
+          tax: 'Btw'
+          gross: 'Incl. btw'
+          currency: 'Valuta'
+          payment: 'Betaling'
+        kind:
+          order: 'Bestelling'
+          refund: 'Terugbetaling'
+        payment:
+          online: 'Online'
+          offline: 'Via overboeking of handmatig'
+        scheme:
+          origin: 'Eigen land'
+          destination: 'Land van de klant'
+          reverse_charge: 'Verlegd'
+          zero_rated: 'Nultarief'
+          exempt: 'Vrijgesteld'
+          none: 'Zonder btw'
+    shop_settings:
+      title: 'Bedrijfsinstellingen'
+      business:
+        title: 'Bedrijfsgegevens'
+        info: 'Wie verkoopt: deze gegevens staan op facturen en bonnen.'
+        summary: '{missing, plural, =0 {{filled, select, no {Nog niet ingevuld} other {{seller}}}} one {nog # gegeven ontbreekt} other {nog # gegevens ontbreken}}'
+        company_name: 'Naam bedrijf of organisatie'
+        address: 'Straat en huisnummer'
+        postal_code: 'Postcode'
+        city: 'Plaats'
+        country: 'Land'
+        country_info: 'De belastingregels van dit land gelden voor wat je verkoopt.'
+        subdivision: 'Staat of provincie'
+        subdivision_info: 'De code ervan, bijvoorbeeld CA voor Californië of ON voor Ontario.'
+        vat_number: 'Belastingnummer'
+        vat_number_info: 'Zoals het op je facturen staat. In de EU je btw-nummer met de landcode, bijvoorbeeld NL123456789B01.'
+        chamber_of_commerce_number: 'KvK-nummer'
+        time_zone: 'Tijdzone'
+        time_zone_info: 'Datums en tijden die je invult en leest volgen deze klok: wanneer een aanbieding, kortingscode of formulier eindigt, de dag van een factuur en wanneer een btw-tarief verandert. Leeg laten voor de tijdzone van de website.'
+        bank_account: 'Bankrekening'
+        bank_account_info: 'Klanten die per overboeking betalen, betalen op deze rekening. Je IBAN, of waar banken geen IBAN kennen, je rekeningnummer.'
+        bic: 'BIC'
+        bic_info: 'Ook wel SWIFT-code. Betalers uit het buitenland hebben die nodig.'
+        bank_code: 'Bankcode'
+        bank_code_info: 'De routing-, sort- of filiaalcode die betalers naast het rekeningnummer nodig hebben.'
+        bank_name: 'Naam van de bank'
+        invoice_email: 'E-mailadres voor facturen'
+        invoice_email_info: 'Staat op facturen. Een wijziging van bankrekening, btw-nummer of btw-status wordt ook aan dit adres gemeld.'
+        payment_term: 'Betaaltermijn in dagen'
+        payment_term_info: 'Hoeveel dagen een klant heeft om een factuur te betalen. Het bepaalt de vervaldatum op de factuur en wanneer herinneringen beginnen; een formulier kan een eigen termijn hebben.'
+        electronic_address: 'Peppol-ID voor e-facturen'
+        electronic_address_info: 'Alleen als je boekhouder je er een gaf, bijvoorbeeld 0106:12345678. Laat het leeg om je KvK-nummer te gebruiken.'
+        peppol_ready: 'Facturen aan bedrijven op Peppol gaan via Peppol vanaf deze Peppol-ID.'
+        peppol_missing: 'Peppol staat aan, maar facturen kunnen er nog niet over: {address, select, yes {vul je KvK-nummer of een Peppol-ID in} other {}}{address, select, yes {{vat, select, yes { en } other {}}} other {}}{vat, select, yes {vul je btw-nummer in} other {}}.'
+        change_alert: '{count, plural, =0 {Niemand krijgt bericht van deze wijziging: vul het e-mailadres voor facturen in.} other {Bij opslaan krijgt {recipients} bericht van deze wijziging, zodat een wijziging die niemand deed opvalt.}}'
+      tax:
+        title: 'Belasting'
+        info: 'Of je belasting rekent over wat je verkoopt, en tegen welke tarieven.'
+        summary: '{charges, select, yes {Je rekent belasting, tegen de tarieven van {country}} other {Je rekent geen belasting}}'
+        charges: 'Je rekent belasting'
+        charges_info: 'Zet uit bij een kleineondernemersregeling of als vrijgestelde organisatie.'
+        charged: 'Ik reken belasting'
+        not_charged: 'Ik reken geen belasting (kleineondernemersregeling of vrijgestelde organisatie)'
+      vat:
+        check_vat_numbers: 'Controleer btw-nummers van zakelijke klanten in het EU-btw-register (VIES)'
+        check_vat_numbers_info: 'Zonder deze controle hoeft een btw-nummer uit een ander EU-land alleen de juiste vorm te hebben om zonder btw te verkopen (btw verlegd). Met de controle geldt dat alleen voor nummers die de EU kent. Is het register niet bereikbaar, dan gaat de bestelling toch door, met btw, en staat erbij "Btw-nummer nog te controleren".'
+        eu_threshold: 'Verkocht je dit of vorig kalenderjaar voor meer dan €10.000 aan producten die je opstuurt of digitale diensten aan consumenten in andere EU-landen, of ben je aangemeld voor OSS?'
+        eu_threshold_info: 'Gerekend zonder btw, over alle EU-landen samen; Yiggle Hive telt je verkopen niet. De drempel geldt alleen als je bedrijf in één EU-land gevestigd is. Eronder reken je je eigen btw; vanaf de verkoop die erover gaat de btw van het land van de klant. Voor online evenementen geldt de drempel nooit.'
+        eu_threshold_below: 'Nee, ik reken mijn eigen btw'
+        eu_threshold_above: 'Ja, ik reken de btw van het land van de klant'
+        eu_threshold_below_info: 'Elke klant betaalt het btw-tarief van je eigen land.'
+        eu_threshold_above_info: 'Elke consument in een ander EU-land betaalt het btw-tarief van zijn eigen land.'
+        registrations_outside_eu: 'Landen buiten de EU waar je voor btw geregistreerd bent'
+        registrations_outside_eu_info: 'Consumenten in deze landen betalen op iets digitaals de btw van hun eigen land, in het Verenigd Koninkrijk al vanaf je eerste verkoop. Noorwegen vraagt registratie vanaf NOK 50.000 per jaar, Zwitserland vanaf CHF 100.000 per jaar wereldwijd. Laat leeg als je niet geregistreerd bent: ze betalen dan geen btw.'
+      invoices:
+        title: 'Facturen'
+        info: 'Hoe je factuurnummers eruitzien en hoe betalers naar een factuur verwijzen.'
+        summary: 'Je volgende factuur: {number}'
+        prefix: 'Tekst ervoor'
+        prefix_info: 'Optioneel, tot 12 letters, cijfers, - _ / of .'
+        with_year: 'Begin met het jaar'
+        with_year_info: 'Begint elk jaar weer bij 1, met het jaar ervoor. De wet vraagt nummers zonder gaten; zo of zo blijven ze zonder gaten.'
+        digits: 'Aantal cijfers'
+        preview: 'Je volgende factuur:'
+        preview_invalid: 'Kies 3 tot 8 cijfers en een tekst ervoor van hoogstens 12 letters, cijfers, - _ / of . om je volgende factuurnummer te zien.'
+        payment_reference: 'Betalingskenmerk'
+        payment_reference_info: 'Wat klanten die per overboeking betalen bij de betaling vermelden, zodat je het geld aan de factuur kunt koppelen.'
+      tax_rates:
+        title: 'Belastingtarieven in {country}'
+        info: 'Deze tarieven gelden voor je prijzen. Officiële wijzigingen komen mee met updates van Yiggle Hive.'
+        type: 'Tarieftype'
+        empty: 'Nog geen belastingtarieven. Voeg de tarieven toe die je bedrijf rekent.'
+        rate: 'Tarief'
+        set_by_you: 'Door jou ingesteld'
+        becomes: 'Wordt {rate}% op {date}'
+        none_yet: 'Geldt nog niet'
+        add_title: 'Nieuw tarief'
+        add_note: 'Een tarief dat geldt kun je niet wijzigen, alleen vervangen vanaf een datum. Prijsvelden bieden een nieuw tarieftype vanaf die datum aan.'
+        start: 'Vanaf'
+        add: 'Tarief toevoegen'
+        added: '{category} wordt {rate}% vanaf {date}.'
+        removed: 'Het tarief van {rate}% voor {category} is verwijderd.'
+        remove: 'Verwijderen'
+        remove_label: '{category} {rate}% vanaf {date} verwijderen'
+        remove_title: 'Dit tarief verwijderen?'
+        remove_consequence: '{category} wordt op {date} niet {rate}%; het tarief ervoor blijft gelden.'
+        remove_alert: 'Het e-mailadres voor facturen krijgt een bericht over deze wijziging.'
+        remove_error: 'Het tarief kon niet worden verwijderd. Misschien geldt het al; laad de pagina opnieuw.'
+        cancel: 'Annuleren'
+        invalid_rate: 'Vul een tarief in van 0 tot 100%, met hoogstens vier decimalen.'
+        invalid_date: 'Kies een startdatum vanaf vandaag.'
+        load_error: 'De btw-tarieven konden niet worden geladen. Laad de pagina opnieuw.'
+        country_changed: 'Sla de bedrijfsinstellingen op om de btw-tarieven van {country} te zien.'
+        findings_title: 'Verschillen met de officiële tarieven'
+        findings_info: 'De wekelijkse controle heeft je tarieven vergeleken met de officiële tarieven van de Europese Commissie. Controleer een verschil aan de wet voordat je iets wijzigt.'
+        finding_add: 'Dit tarief toevoegen'
+        finding_add_label: '{category} van {rate}% in {country} toevoegen'
+        finding_none: 'geen tarief'
+        finding:
+          standard_differs: '{category} in {country}: officieel {official} vanaf {date}, jij rekent {yours}.'
+          standard_ambiguous: '{category} in {country}: de officiële gegevens noemen vanaf {date} meerdere tarieven ({official}). Controleer welk tarief geldt.'
+          reduced_not_official: '{category} in {country}: jij rekent vanaf {date} {yours}, en dat is geen van de officiële verlaagde tarieven ({official}).'
+      errors:
+        text: 'Deze tekst is te lang of bevat tekens die niet zijn toegestaan.'
+        country: 'Kies een land.'
+        subdivision: 'Gebruik de code van de staat of provincie, bijvoorbeeld CA of ON.'
+        tax_number: 'Gebruik in het belastingnummer alleen letters, cijfers, spaties, punten, - of /.'
+        vat_number: 'Dit btw-nummer past niet bij het formaat van het gekozen land. Begin met de landcode, bijvoorbeeld NL123456789B01.'
+        chamber_of_commerce_number: 'Gebruik in het KvK-nummer alleen letters, cijfers, spaties, punten, - of /.'
+        electronic_address: 'Schrijf het Peppol-ID als vier cijfers, een dubbele punt en het nummer, bijvoorbeeld 0106:12345678.'
+        iban: 'Dit is geen geldig IBAN. Controleer het rekeningnummer.'
+        payment_reference_scheme: 'Kies een betalingskenmerk uit de lijst.'
+        time_zone: 'Kies een tijdzone uit de lijst.'
+        iban_required: 'Banken in jouw land werken alleen met een IBAN. Vul het IBAN van je bankrekening in.'
+        account_number: 'Gebruik in het rekeningnummer 4 tot 34 letters, cijfers, spaties, punten, - of /.'
+        bic: 'Dit is geen geldige BIC. Die heeft 8 of 11 letters en cijfers, bijvoorbeeld ABNANL2A.'
+        bank_code: 'Gebruik in de bankcode hoogstens 20 letters, cijfers, spaties, punten, - of /.'
+        bank_name: 'De naam van de bank heeft hoogstens 80 tekens.'
+        invoice_email: 'Dit is geen geldig e-mailadres.'
+        payment_term: 'Kies een betaaltermijn van 0 tot 365 dagen.'
+        tax_status: 'Kies of je belasting rekent.'
+        eu_threshold: 'Kies of je per jaar meer dan €10.000 over de EU-grens verkoopt.'
+        buyers: 'Kies wie er koopt.'
+        sales_region: 'Kies waar je klanten wonen.'
+        vat_registrations: 'Kies landen uit de lijst.'
+        invoice_number_digits: 'Kies 3 tot 8 cijfers.'
+        invoice_prefix: 'De tekst ervoor heeft hoogstens 12 letters, cijfers, - _ / of .'
+        tax_rate: 'Vul een tarief in van 0 tot 100%, met hoogstens vier decimalen.'
+        tax_category: 'Kies een soort btw die jouw land kent.'
+        tax_rate_date: 'Kies een startdatum vanaf vandaag.'
+        tax_rate_in_force: 'Dit tarief geldt al en kan niet worden verwijderd. Voeg in plaats daarvan een nieuw tarief toe vanaf een datum.'
+      alert:
+        subject: 'Je bedrijfsinstellingen zijn gewijzigd'
+        body: "Deze bedrijfsinstellingen zijn zojuist gewijzigd in het websitebeheer:\n\n{settings}\n\nHeb jij of een collega dit gewijzigd? Dan kun je dit bericht negeren. Zo niet, controleer de bedrijfsinstellingen dan meteen: betalingen en facturen hangen ervan af."
+        settings:
+          bankAccount: 'Bankrekening'
+          taxNumber: 'Belastingnummer'
+          chargesTax: 'Of je belasting rekent'
+          checkVatNumbers: 'Of btw-nummers in het EU-btw-register worden gecontroleerd'
+          aboveEuThreshold: 'Of je per jaar meer dan €10.000 verkoopt aan consumenten in andere EU-landen'
+          vatRegistrationsOutsideEu: 'De landen buiten de EU waar je voor btw geregistreerd bent'
+          invoiceEmail: 'E-mailadres voor facturen'
+          taxRate: 'Een belastingtarief'
+    show_receipt: 'Toon bezoekers regel voor regel waarvoor ze betalen'
+    tabs:
+      payment: 'Betaling'
+    payment:
+      title: 'Betaling'
+      info: 'Een formulier kost geld zodra een vraag een prijs heeft of je een vast bedrag invult.'
+      costs_nothing: 'Dit formulier kost niets. Geef een vraag een prijs of vul een vast bedrag in om bezoekers te laten betalen.'
+      how: 'Hoe betalen bezoekers?'
+      offline: 'Zelf, contant of met een overboeking'
+      online: 'Online, bij het versturen'
+      offline_info: 'Het formulier heeft geen betaalstap: je int het geld zelf.'
+      online_info: 'Bezoekers betalen direct na het versturen, via de betaalmanier die je hieronder kiest.'
+      online_needs_provider: 'Het formulier staat online: kies eerst een betaalmanier die klaar is voordat bezoekers online betalen.'
+      amount: 'Vast bedrag'
+      amount_info: 'Komt bovenop de prijzen van de velden. Leeg laten als alleen de velden een prijs hebben.'
+      provider: 'Betalen via'
+      no_provider: 'Kies een betaalmanier die klaar is, anders kunnen bezoekers niet betalen.'
+      business_transfer: 'Bedrijven mogen na de factuur per overboeking betalen'
+      business_transfer_info: 'Een zakelijke koper met bedrijfsnaam en btw-nummer mag kiezen om later per overboeking te betalen. Je volgt de betaling dan zelf op.'
+      consumer_transfer: 'Iedereen mag dit, ook consumenten'
+      consumer_transfer_info: 'Biedt achteraf betalen aan zonder bedrijfsnaam en btw-nummer. Jij loopt het risico dat iemand niet betaalt.'
+      transfer_up_to: 'Tot een bestelling van'
+      transfer_up_to_info: 'Voor een hoger bedrag moet iemand online betalen. Leeg: geen maximum.'
+    customers:
+      title: 'Klanten'
+      info: 'Wie er koopt en waar die woont, bepalen welke btw elke klant betaalt. De bedrijfsinstellingen beantwoorden dat voor elk formulier; een formulier kan afwijken.'
+      customers: 'Klanten van dit formulier'
+      customers_shop: 'Dezelfde als in de bedrijfsinstellingen'
+      customers_own: 'Anders voor dit formulier'
+      customers_invalid: 'Kies wie er koopt en waar die woont.'
+      tax_id_invoice_only: 'Voor wat dit formulier verkoopt, verandert een belastingnummer de belasting niet. Vraag er alleen om als bedrijven het op hun factuur willen.'
+      abroad_eu_vat_export: 'Klanten buiten de EU betalen geen btw over producten die je hun opstuurt: dat is export. Bewaar het bewijs dat de producten de EU hebben verlaten. Hun eigen land kan invoerbelasting heffen.'
+      abroad_eu_vat_registration: 'Klanten buiten de EU betalen hierover jouw btw, tenzij je in hun land geregistreerd bent voor btw: kies zulke landen in de bedrijfsinstellingen, dan rekent Yiggle Hive de btw van dat land.'
+      abroad_eu_vat_seller_vat: 'Klanten buiten de EU betalen hierover jouw btw. Hun eigen land kan het ook belasten.'
+      abroad_own_rates: 'Elke klant betaalt jouw eigen tarief, waar die ook woont. Het land van de klant kan de verkoop ook belasten.'
+      buyers: 'Wie koopt er?'
+      buyers_consumers: 'Alleen consumenten'
+      buyers_consumers_and_businesses: 'Consumenten en bedrijven'
+      buyers_businesses: 'Alleen bedrijven'
+      region: 'Waar wonen je klanten?'
+      region_info: 'Met klanten in het buitenland voeg je een veld Land toe dat gebruikt wordt voor het factuurland. Welke belasting dan geldt, volgt uit wat er verkocht wordt en de belastingregels van jouw land.'
+      region_home_country: 'Alleen in mijn eigen land'
+      region_abroad: 'Ook in het buitenland'
+      summary: '{own, select, yes {Dit formulier: } other {Zoals bij het bedrijf: }}{buyers, select, businesses {bedrijven} consumers_and_businesses {consumenten en bedrijven} other {consumenten}} {region, select, abroad {in binnen- en buitenland} other {in je eigen land}}'
+    offline_payment:
+      done: '%amount% is als betaald gemarkeerd.'
+      received: '%amount% is als ontvangen geboekt; er staat nog %open% open.'
+      settled: 'Het verschil van %amount% is geaccepteerd; de bestelling geldt als betaald.'
+      paid_back: '%amount% is als terugbetaald geboekt.'
+      undone: 'De betaling staat niet meer als ontvangen.'
+      errors:
+        not_offline: 'Alleen een bestelling die contant of per overboeking wordt betaald, kun je hier als betaald markeren.'
+        not_open: 'Deze bestelling kan nu niet als betaald of onbetaald worden gemarkeerd.'
+        wrong_day: 'Kies een dag vanaf de dag van de bestelling tot en met vandaag.'
+        invoiced: 'Voor deze betaling is al een factuur gemaakt, dus die kan niet meer ongedaan worden gemaakt.'
+        wrong_amount: 'Vul een bedrag in van meer dan nul, en niet meer dan er te veel is betaald.'
+        nothing_received: 'Alleen een verschil na een betaling kan worden geaccepteerd. Is er niets betaald, annuleer de bestelling dan.'
+        no_reason: 'Geef een reden voor het verschil, hoogstens 255 tekens.'
+        not_overpaid: 'Bij deze bestelling is niets te veel betaald.'
+      dialog:
+        title: 'Markeren als betaald'
+        title_pay_back: 'Terugbetaling boeken'
+        paid_back_on: 'Terugbetaald op'
+        amount_received: 'Ontvangen bedrag'
+        amount_paid_back: 'Terugbetaald bedrag'
+        too_much: 'Dit is meer dan er te veel is betaald:'
+        received_so_far: 'Tot nu toe ontvangen'
+        kind_received: 'Ontvangen'
+        kind_difference: 'Verschil geaccepteerd'
+        kind_paid_back: 'Terugbetaald'
+        accept_difference: 'Wat nog openstaat accepteren als betalingsverschil'
+        reason: 'Reden'
+        reason_example: 'Bijvoorbeeld: bankkosten ingehouden door de betaler'
+        part_paid: 'Het bedrag is geboekt; de rest blijft openstaan onder “Nog niet betaald”.'
+        difference: 'Het openstaande bedrag wordt met je reden als betalingsverschil geboekt. De factuur en de btw blijven zoals ze zijn.'
+        paid_back: 'Het bedrag wordt geboekt als terugbetaald aan de klant.'
+        confirm_pay_back: 'Boeken als terugbetaald'
+        confirm_difference: 'Verschil accepteren'
+        confirm_part: '{amount} boeken'
+        received_on: 'Ontvangen op'
+        loading: 'Laden…'
+        load_error: 'De bestelling kon niet worden geladen. Probeer het opnieuw.'
+        error: 'De betaling kon niet als ontvangen worden gemarkeerd. Probeer het opnieuw.'
+        wrong_day: 'Kies een dag vanaf de dag van de bestelling tot en met vandaag.'
+        send_invoice: 'De factuur naar de klant mailen'
+        paid: 'De bestelling telt als betaald en verdwijnt uit “Nog niet betaald”.'
+        invoice: 'Er wordt een genummerde factuur gemaakt.'
+        invoice_mail: 'De klant krijgt de bevestiging opnieuw, met een link naar de factuur.'
+        undo_possible: 'Je kunt dit daarna ongedaan maken.'
+        irreversible: 'Een factuur kan niet worden ingetrokken als hij eenmaal is gemaakt.'
+        confirm: 'Markeren als betaald'
+        cancel: Annuleren
+    invoices:
+      e_invoice:
+        title: 'E-factuur'
+        queued: 'Wacht'
+        sent: 'Verstuurd'
+        delivered: 'Afgeleverd'
+        not_reached: 'Per mail'
+        failed: 'Mislukt'
+      view:
+        e_invoice_delivery:
+          queued: 'De e-factuur wacht om via Peppol te gaan.'
+          sent: 'De e-factuur ging via Peppol naar {recipient}; de aflevering is nog niet bevestigd.'
+          delivered: 'De e-factuur is via Peppol afgeleverd bij {recipient}.'
+          not_reached: 'De klant zit niet op Peppol, dus de e-factuur gaat mee met de mail.'
+          failed: 'De e-factuur kon niet via Peppol; de klant krijgt hem met de mail.'
+        e_invoice_technical: 'Technische details: {error}'
+        download_e_invoice: 'E-factuur downloaden'
+        e_invoice_missing: 'Deze factuur heeft geen e-factuur (UBL), want:'
+        e_invoice_gap:
+          seller_address_incomplete: 'Je bedrijfsnaam, straat, postcode en plaats zijn niet allemaal ingevuld onder Hive-instellingen > Bedrijfsinstellingen.'
+          seller_electronic_address_missing: 'Je bedrijf heeft geen adres voor e-facturen. Vul je KvK- of ondernemingsnummer in onder Hive-instellingen > Bedrijfsinstellingen.'
+          seller_tax_number_missing: 'Je btw-nummer ontbreekt onder Hive-instellingen > Bedrijfsinstellingen.'
+          buyer_address_incomplete: 'Het formulier vroeg niet om de straat, postcode en plaats van de klant.'
+          buyer_electronic_address_missing: 'De klant gaf geen btw-nummer op, dus de klant is niet te bereiken.'
+          buyer_tax_number_missing: 'Het btw-nummer van de klant ontbreekt, en dat is nodig bij verlegde btw.'
+          buyer_reference_missing: 'De factuur heeft geen kenmerk waaraan de klant hem herkent.'
+          tax_category_unknown: 'Een regel heeft geen btw-tarief. Stel het in bij het prijsveld, of voor het vaste bedrag op het tabblad Betaling van het formulier.'
+          payment_account_missing: 'De factuur vraagt om betaling, maar je bedrijf heeft geen bankrekening.'
+        download: Downloaden
+        open_submission: 'Inzending openen'
+        load_failed: 'Deze factuur kon niet worden geladen. Misschien mag je de inzendingen van het formulier niet bekijken.'
+      empty: 'Nog geen facturen'
+      empty_next: 'Facturen staan hier zodra een formulier ze verstuurt. Dat stel je in op het tabblad Betaling van een formulier.'
+      issued_at: Datum
+      customer: Klant
+      form: Formulier
+      amount: Bedrag
+      amount_open: Open
+      due_date: Vervaldatum
+      kind:
+        invoice: Factuur
+        credit_note: Creditnota
+      status:
+        paid: Betaald
+        open: Open
+        overdue: 'Te laat'
+        credited: Gecrediteerd
+      title: 'Facturen'
+      info: 'Een genummerde factuur wordt gemaakt zodra de betaling binnen is: online meteen, contant of per overboeking zodra je hem bij de inzendingen als betaald markeert. Terugbetalingen krijgen een creditfactuur. Of, voor bestellingen die per overboeking betaald worden, bij de bestelling: de factuur vraagt dan om binnen de betaaltermijn te betalen.'
+      send: 'Factuur sturen?'
+      send_off: 'Uit'
+      send_on_payment: 'Als de betaling binnen is'
+      send_on_placement: 'Bij de bestelling, te betalen per overboeking'
+      payment_term: 'Betaaltermijn in dagen'
+      payment_term_info: 'Leeg laten voor de betaaltermijn uit de bedrijfsinstellingen. Bestellingen die online betaald worden, krijgen hun factuur nog steeds als de betaling binnen is.'
+      payment_term_invalid: 'Kies een betaaltermijn van 0 tot 365 dagen, of laat het veld leeg.'
+      blocked: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vul die eerst in.'
+      blocked_ask: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vraag iemand die de bedrijfsinstellingen mag wijzigen om ze in te vullen.'
+      complete_details: 'Bedrijfsgegevens invullen'
+      summary: '{mode, select, on_payment {Factuur als de betaling binnen is} on_placement {Factuur bij de bestelling} other {Geen factuur}}'
+      list: 'Facturen en creditnota''s'
+      search: Zoeken
+      search_placeholder: 'Nummer of klant'
+      chips: Toon
+      pane: Factuur
+      pick_one: 'Kies een factuur om hem te zien zoals hij is verstuurd.'
+      show_all: 'Alle facturen tonen'
+      empty_search: 'Geen factuur of creditnota past bij “{search}”.'
+      empty_filters: 'Geen factuur of creditnota past bij deze filters.'
+      empty_chip:
+        all: 'Hier staan geen facturen.'
+        open: 'Geen factuur wacht op betaling.'
+        overdue: 'Geen factuur is te laat betaald.'
+        paid: 'Hier staan geen betaalde facturen.'
+        credited: 'Hier staan geen gecrediteerde facturen.'
+        credit_notes: 'Nog geen creditnota''s.'
+      chip:
+        all: Alle
+        open: 'Wacht op betaling'
+        overdue: 'Te laat'
+        paid: Betaald
+        credited: Gecrediteerd
+        credit_notes: 'Creditnota''s'
+      filter:
+        title: 'Facturen filteren'
+        active: 'Actieve filters'
+        form: Formulier
+        issued: Datum
+        form_token: 'Formulier: {forms}'
+        period_between: 'Gedateerd {from} – {to}'
+        period_from: 'Gedateerd vanaf {from}'
+        period_until: 'Gedateerd tot en met {to}'
+    invoice_reminders:
+      title: 'Betaalherinneringen'
+      info: 'Is een factuur op de vervaldatum nog niet helemaal betaald, dan krijgt de klant een herinnering op de dagen die je kiest. De herinneringen stoppen zodra het geld binnen is of de bestelling geannuleerd is. Hive rekent nooit rente of incassokosten; noem ze in je tekst als ze van toepassing zijn.'
+      days_1: 'Eerste herinnering (dagen na de vervaldatum)'
+      days_2: 'Tweede herinnering (dagen na de vervaldatum)'
+      days_3: 'Derde herinnering (dagen na de vervaldatum)'
+      days_invalid: 'Kies voor elke herinnering 1 tot 365 dagen, elke later dan de vorige, of laat ze leeg.'
+      text_info: 'Gebruik "Gegevens invoegen" voor het nog openstaande bedrag, de vervaldatum, het betalingskenmerk en de hoeveelste herinnering dit is. Laat leeg voor een standaardtekst.'
+      summary: '{count, plural, =0 {Geen herinneringen} one {Eén herinnering} other {# herinneringen}}'
+    invoice_layout:
+      zone:
+        header_left: 'Linksboven'
+        header_right: 'Rechtsboven'
+        address_window: 'Adresvenster'
+        details: 'Factuurgegevens'
+        body: 'Regels'
+        totals: 'Totalen'
+        notes: 'Opmerkingen'
+        footer: 'Voettekst'
+      body_mode:
+        every_line: 'Elke regel'
+        grouped: 'Gegroepeerd'
+      editor:
+        tab_title: 'Factuuropmaak'
+        version: 'Versie {number}, opgeslagen {date}'
+        version_none: 'Nog niet opgeslagen: facturen gebruiken de standaardopmaak.'
+        read_only: 'Je mag de factuuropmaak bekijken, maar niet wijzigen.'
+        load_failed: 'De factuuropmaak kon niet worden geladen. Laad de pagina opnieuw en probeer het nog eens.'
+        save_failed: 'De factuuropmaak kon niet worden opgeslagen. Probeer het nog eens.'
+        saved: 'Opgeslagen als versie {version}.'
+        preview: Voorbeeld
+        preview_sample: 'Met een voorbeeldfactuur'
+        preview_latest: 'Met de laatste factuur'
+        preview_latest_unavailable: 'Met de laatste factuur (nog geen factuur uitgegeven)'
+        preview_latest_none: 'Er is nog geen uitgegeven factuur die je mag zien, dus er is geen laatste factuur om te tonen.'
+        page: 'Factuurpagina'
+        keyboard_hint: 'Druk Alt met de pijl omhoog of omlaag om het blok te verplaatsen, Delete om het te verwijderen.'
+        panel: 'Instellingen van de factuuropmaak'
+        tab_look: Uiterlijk
+        tab_blocks: Blokken
+        tab_selected: Geselecteerd
+        required: Verplicht
+        required_help: 'Elke factuur heeft dit blok nodig: het kan verplaatst worden, maar niet verwijderd.'
+        unavailable_block: 'Niet beschikbaar blok'
+        unavailable_block_help: 'Dit blok is niet meer geïnstalleerd. Het ontbreekt op nieuwe facturen; verwijder het van de pagina.'
+        move_up: 'Omhoog'
+        move_down: 'Omlaag'
+        move_to: 'Verplaatsen naar…'
+        remove: Verwijderen
+        logo: Logo
+        accent_color: Accentkleur
+        house_style: Huisstijl
+        house_style_help: 'De kleur, lettertypen en het logo van de facturen komen uit de huisstijl. Een wijziging daar komt vanzelf op de volgende factuur; verstuurde facturen veranderen nooit.'
+        house_style_open: 'Huisstijl openen'
+        zone_too_full: 'De blokken hier hebben waarschijnlijk zo''n {estimated} mm nodig, maar dit deel van de pagina heeft {available} mm. Bekijk het voorbeeld, of verplaats een blok.'
+        font_body: 'Lettertype voor tekst'
+        font_heading: 'Lettertype voor koppen'
+        logo_none: 'Geen logo'
+        logo_kept: 'Logo uit de huisstijl'
+        body_mode: 'Regels tonen als'
+        body_mode_help: 'Gegroepeerd toont hetzelfde artikel één keer, met het aantal. De totalen blijven gelijk.'
+        footer_text: 'Tekst onderaan elke factuur'
+        footer_text_help: 'Staat onderaan elke pagina, bijvoorbeeld je betalingsvoorwaarden.'
+        in_language: 'In het {language}'
+        missing_required: 'Elke factuur heeft deze blokken nodig. Plaats ze op de pagina: {blocks}'
+        palette_help: 'Sleep een blok naar de pagina, of kies waar het komt.'
+        palette_help_read_only: 'Deze blokken staan niet op de pagina.'
+        palette_empty: 'Alle blokken staan op de pagina.'
+        add_to: '{block} plaatsen in'
+        add_to_placeholder: 'Plaatsen in…'
+        selected_none: 'Selecteer een blok op de pagina om te wijzigen wat het toont.'
+        selected_no_settings: 'Dit blok heeft niets in te stellen.'
+        announce_added: '{block} geplaatst in {zone}'
+        announce_moved: '{block} verplaatst naar positie {position}'
+        announce_moved_to: '{block} verplaatst naar {zone}'
+        announce_removed: '{block} verwijderd'
+        versions_show: Versies
+        versions_title: 'Opgeslagen versies'
+        versions_help: 'Elke opgeslagen versie blijft zoals hij was, zodat elke factuur de opmaak houdt waarmee hij is gemaakt. Open een versie om hem te bekijken.'
+        versions_none: 'De factuuropmaak is nog niet opgeslagen.'
+        versions_load_failed: 'De versies konden niet worden geladen. Laad de pagina opnieuw en probeer het nog eens.'
+        versions_number: Versie
+        versions_name: 'Versie {number}'
+        versions_saved_at: Opgeslagen
+        versions_saved_by: 'Opgeslagen door'
+        versions_saved_by_unknown: Onbekend
+        versions_house_style_changed: 'Huisstijl veranderd'
+        versions_invoices: Facturen
+        versions_current: 'In gebruik'
+        versions_open: Openen
+        versions_open_number: 'Versie {number} openen'
+        versions_back: 'Terug naar de huidige opmaak'
+        versions_back_to_list: 'Terug naar de versies'
+        viewing_version: 'Je bekijkt versie {number}, opgeslagen {date}. Een opgeslagen versie kan niet worden gewijzigd.'
+      errors:
+        definition: 'De opmaak kon niet worden gelezen. Laad de pagina opnieuw en probeer het nog eens.'
+        body_mode: 'Kies hoe de regels worden getoond.'
+        accent_color: 'De tekst in de hoofdkleur van de huisstijl is te licht om op papier te lezen. Kies een donkerdere onder Huisstijl.'
+        text: 'Deze tekst is te lang.'
+        logo: 'Upload een PNG- of JPEG-afbeelding van maximaal 500 KB.'
+        unknown_block: 'Dit blok bestaat niet meer. Haal het uit de opmaak.'
+        zone_not_allowed: 'Dit blok kan niet in dit vlak.'
+        required_missing: 'Elke factuur heeft dit blok nodig. Zet het op de pagina.'
+        required_twice: 'Dit blok mag maar één keer op de pagina.'
+        setting: 'Deze instelling heeft een waarde die niet is toegestaan.'
+      block:
+        logo:
+          label: Logo
+          size: Grootte
+          size_small: Klein
+          size_medium: Middel
+          size_large: Groot
+        document_title:
+          label: Documenttitel
+        seller:
+          label: Verkopergegevens
+          show_iban: 'Bankrekening tonen'
+          show_email: 'E-mailadres tonen'
+        buyer_address:
+          label: 'Adres van de koper'
+        invoice_details:
+          label: Factuurgegevens
+        lines:
+          label: Regels
+        totals:
+          label: Totalen
+        tax_note:
+          label: Belastingopmerking
+        free_text:
+          label: 'Vrije tekst'
+          text: Tekst
+        payment_details:
+          label: Betaalgegevens
+          text: Tekst
+        payment_instructions:
+          label: Betaalinstructies
+        payment_qr_code:
+          label: Betaal-QR-code
+          unavailable: 'Hiervoor moet het pakket bacon/bacon-qr-code op de site staan; vraag je ontwikkelaar het te installeren.'
+        page_number:
+          label: Paginanummer
+      sample:
+        seller: 'Voorbeeld Evenementen'
+        buyer: 'Sam Jansen'
+        street: 'Voorbeeldstraat 1'
+        city: Amsterdam
+        ticket: 'Kaartje, volwassene'
+        shirt: T-shirt
+    refund:
+      errors:
+        not_paid: 'Alleen een betaalde bestelling kan worden terugbetaald.'
+        nothing_selected: 'Kies wat je wilt terugbetalen.'
+        unknown_line: 'Deze regel hoort niet bij de bestelling.'
+        nothing_paid: 'Wat je koos was gratis, dus er is niets terug te betalen. Kies de regel waarvoor de klant betaalde.'
+        more_than_left: 'Dat is meer dan er nog terug te betalen is.'
+        provider_cannot_refund: 'Deze betaling kan niet vanuit hier worden terugbetaald. Betaal hem terug in het dashboard van de betaalprovider.'
+        provider_failed: 'De betaalprovider is niet bereikbaar. Probeer het zo nog eens; het geld wordt nooit twee keer terugbetaald.'
+        not_extra: 'Deze betaling is geen extra geld, of is al teruggestuurd.'
+      dialog:
+        title: 'Geld terugbetalen'
+        what: 'Wat gaat er terug naar de klant?'
+        everything: 'Alles wat nog over is'
+        part: 'Een deel ervan'
+        left: '{left, plural, =0 {niets meer over} one {# van {quantity} over} other {# van {quantity} over}}'
+        paid: '{amount} betaald'
+        split: 'Een deel van een product was goedkoper of gratis en staat daarom op een eigen regel. Kies de regel waarvan het bedrag teruggaat.'
+        amount_sentence: '%amount% gaat terug naar de bankrekening van de klant.'
+        credit_note: 'Er wordt een creditfactuur gemaakt.'
+        mail: 'De klant krijgt een mail dat het geld onderweg is.'
+        release_places: '{count, plural, one {Geef de plek vrij voor iemand anders} other {Geef # plekken vrij voor iemand anders}}'
+        places_released: '{count, plural, one {De plek komt vrij voor iemand anders zodra het geld is teruggestort.} other {# plekken komen vrij voor iemand anders zodra het geld is teruggestort.}}'
+        release_items: 'Zet wat je terugbetaalt terug op voorraad'
+        items_released: 'Wat je terugbetaalt gaat terug op voorraad zodra het geld is teruggestort.'
+        irreversible: 'Dit kan niet ongedaan worden gemaakt.'
+        confirm: Terugbetalen
+        cancel: Annuleren
+        calculating: 'Het bedrag wordt berekend…'
+        load_error: 'De terugbetaling kon niet worden voorbereid. Sluit dit venster en probeer het opnieuw.'
+        error: 'De terugbetaling is niet gelukt. Probeer het opnieuw.'
+        done: '%amount% is terugbetaald.'
+        on_its_way: '%amount% is onderweg naar de klant.'
+    short_items: 'Uitverkocht: deze bestelling is betaald nadat iemand anders de laatste kocht. Te weinig: %items%.'
+    handover:
+      known: 'Deze bestelling staat ook in %system%, als %reference%.'
+      open: 'Openen in %system%'
+      on_its_way: 'Onderweg naar %system%.'
+      refused: '%system% nam deze bestelling niet aan: %reason%'
+      no_answer: '%system% antwoordt niet en kent deze bestelling dus niet zoals ze nu is. Hive blijft het proberen.'
+      try_again: 'Nu opnieuw proberen'
+      trying: 'De bestelling is opnieuw onderweg. Open haar zo weer om het antwoord te zien.'
+    extra_payment:
+      notice:
+        paid_twice: 'Twee keer betaald: %amount% kwam binnen bovenop de betaling die de bestelling houdt. Stuur het terug naar de klant.'
+        paid_after_cancelling: 'Betaald na annuleren: %amount% kwam binnen nadat deze inzending geannuleerd was. Stuur het terug naar de klant.'
+      action: '%amount% terugsturen…'
+      dialog:
+        title: 'Extra geld terugsturen'
+        amount_sentence: '{amount} gaat terug naar de bankrekening van de klant.'
+        order_stays: 'De bestelling en de betaling die ze houdt blijven zoals ze zijn.'
+        cancelled_stays: 'De inzending blijft geannuleerd.'
+        irreversible: 'Dit kan niet ongedaan worden gemaakt.'
+        confirm: 'Terugsturen'
+        cancel: Annuleren
+        loading: 'Laden…'
+        load_error: 'Deze betaling kon niet worden geladen. Sluit dit venster en probeer het opnieuw.'
+        error: 'Het geld is niet teruggestuurd. Probeer het opnieuw.'
+        done: '%amount% is teruggestuurd.'
+        on_its_way: '%amount% is onderweg naar de klant.'
+    payment_texts:
+      title: 'Teksten tijdens het betalen'
+      info: 'Wat bezoekers zien terwijl hun betaling wordt verwerkt en als die mislukt. Leeg laten voor de standaardtekst.'
+      summary: '{count, plural, =0 {Standaardteksten} one {# tekst aangepast} other {# teksten aangepast}}'
+    payment_reference:
+      rf: 'Internationaal betalingskenmerk (RF)'
+      be_structured: 'Belgische gestructureerde mededeling (+++…+++)'
+      invoice_number: 'Het factuurnummer'
+    payment_provider:
+      mollie: Mollie
+      fake: 'Testbetaling (alleen ontwikkeling)'
+    payment_pending_title: 'Titel bij betaling in verwerking'
+    payment_pending_text: 'Bericht bij betaling in verwerking'
+    payment_failed_title: 'Titel bij mislukte betaling'
+    payment_failed_text: 'Bericht bij mislukte betaling'
+    currency: Valuta
+    currency_info: 'Prijzen, betalingen en facturen van dit formulier zijn in deze valuta. Bedragen worden niet omgerekend, dus wijzig hem alleen voordat iemand heeft betaald.'
+    discount_codes:
+      title: Kortingscodes
+      empty: 'Nog geen kortingscodes'
+      empty_next: 'Geef bezoekers korting met één code voor iedereen, of met een eigen code per persoon voor een mailing.'
+      add_first: 'Kortingscode toevoegen'
+      kind: Soort
+      kind_question: 'Wat voor korting wil je toevoegen?'
+      kind_code: 'Eén code voor iedereen'
+      kind_code_info: 'Je kiest zelf de code, bijvoorbeeld LENTE10. Iedereen mag hem gebruiken, zo vaak als jij toestaat.'
+      kind_series: 'Een eigen code per persoon'
+      kind_series_info: 'We maken zoveel codes als je nodig hebt, elk voor één keer. Handig voor een mailing aan leden.'
+      next: Verder
+      open_failed: 'Deze korting kon niet worden geopend. Misschien is ze verwijderd; ga terug naar de lijst en probeer het opnieuw.'
+      active_switch: 'Bezoekers kunnen deze code gebruiken'
+      section_info: 'Laat bezoekers de prijs verlagen met een code.'
+      summary: '{enabled, select, yes {Bezoekers kunnen een kortingscode gebruiken} other {Geen kortingscodes}}'
+      manage: 'Kortingscodes beheren'
+      code: Code
+      code_info: 'Alleen letters, cijfers, - en _. Bezoekers mogen hoofd- of kleine letters typen.'
+      active: Actief
+      type: 'Soort korting'
+      type_percentage: 'Percentage van het totaal'
+      type_fixed: 'Vast bedrag'
+      amount_percentage: Percentage
+      amount_fixed: Bedrag
+      minimum: 'Geldig vanaf een bedrag van'
+      minimum_info: 'Wat iemand minstens bestelt, zonder bezorgkosten. Leeg: altijd geldig. Een formulier in een andere valuta neemt alleen percentages zonder minimum aan.'
+      skips_surcharges: 'Geen korting op bezorgkosten'
+      skips_surcharges_info: 'De korting gaat alleen over wat iemand bestelt.'
+      discount_from: '{discount} vanaf {minimum}'
+      invalid_minimum: 'Vul een bedrag van 0 of meer in.'
+      discount: Korting
+      valid_from: 'Geldig vanaf'
+      valid_until: 'Geldig tot'
+      max_uses: 'Maximaal aantal keer te gebruiken (leeg: onbeperkt)'
+      max_uses_info: 'Gebruik telt pas als de inzending betaald of afgerond is.'
+      uses: Gebruikt
+      uses_line: 'Gebruikt: {uses}'
+      uses_of: '{used} van {max}'
+      forms: 'Alleen voor deze formulieren'
+      forms_info: 'Leeg laten om de code te laten gelden voor elk formulier met kortingscodes aan.'
+      form_gone: 'Een van de formulieren bestaat niet meer. Kies opnieuw.'
+      all_forms: 'Alle formulieren'
+      invalid_code: 'Gebruik 3 tot 64 letters, cijfers, - of _ voor de code.'
+      duplicate_code: 'Deze code bestaat al.'
+      invalid_value: 'Vul een korting boven nul in; een percentage is maximaal 100.'
+      invalid_max_uses: 'Vul een aantal van 1 of meer in, of laat het leeg.'
+      invalid_date: 'Een van de datums is niet geldig.'
+      until_before_from: 'De einddatum ligt voor de begindatum.'
+      list: 'Kortingscodes en reeksen'
+      search: Zoeken
+      search_placeholder: 'Code of naam'
+      chips: Toon
+      pane: Kortingscode
+      pick_one: 'Kies een code of reeks om te zien hoe hij wordt gebruikt.'
+      show_all: 'Alle kortingscodes tonen'
+      empty_search: 'Geen code of reeks past bij “{search}”.'
+      empty_chip:
+        all: 'Hier staan geen kortingscodes.'
+        usable: 'Geen code is nu te gebruiken.'
+        scheduled: 'Geen code wacht om te beginnen.'
+        ended: 'Geen code is afgelopen.'
+        off: 'Geen code staat uit.'
+      chip:
+        all: Alle
+        usable: 'Te gebruiken'
+        scheduled: 'Nog niet begonnen'
+        ended: 'Verlopen of op'
+        off: 'Uitgezet'
+      edit: Bewerken
+      open: Openen
+      delete:
+        title: 'Deze korting verwijderen?'
+        consequence: '{name} kan niet meer worden gebruikt. Inzendingen die hem al gebruikten, houden hun korting.'
+        irreversible: 'Dit kan niet ongedaan worden gemaakt.'
+        confirm: Verwijderen
+        error: 'De korting kon niet worden verwijderd. Probeer het opnieuw.'
+    discount_codes_enabled: 'Kortingscodeveld tonen op de laatste stap'
+    discount_series:
+      codes_empty: 'Nog geen codes in deze reeks'
+      codes_empty_next: 'Voeg codes toe onder Details en download ze daarna voor je mailing.'
+      active_switch: 'Bezoekers kunnen de codes van deze reeks gebruiken'
+      name: Naam
+      name_info: 'Alleen jij ziet deze naam, bijvoorbeeld "Leden 2027".'
+      count: 'Aantal codes'
+      count_info: 'Elke code kan één keer gebruikt worden. Geef iedere persoon een eigen code.'
+      prefix: 'Codes beginnen met'
+      prefix_info: 'Niet verplicht, bijvoorbeeld LENTE-. Letters, cijfers en streepjes.'
+      code_length: 'Tekens na het begin'
+      code_length_info: '9 tot 20. Langere codes zijn moeilijker te raden.'
+      usage: Codes
+      usage_summary: '{total} codes: {used} gebruikt, {left} over'
+      add_codes: 'Codes toevoegen'
+      add_codes_info: 'Aantal nieuwe codes dat wordt gemaakt als je opslaat. Ze lijken op de codes die je al hebt.'
+      codes: Codes
+      code_used: Gebruikt
+      used_on: 'Gebruikt bij'
+      series: Reeks
+      code_active_info: 'Zet uit om alleen deze code te stoppen; de andere codes van de reeks blijven werken.'
+      open_submissions: 'Inzendingen van dit formulier tonen'
+      download: 'Codes downloaden'
+      download_failed: 'De codes konden niet worden gedownload. Probeer het opnieuw.'
+      export_code: Code
+      export_used: Gebruikt
+      export_used_on: 'Gebruikt bij'
+      export_yes: Ja
+      export_no: Nee
+      invalid_name: 'Vul een naam in van hoogstens 120 tekens.'
+      invalid_count: 'Vul een aantal codes in van 1 tot {max}.'
+      invalid_prefix: 'Het begin van de codes kan hoogstens 20 letters, cijfers of streepjes hebben.'
+      invalid_length: 'Kies 9 tot 20 tekens na het begin.'
+  status:
+    payment:
+      open: 'Nog niet betaald'
+      pending: 'Betaling in behandeling'
+      completed: Betaald
+      cancelled: 'Betaling geannuleerd'
+      failed: 'Betaling mislukt'
+      expired: 'Betaling verlopen'
+      refunded: Terugbetaald
+      charged_back: Teruggeboekt
+    order:
+      placed: Geplaatst
+      paid: Betaald
+      cancelled: Geannuleerd
+      partially_refunded: 'Deels terugbetaald'
+      refunded: Terugbetaald
+      charged_back: Teruggeboekt
+  help:
+    views:
+      discount_codes_list: 'Alle kortingscodes en reeksen persoonlijke codes, naast de gekozen code: wat hij geeft, tot wanneer, hoe vaak hij is gebruikt en of hij nu te gebruiken is. Een code werkt alleen op formulieren waar kortingscodes aan staan.'
+      discount_kind: 'Kies één code die iedereen mag gebruiken, of een reeks persoonlijke codes die elk één keer werken.'
+      discount_open: 'Opent de code of reeks die je koos.'
+      discount_code_add_details: 'Eén code voor iedereen: de korting, hoe lang hij geldig is, hoe vaak hij gebruikt mag worden en op welke formulieren.'
+      discount_code_edit_details: 'Eén code voor iedereen: de korting, hoe lang hij geldig is, hoe vaak hij gebruikt mag worden en op welke formulieren. Een wijziging geldt vanaf het volgende gebruik.'
+      discount_code_series_add_details: 'Een reeks persoonlijke codes, elk één keer te gebruiken. Kies hoeveel en hoe ze beginnen; na het opslaan kun je ze downloaden.'
+      discount_code_series_edit_details: 'De voorwaarden van alle codes in deze reeks. Voeg codes toe of download ze om uit te delen.'
+      discount_code_series_edit_codes: 'De codes van deze reeks en of elke code al gebruikt is.'
+      discount_series_code_edit_details: 'Eén code uit een reeks. Hij volgt de voorwaarden van de reeks; alleen uitzetten kan per code.'
+      sales_report: 'Wat je in een periode verkocht, de btw daarover per land en tarief, en wat is terugbetaald. Kies of een bestelling telt op de dag van betalen of van bestellen, en download elke bestelling voor de boekhouding.'
+      shop_settings_details: 'Wie verkoopt, de btw die je rekent en hoe facturen genummerd worden, voor elk formulier waarin betaald wordt. Facturen en bonnen nemen deze gegevens over.'
+      shop_settings_activity: 'Wie de bedrijfsinstellingen wijzigde en wanneer.'
+      invoices: 'Alle facturen en creditnota''s, nieuwste eerst, naast de gekozen factuur zoals hij is verstuurd. Filter op wat nog betaald moet worden, op formulier of op datum; download een factuur of ga naar de inzending waar hij bij hoort.'
+      invoice_layout: 'Hoe je facturen eruitzien: sleep blokken op de pagina en bekijk een voorbeeld. Een opgeslagen opmaak geldt voor de volgende factuur.'
+sulu_activity:
+  resource:
+    hive_discount_codes: 'Kortingscode'
+    hive_discount_code_series: 'Kortingscodereeks'
+    hive_shop_settings: 'Bedrijfsinstellingen'
+  description:
+    hive_discount_codes:
+      removed: '{userFullName} heeft de kortingscode "{resourceTitle}" verwijderd'
+    hive_discount_code_series:
+      removed: '{userFullName} heeft de kortingscodereeks "{resourceTitle}" en de codes ervan verwijderd'
+    hive_shop_settings:
+      modified: '{userFullName} heeft de bedrijfsinstellingen gewijzigd'

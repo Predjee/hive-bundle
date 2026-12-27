@@ -1,0 +1,793 @@
+yiggle_hive:
+  commerce:
+    navigation:
+      invoices: Invoices
+      sales_report: 'Revenue and VAT'
+      discount_codes: 'Discount codes'
+      shop_settings: 'Business settings'
+      invoice_layout: 'Invoice layout'
+    sales_report:
+      period: 'Period'
+      from: 'From'
+      until: 'Up to and including'
+      basis: 'An order counts on the day it was'
+      periods:
+        this_month: 'This month'
+        last_month: 'Last month'
+        this_quarter: 'This quarter'
+        last_quarter: 'Last quarter'
+        this_year: 'This year'
+        last_year: 'Last year'
+        custom: 'Another period'
+      bases:
+        paid: 'Paid'
+        placed: 'Placed'
+      net: 'Revenue excl. VAT ({currency})'
+      tax: 'VAT'
+      gross: 'Incl. VAT'
+      orders: '{count, plural, one {# order} other {# orders}}'
+      refunded: 'After {amount} paid back'
+      charged_back: '{count, plural, one {The bank took the money of # order back} other {The bank took the money of # orders back}}, {amount} in all. That is not taken off here: whether you may is for your bookkeeper to say.'
+      per_rate: 'Per country and rate'
+      per_form: 'Per form, before refunds'
+      total: 'Total'
+      column:
+        rate: 'Country and rate'
+        net: 'Excl. VAT'
+        tax: 'VAT'
+        gross: 'Incl. VAT'
+        form: 'Form'
+        orders: 'Orders'
+        sold: 'Incl. VAT'
+      scheme:
+        origin: 'Your own country'
+        destination: 'The customer''s country'
+        reverse_charge: 'VAT reverse-charged'
+        zero_rated: 'Zero rate, such as export'
+        exempt: 'Exempt'
+        none: 'Without VAT'
+      empty: 'Nothing sold in this period'
+      empty_text: 'Choose another period, or count orders on the day they were placed.'
+      hides_forms: 'Orders of forms you may not see are left out.'
+      may_miss: 'Forms can delete their submissions after a while, and the orders with them, so older periods can be incomplete. Whoever runs the site keeps what was paid with retention.anonymize_paid.'
+      load_failed: 'The figures could not be loaded. Try again in a moment.'
+      export_xlsx: 'Orders as Excel'
+      export_csv: 'Orders as CSV'
+      export:
+        column:
+          date: 'Date'
+          kind: 'What'
+          number: 'Order number'
+          form: 'Form'
+          country: 'Country of the customer'
+          company: 'Company'
+          tax_id: 'VAT number'
+          place: 'VAT country'
+          rate: 'VAT rate'
+          scheme: 'VAT rule'
+          net: 'Excl. VAT'
+          tax: 'VAT'
+          gross: 'Incl. VAT'
+          currency: 'Currency'
+          payment: 'Payment'
+        kind:
+          order: 'Order'
+          refund: 'Refund'
+        payment:
+          online: 'Online'
+          offline: 'By transfer or by hand'
+        scheme:
+          origin: 'Own country'
+          destination: 'Customer''s country'
+          reverse_charge: 'Reverse charge'
+          zero_rated: 'Zero rate'
+          exempt: 'Exempt'
+          none: 'Without VAT'
+    shop_settings:
+      title: 'Business settings'
+      business:
+        title: 'Business details'
+        info: 'Who sells: these details appear on invoices and receipts.'
+        summary: '{missing, plural, =0 {{filled, select, no {Not filled in yet} other {{seller}}}} one {# detail still missing} other {# details still missing}}'
+        company_name: 'Company or organisation name'
+        address: 'Street and number'
+        postal_code: 'Postal code'
+        city: 'City'
+        country: 'Country'
+        country_info: 'The tax rules of this country apply to what you sell.'
+        subdivision: 'State or province'
+        subdivision_info: 'Its code, for example CA for California or ON for Ontario.'
+        vat_number: 'Tax number'
+        vat_number_info: 'As it goes on your invoices. In the EU your VAT number with the country code, for example NL123456789B01.'
+        chamber_of_commerce_number: 'Chamber of commerce number'
+        time_zone: 'Time zone'
+        time_zone_info: 'Dates and times you enter and read follow this clock: when a sale, a discount code or a form ends, the day of an invoice, and when a VAT rate changes. Leave empty for the time zone of the website.'
+        bank_account: 'Bank account'
+        bank_account_info: 'Customers who pay by bank transfer pay into this account. Your IBAN, or where banks have no IBAN, your account number.'
+        bic: 'BIC'
+        bic_info: 'Also called SWIFT code. Payers from abroad need it.'
+        bank_code: 'Bank code'
+        bank_code_info: 'The routing, sort or branch code payers need next to the account number.'
+        bank_name: 'Bank name'
+        invoice_email: 'E-mail address for invoices'
+        invoice_email_info: 'Shown on invoices. A change to the bank account, VAT number or VAT status is also reported to this address.'
+        payment_term: 'Payment term in days'
+        payment_term_info: 'How many days a customer has to pay an invoice. It sets the due date on the invoice and when reminders start; a form can set its own.'
+        electronic_address: 'Peppol ID for e-invoices'
+        electronic_address_info: 'Only if your accountant gave you one, for example 0106:12345678. Leave it empty to use your chamber of commerce number.'
+        peppol_ready: 'Invoices to businesses on Peppol go out over Peppol from this Peppol ID.'
+        peppol_missing: 'Peppol is on, but invoices cannot go out over it yet: {address, select, yes {fill in your chamber of commerce number or a Peppol ID} other {}}{address, select, yes {{vat, select, yes { and } other {}}} other {}}{vat, select, yes {fill in your VAT number} other {}}.'
+        change_alert: '{count, plural, =0 {Nobody is told about this change: fill in the e-mail address for invoices.} other {Saving tells {recipients} about this change, so a change nobody made is noticed.}}'
+      tax:
+        title: 'Tax'
+        info: 'Whether you charge tax on what you sell, and at which rates.'
+        summary: '{charges, select, yes {You charge tax, at the rates of {country}} other {You do not charge tax}}'
+        charges: 'You charge tax'
+        charges_info: 'Turn off under a small-business scheme or as an exempt organisation.'
+        charged: 'I charge tax'
+        not_charged: 'I do not charge tax (small-business scheme or exempt organisation)'
+      vat:
+        check_vat_numbers: 'Check VAT numbers of business customers in the EU VAT register (VIES)'
+        check_vat_numbers_info: 'Without this check, a VAT number from another EU country only needs the right format to sell without VAT (reverse charge). With it, only numbers the EU knows do. If the register cannot be reached, the order still goes through with VAT and is marked "VAT number still to be checked".'
+        eu_threshold: 'Did you sell more than €10,000 in products you send or digital services to consumers in other EU countries, this calendar year or last, or are you registered for OSS?'
+        eu_threshold_info: 'Counted without VAT, over all EU countries together; Yiggle Hive does not count your sales. The threshold only applies when your business is established in one EU country. Below it you charge your own VAT; from the sale that crosses it, the VAT of the customer''s country. Online events never use the threshold.'
+        eu_threshold_below: 'No, I charge my own VAT'
+        eu_threshold_above: 'Yes, I charge the VAT of the customer''s country'
+        eu_threshold_below_info: 'Every customer pays the VAT rate of your own country.'
+        eu_threshold_above_info: 'Each consumer in another EU country pays the VAT rate of their own country.'
+        registrations_outside_eu: 'Countries outside the EU where you are registered for VAT'
+        registrations_outside_eu_info: 'Consumers in these countries pay their own country''s VAT on something digital, also from your first sale in the United Kingdom. Norway asks you to register from NOK 50,000 a year, Switzerland from CHF 100,000 a year worldwide. Leave empty if you are not registered: they then pay no VAT.'
+      invoices:
+        title: 'Invoices'
+        info: 'How your invoice numbers look and how payers refer to an invoice.'
+        summary: 'Your next invoice: {number}'
+        prefix: 'Text in front'
+        prefix_info: 'Optional, up to 12 letters, digits, - _ / or .'
+        with_year: 'Start with the year'
+        with_year_info: 'Starts the numbers again at 1 each year, with the year in front. The law asks for numbers without gaps; either way they stay without gaps.'
+        digits: 'Number of digits'
+        preview: 'Your next invoice:'
+        preview_invalid: 'Choose 3 to 8 digits and a text in front of up to 12 letters, digits, - _ / or . to see your next invoice number.'
+        payment_reference: 'Payment reference'
+        payment_reference_info: 'What customers who pay by transfer write in the payment, so you can match the money to the invoice.'
+      tax_rates:
+        title: 'Tax rates in {country}'
+        info: 'These rates apply to your prices. Official changes arrive with Yiggle Hive updates.'
+        type: 'Rate type'
+        empty: 'No tax rates yet. Add the rates your business charges.'
+        rate: 'Rate'
+        set_by_you: 'Set by you'
+        becomes: 'Becomes {rate}% on {date}'
+        none_yet: 'Not yet in force'
+        add_title: 'New rate'
+        add_note: 'A rate in force cannot be changed, only replaced from a date. Price fields offer a new rate type from that date.'
+        start: 'From'
+        add: 'Add rate'
+        added: '{category} becomes {rate}% from {date}.'
+        removed: 'The {rate}% {category} is removed.'
+        remove: 'Remove'
+        remove_label: 'Remove {category} {rate}% from {date}'
+        remove_title: 'Remove this rate?'
+        remove_consequence: '{category} will not become {rate}% on {date}; the rate before it stays in force.'
+        remove_alert: 'The e-mail address for invoices gets a message about this change.'
+        remove_error: 'The rate could not be removed. It may have taken effect already; reload the page.'
+        cancel: 'Cancel'
+        invalid_rate: 'Enter a rate from 0 to 100%, with at most four decimals.'
+        invalid_date: 'Choose a start date from today on.'
+        load_error: 'The VAT rates could not be loaded. Reload the page.'
+        country_changed: 'Save the business settings to see the VAT rates of {country}.'
+        findings_title: 'Differences with the official rates'
+        findings_info: 'The weekly check compared your rates with the official rates of the European Commission. Check a difference against the law before you change anything.'
+        finding_add: 'Add this rate'
+        finding_add_label: 'Add {category} of {rate}% in {country}'
+        finding_none: 'no rate'
+        finding:
+          standard_differs: '{category} in {country}: officially {official} from {date}, you charge {yours}.'
+          standard_ambiguous: '{category} in {country}: the official data lists several rates from {date} ({official}). Check which one applies.'
+          reduced_not_official: '{category} in {country}: you charge {yours} from {date}, which is not one of the official reduced rates ({official}).'
+      errors:
+        text: 'This text is too long or contains characters that are not allowed.'
+        country: 'Choose a country.'
+        subdivision: 'Use the code of the state or province, for example CA or ON.'
+        tax_number: 'Use only letters, digits, spaces, dots, - or / in the tax number.'
+        vat_number: 'This VAT number does not match the format of the chosen country. Start with the country code, for example NL123456789B01.'
+        chamber_of_commerce_number: 'Use only letters, digits, spaces, dots, - or / in the chamber of commerce number.'
+        electronic_address: 'Write the Peppol ID as four digits, a colon and the number, for example 0106:12345678.'
+        iban: 'This is not a valid IBAN. Check the bank account number.'
+        payment_reference_scheme: 'Choose a payment reference from the list.'
+        time_zone: 'Choose a time zone from the list.'
+        iban_required: 'Banks in your country only take an IBAN. Enter the IBAN of your bank account.'
+        account_number: 'Use 4 to 34 letters, digits, spaces, dots, - or / in the account number.'
+        bic: 'This is not a valid BIC. It has 8 or 11 letters and digits, for example ABNANL2A.'
+        bank_code: 'Use up to 20 letters, digits, spaces, dots, - or / in the bank code.'
+        bank_name: 'The bank name holds up to 80 characters.'
+        invoice_email: 'This is not a valid e-mail address.'
+        payment_term: 'Choose a payment term from 0 to 365 days.'
+        tax_status: 'Choose whether you charge tax.'
+        eu_threshold: 'Choose whether you sell more than €10,000 a year across EU borders.'
+        buyers: 'Choose who buys.'
+        sales_region: 'Choose where your customers live.'
+        vat_registrations: 'Choose countries from the list.'
+        invoice_number_digits: 'Choose 3 to 8 digits.'
+        invoice_prefix: 'The text in front holds up to 12 letters, digits, - _ / or .'
+        tax_rate: 'Enter a rate from 0 to 100%, with at most four decimals.'
+        tax_category: 'Choose a kind of VAT your country has.'
+        tax_rate_date: 'Choose a start date from today on.'
+        tax_rate_in_force: 'This rate is in force and cannot be removed. Add a new rate from a date instead.'
+      alert:
+        subject: 'Your business settings have been changed'
+        body: "These business settings have just been changed in the website administration:\n\n{settings}\n\nDid you or a colleague make this change? Then you can ignore this message. If not, check the business settings right away: payments and invoices depend on them."
+        settings:
+          bankAccount: 'Bank account'
+          taxNumber: 'Tax number'
+          chargesTax: 'Whether you charge tax'
+          checkVatNumbers: 'Whether VAT numbers are checked in the EU VAT register'
+          aboveEuThreshold: 'Whether you sell more than €10,000 a year to consumers in other EU countries'
+          vatRegistrationsOutsideEu: 'The countries outside the EU where you are registered for VAT'
+          invoiceEmail: 'E-mail address for invoices'
+          taxRate: 'A tax rate'
+    show_receipt: 'Show visitors what they pay for, line by line'
+    tabs:
+      payment: 'Payment'
+    payment:
+      title: 'Payment'
+      info: 'A form costs money as soon as a question has a price or you fill in a fixed amount.'
+      costs_nothing: 'This form costs nothing. Give a question a price or fill in a fixed amount to let visitors pay.'
+      how: 'How do visitors pay?'
+      offline: 'Themselves, in cash or by bank transfer'
+      online: 'Online, when they send the form'
+      offline_info: 'The form has no payment step: you collect the money yourself.'
+      online_info: 'Visitors pay right after sending, through the way of paying you choose below.'
+      online_needs_provider: 'The form is online: choose a way of paying that is ready before visitors pay online.'
+      amount: 'Fixed amount'
+      amount_info: 'Added to the prices of the fields. Leave empty when only the fields have a price.'
+      provider: 'Pay through'
+      no_provider: 'Choose a way of paying that is ready, or visitors cannot pay.'
+      business_transfer: 'Businesses may pay by bank transfer after the invoice'
+      business_transfer_info: 'A business buyer with a company name and VAT number may choose to pay later, by transfer. You then follow up the payment yourself.'
+      consumer_transfer: 'Everyone may, also consumers'
+      consumer_transfer_info: 'Offers paying afterwards without a company name and VAT number. You carry the risk that somebody does not pay.'
+      transfer_up_to: 'Up to an order of'
+      transfer_up_to_info: 'A larger order has to be paid online. Empty: no limit.'
+    customers:
+      title: 'Customers'
+      info: 'Who buys and where they live decide the VAT each customer pays. The business settings answer it for every form; a form can differ.'
+      customers: 'Customers of this form'
+      customers_shop: 'The same as in the business settings'
+      customers_own: 'Different for this form'
+      customers_invalid: 'Choose who buys and where they live.'
+      tax_id_invoice_only: 'For what this form sells, a tax number does not change the tax. Ask for it only if businesses want it on their invoice.'
+      abroad_eu_vat_export: 'Customers outside the EU pay no VAT on products you send them: it is an export. Keep proof that the products left the EU. Their own country may charge import taxes.'
+      abroad_eu_vat_registration: 'Customers outside the EU pay your VAT on this, unless you are registered for VAT in their country: choose such countries in the business settings and Yiggle Hive charges that country''s VAT instead.'
+      abroad_eu_vat_seller_vat: 'Customers outside the EU pay your VAT on this. Their own country may tax it too.'
+      abroad_own_rates: 'Every customer pays your own rate, wherever they live. Their own country may tax the sale too.'
+      buyers: 'Who buys?'
+      buyers_consumers: 'Consumers only'
+      buyers_consumers_and_businesses: 'Consumers and businesses'
+      buyers_businesses: 'Businesses only'
+      region: 'Where are your customers?'
+      region_info: 'With customers abroad, add a Country field used for the billing country. Whose tax applies then follows from what is sold and the tax rules of your country.'
+      region_home_country: 'Only in my own country'
+      region_abroad: 'Also abroad'
+      summary: '{own, select, yes {This form: } other {As the business: }}{buyers, select, businesses {businesses} consumers_and_businesses {consumers and businesses} other {consumers}} {region, select, abroad {at home and abroad} other {in your own country}}'
+    offline_payment:
+      done: '%amount% is marked as paid.'
+      received: '%amount% is recorded as received; %open% is still open.'
+      settled: 'The difference of %amount% is accepted; the order counts as paid.'
+      paid_back: '%amount% is recorded as paid back.'
+      undone: 'The payment is no longer marked as received.'
+      errors:
+        not_offline: 'Only an order paid in cash or by transfer can be marked as paid here.'
+        not_open: 'This order cannot be marked as paid or unpaid right now.'
+        wrong_day: 'Choose a day from the day of the order up to today.'
+        invoiced: 'An invoice has already been made for this payment, so it can no longer be undone.'
+        wrong_amount: 'Enter an amount more than zero, and no more than was paid too much.'
+        nothing_received: 'Only a difference after a payment can be accepted. Without any payment, cancel the order instead.'
+        no_reason: 'Give a reason for the difference, up to 255 characters.'
+        not_overpaid: 'This order holds nothing paid too much.'
+      dialog:
+        title: 'Mark as paid'
+        title_pay_back: 'Record money paid back'
+        received_on: 'Received on'
+        paid_back_on: 'Paid back on'
+        amount_received: 'Amount received'
+        amount_paid_back: 'Amount paid back'
+        too_much: 'This is more than was paid too much:'
+        received_so_far: 'Received so far'
+        kind_received: 'Received'
+        kind_difference: 'Difference accepted'
+        kind_paid_back: 'Paid back'
+        accept_difference: 'Accept what is still open as a payment difference'
+        reason: 'Reason'
+        reason_example: 'For example: bank charges deducted by the payer'
+        part_paid: 'The amount is recorded; the rest stays open under “Not yet paid”.'
+        difference: 'The open amount is recorded as a payment difference with your reason. The invoice and its VAT stay as they are.'
+        paid_back: 'The amount is recorded as paid back to the customer.'
+        confirm_pay_back: 'Record as paid back'
+        confirm_difference: 'Accept the difference'
+        confirm_part: 'Record {amount}'
+        loading: 'Loading…'
+        load_error: 'The order could not be loaded. Please try again.'
+        error: 'The payment could not be marked as received. Please try again.'
+        wrong_day: 'Choose a day from the day of the order up to today.'
+        send_invoice: 'Mail the invoice to the customer'
+        paid: 'The order counts as paid and leaves “Not yet paid”.'
+        invoice: 'An invoice with a number is made.'
+        invoice_mail: 'The customer gets the confirmation again, with a link to the invoice.'
+        undo_possible: 'You can undo this afterwards.'
+        irreversible: 'An invoice cannot be taken back once it is made.'
+        confirm: 'Mark as paid'
+        cancel: Cancel
+    invoices:
+      e_invoice:
+        title: 'E-invoice'
+        queued: 'Waiting'
+        sent: 'Sent'
+        delivered: 'Delivered'
+        not_reached: 'By mail'
+        failed: 'Failed'
+      view:
+        e_invoice_delivery:
+          queued: 'The e-invoice is waiting to go out over Peppol.'
+          sent: 'The e-invoice went out over Peppol to {recipient}; its delivery is not confirmed yet.'
+          delivered: 'The e-invoice was delivered over Peppol to {recipient}.'
+          not_reached: 'The customer is not on Peppol, so the e-invoice goes along with the mail.'
+          failed: 'The e-invoice could not go out over Peppol; the customer gets it with the mail.'
+        e_invoice_technical: 'Technical detail: {error}'
+        download_e_invoice: 'Download e-invoice'
+        e_invoice_missing: 'This invoice has no e-invoice (UBL) because:'
+        e_invoice_gap:
+          seller_address_incomplete: 'Your company name, street, postal code and city are not all filled in under Hive settings > Business settings.'
+          seller_electronic_address_missing: 'Your business has no e-invoicing address. Fill in your chamber of commerce or enterprise number under Hive settings > Business settings.'
+          seller_tax_number_missing: 'Your VAT number is missing under Hive settings > Business settings.'
+          buyer_address_incomplete: 'The customer''s street, postal code and city were not all asked on the form.'
+          buyer_electronic_address_missing: 'The customer gave no VAT number, so they cannot be reached.'
+          buyer_tax_number_missing: 'The customer''s VAT number is missing, which a reverse-charged invoice needs.'
+          buyer_reference_missing: 'The invoice has no reference the customer can match it by.'
+          tax_category_unknown: 'A line has no tax rate. Set it on its price field, or for the fixed amount on the form''s Payment tab.'
+          payment_account_missing: 'The invoice asks for payment, but your business has no bank account.'
+        download: Download
+        open_submission: 'Open submission'
+        load_failed: 'This invoice could not be loaded. You may lack the permission to view the submissions of its form.'
+      empty: 'No invoices yet'
+      empty_next: 'Invoices appear here once a form sends them. Set that on a form''s Payment tab.'
+      issued_at: Date
+      customer: Customer
+      form: Form
+      amount: Amount
+      amount_open: Open
+      due_date: 'Due date'
+      kind:
+        invoice: Invoice
+        credit_note: 'Credit note'
+      status:
+        paid: Paid
+        open: Open
+        overdue: Overdue
+        credited: Credited
+      title: 'Invoices'
+      info: 'An invoice with a number is made when the payment comes in: online at once, in cash or by transfer once you mark it as paid in the submissions. Or, for orders paid by transfer, when the order is placed: the invoice then asks to pay within the payment term. Refunds get a credit note.'
+      send: 'Send an invoice?'
+      send_off: 'Off'
+      send_on_payment: 'When the payment comes in'
+      send_on_placement: 'When the order is placed, to be paid by transfer'
+      payment_term: 'Payment term in days'
+      payment_term_info: 'Leave empty for the payment term in the business settings. Orders paid online still get their invoice once the payment comes in.'
+      payment_term_invalid: 'Choose a payment term from 0 to 365 days, or leave it empty.'
+      blocked: 'An invoice needs your business details. Fill them in first.'
+      blocked_ask: 'An invoice needs your business details. Ask someone who may change the business settings to fill them in.'
+      complete_details: 'Fill in business details'
+      summary: '{mode, select, on_payment {Invoice when the payment comes in} on_placement {Invoice when the order is placed} other {No invoice}}'
+      list: 'Invoices and credit notes'
+      search: Search
+      search_placeholder: 'Number or customer'
+      chips: 'Show'
+      pane: Invoice
+      pick_one: 'Choose an invoice to see it as it was sent.'
+      show_all: 'Show all invoices'
+      empty_search: 'No invoice or credit note matches “{search}”.'
+      empty_filters: 'No invoice or credit note matches these filters.'
+      empty_chip:
+        all: 'No invoices here.'
+        open: 'No invoice is waiting for payment.'
+        overdue: 'No invoice is overdue.'
+        paid: 'No paid invoices here.'
+        credited: 'No credited invoices here.'
+        credit_notes: 'No credit notes yet.'
+      chip:
+        all: All
+        open: 'Waiting for payment'
+        overdue: Overdue
+        paid: Paid
+        credited: Credited
+        credit_notes: 'Credit notes'
+      filter:
+        title: 'Filter invoices'
+        active: 'Active filters'
+        form: Form
+        issued: Date
+        form_token: 'Form: {forms}'
+        period_between: 'Dated {from} – {to}'
+        period_from: 'Dated from {from}'
+        period_until: 'Dated until {to}'
+    invoice_reminders:
+      title: 'Payment reminders'
+      info: 'When an invoice is not fully paid by its due date, the customer gets a reminder on the days you choose. Reminders stop once the money is in or the order is cancelled. Hive never adds interest or collection costs; mention them in your text if they apply.'
+      days_1: 'First reminder (days after the due date)'
+      days_2: 'Second reminder (days after the due date)'
+      days_3: 'Third reminder (days after the due date)'
+      days_invalid: 'Choose from 1 to 365 days for each reminder, each later than the one before, or leave them empty.'
+      text_info: 'Use "Insert data" for the amount still open, the due date, the payment reference and which reminder this is. Leave empty for a standard text.'
+      summary: '{count, plural, =0 {No reminders} one {One reminder} other {# reminders}}'
+    invoice_layout:
+      zone:
+        header_left: 'Top left'
+        header_right: 'Top right'
+        address_window: 'Address window'
+        details: 'Invoice details'
+        body: 'Lines'
+        totals: 'Totals'
+        notes: 'Notes'
+        footer: 'Footer'
+      body_mode:
+        every_line: 'Every line'
+        grouped: 'Grouped'
+      editor:
+        tab_title: 'Invoice layout'
+        version: 'Version {number}, saved {date}'
+        version_none: 'Not saved yet: invoices use the standard layout.'
+        read_only: 'You may look at the invoice layout, but not change it.'
+        load_failed: 'The invoice layout could not be loaded. Reload the page and try again.'
+        save_failed: 'The invoice layout could not be saved. Please try again.'
+        saved: 'Saved as version {version}.'
+        preview: Preview
+        preview_sample: 'With a sample invoice'
+        preview_latest: 'With the latest invoice'
+        preview_latest_unavailable: 'With the latest invoice (no invoice issued yet)'
+        preview_latest_none: 'There is no issued invoice you may see yet, so there is no latest invoice to show.'
+        page: 'Invoice page'
+        keyboard_hint: 'Press Alt with the up or down arrow to move the block, Delete to remove it.'
+        panel: 'Invoice layout settings'
+        tab_look: Look
+        tab_blocks: Blocks
+        tab_selected: Selected
+        required: Required
+        required_help: 'Every invoice needs this block: it can move, but not be removed.'
+        unavailable_block: 'Unavailable block'
+        unavailable_block_help: 'This block is no longer installed. It is left out of new invoices; remove it from the page.'
+        move_up: 'Move up'
+        move_down: 'Move down'
+        move_to: 'Move to…'
+        remove: Remove
+        logo: Logo
+        accent_color: 'Accent colour'
+        house_style: 'House style'
+        house_style_help: 'The colour, fonts and logo of the invoices come from the house style. A change there reaches the next invoice by itself; issued invoices never change.'
+        house_style_open: 'Open house style'
+        zone_too_full: 'The blocks here probably need about {estimated} mm, but this part of the page has {available} mm. Check the preview, or move a block.'
+        font_body: 'Font for text'
+        font_heading: 'Font for headings'
+        logo_none: 'No logo'
+        logo_kept: 'Logo of the house style'
+        body_mode: 'Lines shown as'
+        body_mode_help: 'Grouped shows the same item once, with the number bought. The totals stay the same.'
+        footer_text: 'Text at the bottom of every invoice'
+        footer_text_help: 'Shows at the bottom of every page, for example your terms of payment.'
+        in_language: 'In {language}'
+        missing_required: 'Every invoice needs these blocks. Place them on the page: {blocks}'
+        palette_help: 'Drag a block onto the page, or choose where it goes.'
+        palette_help_read_only: 'These blocks are not on the page.'
+        palette_empty: 'Every block is on the page.'
+        add_to: 'Place {block} in'
+        add_to_placeholder: 'Place in…'
+        selected_none: 'Select a block on the page to change what it shows.'
+        selected_no_settings: 'This block has nothing to set.'
+        announce_added: '{block} placed in {zone}'
+        announce_moved: '{block} moved to position {position}'
+        announce_moved_to: '{block} moved to {zone}'
+        announce_removed: '{block} removed'
+        versions_show: Versions
+        versions_title: 'Saved versions'
+        versions_help: 'Every saved version stays as it was, so each invoice keeps the look it was issued with. Open a version to see it.'
+        versions_none: 'The invoice layout has not been saved yet.'
+        versions_load_failed: 'The versions could not be loaded. Reload the page and try again.'
+        versions_number: Version
+        versions_name: 'Version {number}'
+        versions_saved_at: Saved
+        versions_saved_by: 'Saved by'
+        versions_saved_by_unknown: Unknown
+        versions_house_style_changed: 'House style changed'
+        versions_invoices: Invoices
+        versions_current: 'In use'
+        versions_open: Open
+        versions_open_number: 'Open version {number}'
+        versions_back: 'Back to the current layout'
+        versions_back_to_list: 'Back to the versions'
+        viewing_version: 'You are looking at version {number}, saved {date}. A saved version cannot be changed.'
+      errors:
+        definition: 'The layout could not be read. Reload the page and try again.'
+        body_mode: 'Choose how the lines are shown.'
+        accent_color: 'The house style''s text in the main colour is too light to read on paper. Choose a darker one under House style.'
+        text: 'This text is too long.'
+        logo: 'Upload a PNG or JPEG image of at most 500 KB.'
+        unknown_block: 'This block no longer exists. Remove it from the layout.'
+        zone_not_allowed: 'This block cannot go in this area.'
+        required_missing: 'Every invoice needs this block. Place it on the page.'
+        required_twice: 'This block may appear only once.'
+        setting: 'This setting has a value that is not allowed.'
+      block:
+        logo:
+          label: Logo
+          size: Size
+          size_small: Small
+          size_medium: Medium
+          size_large: Large
+        document_title:
+          label: 'Document title'
+        seller:
+          label: 'Seller details'
+          show_iban: 'Show bank account'
+          show_email: 'Show e-mail address'
+        buyer_address:
+          label: 'Buyer address'
+        invoice_details:
+          label: 'Invoice details'
+        lines:
+          label: Lines
+        totals:
+          label: Totals
+        tax_note:
+          label: 'Tax note'
+        free_text:
+          label: 'Free text'
+          text: Text
+        payment_details:
+          label: 'Payment details'
+          text: Text
+        payment_instructions:
+          label: 'Payment instructions'
+        payment_qr_code:
+          label: 'Payment QR code'
+          unavailable: 'Needs the package bacon/bacon-qr-code on the site; ask your developer to install it.'
+        page_number:
+          label: 'Page number'
+      sample:
+        seller: 'Example Events'
+        buyer: 'Sam Jansen'
+        street: 'Example Street 1'
+        city: Amsterdam
+        ticket: 'Ticket, adult'
+        shirt: T-shirt
+    refund:
+      errors:
+        not_paid: 'Only a paid order can be refunded.'
+        nothing_selected: 'Choose what to refund.'
+        unknown_line: 'This line is not part of the order.'
+        nothing_paid: 'You chose what was free, so there is nothing to refund. Choose the line the customer paid for.'
+        more_than_left: 'That is more than is left to refund.'
+        provider_cannot_refund: 'This payment cannot be refunded from here. Refund it in the dashboard of the payment provider.'
+        provider_failed: 'The payment provider could not be reached. Try again in a moment; the money is never refunded twice.'
+        not_extra: 'This payment is not extra money, or it was sent back already.'
+      dialog:
+        title: 'Refund money'
+        what: 'What goes back to the customer?'
+        everything: 'Everything that is left'
+        part: 'Part of it'
+        left: '{left, plural, =0 {nothing left} one {# of {quantity} left} other {# of {quantity} left}}'
+        paid: '{amount} paid'
+        split: 'Part of a product was cheaper or free, so it has more than one line. Choose the line whose amount goes back.'
+        amount_sentence: '%amount% goes back to the customer''s bank account.'
+        credit_note: 'A credit note is created.'
+        mail: 'The customer gets a mail that the money is on its way.'
+        release_places: '{count, plural, one {Release the place for someone else} other {Release # places for someone else}}'
+        places_released: '{count, plural, one {The place becomes free for someone else once the money is refunded.} other {# places become free for someone else once the money is refunded.}}'
+        release_items: 'Put what you refund back in stock'
+        items_released: 'What you refund goes back in stock once the money is refunded.'
+        irreversible: 'This cannot be undone.'
+        confirm: Refund
+        cancel: Cancel
+        calculating: 'Working out the amount…'
+        load_error: 'The refund could not be prepared. Close this window and try again.'
+        error: 'The refund did not go through. Please try again.'
+        done: '%amount% has been refunded.'
+        on_its_way: '%amount% is on its way to the customer.'
+    short_items: 'Sold out: this order was paid after somebody else bought the last one. Short: %items%.'
+    handover:
+      known: 'This order is in %system% too, as %reference%.'
+      open: 'Open in %system%'
+      on_its_way: 'On its way to %system%.'
+      refused: '%system% did not take this order: %reason%'
+      no_answer: '%system% gives no answer, so it does not know this order as it is now. Hive keeps trying.'
+      try_again: 'Try again now'
+      trying: 'It is on its way again. Open this order again in a moment to see the answer.'
+    extra_payment:
+      notice:
+        paid_twice: 'Paid twice: %amount% came in on top of the payment the order keeps. Send it back to the customer.'
+        paid_after_cancelling: 'Paid after cancelling: %amount% came in after this submission was cancelled. Send it back to the customer.'
+      action: 'Send back %amount%…'
+      dialog:
+        title: 'Send back extra money'
+        amount_sentence: '{amount} goes back to the customer''s bank account.'
+        order_stays: 'The order and the payment it keeps stay as they are.'
+        cancelled_stays: 'The submission stays cancelled.'
+        irreversible: 'This cannot be undone.'
+        confirm: 'Send back'
+        cancel: Cancel
+        loading: 'Loading…'
+        load_error: 'This payment could not be loaded. Close this window and try again.'
+        error: 'The money was not sent back. Please try again.'
+        done: '%amount% has been sent back.'
+        on_its_way: '%amount% is on its way to the customer.'
+    payment_texts:
+      title: 'Texts while paying'
+      info: 'What visitors see while their payment is processed and when it fails. Leave empty for the standard text.'
+      summary: '{count, plural, =0 {Standard texts} one {# text changed} other {# texts changed}}'
+    payment_reference:
+      rf: 'International creditor reference (RF)'
+      be_structured: 'Belgian structured communication (+++…+++)'
+      invoice_number: 'The invoice number'
+    payment_provider:
+      mollie: Mollie
+      fake: 'Test payment (development only)'
+    payment_pending_title: 'Payment processing title'
+    payment_pending_text: 'Payment processing message'
+    payment_failed_title: 'Payment failure title'
+    payment_failed_text: 'Payment failure message'
+    currency: Currency
+    currency_info: 'Prices, payments and invoices of this form are in this currency. Amounts are not converted, so change it only before anyone has paid.'
+    discount_codes:
+      title: 'Discount codes'
+      empty: 'No discount codes yet'
+      empty_next: 'Give visitors a discount with one code for everyone, or with a personal code per person for a mailing.'
+      add_first: 'Add a discount code'
+      kind: Kind
+      kind_question: 'What kind of discount do you want to add?'
+      kind_code: 'One code for everyone'
+      kind_code_info: 'You choose the code, for example SPRING10. Everyone may use it, as often as you allow.'
+      kind_series: 'A personal code per person'
+      kind_series_info: 'We make as many codes as you need, each to be used once. Handy for a mailing to members.'
+      next: Next
+      open_failed: 'This discount could not be opened. It may have been removed; go back to the list and try again.'
+      active_switch: 'Visitors can use this code'
+      section_info: 'Let visitors lower the price with a code.'
+      summary: '{enabled, select, yes {Visitors can use a discount code} other {No discount codes}}'
+      manage: 'Manage discount codes'
+      code: Code
+      code_info: 'Letters, digits, - and _ only. Visitors may type it in lower or upper case.'
+      active: Active
+      type: 'Kind of discount'
+      type_percentage: 'Percentage of the total'
+      type_fixed: 'Fixed amount'
+      amount_percentage: Percentage
+      amount_fixed: Amount
+      minimum: 'Counts from an amount of'
+      minimum_info: 'The least somebody orders, without delivery. Empty: always. A form in another currency takes only percentages without a minimum.'
+      skips_surcharges: 'No discount on delivery'
+      skips_surcharges_info: 'The discount only covers what somebody orders.'
+      discount_from: '{discount} from {minimum}'
+      invalid_minimum: 'Enter an amount of 0 or more.'
+      discount: Discount
+      valid_from: 'Valid from'
+      valid_until: 'Valid until'
+      max_uses: 'Maximum number of uses (empty: unlimited)'
+      max_uses_info: 'A use counts once the submission is paid or completed.'
+      uses: Used
+      uses_line: 'Used: {uses}'
+      uses_of: '{used} of {max}'
+      forms: 'Only for these forms'
+      forms_info: 'Leave empty to use the code on every form with discount codes switched on.'
+      form_gone: 'One of the forms does not exist any more. Choose again.'
+      all_forms: 'All forms'
+      invalid_code: 'Use 3 to 64 letters, digits, - or _ for the code.'
+      duplicate_code: 'This code already exists.'
+      invalid_value: 'Enter a discount above zero; a percentage can be 100 at most.'
+      invalid_max_uses: 'Enter a number of uses of 1 or more, or leave it empty.'
+      invalid_date: 'One of the dates is not valid.'
+      until_before_from: 'The end date is before the start date.'
+      list: 'Discount codes and series'
+      search: Search
+      search_placeholder: 'Code or name'
+      chips: Show
+      pane: 'Discount code'
+      pick_one: 'Choose a code or series to see how it is used.'
+      show_all: 'Show all discount codes'
+      empty_search: 'No code or series matches “{search}”.'
+      empty_chip:
+        all: 'No discount codes here.'
+        usable: 'No code can be used right now.'
+        scheduled: 'No code is waiting to start.'
+        ended: 'No code has ended.'
+        off: 'No code is switched off.'
+      chip:
+        all: All
+        usable: 'Can be used'
+        scheduled: 'Not started yet'
+        ended: 'Expired or used up'
+        off: 'Switched off'
+      edit: Edit
+      open: Open
+      delete:
+        title: 'Delete this discount?'
+        consequence: '{name} can no longer be used. Submissions that already used it keep their discount.'
+        irreversible: 'This cannot be undone.'
+        confirm: Delete
+        error: 'The discount could not be deleted. Please try again.'
+    discount_codes_enabled: 'Show a discount code field on the last step'
+    discount_series:
+      codes_empty: 'No codes in this series yet'
+      codes_empty_next: 'Add codes under Details, then download them for your mailing.'
+      active_switch: 'Visitors can use the codes of this series'
+      name: Name
+      name_info: 'Only you see it, for example "Members 2027".'
+      count: 'Number of codes'
+      count_info: 'Each code can be used once. Hand out one code per person.'
+      prefix: 'Codes start with'
+      prefix_info: 'Optional, for example SPRING-. Letters, digits and dashes.'
+      code_length: 'Characters after the start'
+      code_length_info: '9 to 20. Longer codes are harder to guess.'
+      usage: Codes
+      usage_summary: '{total} codes: {used} used, {left} left'
+      add_codes: 'Add codes'
+      add_codes_info: 'Number of new codes to make when you save. They look like the codes you have.'
+      codes: Codes
+      code_used: Used
+      used_on: 'Used on'
+      series: Series
+      code_active_info: 'Switch off to stop only this code; the other codes of the series keep working.'
+      open_submissions: 'Show the submissions of this form'
+      download: 'Download codes'
+      download_failed: 'The codes could not be downloaded. Please try again.'
+      export_code: Code
+      export_used: Used
+      export_used_on: 'Used on'
+      export_yes: 'Yes'
+      export_no: 'No'
+      invalid_name: 'Enter a name of at most 120 characters.'
+      invalid_count: 'Enter a number of codes from 1 to {max}.'
+      invalid_prefix: 'The start of the codes can have at most 20 letters, digits or dashes.'
+      invalid_length: 'Choose 9 to 20 characters after the start.'
+  status:
+    payment:
+      open: 'Not paid yet'
+      pending: 'Payment pending'
+      completed: Paid
+      cancelled: 'Payment cancelled'
+      failed: 'Payment failed'
+      expired: 'Payment expired'
+      refunded: Refunded
+      charged_back: 'Charged back'
+    order:
+      placed: Placed
+      paid: Paid
+      cancelled: Cancelled
+      partially_refunded: 'Partly refunded'
+      refunded: Refunded
+      charged_back: 'Charged back'
+  help:
+    views:
+      discount_codes_list: 'Every discount code and series of personal codes, beside the one you choose: what it gives, until when, how often it was used and whether it can be used now. A code works only on forms with discount codes switched on.'
+      discount_kind: 'Choose one code that everyone may use, or a series of personal codes that each work once.'
+      discount_open: 'Opens the code or series you chose.'
+      discount_code_add_details: 'One code for everyone: the discount, how long it is valid, how often it may be used and on which forms.'
+      discount_code_edit_details: 'One code for everyone: the discount, how long it is valid, how often it may be used and on which forms. A change applies to the next use.'
+      discount_code_series_add_details: 'A series of personal codes, each to be used once. Choose how many and how they start; you can download them after saving.'
+      discount_code_series_edit_details: 'The terms of every code in this series. Add codes or download them to hand them out.'
+      discount_code_series_edit_codes: 'The codes of this series and whether each has been used.'
+      discount_series_code_edit_details: 'One code of a series. It follows the series'' terms; you can only switch it off on its own.'
+      sales_report: 'What you sold in a period, the VAT on it per country and rate, and what was paid back. Choose whether an order counts on the day it was paid or placed, and download every order for the books.'
+      shop_settings_details: 'Who sells, the VAT you charge and how invoices are numbered, for every form that takes payment. Invoices and receipts take these details.'
+      shop_settings_activity: 'Who changed the business settings and when.'
+      invoices: 'Every invoice and credit note, newest first, beside the one you choose as it was sent. Filter by what is still to be paid, by form or by date; download an invoice or go to the submission it belongs to.'
+      invoice_layout: 'How your invoices look: drag blocks onto the page and preview them. A saved layout applies to the next invoice.'
+sulu_activity:
+  resource:
+    hive_discount_codes: 'Discount code'
+    hive_discount_code_series: 'Discount code series'
+    hive_shop_settings: 'Business settings'
+  description:
+    hive_discount_codes:
+      removed: '{userFullName} has deleted the discount code "{resourceTitle}"'
+    hive_discount_code_series:
+      removed: '{userFullName} has deleted the discount code series "{resourceTitle}" and its codes'
+    hive_shop_settings:
+      modified: '{userFullName} has changed the business settings'

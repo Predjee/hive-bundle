@@ -8,6 +8,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shop\Domain\Repository\StockAlertRepositoryInterface;
 
 /**
@@ -42,10 +43,10 @@ final readonly class WantedItems
                 $rows[] = [
                     'id' => $item['itemId'],
                     'opens' => $item['productId'],
-                    'label' => implode(' · ', array_unique(array_filter([$product->name(), $shown->isVariant() ? $shown->variantLabel() : null]))),
-                    'sub' => implode(' · ', array_filter([$shown->sku(), $this->translator->trans('yiggle_hive.shop.wanted.since', [
+                    'label' => Joined::with(' · ', array_unique([$product->name(), $shown->isVariant() ? $shown->variantLabel() : null])),
+                    'sub' => Joined::with(' · ', [$shown->sku(), $this->translator->trans('yiggle_hive.shop.wanted.since', [
                         '{date}' => $this->clock->dateText($item['since'], $adminLocale),
-                    ], 'admin', $adminLocale)])),
+                    ], 'admin', $adminLocale)]),
                     'badges' => [[
                         'tone' => 'warning',
                         'text' => $this->translator->trans('yiggle_hive.shop.wanted.people', [

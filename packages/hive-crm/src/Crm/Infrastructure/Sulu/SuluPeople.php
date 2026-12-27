@@ -14,6 +14,7 @@ use Yiggle\Hive\Crm\Application\Admin\CrmAdminKeys;
 use Yiggle\Hive\Crm\Application\People\NewPerson;
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Crm\Application\People\Person;
+use Yiggle\Hive\Shared\Domain\Joined;
 
 /**
  * Sulu's own contacts, so there is one list of people, with Sulu's form, permissions, trash and activity log.
@@ -69,7 +70,7 @@ final readonly class SuluPeople implements PeopleInterface
             ->addOrderBy('contact.id', 'ASC')
             ->setMaxResults($limit);
         // The words in the order they were typed: `jan bak` finds Jan de Bakker.
-        $words = implode('%', array_filter(explode(' ', addcslashes(mb_strtolower($term), '%_\\'))));
+        $words = Joined::with('%', explode(' ', addcslashes(mb_strtolower($term), '%_\\')));
         $query->andWhere("LOWER(CONCAT(contact.firstName, ' ', contact.lastName)) LIKE :words OR LOWER(contact.mainEmail) LIKE :words OR LOWER(address.email) LIKE :words")
             ->setParameter('words', '%' . $words . '%');
         /** @var list<ContactInterface> $found */

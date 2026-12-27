@@ -16,6 +16,7 @@ use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
 
 /**
@@ -87,7 +88,7 @@ final readonly class SellableItemsAdminController
     {
         return $item->sku() === null ? null : [
             'sku' => $item->sku(),
-            'label' => implode(' · ', array_filter([$product->name(), $item->isVariant() ? $item->variantLabel() : ''])),
+            'label' => Joined::with(' · ', [$product->name(), $item->isVariant() ? $item->variantLabel() : '']),
         ];
     }
 }

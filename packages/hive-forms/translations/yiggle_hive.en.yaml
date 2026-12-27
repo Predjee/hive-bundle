@@ -1,0 +1,206 @@
+yiggle_hive:
+  form:
+    price_at: '%label% – %price%'
+    price_each: '%label% – %price% each'
+    template:
+      step:
+        contact: 'Your message'
+        your_details: 'Your details'
+        extra: 'Anything else?'
+        your_request: 'Your request'
+        newsletter: 'Newsletter'
+      field:
+        first_name: 'First name'
+        last_name: 'Last name'
+        email: 'Email address'
+        phone: 'Phone number'
+        message: 'Your message'
+        remarks: 'What should we know?'
+        request: 'What can we do for you?'
+        wanted_by: 'When do you need it?'
+        attachment: 'Add a file'
+        company: 'Company'
+        mail_consent: 'Yes, send me news by email. I can stop this at any time.'
+    validation:
+      age:
+        min: 'The minimum age is %age% years.'
+        max: 'The maximum age is %age% years.'
+      repeatable_group:
+        exact_rows: 'Add exactly {{ limit }} rows.'
+        min_rows: 'Add at least {{ limit }} rows.'
+        max_rows: 'Add no more than {{ limit }} rows.'
+      tel_format: 'Invalid phone number format'
+      email_format: 'Invalid email address format'
+      date:
+        min: 'Date must be after'
+        max: 'Date must be before'
+      range:
+        between: 'Enter a value from {{ min }} to {{ max }}'
+        min: 'Minimum must be greater than'
+        max: 'Maximum must be less than'
+    choice:
+      none: 'None of these'
+      select_option: 'Make your choice...'
+      sold_out: 'sold out'
+    country:
+      select: 'Choose a country...'
+    receipt:
+      checkbox_label: 'Yes'
+      radio_yes: 'Yes'
+      radio_no: 'No'
+      title: Overview
+      total: Total
+      empty: 'Nothing added yet.'
+      mobile_toggle: Overview
+      subtotal: 'Subtotal excl. %name%'
+    order_summary:
+      reverse_charge_note: 'VAT reverse-charged: you account for the VAT in your own country.'
+      notice:
+        vat_number_checking: 'Checking your VAT number…'
+        vat_number_invalid: 'This VAT number could not be confirmed, so VAT is charged. Check the number or continue as a private customer.'
+        sold_out: 'One of your choices is sold out. Choose something else to continue.'
+        sold_out_named: '%item% is sold out. Choose something else to continue.'
+        price_changed: 'A price changed since you opened this page. Check the total before you continue.'
+        discount_minimum: '%item% gives a discount from %minimum%. Order for %missing% more to use it.'
+        message: '%item%'
+    value:
+      'yes': 'Yes'
+      'no': 'No'
+  submission:
+    rating: '{value} out of {most}'
+    signature:
+      draw: 'Draw your signature here'
+      type: 'Or type your name'
+      clear: 'Clear'
+      upload: 'Choose a photo of your signature.'
+      done: 'You signed this.'
+      again: 'Sign again'
+    later:
+      action: 'Save and go on later'
+      title: 'Go on later'
+      info: 'We mail you a link to what you filled in so far. Files you added you choose again.'
+      email: 'Your email address'
+      send: 'Mail me the link'
+      sent: 'A link is on its way to %email%. It works for %days% days.'
+      invalid: 'This is no email address. See whether there is a typo in it.'
+      busy: 'You asked for too many links. Try again in an hour.'
+      back: 'Go on with the form now'
+      expired: 'This link is too old. What you filled in is no longer kept.'
+      start: 'Start again'
+      mail:
+        subject: 'Go on with %form%'
+        text: 'Choose the button to go on where you stopped. It works for %days% days. Do not pass this mail on: it opens what you filled in.'
+        button: 'Go on'
+        not_you: 'You did not ask for this? Then you can delete this mail.'
+    assisted:
+      label: 'For a customer.'
+      notice: 'You fill this in for somebody else. After it you are back in the admin.'
+    preview:
+      title: 'Preview: %title%'
+      label: 'Preview'
+      notice: 'This is how visitors see the form. Nothing you fill in is saved or sent.'
+    validation:
+      rate_limited: 'Too many submissions were sent from this connection. Please try again later.'
+      captcha: 'Please confirm that you are not a robot and try again.'
+      option_unavailable: 'This choice is not available for your earlier answers.'
+      required: 'This field is required.'
+    flow:
+      success_title: 'Thank you'
+      success_text: 'Your submission has been completed.'
+      fill_in_again: 'Fill in again'
+      prev: Previous
+      next: Next
+      finish: Submit
+      reset: 'Start over'
+      row_label: Row
+      row_add: 'Add row'
+      progress: 'Progress: step %current% of %count%'
+      progress_label: Progress
+      continue_elsewhere: Continue
+      step_done: 'Done:'
+      step_announcement: 'Step %current% of %count%: %title%'
+      error_summary: 'Please check these answers'
+      remove_row: 'Remove row'
+      summary:
+        title: Summary
+        reference: 'Your order number:'
+        details_title: Details
+    capacity:
+      not_open_title: 'Not open yet'
+      not_open_text: 'You can fill this in from %date%.'
+      closed_title: 'Registration is closed'
+      closed_text: 'You can no longer register for this.'
+      full_title: 'Fully booked'
+      full_text: 'All places have been taken.'
+      option_full: 'This option is full. Please choose another one.'
+      option_full_label: full
+      option_full_on_step: 'One of your choices in "%step%" has just sold out. Go back to that step to choose another one.'
+      sold_out_title: 'Sold out'
+      sold_out_text: 'The places you chose were taken while your payment was open. Nothing has been charged.'
+    csv:
+      status: Status
+      date: 'Submission Date'
+      reference: Reference
+      total: 'Total'
+      total_paid: 'Total Paid'
+      total_excl_vat: 'Total excl. tax'
+      vat: Tax
+      row_price: 'Row Price'
+    status:
+      submitted: Submitted
+      awaiting_payment: 'Awaiting payment'
+      completed: Completed
+      cancelled: Cancelled
+  upload:
+    validation:
+      type: '"%name%" is not an allowed file type.'
+      size: 'A file can be at most %size% MB.'
+      count: 'You can upload at most %count% file(s).'
+      failed: 'The upload failed. Please try again.'
+    remove: Remove
+    limit_reached: 'You have uploaded the maximum number of files.'
+  mail:
+    digest:
+      subject: '%form%: one new submission|%form%: %count% new submissions'
+      intro: 'One submission came in between %from% and %until%.|%count% submissions came in between %from% and %until%.'
+      open: 'Open'
+      overdue: 'One order is overdue: its invoice has not been paid by the due date.|%count% orders are overdue: their invoices have not been paid by the due date.'
+    status_mail:
+      order_sent:
+        subject: 'Your order is on its way'
+        text: 'Your parcel is with the carrier. Below you see your order.'
+      order_ready:
+        subject: 'Your order is ready for you'
+        text: 'Your order is ready. You can come and collect it.'
+      payment_request:
+        subject: 'You can pay now'
+        text: 'We filled in %form% for you. Pay with the button below.'
+      payment_failed:
+        subject: 'Your payment did not go through'
+        text: 'Your payment for %form% failed or was cancelled, so your submission is not complete yet. Use the button below to pay.'
+      invoice_reminder:
+        subject: 'Reminder: your invoice is past its due date'
+        text: 'We have not yet received the full payment of our invoice for %form%, and its due date has passed. Please pay the amount still open soon. If you have paid in the meantime, you can ignore this mail.'
+      einvoice_by_mail:
+        subject: 'Your e-invoice'
+        text: 'No network could deliver our %form% e-invoice to your accounting package, so it is attached to this mail.'
+      payment_reminder:
+        subject: 'Your payment is still open'
+        text: 'We have not received your payment for %form% yet. Use the button below to pay.'
+      payment_refunded:
+        subject: 'Money is on its way back to you'
+        text: 'We have refunded money for %form% to you. It can take a few days before it is in your account.'
+      registration_cancelled:
+        subject: 'Your submission is cancelled'
+        text: 'Your submission for %form% is cancelled. Contact us if this is not what you expected.'
+    summary_title: 'Submitted data'
+    over_limit: 'Over the limit: this submission was paid after the places were taken and takes one place more than there are.|Over the limit: this submission was paid after the places were taken and takes %count% places more than there are.'
+    over_limit_items: 'Sold out: this order was paid after somebody else bought the last one. The inbox shows which product is short.'
+    extra_payment:
+      paid_twice: 'Paid twice: this submission was paid a second time. The order keeps the first payment; send the extra money back from the inbox.'
+      paid_after_cancelling: 'Paid after cancelling: this submission was paid after it was cancelled. Send the money back from the inbox.'
+    'yes': 'Yes'
+    'no': 'No'
+    receipt_title: 'Cost overview'
+    total: Total
+    reference: Reference

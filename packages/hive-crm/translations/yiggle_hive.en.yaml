@@ -1,0 +1,7 @@
+yiggle_hive:
+  crm:
+    mail_consent:
+      title: 'Mailings'
+      ask: 'You said yes to: “%words%”. You can take that back here.'
+      button: 'Stop the mailings'
+      done: 'You get no more mailings from us.'

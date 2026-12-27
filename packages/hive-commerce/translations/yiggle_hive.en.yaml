@@ -1,0 +1,104 @@
+yiggle_hive:
+  commerce:
+    validation:
+      discount_invalid: 'This discount code is not valid.'
+      discount_minimum: 'The code %code% gives a discount from %minimum%. Order more, or remove the code.'
+      discount_rate_limited: 'Too many discount codes were tried. Please try again later.'
+      tax_id_format: 'Enter a valid tax number. A VAT number in the EU starts with the country code (for example BE0123456789).'
+      tax_id_unknown: 'This VAT number is not known in the EU VAT register (VIES). Check the number.'
+    discount_code:
+      label: 'Discount code'
+      help: 'Have a discount code? Enter it here.'
+    payment_method:
+      label: 'How do you pay?'
+      label_for_customer: 'How does the customer pay?'
+      mail_a_link: 'With a link to pay, which the customer gets by mail'
+      outside_the_site: 'Outside the site: paid already, or later by transfer or cash'
+      help: 'Paying after the invoice is for businesses: fill in your company name and VAT number.'
+      online: 'Online, now'
+      offline: 'By bank transfer, after receiving the invoice'
+      afterwards: 'Afterwards, by bank transfer or in cash'
+      businesses_only: 'Only businesses with a company name and a valid VAT number can pay by bank transfer. Fill them in or choose to pay online.'
+      help_limit: 'You can pay afterwards up to %limit%.'
+      help_business_limit: 'Paying after the invoice is for businesses, up to %limit%: fill in your company name and VAT number.'
+      over_limit: 'You can pay afterwards up to %limit%. Choose to pay online.'
+    receipt:
+      discount: 'Discount (%code%)'
+    mail:
+      pay_now: 'Pay now'
+      payment_status: 'Payment status'
+      invoice: 'Download your invoice'
+      credit_note: 'Download your credit note'
+      payment_instructions: 'How to pay'
+    invoice:
+      invoice: Invoice
+      delivered_to: 'Delivered to'
+      credit_note: 'Credit note'
+      date: Date
+      credits: 'Corrects invoice %number%'
+      customer: Customer
+      chamber_of_commerce: 'Chamber of commerce'
+      iban: IBAN
+      account_number: 'Account number'
+      bic: BIC
+      bank_code: 'Bank code'
+      description: Description
+      quantity: Quantity
+      unit_price: Price
+      amount: Amount
+      over: 'over %amount%'
+      no_vat: 'No tax is charged.'
+      exempt: 'This supply is exempt from %tax%.'
+      pdf_copy: 'PDF copy of %number%'
+      paid: 'This amount has been paid.'
+      refunded: 'This amount has been refunded.'
+      number: Number
+      reference: 'Your reference'
+      page: Page
+      amount_due: 'Amount due'
+      due_date: 'Due date'
+      payment_reference: 'Payment reference'
+      pay_to: 'Pay to'
+      qr_code_alt: 'QR code with the payment details'
+      qr_code_caption: 'Scan with your banking app to pay'
+      payment_terms: '{0} Please pay on receipt, at the latest on %date%, stating the payment reference.|{1} Please pay within %count% day, at the latest on %date%, stating the payment reference.|]1,Inf] Please pay within %count% days, at the latest on %date%, stating the payment reference.'
+      payment_terms_overdue: 'The due date of %date% has passed. Please pay as soon as possible, stating the payment reference.'
+    payment_status:
+      open: 'Not paid yet'
+      pending: Pending
+      completed: Paid
+      cancelled: Cancelled
+      failed: Failed
+      expired: Expired
+      refunded: Refunded
+      charged_back: 'Charged back'
+    payment_fake:
+      title: 'Test payment'
+      intro: 'This is a test payment for %form%. No money is charged. Choose the outcome:'
+      paid: Paid
+      cancelled: Cancelled
+      failed: Failed
+    payment_retry:
+      intro: 'We received your submission, but it has not been paid yet. Click the button to pay.'
+      button: Pay
+      error: 'The payment could not be started. Please try again later.'
+      not_payable:
+        paid: 'This submission has already been paid. There is nothing left to do.'
+        other: 'This submission cannot be paid right now.'
+    csv:
+      payment_status: 'Payment status'
+      invoice_number: 'Invoice number'
+      credit_note_number: 'Credit note number'
+      paid_on: 'Paid on'
+      due_date: 'Due date'
+      payment_reference: 'Payment reference'
+      amount_open: 'Amount open'
+    payment:
+      description: '%form% %reference%'
+      pending_title: 'Your payment is being processed'
+      pending_text: 'Your payment has not been confirmed yet. Refresh this page to check its status.'
+      failed_title: 'Payment unsuccessful'
+      failed_text: 'Your payment could not be completed. Please try again.'
+      retry: 'Retry payment'
+      refunded_title: 'Payment refunded'
+      refunded_text: 'Your payment has been refunded.'

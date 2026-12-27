@@ -8,6 +8,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shop\Application\Fulfilment\AddressLines;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
@@ -57,7 +58,7 @@ final readonly class FulfilmentNotice
             self::tone($order, $fulfilment) === NoticeTone::Pending ? $this->trans('notice.unpaid', [], $locale) : null,
         ];
 
-        return implode(' ', array_filter($sentences));
+        return Joined::with(' ', $sentences);
     }
 
     /**

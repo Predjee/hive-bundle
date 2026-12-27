@@ -48,8 +48,8 @@ final class NumberBounds
         $max = $settings->string('max');
         if (($min !== '' && $value < Decimal::scaled($min, $scale)) || ($max !== '' && $value > Decimal::scaled($max, $scale))) {
             throw InvalidAttributeInput::because('yiggle_hive.catalog.error.out_of_bounds', [
-                '{min}' => $min ?: '…',
-                '{max}' => $max ?: '…',
+                '{min}' => $min === '' ? '…' : $min,
+                '{max}' => $max === '' ? '…' : $max,
             ]);
         }
 

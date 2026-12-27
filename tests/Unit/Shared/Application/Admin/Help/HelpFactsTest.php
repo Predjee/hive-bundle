@@ -14,6 +14,7 @@ use Yiggle\Hive\Shared\Application\Admin\Help\HelpSubject;
 use Yiggle\Hive\Shared\Application\Admin\Help\HelpTopic;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoiceLayouts;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 use Yiggle\Hive\Tests\Support\Shared\HelpProviders;
 
 final class HelpFactsTest extends TestCase
@@ -62,7 +63,7 @@ final class HelpFactsTest extends TestCase
             'nl' => [],
         ];
         foreach (['en', 'nl'] as $locale) {
-            $help = self::flatten(Yaml::parseFile(\dirname(__DIR__, 6) . "/packages/hive-core/translations/admin.{$locale}.yaml"));
+            $help = array_merge(...array_map(static fn (string $file): array => self::flatten(Yaml::parseFile($file)), Packages::translations('admin', $locale)));
             foreach ($keys as $key) {
                 self::assertArrayHasKey($key, $help, $locale);
             }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Wish;
 
 use Yiggle\Hive\Catalog\Application\View\ProductView;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shop\Application\Cart\SellableItem;
 
 /**
@@ -29,7 +30,7 @@ final readonly class WishedProduct
 
     public function name(): string
     {
-        return implode(' · ', array_filter([$this->product->name(), $this->shown->isVariant() ? $this->shown->variantLabel() : '']));
+        return Joined::with(' · ', [$this->product->name(), $this->shown->isVariant() ? $this->shown->variantLabel() : '']);
     }
 
     public function isOrderable(): bool

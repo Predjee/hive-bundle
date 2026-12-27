@@ -11,6 +11,7 @@ use Yiggle\Hive\Catalog\Domain\Model\SetPart;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\SetPartRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Shared\Domain\Joined;
 
 /**
  * *In this set* on what is sold: one part on each line, "2 x MUG-BLUE", by article number.
@@ -60,7 +61,7 @@ final readonly class SetFields implements ItemFieldsInterface
 
         $texts = [];
         foreach ($sets as $setId => $parts) {
-            $texts[$setId][self::PARTS] = implode("\n", array_filter(array_map(static fn (int|string $partId, int $units): ?string => isset($skus[$partId]) ? $units . ' x ' . $skus[$partId] : null, array_keys($parts), $parts)));
+            $texts[$setId][self::PARTS] = Joined::with("\n", array_map(static fn (int|string $partId, int $units): ?string => isset($skus[$partId]) ? $units . ' x ' . $skus[$partId] : null, array_keys($parts), $parts));
         }
 
         return $texts;

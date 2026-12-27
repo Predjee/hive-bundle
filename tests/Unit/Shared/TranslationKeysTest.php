@@ -8,12 +8,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Yaml;
+use Yiggle\Hive\Slice\Slices;
 use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 final class TranslationKeysTest extends TestCase
 {
-    private const string ROOT = __DIR__ . '/../../..';
-
     private const array CODE = ['src', 'assets', 'config', 'templates'];
 
     /**
@@ -80,7 +79,7 @@ final class TranslationKeysTest extends TestCase
     public function testAdminTextsHoldNoMarkdown(): void
     {
         foreach (['en', 'nl'] as $locale) {
-            preg_match_all('/^.*\*\p{L}[^*]*\*.*$/mu', (string) file_get_contents(\dirname(__DIR__, 3) . '/packages/hive-core/translations/admin.' . $locale . '.yaml'), $found);
+            preg_match_all('/^.*\*\p{L}[^*]*\*.*$/mu', self::texts('admin', $locale), $found);
             self::assertSame([], $found[0], 'Write a name between quotes.');
         }
     }
@@ -99,7 +98,7 @@ final class TranslationKeysTest extends TestCase
     public function testWebsiteTextsCountWithoutIcu(): void
     {
         foreach (['en', 'nl'] as $locale) {
-            self::assertStringNotContainsString(', plural,', (string) file_get_contents(self::ROOT . '/packages/hive-core/translations/yiggle_hive.' . $locale . '.yaml'), 'The website reads "one|many" with %count%; only the admin reads ICU.');
+            self::assertStringNotContainsString(', plural,', self::texts('yiggle_hive', $locale), 'The website reads "one|many" with %count%; only the admin reads ICU.');
         }
     }
 
@@ -123,6 +122,58 @@ final class TranslationKeysTest extends TestCase
     }
 
     /**
+     * So a package says everything it has to say without a package it does not require.
+     */
+    public function testAPackageBringsTheTextsItUses(): void
+    {
+        $of = [];
+        foreach (Slices::installed() as $key => $slice) {
+            foreach (['admin', 'yiggle_hive'] as $domain) {
+                $file = $slice->path() . '/translations/' . $domain . '.en.yaml';
+                foreach (is_file($file) ? array_keys(self::keysIn($file)) : [] as $name) {
+                    self::assertArrayNotHasKey($domain . ':' . $name, $of, 'In two packages: ' . $name);
+                    $of[$domain . ':' . $name] = $key;
+                }
+            }
+        }
+        $elsewhere = [];
+        foreach (Slices::installed() as $key => $slice) {
+            foreach (self::keysUsedIn($slice->path()) as $name) {
+                $owner = $of['admin:' . $name] ?? $of['yiggle_hive:' . $name] ?? $key;
+                if (! \in_array($owner, self::withNeeds($key), true)) {
+                    $elsewhere[] = $key . ' uses ' . $name . ' of ' . $owner;
+                }
+            }
+        }
+
+        self::assertSame([], $elsewhere, 'Move the text to the package that uses it, or to one that package requires.');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function keysUsedIn(string $package): array
+    {
+        $code = '';
+        foreach (new Finder()->files()->in(array_values(array_filter([$package . '/src', $package . '/templates', $package . '/config'], is_dir(...))))->name(['*.php', '*.twig']) as $file) {
+            $code .= $file->getContents();
+        }
+        preg_match_all('/[\'"](yiggle_hive\.[a-z0-9_.]*[a-z0-9_])[\'"]/', $code, $found);
+
+        return array_values(array_unique($found[1]));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function withNeeds(string $slice): array
+    {
+        $needs = array_map(self::withNeeds(...), Slices::installed()[$slice]->needs());
+
+        return array_values(array_unique(['core', $slice, ...array_merge(...$needs)]));
+    }
+
+    /**
      * The admin's other labels: a navigation item's key, a view's title and tab title, and the label argument of the
      * PHP form and list builders, also when written as a prefix constant plus its last part (`self::LABEL . 'name'`).
      */
@@ -136,7 +187,7 @@ final class TranslationKeysTest extends TestCase
         $missing = array_values(array_filter($labels, static fn (string $key): bool => ! \array_key_exists($key, self::keys('admin', 'en')) || ! \array_key_exists($key, self::keys('admin', 'nl'))));
         sort($missing);
 
-        self::assertSame([], $missing, 'Add the admin label to packages/hive-core/translations/admin.en.yaml and admin.nl.yaml.');
+        self::assertSame([], $missing, 'Add the admin label to translations/admin.en.yaml and admin.nl.yaml of the package.');
     }
 
     /**
@@ -206,10 +257,28 @@ final class TranslationKeysTest extends TestCase
      */
     private static function keys(string $domain, string $locale): array
     {
-        $translations = Yaml::parseFile(Packages::path('translations/' . $domain . '.' . $locale . '.yaml'));
+        $keys = [];
+        foreach (Packages::translations($domain, $locale) as $file) {
+            $keys += self::keysIn($file);
+        }
+
+        return $keys;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function keysIn(string $file): array
+    {
+        $translations = Yaml::parseFile($file);
         self::assertIsArray($translations);
 
         return self::flatten($translations);
+    }
+
+    private static function texts(string $domain, string $locale): string
+    {
+        return implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), Packages::translations($domain, $locale)));
     }
 
     /**

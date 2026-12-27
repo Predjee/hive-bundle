@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Set;
 
 use Yiggle\Hive\Catalog\Application\View\ProductView;
+use Yiggle\Hive\Shared\Domain\Joined;
 
 /**
  * One part of a set, as it is shown.
@@ -25,7 +26,7 @@ final readonly class SetContent
 
     public function name(): string
     {
-        return implode(' · ', array_filter([$this->product->name(), $this->shown->isVariant() ? $this->shown->variantLabel() : '']));
+        return Joined::with(' · ', [$this->product->name(), $this->shown->isVariant() ? $this->shown->variantLabel() : '']);
     }
 
     public function text(): string

@@ -1,0 +1,1049 @@
+yiggle_hive:
+  form:
+    save_bar:
+      draft: 'Save, not live yet'
+      publish: 'Save and publish'
+      publish_only: 'Publish'
+      waiting: 'Saved. Visitors do not see this yet.'
+    versions:
+      button: 'Versions'
+      title: 'Earlier versions'
+      help: 'Every time the questions of this form go live, that version is kept. Put one back to go on from there; nothing changes for visitors until you publish it.'
+      none: 'No versions yet: this form has not been online.'
+      number: 'Version {number}'
+      live: 'Live now'
+      unknown: 'From before versions were kept'
+      published: '{date} by {name}'
+      questions: '{count, plural, =0 {No fields} one {# field} other {# fields}}'
+      restore: 'Put back'
+      restore_number: 'Put back version {number}'
+      restored: 'Version {number} is ready. Look at the steps and save to keep it.'
+      save_first: 'Save or undo your changes first: putting back a version replaces all steps.'
+      close: 'Close'
+    template:
+      choose: 'What is the form for?'
+      blank:
+        label: 'An empty form'
+        description: 'You add every question yourself.'
+      contact:
+        label: Contact
+        description: 'Name, email address, phone number and a message.'
+      registration:
+        label: Registration
+        description: 'Sign up for an event, a course or a membership, in two steps.'
+      quote:
+        label: 'Request for a quote'
+        description: 'What somebody needs, when, with a file, and who they are.'
+      newsletter:
+        label: Newsletter
+        description: 'An email address, with permission to send mailings.'
+    copy:
+      button: Duplicate
+      title: 'Duplicate this form'
+      name: 'Name of the copy'
+      proposal: '{title} (copy)'
+      help: 'The copy has the same questions and settings and starts as a draft. Submissions stay with this form. A webhook gets a new secret.'
+      confirm: Duplicate
+      done: 'This is the copy. It is a draft.'
+      save_first: 'Save your changes first: the copy is made of the saved form.'
+    kind:
+      form: 'Form'
+    revision_conflict: 'Someone else changed this form. Reload to see their changes.'
+    switches:
+      limit_registrations: 'Limit the number of submissions'
+      open_on_date: 'Open the form on a date'
+      close_on_date: 'Close the form on a date'
+      redirect_after_sending: 'Send people to another page after sending'
+      send_customer_mails: 'Send a confirmation to the person who filled in the form'
+    switch_errors:
+      maxRegistrations: 'Enter the maximum number of submissions, or turn off "Limit the number of submissions".'
+      openFrom: 'Choose the date the form opens, before the date it closes, or turn off "Open the form on a date".'
+      openUntil: 'Choose the date the form closes, or turn off "Close the form on a date".'
+      successLink: 'Choose the page people go to, or turn off "Send people to another page after sending".'
+    preview:
+      button: 'Preview'
+      save_first: 'Save your changes first; the preview shows the saved form.'
+    forms: 'Forms'
+    list_empty: 'No forms yet'
+    list_empty_next: 'Build a form, then add it to a page so visitors can fill it in.'
+    list_add_first: 'Add the first form'
+    no_title: 'Form without a title'
+    row_places: 'Completed submissions: {places}'
+    list_search: 'Search forms'
+    list_search_placeholder: 'Title of a form'
+    list_nothing_found: 'No form found for “{search}”.'
+    list_show_all: 'Show all forms'
+    list_views: 'Show'
+    list_view_empty: 'No form is in here.'
+    list_view:
+      all: 'All'
+      online: 'Online'
+      draft: 'Draft'
+    navigation:
+      forms: Forms
+    tabs:
+      overview: 'Overview'
+      steps: 'Steps & fields'
+      settings: 'Settings'
+      email: Emails
+    overview:
+      status_title: 'Status'
+      opens_on: 'Opens on {date}'
+      closes_on: 'Open until {date}'
+      never_closes: 'Never closes'
+      warnings_title: 'Needs your attention'
+      no_warnings: 'Nothing needs your attention.'
+      fix: 'Fix'
+      registrations_title: 'Submissions'
+      registrations_count: '{taken, plural, one {# completed submission} other {# completed submissions}}'
+      registrations_of_max: '{taken} of {max} places taken'
+      latest_title: 'Latest submissions'
+      latest_empty: 'No submissions yet.'
+      all_submissions: 'All submissions ({count, number})'
+      settings_title: 'At a glance'
+      other_tab: 'Other'
+      change: 'Change'
+      empty_title: 'This form has no questions yet'
+      empty_text: 'Add a step with the questions visitors answer. The form can only go online once it has one.'
+      add_first: 'Add the first question'
+      load_error: 'The overview could not be loaded. Reload the page to try again.'
+      warnings:
+        checkout:
+          no_delivery: 'The checkout does not ask how to deliver, so nobody can order goods. Add a "Choice with price" whose options are the delivery methods.'
+          no_terms_link: 'Customers agree to your terms, but there is no link to read them. Add it to the question.'
+          no_documents: 'The confirmation carries no files. In many countries customers must get your terms to keep: attach them to an extra text of the mail to the customer.'
+        draft: 'The form is a draft: visitors cannot see it.'
+        no_steps: 'The form has no questions yet.'
+        changes_waiting: 'There are changes visitors do not see yet. Publish them under Steps.'
+        step_problems: '{count, plural, one {One thing in the steps and fields needs a look} other {# things in the steps and fields need a look}}.'
+        no_receivers: 'Nobody receives the mail for your organisation.'
+        no_customer_address: 'The confirmation goes nowhere: choose the question that asks for the email address.'
+        not_open: 'The form opens later: until then nobody can fill it in.'
+        closed: 'The closing date has passed: nobody can register any more.'
+        full: 'All {max} places are taken: nobody can register any more.'
+        over_limit: '{over, plural, one {One place too many is taken} other {# places too many are taken}}: there are {max}, but a payment came in after they were all taken. See the submissions marked Over the limit.'
+        options_over_limit: '{count, plural, one {One choice has} other {# choices have}} more submissions than places, because a payment came in after the places were taken.'
+        no_provider: 'Visitors pay online, but no way of paying is ready.'
+        missing_role:
+          tax_id: 'You sell to businesses, but the form has no tax number field.'
+          billing_country: 'You sell abroad, but the form has no country field.'
+        shop:
+          not_set_up: 'Nobody filled in yet who sells here. Until you choose your country in the business settings, prices contain the VAT of the Netherlands.'
+          missing_details: '{count, plural, one {The business settings still lack one business detail for invoices.} other {The business settings still lack # business details for invoices.}}'
+          rate_missing: 'There is no {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} for your country yet, so prices at it carry no tax. Add it in the business settings.'
+          rate_overridden: 'You charge {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} at {rate}%, where the official rate is {other}%.'
+          rate_change_overridden: 'The official {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} changes to {other}% on {date}, but you set {rate}% from then on.'
+          rate_change_coming: 'On {date} the {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} changes from {other}% to {rate}%. This happens by itself.'
+          vat_numbers_unchecked: 'You sell to businesses in other EU countries, but their VAT numbers are only checked for their format. Turn on the check in the EU VAT register in the business settings.'
+          official_rates_differ: '{count, plural, one {One VAT rate differs} other {# VAT rates differ}} from the official rates of the European Commission. Check them in the business settings.'
+          eu_threshold_unanswered: 'This form sells products you send or something digital. Answer in the business settings whether you sell more than €10,000 a year to consumers in other EU countries; it decides whose VAT applies.'
+    settings:
+      appearance:
+        title: Appearance
+        info: 'The main colour and logo of this form, its pages and its mails. Leave empty to follow the house style.'
+        primary_color: 'Main colour'
+        logo: Logo
+        summary: '{color, select, yes {{logo, select, yes {Own colour and logo} other {Own colour}}} other {{logo, select, yes {Own logo} other {Follows the house style}}}}'
+        invalid_color: 'Choose a colour from the colour picker.'
+      add:
+        title: 'New form'
+        info: 'Name the form and choose what it starts with. You can change every question afterwards.'
+        of_kind_info: 'Give it a name. The questions it needs are in it already; you can change them afterwards.'
+      general:
+        title: 'General'
+        info: 'The name, language and whether visitors can see the form.'
+      registering:
+        title: 'Registering'
+        info: 'Limit how many people can register, and from and until when.'
+        closing_passed: 'This date has passed: nobody can register any more.'
+      after_sending:
+        title: 'After sending'
+        info: 'What visitors see once they have sent the form.'
+        summary: '{ending, select, redirect {Visitors go on to another page} other {Shows a thank-you message}}{overview, select, yes { · with a summary of the answers} other {}}'
+      privacy:
+        title: 'Privacy & security'
+        info: 'How long submissions are kept and how the form is protected against spam.'
+        never_delete: 'Answers are never deleted on their own. Remove personal data yourself once you no longer need it.'
+        summary: '{retention, select, forever {Answers kept forever} other {Answers kept {months, plural, one {# month} other {# months}}}} · {captcha, select, on {captcha on} other {no captcha}}'
+      advanced:
+        title: 'Advanced'
+        info: 'Only needed when the website shows the form in a different way.'
+        summary: '{variant, select, inline {Shown within the page} other {Shown as a card}} · {button, select, own {button says “{label}”} other {standard button text}}'
+    choices:
+      none: None
+      required: Required
+      to: To
+      cc: CC
+      bcc: BCC
+    mail_variables:
+      insert: 'Insert data'
+      reference: Reference
+      date: 'Submission date'
+      total: 'Total amount'
+      payment_status: 'Payment status'
+      amount_due: 'Amount due'
+      due_date: 'Due date'
+      payment_reference: 'Payment reference'
+      bank_account: 'Bank account'
+      amount_open: 'Amount still open'
+      reminder_number: 'Reminder number'
+      invoice_number: 'Invoice number'
+      form: 'Form name'
+      group_repeat: 'repeat per row (block)…'
+      group_list: 'list (one line per row)'
+      group_count: count
+      group_all: 'all rows'
+      group_in_block: 'inside repeat block'
+      group_general: General
+    condition:
+      receiver_title: 'When to send to this receiver?'
+      text_block_title: 'When to show this text?'
+      send_always: 'Always send'
+      send_only_if: 'Only send if…'
+      send_match_prefix: 'Send if'
+      send_never_visible: 'These conditions can never be met, so this receiver never gets the mail.'
+      this_row: 'In this row'
+      step_title: 'When to show this step?'
+      field_title: 'When to show this field?'
+      row_title: 'When to show this field in a row?'
+      option_title: 'When to offer this option?'
+      always: 'Always show'
+      only_if: 'Only show if…'
+      match_prefix: 'Show if'
+      match_all: 'all conditions are met'
+      match_any: 'any condition is met'
+      joiner_all: and
+      joiner_any: or
+      choose_value: 'Choose a value'
+      choose_values: 'Choose one or more values'
+      choose_field: 'Choose a field'
+      choose_operator: 'Choose a condition'
+      part_field: Field
+      part_operator: Condition
+      part_value: Value
+      mode_legend: 'When to show'
+      send_mode_legend: 'When to send'
+      add_rule: 'Add condition'
+      remove_rule: Remove
+      step: Step
+      'yes': 'Yes'
+      'no': 'No'
+      no_sources: 'There are no earlier fields yet. A condition can only refer to fields that come earlier in the form.'
+      missing_field: 'The chosen field no longer exists. Choose another field or remove this condition.'
+      missing_option: 'The chosen option no longer exists on this field.'
+      incomplete: 'This condition is not complete yet.'
+      never_visible: 'These conditions can never be met, so this will never be shown.'
+      badge: 'Only visible under conditions'
+      operator:
+        is: is
+        is_not: 'is not'
+        is_one_of: 'is one of'
+        is_none_of: 'is none of'
+        contains: contains
+        is_filled: 'is filled in'
+        is_empty: 'is empty'
+        is_checked: 'is checked'
+        is_not_checked: 'is not checked'
+        greater_than: 'is more than'
+        less_than: 'is less than'
+        known_is: 'includes'
+        known_is_not: 'does not include'
+        known_is_one_of: 'includes one of'
+        known_is_none_of: 'includes none of'
+    builder:
+      changes_waiting: 'Visitors still see the previous version. Look at your changes with Preview and publish them when they are ready. Settings, emails and payment do apply at once.'
+      price_change_notice: '{count, plural, one {This applies to new orders. One earlier order keeps the price it paid.} other {This applies to new orders. # earlier orders keep the price they paid.}}'
+      steps: Steps
+      fields: 'Fields in this step'
+      settings: Settings
+      untitled_step: 'Untitled step'
+      untitled_field: 'Untitled field'
+      no_steps_title: 'This form has no steps yet'
+      no_steps: 'Add a step above to start asking questions.'
+      no_fields_title: 'This step has no fields yet'
+      no_fields: 'Choose the first question with Add field below.'
+      step_field_count: '{count, plural, =0 {No fields yet} one {# field} other {# fields}}'
+      condition_only_if: 'Only if {rules}'
+      badge:
+        required: Required
+        price: 'Price {amount}'
+        price_range: 'Price {min} – {max}'
+        rows: '{count, plural, =0 {No fields per row yet} one {# field per row} other {# fields per row}}'
+      settings_empty: 'Select a step or field to see its settings.'
+      step_settings: 'Step settings'
+      step_of: 'Step {number} of {count}'
+      settings_of:
+        step: 'Settings of step {number}'
+        field: 'Settings of this field'
+        row_field: 'Settings of a field in "{group}"'
+      condition_broken: 'Check the visibility rule: it uses a field or option that no longer comes earlier in the form.'
+      field_type_fixed: 'The type of a field cannot be changed. To use another type, add a new field.'
+      unknown_field_type: 'This field type is not available. Its settings are kept as they are.'
+      settings_group:
+        general: General
+        options: Options
+        visibility: Visibility
+        mail: Mail
+        advanced: Advanced
+      add_step: 'Add step'
+      move_up: 'Move "{title}" up'
+      move_down: 'Move "{title}" down'
+      move_left: 'Move "{title}" left'
+      move_right: 'Move "{title}" right'
+      delete_step: 'Delete "{title}"'
+      last_step: 'A form needs at least one step'
+      step_title: Title
+      step_title_required: 'Give this step a title.'
+      step_instruction: Instruction
+      step_has_errors: 'This step needs your attention'
+      problems:
+        label: 'Things to check in this form'
+        title: '{count, plural, one {# thing to check} other {# things to check}}'
+        hint: 'Saving is checked again; some of these stop the form from being saved.'
+        empty_step: 'Step "{step}" has no fields yet.'
+        missing_label: 'A field in step "{step}" has no label.'
+        missing_label_in_group: 'A field in the group "{field}" has no label.'
+        duplicate_name: 'Two fields in step "{step}" have the name "{name}". Every field needs its own name.'
+        duplicate_role: 'Field "{field}" is used for the same details as an earlier field. Choose "Used for" on one field only.'
+        duplicate_name_in_group: 'Two fields in the group "{field}" have the name "{name}". Every field needs its own name.'
+        broken_condition: 'The visibility rule of "{owner}" uses a field or option that no longer comes earlier in the form.'
+        broken_formula: 'The calculation "{owner}" cannot be worked out, or uses a question that does not come before it.'
+        broken_option_condition: 'The rule of the choice "{option}" in "{field}" uses a field or option that no longer comes earlier in the form.'
+        never_visible: '"{owner}" is required, but its visibility rules can never all be true at once, so it is never shown.'
+        empty_group: 'The group "{field}" has no fields to repeat yet.'
+      delete_dialog_title: 'Delete step "{title}"?'
+      delete_dialog_fields: '{count, plural, =0 {This step has no fields.} one {The field in this step is deleted as well.} other {The # fields in this step are deleted as well.}}'
+      delete_dialog_conditions: 'These parts of the form are only shown depending on answers in this step. After deleting, check their visibility rules:'
+      add_field: 'Add field'
+      search_field_types: 'Search field types'
+      no_field_types_found: 'No field type matches your search.'
+      field_actions: 'Actions for "{label}"'
+      move_to_step: 'Move to step'
+      step_has_field_name: '{title} (already has a field with this name)'
+      duplicate_field: Duplicate
+      delete_field: Delete
+      dismiss_warning: 'Hide this message'
+      announce:
+        step_added: 'Step added'
+        step_moved: 'Step "{title}" moved to position {position} of {count}'
+        step_deleted: 'Step "{title}" deleted'
+        field_added: 'Field "{label}" added'
+        field_moved: 'Field "{label}" moved to position {position} of {count}'
+        field_moved_to_step: 'Field "{label}" moved to step "{step}"'
+        field_duplicated: 'Field "{label}" duplicated'
+        field_deleted: 'Field "{label}" deleted'
+      move_warning_dependents: 'These parts are only shown depending on "{label}", but now come before it. Their visibility rules only work with fields that come earlier, so move them after it or change their rules:'
+      move_warning_sources: '"{label}" is only shown depending on fields that now come after it. Move it back or change its visibility rule:'
+      move_warning_mail: 'Mail recipients or text blocks are only used depending on "{label}". Check those rules on the Email Settings tab.'
+      delete_field_dialog_title: 'Delete field "{label}"?'
+      delete_field_dialog_text: 'The field and its settings are removed from this step.'
+      delete_field_dialog_conditions: 'These parts of the form are only shown depending on this field. After deleting, check their visibility rules:'
+      delete_field_dialog_mails: 'These mails use this field. After deleting, check them on the Email Settings tab:'
+      delete_field_dialog_prefill: 'Links that fill in this field with the name "{name}" will no longer fill anything in.'
+      field_name: 'Name in export and links'
+      field_name_description: 'Used as the column in exports and as the key of the answers. Use letters, digits, - and _ only.'
+      field_name_locked: 'This form already has submissions. Their answers are stored under this name.'
+      field_name_invalid: 'Use letters, digits, - and _ only, and a name no other field in this form uses.'
+      field_name_change: 'Change anyway'
+      field_name_dialog_title: 'Change the name of "{label}"?'
+      field_name_dialog_text: 'Answers that were already sent stay stored under the current name. Only change it when you know where it is used.'
+      field_name_dialog_submissions: '{count, plural, =0 {No submission has an answer for this field yet.} one {One submission has an answer for this field. Exports and mails no longer show it for this field after the change.} other {# submissions have an answer for this field. Exports and mails no longer show those answers for this field after the change.}}'
+      field_name_dialog_conditions: 'These parts of the form are shown depending on this field. Check their visibility rules after the change:'
+      field_name_dialog_mails: 'These mails use data of this field. Check them on the Emails tab after the change:'
+      field_name_dialog_prefill: 'Links that fill in this field use "{name}" and keep working.'
+      field_name_dialog_webhooks: '{count, plural, one {The connection of this form receives the answers by name. Tell the receiving system about the new name.} other {The # connections of this form receive the answers by name. Tell the receiving systems about the new name.}}'
+      field_name_dialog_confirm: 'Change name'
+      row_fields: 'Fields in each row of "{label}"'
+      no_row_fields: 'No fields in this group yet. Add the fields each row asks for.'
+      add_row_field: 'Add field to group'
+      back_to_group: 'Back to group'
+      delete_row_field_dialog_text: 'The field and its settings are removed from every row of this group.'
+      mail_kind:
+        admin: 'Mail to us'
+        customer: 'Mail to the customer'
+        payment_failed: 'Mail when the payment fails'
+        payment_request: 'Mail with a link to pay'
+        payment_reminder: 'Payment reminder'
+        invoice_reminder: 'Invoice reminder'
+        payment_refunded: 'Mail when money is refunded'
+      field_category:
+        basic: Basic
+        choice: Choices
+        price: Prices
+        content: 'Text & media'
+        advanced: Advanced
+    title: Title
+    show_summary_final_step: 'Show a summary on the final step'
+    submit_label: 'Submit button text'
+    success_title: 'Success title'
+    success_text: 'Success message'
+    success_link: 'Success link'
+    render_variant: 'Render variant'
+    steps: Steps
+    step: Step
+    step_title: 'Step title'
+    step_instruction: 'Step instruction'
+    fields: Fields
+    email:
+      include_receipt: 'Show cost overview'
+      include_copy_admin: 'Show submitted data'
+      subject_customer: 'Subject (empty = same as the mail to us)'
+      subject_admin: Subject
+      section_customer: 'Confirmation to the person who filled in the form'
+      section_customer_info: 'Sent to the email address they filled in, so they know their form arrived.'
+      section_admin: 'Mail to your organisation'
+      section_admin_info: 'Lets you know a form was sent, with the answers if you want.'
+      admin_mail_mode: 'Mail your organisation'
+      admin_mail_mode_info: 'One summary a day lists the new submissions with a link to each, and saves mails when a form gets many.'
+      admin_mail_mode_invalid: 'Choose when your organisation gets a mail.'
+      admin_mail_modes:
+        per_submission: 'For every submission'
+        daily_digest: 'One summary a day'
+        none: 'Don''t send'
+      section_admin_summary: '{state, select, off {No mail to your organisation} missing {Mail to your organisation, but nobody receives it} daily {Daily summary to {to}{more, plural, =0 {} other { and # more}}} other {Mail to {to}{more, plural, =0 {} other { and # more}}}}'
+      section_customer_summary: '{state, select, off {No confirmation} missing {Confirmation, but no address field chosen} other {Confirmation to the address in “{field}”}}'
+      section_sender: Sender
+      section_sender_info: 'Who the mails come from. Leave empty to use the standard settings of the website.'
+      section_sender_summary: '{sender, select, own {Sent from {address}} unusable {No mail goes out: the website’s standard address cannot send} other {Sent from the website’s standard address}}'
+      section_branding: 'Mail design'
+      section_branding_info: 'The footer and the template of the mails. Colours and logo come from the house style and the form''s appearance.'
+      section_branding_summary: '{changed, plural, =0 {Standard look} other {{footer, select, yes {Own footer text{design, select, yes { · own template} other {}}} other {Own template}}}}'
+      subject: 'Email subject'
+      from_email: 'Sender email address'
+      from_name: 'Sender name'
+      customer_email_field: "Field with the customer's email address"
+      include_copy: 'Show submitted data'
+      footer_text: 'Text at the bottom of every mail'
+      footer_text_help: 'Left empty, the mails of this form show the text the website set for all mails, if any.'
+      template: 'Mail template'
+      template_default: Standard
+      section_payment: 'Payment mails'
+      section_payment_info: 'The mail to the customer above is the confirmation after a successful payment. The payment mails contain a button to pay again and are sent at most once per submission. The refund mail is sent for every refund.'
+      section_payment_summary: '{failed, select, yes {Mail when a payment fails} other {No mail when a payment fails}} · {reminder, select, yes {reminder after {hours, plural, one {# hour} other {# hours}}} other {no reminder}}{refunded, select, yes { · mail when money is refunded} other {}}'
+      payment_request_mail: 'Mail with a link to pay, when you fill in the form for a customer'
+      payment_failed_mail: 'Send a mail when the payment fails or is cancelled'
+      payment_reminder_mail: 'Send a reminder when the payment is still open'
+      payment_reminder_after: 'Remind after (hours)'
+      payment_refunded_mail: 'Send a mail when money is refunded'
+      refund_text_info: 'Leave empty for a standard text. When the form sends invoices, a link to the credit note is added below the text.'
+      section_cancellation: 'Mail when a submission is cancelled'
+      section_cancellation_info: 'Sent to the person who filled in the form when you cancel their submission in the inbox.'
+      section_cancellation_summary: '{enabled, select, yes {Mail when a submission is cancelled} other {No mail when a submission is cancelled}}'
+      cancelled_mail: 'Send a mail when a submission is cancelled'
+      cancelled_text_info: 'Leave empty for a standard text. A cancellation does not refund money; a refund sends its own mail.'
+      status_subject: Subject
+      status_subject_info: 'Leave empty for a standard subject.'
+      status_text: Text
+      status_text_info: 'Leave empty for a standard text. A "Pay now" button is added below the text.'
+      text_blocks: 'Extra texts'
+      text_blocks_info: 'Shown below the main text, only when their condition is met. Use this for e.g. route information that depends on a chosen distance.'
+      text_block: Text
+      text_block_text: Text
+      text_block_files: 'Files to attach'
+      text_block_files_info: 'Such as your terms as a PDF. They go with the confirmation, only when the condition of this block holds.'
+      receivers: 'Send a mail to'
+      receivers_info: 'Add one or more addresses. A receiver can get the mail only when a rule is met.'
+      receiver_email: 'Receiver email address'
+      receiver_email_invalid: 'Every receiver needs a valid email address.'
+      receiver_name: 'Receiver name'
+      recipient_title: 'Recipient {number}'
+      recipient_add: 'Add recipient'
+      recipient_remove: 'Remove this recipient'
+      recipients_empty: 'Nobody receives this mail yet. Add the address that should get it.'
+      recipient_receives: 'Receives it as'
+      admin_email_text: Text
+      customer_email_text: Text
+      choices:
+        none: None
+        required: Required
+        to: To
+        cc: CC
+        bcc: BCC
+    field:
+      show_price: 'Show the price'
+      width: Width
+      name: 'Name (key)'
+      label: Label
+      question: 'Question as visitors see it'
+      value: Value
+      required: Required
+      include_in_admin_mail: 'Include in admin email'
+      include_in_customer_mail: 'Include in confirmation email'
+      receipt:
+        label: 'Receipt label'
+        radio:
+          yes_label: 'Receipt label (Yes)'
+          no_label: 'Receipt label (No)'
+      type:
+        text: 'Text field'
+        textarea: 'Text field (multiple lines)'
+        email: 'Email address'
+        tel: 'Phone number'
+        country: Country
+        date: Date
+        integer: 'Number (integer)'
+        number: 'Number (decimal)'
+        checkbox: Checkbox
+        checkbox_with_price: 'Checkbox (with price)'
+        consent: 'Consent (privacy/terms)'
+        choice_with_price: 'Choice field (with price)'
+        quantity_with_price: 'Quantity (with price)'
+        radio_with_price: 'Radio (with price)'
+        repeatable_group: 'Repeatable group'
+        file_upload: 'File upload'
+        content_block: 'Text / image'
+        hidden: 'Hidden value'
+        known_answer: 'What we already know'
+        calculation: 'Calculation'
+        rating: 'Rating'
+        signature: 'Signature'
+      text:
+        placeholder: Placeholder
+        help: 'Help text'
+      textarea:
+        placeholder: Placeholder
+        help: 'Help text'
+        rows: 'Number of rows'
+      email:
+        placeholder: Placeholder
+        help: 'Help text'
+      prefill:
+        param: 'Prefill via link: name'
+        param_info: 'Optional. With the name package, the link …/page?package=gold fills in this field. Choice fields only accept their own options.'
+        locked: 'Visitor may not change a value from the link'
+      hidden:
+        value: 'Fixed value (used when the link has no value)'
+      content_block:
+        content: Text
+        image: 'Image (optional)'
+        image_alt: 'Image description'
+        show_label: 'Show the label as a heading above the block'
+        folded: 'Show only the heading; the rest opens on a click'
+      file_upload:
+        kinds: 'Allowed files'
+        kinds_info: 'Leave empty to allow all kinds below.'
+        kind:
+          images: 'Images (JPG, PNG, GIF, WebP, HEIC)'
+          pdf: PDF
+          office: Word/Excel
+        max_size: 'Maximum size per file (MB)'
+        max_files: 'Maximum number of files'
+        admin_mail: 'In the mail to us'
+        admin_mail_link: 'As download link (admins only)'
+        admin_mail_attachment: 'As attachment'
+      country:
+        help: 'Help text'
+      role:
+        label: 'Used for'
+        info: 'What this answer is used for, such as the name in the list of submissions or the tax details of a payment. Use each option on one field only.'
+        none: 'Nothing else'
+        first_name: 'First name'
+        last_name: 'Last name'
+        billing_country: 'Billing country'
+        billing_region: 'Billing state or province'
+        billing_postal_code: 'Billing postal code'
+        billing_street: 'Billing street and number'
+        billing_city: 'Billing city'
+        delivery_name: 'Delivery name'
+        delivery_street: 'Delivery street and number'
+        delivery_postal_code: 'Delivery postal code'
+        delivery_city: 'Delivery city'
+        delivery_country: 'Delivery country'
+        buyer_reference: 'Reference for the invoice'
+        mail_consent: 'Permission to send them mailings'
+        chamber_of_commerce_number: 'Chamber of commerce number (Dutch businesses)'
+        company_name: 'Company name'
+        tax_id: 'Tax number'
+      tel:
+        placeholder: Placeholder
+        help: 'Help text'
+      date:
+        min: 'Min. date (YYYY-MM-DD)'
+        max: 'Max. date (YYYY-MM-DD)'
+        min_age: 'Minimum age in years (for a date of birth)'
+        max_age: 'Maximum age in years (for a date of birth)'
+      integer:
+        min: Minimum
+        max: Maximum
+      number:
+        min: Minimum
+        max: Maximum
+        step: 'Step size (e.g. 0.01)'
+      checkbox:
+        default_checked: 'Checked by default'
+      quantity_with_price:
+        price: 'Price per item'
+        min: 'Minimum quantity'
+        max: 'Maximum quantity'
+        step: Step
+        default: 'Default quantity'
+      consent:
+        link_url: 'Link to the privacy statement or terms (https://… or /path)'
+        link_text: 'Link text'
+      checkbox_with_price:
+        default_checked: 'Checked by default'
+        price: Price
+      choice:
+        presentation: Presentation
+        presentation_list: 'In a list'
+        presentation_all: 'All choices in view, with their pictures'
+        multiple: 'Multiple choices possible'
+        options_with_price: 'Options with price'
+        option: Option
+        price: Price
+        capacity: 'Places (empty = unlimited)'
+        places: '{taken} of {capacity} taken{waiting, plural, =0 {} other {, # waiting for payment}}'
+      radio_with_price:
+        yes_label: "Label 'Yes'"
+        no_label: "Label 'No'"
+        price_cents: "Price when 'Yes'"
+      repeatable_group:
+        min_rows: 'Minimum number of rows'
+        max_rows: 'Maximum number of rows'
+        add_label: "Label 'Add' button"
+        remove_label: "Label 'Remove' button"
+        row_fields: 'Fields per row'
+      rating:
+        scale: 'Scale'
+        scale_stars: 'Five stars'
+        scale_five: 'Numbers from 1 to 5'
+        scale_ten: 'Numbers from 1 to 10'
+        scale_recommend: 'Numbers from 0 to 10, for "would you recommend us"'
+        low: 'Text beside the lowest'
+        high: 'Text beside the highest'
+      calculation:
+        formula: Formula
+        info: 'Add, subtract, multiply and divide with + - * / and brackets, or use up(), down(), round(), min(a; b) and max(a; b). A tick counts as 1, a choice counts the number in its value, two dates apart give days. What is not filled in counts as 0.'
+        insert: 'Insert a question'
+        sums: 'Added up over all rows'
+        no_questions: 'Put the questions to count with before this field.'
+        unreadable: 'This cannot be worked out yet. Is a sign or a bracket missing?'
+        unknown: 'This uses a question that does not come before this field.'
+        unit: 'Unit after the result, such as m² or days'
+        decimals: 'Decimals (2 when empty)'
+        price: 'Price per unit'
+        price_info: 'The result times this price goes on the receipt. Fill in 1 when the result is an amount of money itself.'
+      known_answer:
+        source: 'What to look at'
+        info: 'Visitors do not see this. Use it in the rules of the questions below it, for example to ask for a licence plate only with car parts in the cart.'
+      option_source:
+        label: 'Options from'
+        info: 'Take the options, prices and VAT from a list kept elsewhere, such as your shop. The options below then show that list and cannot be changed here.'
+        none: 'Enter the options myself'
+      tax:
+        rate: 'Tax rate'
+        none: 'No tax on the receipt'
+        standard: 'Standard rate'
+        reduced: 'Reduced rate'
+        reduced_2: 'Second reduced rate'
+        zero: 'Zero rate'
+        exempt: 'No tax (exempt)'
+        with_rate: '%label% (%rate%%)'
+        excludes: 'Prices are entered excluding tax'
+    status: Status
+    status_info: 'Online: visitors can view and submit this form. Draft: only shown as a preview. The form can only go online once it has a question.'
+    status_needs_questions: 'The form can only go online once it has a question.'
+    status_needs_payment: 'Visitors pay online, so the form can only go online once a way of paying is ready. Choose one under Payment.'
+    status_draft: Draft
+    status_online: Online
+    status_waiting: 'Online, changes waiting'
+    captcha: 'Ask for a captcha'
+    captcha_info: 'Visitors confirm on the last step that they are not a robot. Only works when the developer has set up a captcha.'
+    locale: Language
+    locale_info: 'Mails, receipts and other texts sent for this form use this language. Make one form per language.'
+    locale_default: 'Site default: %locale%'
+    max_registrations: 'Maximum number of places'
+    max_registrations_info: 'Paid and completed submissions count; an open payment holds a place for a while.'
+    place_unit: 'What counts as a place?'
+    place_unit_info: 'Count every person in a group such as participants, so a family that registers four walkers takes four places.'
+    place_unit_registration: 'One submission'
+    place_unit_row: 'Every entry in "%group%"'
+    open_from: 'Open from'
+    open_from_info: 'Until then visitors read when they can fill it in.'
+    open_until: 'Open until'
+    closed_message: 'Message when full or closed'
+    closed_message_info: 'Leave empty for the standard text.'
+    places: 'Submissions'
+    places_taken: '{taken} of {max} places'
+  submission:
+    results:
+      tab: 'Results'
+      total: '{count, plural, =0 {Nothing sent yet} one {# submission} other {# submissions}}'
+      period: 'Which submissions count'
+      period_all: 'All'
+      period_week: 'Last 7 days'
+      period_month: 'Last 30 days'
+      period_year: 'Last year'
+      answered: '{count, plural, =0 {Nobody answered this} one {# answer} other {# answers}}'
+      share: '{count} · {percent}%'
+      average: 'Average'
+      lowest: 'Lowest'
+      highest: 'Highest'
+      recommendation: 'Recommendation score (-100 to 100)'
+      newest: 'The newest answers'
+      empty_title: 'No results yet'
+      empty_text: 'As soon as people send the form, you see here what they answered.'
+      empty_period: 'Nobody sent the form in this period.'
+      load_error: 'The results could not be loaded. Try again later.'
+    assisted:
+      button: 'Fill in for somebody'
+      not_online: 'This form is not online. Set it online first under Settings.'
+    export:
+      period_invalid: 'The end date is before the start date.'
+      preparing: "Export is being prepared, the download will start once it's ready."
+      success: 'Export is finished and is being downloaded.'
+      error: 'Something went wrong during export. Please try again.'
+      dialog_title: 'Export submissions'
+      download: Download
+      format: 'File type'
+      format_xlsx: 'Excel (.xlsx) with filter buttons'
+      format_csv: 'CSV (.csv)'
+      status: 'Payment status'
+      all_statuses: 'All statuses'
+      from: 'Submitted from'
+      to: 'Submitted up to and including'
+      min_total: 'Total from ({currency})'
+      max_total: 'Total up to and including ({currency})'
+      answers: 'Filter on answers'
+      answers_hint: 'Only submissions where every filter matches. A filter on a field in a repeatable group (e.g. participants) keeps only the rows that match.'
+      add_filter: 'Add a field filter'
+      options_error: 'The export options could not be loaded.'
+    continue_later:
+      title: 'Go on later'
+      info: 'For a long form.'
+      label: 'Let visitors save and go on later'
+      hint: 'They fill in their email address and get a link that works for 30 days. What they filled in is kept so that only the link opens it: you do not see it until they send the form. Files are not kept.'
+    follow_up:
+      title: 'Follow-up'
+      info: 'Whether someone in your organisation takes action on each submission.'
+      label: 'Follow up each submission'
+      hint: 'New submissions show as “Not handled yet” in the inbox until you mark them as handled.'
+    retention:
+      title: 'Keep submissions'
+      info: 'Older submissions and their files are deleted automatically (paid ones can be kept without answers for the accounts).'
+      default: 'Site default'
+      m3: '3 months'
+      m6: '6 months'
+      m12: '12 months'
+      m24: '24 months'
+      forever: Forever
+    total: Amount
+    tab: Submissions
+    reference: Reference
+    date: Submitted
+    email: Email
+    status: 'Payment status'
+    confirmation:
+      title: Confirmation
+      sent: 'Sent %date%'
+      unsent: 'Not sent yet'
+      not_applicable: 'Not paid'
+      none: 'No confirmation'
+    inbox:
+      follow_up_off: 'This form does not follow up its submissions. Switch that on in its settings first.'
+      batch:
+        handled: Handled
+        delete: Delete
+        delete_title: 'Delete {count, plural, one {# submission} other {# submissions}}?'
+        delete_consequence: 'The answers and uploaded files of {count, plural, one {this person} other {these # people}} are deleted.'
+        done:
+          handled: 'Marked as handled: {count}.'
+          unhandled: 'Back to do: {count}.'
+          removed: 'Deleted: {count}.'
+      list: People
+      pane: 'Selected person'
+      search: 'Search by name, email, reference or answer'
+      search_placeholder: 'Search'
+      filters: 'Show'
+      filter:
+        title: 'Filter people'
+        active: 'Active filters'
+        when: Submitted
+        when_any: 'Any time'
+        when_today: Today
+        when_week: 'This week'
+        when_period: 'A period'
+        token_today: 'Submitted today'
+        token_week: 'Submitted this week'
+        period_between: 'Submitted {from} – {to}'
+        period_from: 'Submitted from {from}'
+        period_until: 'Submitted until {to}'
+        handled: Handled
+        handled_choice_either: Either
+        handled_choice_yes: Handled
+        handled_choice_no: 'Not handled yet'
+        handled_yes: Handled
+        handled_no: 'Not handled yet'
+      chip:
+        all: Everything
+        to_do: 'To do'
+        awaiting_payment: 'Awaiting payment'
+        refunded: Refunded
+        charged_back: 'Charged back'
+        not_paid: 'Not yet paid'
+        overdue: Overdue
+        cancelled: Cancelled
+      not_handled: 'Not handled yet'
+      over_limit: 'Over the limit'
+      paid_twice: 'Paid twice'
+      paid_after_cancelling: 'Paid after cancelling'
+      row_reference: 'Submission %reference%'
+      pick_someone: 'Choose someone to see their answers.'
+      download_list: 'Download list'
+      empty:
+        nobody: 'Nobody has filled in this form yet.'
+        draft: 'The form is a draft. Put it online so visitors can fill it in.'
+        no_page: 'No page shows this form yet. Add it to a page so visitors can fill it in.'
+        on_pages: 'Visitors find it on: {pages}.'
+        put_online: 'Put online'
+        search: 'Nobody found for “{search}”.'
+        filters: 'Nobody matches these filters.'
+        show_all: 'Show everything'
+        chip:
+          all: 'Nobody found.'
+          to_do: 'Nothing left to do.'
+          awaiting_payment: 'Nobody is awaiting payment.'
+          refunded: 'Nobody has been refunded.'
+          charged_back: 'No payment has been charged back.'
+          not_paid: 'Every payment has come in.'
+          overdue: 'No invoice is overdue.'
+          cancelled: 'Nobody has been cancelled.'
+          other: 'Nobody matches this filter.'
+      delete:
+        title: 'Delete this submission?'
+        consequence: 'The answers and uploaded files of {name} are deleted.'
+        irreversible: 'This cannot be undone.'
+        confirm: 'Delete submission'
+        error: 'The submission could not be deleted. Please try again.'
+      cancel:
+        title: 'Cancel this submission?'
+        record_stays: 'The submission of {name} stays in the list as cancelled, with its answers.'
+        release_places: 'Give {count, plural, one {the place} other {the # places}} to someone else'
+        places_released: '{count, plural, one {The place is} other {The # places are}} free for someone else.'
+        places_kept: '{count, plural, one {The place stays} other {The # places stay}} taken.'
+        no_places: 'The places held while waiting for payment become free.'
+        no_refund: 'No money is refunded. Use “Refund money…” afterwards if the person gets money back.'
+        mail: 'The person gets a mail that their submission is cancelled.'
+        irreversible: 'A cancelled submission cannot be restored.'
+        confirm: 'Cancel submission'
+        loading: 'Loading…'
+        load_error: 'The submission could not be loaded. Please try again.'
+        error: 'The submission could not be cancelled. Please try again.'
+        done: 'The submission is cancelled.'
+        already_cancelled: 'This submission is already cancelled.'
+        order:
+          title: 'Cancel this order?'
+          record_stays: 'The order of {name} stays in the list as cancelled.'
+          release_places: 'Put the products back in stock'
+          places_released: 'The products are back in stock.'
+          places_kept: 'The products are not put back in stock.'
+          no_places: 'The products held while waiting for payment go back in stock.'
+          mail: 'The customer gets a mail that the order is cancelled.'
+          irreversible: 'A cancelled order cannot be restored.'
+          confirm: 'Cancel order'
+      resend:
+        button: 'Send confirmation again'
+        sent_all: 'The confirmation has been sent.'
+        done: '{count, plural, one {# confirmation sent.} other {# confirmations sent.}}'
+        sent_to_customer: 'The confirmation has been sent to the participant again.'
+        no_customer_address: 'This submission has no email address to send the confirmation to.'
+        not_finished: 'Only paid or free submissions get a confirmation.'
+        error: 'The confirmation could not be sent. Please try again later.'
+      detail:
+        entered_by: 'Entered by %name%, for the customer.'
+        entered_by_somebody: 'Entered by an administrator, for the customer.'
+        current_questions: 'This submission was placed before questions were kept with it, so it shows the current questions. Questions changed since then may read differently from what the person saw.'
+        over_limit: 'Paid after the places were taken: this submission takes one place more than there are.|Paid after the places were taken: this submission takes %count% places more than there are.'
+        reference: Reference
+        status: Status
+        vat_number_pending: 'The VAT number still has to be checked in the EU VAT register.'
+        payment: Payment
+        quantity: '{quantity} × {price}'
+        total: Total
+        paid_via: 'Payment via %provider%'
+        paid_offline: 'Paid in cash or by transfer, received on %date%'
+        awaited: 'Still %amount% to pay.'
+        awaited_by: 'Still %amount% to pay, by %date%.'
+        goods: 'Ordered products'
+        goods_quantity: '{quantity} ×'
+        documents: Documents
+        documents_empty: 'No documents yet.'
+        document:
+          invoice: 'Invoice %number% · %date% · %amount%'
+          credit_note: 'Credit note %number% · %date% · %amount%'
+        download: Download
+        refund_action: 'Refund money…'
+        receive_payment_action: 'Mark as paid…'
+        undo_payment_action: 'Undo the last payment'
+        pay_back_action: 'Record money paid back…'
+        refund_elsewhere: 'This payment cannot be refunded from here. Refund it in the dashboard of the payment provider.'
+        refunded: Refunded
+        line_refunded: Refunded
+        line_refunded_count: '%refunded% of %quantity% refunded'
+        notice:
+          payment_asked: 'Not paid yet. The customer gets a mail with a link to pay.'
+          payment_link: 'Open the payment page'
+          awaiting_payment: 'Started paying, not finished. A reminder goes out after %hours% hours.'
+          payment_failed: 'The payment failed.'
+          payment_stopped: 'Started paying, but the payment was cancelled or has expired.'
+          payment_charged_back: 'The customer''s bank took this payment back (a chargeback). Contact the customer or your payment provider.'
+          refund_pending: '%amount% is on its way to the customer.'
+        timeline: History
+        handling: Handling
+        handled: 'Mark as handled'
+        mark_not_handled: 'Mark as not handled'
+        answers: Answers
+        note: Note
+        note_placeholder: 'Only visible to administrators'
+        more: 'More actions'
+        internal_note: 'Internal note (only visible to administrators)'
+        error: 'The submission could not be loaded or saved.'
+        action_error: 'That did not work. Please try again.'
+        cancel: 'Cancel submission…'
+        cancel_order: 'Cancel order…'
+        delete: Delete
+    payment_status: 'Payment status'
+    handled: Handled
+    timeline:
+      created: Submitted
+      payment_started: 'Payment started'
+      paid: Paid
+      refunded: Refunded
+      order_sent: 'Sent'
+      order_ready: 'Ready for pick-up'
+      order_picked_up: 'Picked up'
+      order_withdrawn: 'The customer withdrew'
+      completed: Completed
+      mail:
+        admin_notification: 'Mail to your organisation sent'
+        confirmation: 'Confirmation sent'
+        payment_failed: 'Payment failed mail sent'
+        payment_request: 'Mail with a link to pay sent'
+        payment_reminder: 'Payment reminder sent'
+        invoice_reminder: 'Invoice reminder sent'
+        einvoice_by_mail: 'E-invoice sent by mail'
+        payment_refunded: 'Refund mail sent'
+        order_sent: 'Mail that the order was sent'
+        order_ready: 'Mail that the order is ready'
+        registration_cancelled: 'Cancellation mail sent'
+        extra_payment: 'Mail about extra money sent'
+        other: 'Mail sent'
+      mail_unsent:
+        confirmation: 'Confirmation not sent: no valid sender address'
+        admin_notification: 'Mail to your organisation not sent: no valid sender address'
+        other: 'Mail not sent: no valid sender address'
+      handled: 'Marked as handled'
+    filter:
+      status:
+        submitted: Submitted
+        awaiting_payment: 'Awaiting payment'
+        completed: Completed
+        cancelled: Cancelled
+  mail:
+    test_mail:
+      button: 'Send test mail to me'
+      sent: 'Test mails sent to {email}.'
+      save_first: 'Save your changes first; the test mail uses the saved settings.'
+      error: 'The test mail could not be sent.'
+      no_address: 'Your user account has no email address.'
+      no_sender: 'Set a valid sender email address first.'
+      sample: 'Example %field%'
+    preview:
+      button: 'Who gets what?'
+      title: 'Who gets which mail?'
+      intro: 'Choose example answers to see which receivers get the mail to us and which extra texts the customer gets. Unsaved changes are included.'
+      no_rules: 'No receiver or extra text has conditions: everyone always gets everything.'
+      receivers: 'Mail to us'
+      texts: 'Extra texts for the customer'
+      no_receivers: 'There are no receivers yet.'
+      no_texts: 'There are no extra texts.'
+      reset: 'Clear answers'
+  commerce:
+    discount_codes:
+      forms_label: 'Choose forms'
+  webhook:
+    settings:
+      title: Connections
+      info: 'Send every submission to another system, such as a CRM. The developer of that system needs the address, the moment and the secret.'
+      summary: '{count, plural, =0 {No connections} one {# connection active} other {# connections active}}{last, select, failed { · last delivery failed} succeeded { · last delivery succeeded} other {}}'
+    card:
+      title: 'Connection {number}'
+      remove: 'Remove this connection'
+      add: 'Add a connection'
+      empty: 'No connections yet. Add one to send the answers to another system.'
+      send_to: 'Send the answers to'
+      when: when
+      when_completed: 'a form is completed (after payment, if needed)'
+      when_created: 'a form is sent'
+      when_both: 'a form is sent and when it is completed'
+      when_cancelled: 'Also when a submission is cancelled'
+      when_refunded: 'Also when money is refunded'
+      when_payment_received: 'Also when a payment is received'
+      when_invoice_overdue: 'Also when an invoice is overdue'
+      when_fulfilment_changed: 'Also when an order is sent, ready or picked up'
+      when_withdrawn: 'Also when a customer withdraws from a purchase'
+      test: 'Send test message'
+      save_first: 'Save your changes first.'
+      history_show: 'Show earlier deliveries ({count})'
+      history_hide: 'Hide earlier deliveries'
+      history_title: 'Earlier deliveries'
+      advanced_show: Advanced
+      advanced_hide: 'Hide advanced'
+      secret: Secret
+      secret_info: 'The receiving system uses it to check that a message really comes from this site.'
+      secret_masked: 'Secret, hidden except for its last four characters'
+      secret_after_save: 'The secret is created when you save.'
+      copy: Copy
+      copied: 'The secret is copied.'
+      copy_failed: 'The secret could not be copied.'
+      rotate: 'New secret'
+      rotate_title: 'Create a new secret?'
+      rotate_text: 'The old secret stops working right away. Give the new secret to the developer of the receiving system, otherwise it will reject the messages from this site.'
+      rotate_confirm: 'Create new secret'
+      rotated: 'A new secret is saved. Give it to the receiving system.'
+      request_failed: 'That did not work. Please try again.'
+      outcome:
+        never: 'Nothing sent yet'
+        delivered: Delivered
+        delivered_at: 'Delivered on {time}'
+        refused: 'Not sent: use an https address on the internet'
+        refused_at: 'Not sent on {time}: use an https address on the internet'
+        answered_error: 'The receiving system answered with an error ({status})'
+        answered_error_at: 'Failed on {time}: the receiving system answered with an error ({status})'
+        unreachable: 'The receiving system could not be reached'
+        unreachable_at: 'Failed on {time}: the receiving system could not be reached'
+  select_form: 'Choose forms'
+  no_form_selected: 'No form chosen'
+  help:
+    views:
+      forms_list: 'Every form on your website. Open one to change its questions, mails and payment, or to see who filled it in.'
+      form_add_details: 'Give the new form a name. You add its questions and mails once it exists; it stays a draft until you put it online.'
+      form_edit_overview: 'How this form stands: what needs your attention, its latest submissions and its settings at a glance. Choose Change to fix something.'
+      form_edit_steps: 'The questions visitors answer, grouped in steps. Drag to change the order; a question can show only when an earlier answer asks for it.'
+      form_edit_details: 'How the form behaves: its language and status, how many people can register and until when, what they see after sending, and how long answers are kept.'
+      form_edit_email: 'The mails this form sends: to your organisation, to the person who filled it in, and when a submission is cancelled.'
+      form_edit_payment: 'Whether and how visitors pay, which customers you sell to and the VAT that follows, invoices, and discount codes.'
+      form_edit_submissions: 'Everyone who filled in this form. Choose a person to see their answers, payment and mails; filter to find who still needs something.'
+      form_edit_results: 'What everybody answered, added up per question. Choose the period above it; cancelled submissions do not count.'
+      form_edit_insights_activity: 'Who changed this form and when.'
+      form_edit_insights_reference: 'The pages that show this form. A form still on a page cannot simply be deleted.'
+      form_edit_permissions: 'Which roles may see and change this form. Without settings here, the roles'' general permissions apply.'
+sulu_activity:
+  resource:
+    hive_forms: Form
+    hive_submissions: Submission
+  description:
+    hive_forms:
+      created: '{userFullName} has created the form "{resourceTitle}"'
+      modified: '{userFullName} has changed the form "{resourceTitle}"'
+      removed: '{userFullName} has removed the form "{resourceTitle}"'
+      restored: '{userFullName} has restored the form "{resourceTitle}" from the trash'
+    hive_submissions:
+      modified: '{userFullName} has changed a submission of the form "{resourceTitle}"'
+      cancelled: '{userFullName} has cancelled a submission for the form "{resourceTitle}"'
+      removed: '{userFullName} has deleted a submission of the form "{resourceTitle}"'
+      refunded: '{userFullName} has refunded money for a submission of the form "{resourceTitle}"'
+      payment_received: '{userFullName} has marked a payment for a submission of the form "{resourceTitle}" as received'
+      payment_receipt_undone: '{userFullName} has undone a payment marked as received for a submission of the form "{resourceTitle}"'
+      payment_difference_settled: '{userFullName} has accepted a payment difference for a submission of the form "{resourceTitle}"'
+      overpayment_paid_back: '{userFullName} has recorded money paid back for a submission of the form "{resourceTitle}"'

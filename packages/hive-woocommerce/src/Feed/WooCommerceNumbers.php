@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\HiveWooCommerce\Feed;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\HiveWooCommerce\Client\WooCommerceClient;
 use Yiggle\HiveWooCommerce\Client\WooCommerceRefusal;
 
@@ -16,6 +18,8 @@ final readonly class WooCommerceNumbers
 {
     public function __construct(
         private WooCommerceClient $shop,
+        #[Autowire(param: 'yiggle_hive.currency')]
+        private string $currency,
     ) {
     }
 
@@ -70,12 +74,14 @@ final readonly class WooCommerceNumbers
      *
      * @param list<array<string, mixed>> $items
      *
-     * @return array<string, int> in cents
+     * @return array<string, int> in the smallest unit of the currency
      */
-    public static function prices(array $items): array
+    public function prices(array $items): array
     {
         $priced = array_filter($items, static fn (array $item): bool => ($item['type'] ?? null) !== 'variable' && is_numeric($item['price'] ?? null));
 
-        return array_map(static fn (array $item): int => (int) round((float) $item['price'] * 100), array_column($priced, null, 'sku'));
+        $units = 10 ** Currency::of($this->currency)->fractionDigits;
+
+        return array_map(static fn (array $item): int => (int) round((float) $item['price'] * $units), array_column($priced, null, 'sku'));
     }
 }

@@ -11,6 +11,7 @@ use Yiggle\Hive\Catalog\Application\Stock\LowStockLevelsInterface;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shop\Domain\Event\StockRanLowEvent;
 use Yiggle\Hive\Shop\Domain\LowItem;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
@@ -68,7 +69,7 @@ final readonly class WatchLowStock
         $reference = ShopAvailability::reference($itemId)->value;
         foreach ($order->getLines() as $line) {
             if ($line->getItemReference() === $reference) {
-                return implode(' ', array_filter([$line->getLabel(), $line->getDescription()]));
+                return Joined::with(' ', [$line->getLabel(), $line->getDescription()]);
             }
         }
 

@@ -44,6 +44,7 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
 use Yiggle\Hive\Tests\Support\Admin\HiveScreensAssertions;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 use Yiggle\Hive\Warehouse\Infrastructure\Sulu\Admin\WarehouseAdmin;
 
 final class HiveScreensTest extends TestCase
@@ -100,7 +101,9 @@ final class HiveScreensTest extends TestCase
         $translator = new Translator('en');
         $translator->addLoader('yaml', new YamlFileLoader());
         foreach (['en', 'nl'] as $locale) {
-            $translator->addResource('yaml', __DIR__ . '/../../../../../../packages/hive-core/translations/admin.' . $locale . '.yaml', $locale, 'admin');
+            foreach (Packages::translations('admin', $locale) as $file) {
+                $translator->addResource('yaml', $file, $locale, 'admin');
+            }
         }
 
         return $translator;

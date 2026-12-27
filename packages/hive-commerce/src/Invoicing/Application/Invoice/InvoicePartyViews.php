@@ -10,6 +10,7 @@ use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceBankView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceBuyerView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceSellerView;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Shared\Domain\Joined;
 
 /**
  * The seller and the buyer as an invoice names them, with their countries in the invoice's language.
@@ -60,12 +61,12 @@ final readonly class InvoicePartyViews
      */
     private static function deliveredTo(?array $delivery, string $locale): ?string
     {
-        return $delivery === null ? null : implode(', ', array_filter([
+        return $delivery === null ? null : Joined::with(', ', [
             $delivery['name'],
             $delivery['street'],
             trim($delivery['postalCode'] . ' ' . $delivery['city']),
             $delivery['countryCode'] === null ? null : self::country($delivery['countryCode'], $locale),
-        ]));
+        ]);
     }
 
     private static function country(string $code, string $locale): string

@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\RoleAnswers;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
+use Yiggle\Hive\Shared\Domain\Joined;
 
 /**
  * Only a business buyer's reference is kept: a consumer has none to give.
@@ -22,10 +23,10 @@ final readonly class BillingDetailsReader
     public function read(FormInterface $form, array $visibleData, bool $business): BillingDetails
     {
         $answers = RoleAnswers::of($form, $visibleData);
-        $name = trim(implode(' ', array_filter([
+        $name = trim(Joined::with(' ', [
             $answers->text(FieldRole::FirstName, BillingDetails::MAX_NAME_LENGTH),
             $answers->text(FieldRole::LastName, BillingDetails::MAX_NAME_LENGTH),
-        ])));
+        ]));
 
         return new BillingDetails(
             name: $name === '' ? null : mb_substr($name, 0, BillingDetails::MAX_NAME_LENGTH),

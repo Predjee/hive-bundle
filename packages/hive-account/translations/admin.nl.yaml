@@ -1,0 +1,13 @@
+yiggle_hive:
+  account:
+    known_groups: 'De groepen van de klant'
+    form:
+      title: 'Klantaccount'
+      info: 'Of wie dit formulier stuurt het in het account terugziet. Bestellingen staan er altijd.'
+      label: 'Tonen in het account van de afzender'
+      hint: 'Laat het uit als het formulier over iemand anders gaat, zoals een melding over een collega: wie het e-mailadres erin heeft, ziet het.'
+    rule:
+      logged_in: 'Hive: ingelogd'
+      yes: 'Ja'
+      no: 'Nee'
+      group: 'Hive: in een groep contacten'

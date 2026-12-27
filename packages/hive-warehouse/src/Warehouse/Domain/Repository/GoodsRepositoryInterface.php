@@ -35,6 +35,13 @@ interface GoodsRepositoryInterface
     public function change(Place $place, string $itemId, int $units): bool;
 
     /**
+     * Only for a place that is held.
+     *
+     * @return int how many were taken: what is wanted, or what there is when that is less
+     */
+    public function take(Place $place, string $itemId, int $most): int;
+
+    /**
      * @param list<string> $placeIds
      *
      * @return list<PlacedGoods>

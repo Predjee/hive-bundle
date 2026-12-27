@@ -1,0 +1,104 @@
+yiggle_hive:
+  commerce:
+    validation:
+      discount_invalid: 'Deze kortingscode is niet geldig.'
+      discount_minimum: 'De code %code% geeft korting vanaf %minimum%. Bestel meer, of haal de code weg.'
+      discount_rate_limited: 'Er zijn te veel kortingscodes geprobeerd. Probeer het later opnieuw.'
+      tax_id_format: 'Vul een geldig belastingnummer in. Een btw-nummer in de EU begint met de landcode (bijvoorbeeld BE0123456789).'
+      tax_id_unknown: 'Dit btw-nummer is niet bekend in het EU-btw-register (VIES). Controleer het nummer.'
+    discount_code:
+      label: Kortingscode
+      help: 'Heb je een kortingscode? Vul die hier in.'
+    payment_method:
+      label: 'Hoe betaal je?'
+      label_for_customer: 'Hoe betaalt de klant?'
+      mail_a_link: 'Met een betaallink, die de klant per mail krijgt'
+      outside_the_site: 'Buiten de site: al betaald, of later per overboeking of contant'
+      help: 'Betalen na de factuur is voor bedrijven: vul je bedrijfsnaam en btw-nummer in.'
+      online: 'Online, nu'
+      offline: 'Per overboeking, na ontvangst van de factuur'
+      afterwards: 'Achteraf, per overboeking of contant'
+      businesses_only: 'Alleen bedrijven met een bedrijfsnaam en een geldig btw-nummer kunnen per overboeking betalen. Vul ze in of kies voor online betalen.'
+      help_limit: 'Achteraf betalen kan tot %limit%.'
+      help_business_limit: 'Betalen na de factuur is voor bedrijven, tot %limit%: vul je bedrijfsnaam en btw-nummer in.'
+      over_limit: 'Achteraf betalen kan tot %limit%. Kies voor online betalen.'
+    receipt:
+      discount: 'Korting (%code%)'
+    mail:
+      pay_now: 'Nu betalen'
+      payment_status: Betaalstatus
+      invoice: 'Download je factuur'
+      credit_note: 'Download je creditfactuur'
+      payment_instructions: 'Zo betaal je'
+    invoice:
+      invoice: Factuur
+      delivered_to: 'Afgeleverd bij'
+      credit_note: Creditfactuur
+      date: Datum
+      credits: 'Corrigeert factuur %number%'
+      customer: Klant
+      chamber_of_commerce: KvK-nummer
+      iban: IBAN
+      account_number: Rekeningnummer
+      bic: BIC
+      bank_code: Bankcode
+      description: Omschrijving
+      quantity: Aantal
+      unit_price: Prijs
+      amount: Bedrag
+      over: 'over %amount%'
+      no_vat: 'Er wordt geen belasting berekend.'
+      exempt: 'Deze levering is vrijgesteld van %tax%.'
+      pdf_copy: 'Pdf-kopie van %number%'
+      paid: 'Dit bedrag is betaald.'
+      refunded: 'Dit bedrag is teruggestort.'
+      number: Nummer
+      reference: 'Uw referentie'
+      page: Pagina
+      amount_due: 'Te betalen'
+      due_date: Vervaldatum
+      payment_reference: Betalingskenmerk
+      pay_to: 'Betalen aan'
+      qr_code_alt: 'QR-code met de betaalgegevens'
+      qr_code_caption: 'Scan met uw bank-app om te betalen'
+      payment_terms: '{0} Graag direct betalen, uiterlijk op %date%, onder vermelding van het betalingskenmerk.|{1} Graag betalen binnen %count% dag, uiterlijk op %date%, onder vermelding van het betalingskenmerk.|]1,Inf] Graag betalen binnen %count% dagen, uiterlijk op %date%, onder vermelding van het betalingskenmerk.'
+      payment_terms_overdue: 'De vervaldatum van %date% is verstreken. Graag zo snel mogelijk betalen, onder vermelding van het betalingskenmerk.'
+    payment_status:
+      open: 'Nog niet betaald'
+      pending: 'In behandeling'
+      completed: Betaald
+      cancelled: Geannuleerd
+      failed: Mislukt
+      expired: Verlopen
+      refunded: Terugbetaald
+      charged_back: Teruggeboekt
+    payment_fake:
+      title: Testbetaling
+      intro: 'Dit is een testbetaling voor %form%. Er wordt geen geld afgeschreven. Kies de uitkomst:'
+      paid: Betaald
+      cancelled: Geannuleerd
+      failed: Mislukt
+    payment_retry:
+      intro: 'Je inzending is ontvangen, maar nog niet betaald. Klik op de knop om te betalen.'
+      button: Betalen
+      error: 'Het starten van de betaling is niet gelukt. Probeer het later opnieuw.'
+      not_payable:
+        paid: 'Deze inzending is al betaald. Je hoeft niets meer te doen.'
+        other: 'Voor deze inzending kan nu niet betaald worden.'
+    csv:
+      payment_status: Betaalstatus
+      invoice_number: Factuurnummer
+      credit_note_number: Creditnotanummer
+      paid_on: 'Betaald op'
+      due_date: Vervaldatum
+      payment_reference: Betalingskenmerk
+      amount_open: 'Openstaand bedrag'
+    payment:
+      description: '%form% %reference%'
+      pending_title: 'Betaling wordt verwerkt'
+      pending_text: 'Je betaling is nog niet bevestigd. Vernieuw deze pagina om de status te bekijken.'
+      failed_title: 'Betaling niet gelukt'
+      failed_text: 'Je betaling kon niet worden afgerond. Probeer het opnieuw.'
+      retry: 'Opnieuw betalen'
+      refunded_title: 'Betaling terugbetaald'
+      refunded_text: 'Je betaling is terugbetaald.'

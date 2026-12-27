@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Support\Form;
 use Symfony\Component\Translation\Loader\YamlFileLoader;
 use Symfony\Component\Translation\Translator;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 /**
  * The bundle's admin translations as ICU messages.
@@ -30,7 +31,9 @@ final class SummarySentences
             self::$translator = new Translator('en');
             self::$translator->addLoader('yaml', new YamlFileLoader());
             foreach (['en', 'nl'] as $locale) {
-                self::$translator->addResource('yaml', \dirname(__DIR__, 3) . '/packages/hive-core/translations/admin.' . $locale . '.yaml', $locale, 'admin+intl-icu');
+                foreach (Packages::translations('admin', $locale) as $file) {
+                    self::$translator->addResource('yaml', $file, $locale, 'admin+intl-icu');
+                }
             }
         }
 

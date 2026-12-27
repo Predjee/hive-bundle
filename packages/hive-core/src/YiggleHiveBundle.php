@@ -107,6 +107,11 @@ final class YiggleHiveBundle extends AbstractBundle
                 $builder->setParameter($parameter, $value);
             }
         }
+        $builder->prependExtensionConfig('framework', [
+            'translator' => [
+                'paths' => array_values(array_filter(array_map(static fn (string $path): string => $path . '/translations', Slices::paths()), is_dir(...))),
+            ],
+        ]);
         $on = Slices::among($builder->getExtensionConfig($this->extensionAlias), $this->defaults($builder), $builder->getParameterBag());
         foreach ($on as $slice) {
             $directory = $slice->path() . '/config/prepend/';

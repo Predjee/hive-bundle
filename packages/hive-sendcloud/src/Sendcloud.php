@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\HiveSendcloud;
 
 use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shop\Application\Shipping\PickupPoint;
 use Yiggle\Hive\Shop\Application\Shipping\PickupPointSearch;
 use Yiggle\Hive\Shop\Application\Shipping\PickupPointsInterface;
@@ -108,7 +109,7 @@ final readonly class Sendcloud implements ShippingServiceInterface, PickupPoints
     {
         $answer = $this->client->get('service-points', [
             'country_code' => $search->country,
-            'address' => implode(', ', array_filter([$search->street, trim($search->postalCode . ' ' . $search->city)])),
+            'address' => Joined::with(', ', [$search->street, trim($search->postalCode . ' ' . $search->city)]),
             // "postnl:standard/service_point" is of PostNL.
             'carrier_code' => explode(':', $option)[0],
             'limit' => $search->limit,

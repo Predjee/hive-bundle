@@ -24,12 +24,6 @@ return static function (ContainerBuilder $builder): void {
         ],
     ]);
 
-    $builder->prependExtensionConfig('framework', [
-        'translator' => [
-            'paths' => [$bundlePath . '/translations'],
-        ],
-    ]);
-
     $builder->prependExtensionConfig('doctrine', [
         'orm' => [
             'mappings' => [

@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Admin\Promotion;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shop\Application\Admin\Agreement\CoveringText;
 use Yiggle\Hive\Shop\Domain\Model\Promotion;
 
@@ -45,7 +46,7 @@ final readonly class PromotionRow
         return [
             'id' => $promotion->getId(),
             'label' => $promotion->getNames()->shownIn($locale),
-            'sub' => implode(' · ', array_filter([
+            'sub' => Joined::with(' · ', [
                 $this->trans($promotion->getPercent() === 100 ? 'row_free' : 'row_percent', $adminLocale, [
                     '{every}' => $promotion->getEvery(),
                     '{percent}' => $promotion->getPercent(),
@@ -53,7 +54,7 @@ final readonly class PromotionRow
                 ...$this->covering->of($promotion, $adminLocale),
                 $this->moment('row_from', $state === 'planned' ? $promotion->getStartsAt() : null, $adminLocale),
                 $this->moment('row_until', $promotion->getEndsAt(), $adminLocale),
-            ])),
+            ]),
             'badges' => [[
                 'tone' => $tone,
                 'text' => $this->trans('state.' . $state, $adminLocale),

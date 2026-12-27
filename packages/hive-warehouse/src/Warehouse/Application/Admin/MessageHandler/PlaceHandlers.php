@@ -67,9 +67,16 @@ final readonly class PlaceHandlers
     public function remove(RemovePlaceMessage $message): void
     {
         $place = $this->places->get($message->id);
-        if ($this->goods->on([$place->getId()]) !== []) {
+        $isEmpty = $this->goods->exclusively([$place], function () use ($place): bool {
+            $isEmpty = $this->goods->on([$place->getId()]) === [];
+            if ($isEmpty) {
+                $this->places->remove($place);
+            }
+
+            return $isEmpty;
+        });
+        if (! $isEmpty) {
             throw WarehouseRefused::notEmpty($place->getCode());
         }
-        $this->places->remove($place);
     }
 }

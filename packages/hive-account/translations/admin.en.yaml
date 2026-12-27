@@ -1,0 +1,13 @@
+yiggle_hive:
+  account:
+    known_groups: 'The groups of the customer'
+    form:
+      title: 'Customer account'
+      info: 'Whether who sends this form sees it in their account. Orders are always there.'
+      label: 'Show in the account of who sent it'
+      hint: 'Leave it off when the form is about somebody else, such as a report about a colleague: it is shown to who has the email address in it.'
+    rule:
+      logged_in: 'Hive: logged in'
+      yes: 'Yes'
+      no: 'No'
+      group: 'Hive: in a group of contacts'

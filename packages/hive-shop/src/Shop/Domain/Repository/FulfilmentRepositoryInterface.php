@@ -38,6 +38,17 @@ interface FulfilmentRepositoryInterface
     public function toReview(\DateTimeImmutable $from, \DateTimeImmutable $until): array;
 
     /**
+     * Under a lock, so an order that two editors send at the same moment goes out once.
+     *
+     * @template T
+     *
+     * @param \Closure(): T $do
+     *
+     * @return T
+     */
+    public function exclusively(Fulfilment $fulfilment, \Closure $do): mixed;
+
+    /**
      * At once, so what listens to a change finds it stored.
      */
     public function save(Fulfilment $fulfilment): void;

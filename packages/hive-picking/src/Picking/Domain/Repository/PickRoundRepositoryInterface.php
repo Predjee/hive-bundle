@@ -26,6 +26,16 @@ interface PickRoundRepositoryInterface
     public function get(string $id): PickRound;
 
     /**
+     * Under a lock, so of two pickers at one box only one packs it, and the round ends with the last box whoever closes it.
+     *
+     * @param \Closure(PickRound): void $change
+     *
+     * @throws PickRoundNotFound
+     * @throws PickingRefused
+     */
+    public function change(string $id, \Closure $change): PickRound;
+
+    /**
      * @return list<PickRound> the oldest first
      */
     public function open(): array;

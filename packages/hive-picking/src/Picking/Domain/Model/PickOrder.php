@@ -9,6 +9,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Picking\Domain\PickedProduct;
+use Yiggle\Hive\Picking\Domain\PickingRefused;
 
 /**
  * An order in a round. While it is in one, nobody else can start on it.
@@ -94,6 +95,11 @@ final class PickOrder
         $this->openOrderId = null;
     }
 
+    public function reopen(): void
+    {
+        $this->openOrderId = $this->orderId;
+    }
+
     public function add(string $lineId, PickedProduct $product, int $units, int $perUnit = 1, ?string $customerText = null): void
     {
         $this->goods->add(new PickGoods($this, $lineId, $product, $units, $perUnit, $customerText));
@@ -118,6 +124,19 @@ final class PickOrder
     public function isComplete(): bool
     {
         return array_all($this->goods(), static fn (PickGoods $goods): bool => $goods->isComplete());
+    }
+
+    /**
+     * @throws PickingRefused while something still has to be picked, or when there is nothing to send
+     */
+    public function requirePacked(): void
+    {
+        if (! $this->isPicked()) {
+            throw PickingRefused::notPicked();
+        }
+        if ($this->sendable() === []) {
+            throw PickingRefused::emptyBox();
+        }
     }
 
     /**

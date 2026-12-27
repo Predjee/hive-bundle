@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 use Yiggle\Hive\Shared\Application\Theme\ThemeHooksInterface;
+use Yiggle\Hive\Shared\Domain\Joined;
 
 /**
  * `hive_class(element, extra)`: the element's hook classes, the project's own classes for it and `extra`, so a
@@ -45,7 +46,7 @@ final class ThemeClassExtension extends AbstractExtension
     {
         $parts = [$this->hooks()[$element] ?? '', $this->classes[$element] ?? '', $extra];
 
-        return trim(implode(' ', array_filter($parts, static fn (string $part): bool => $part !== '')));
+        return trim(Joined::with(' ', $parts));
     }
 
     /**

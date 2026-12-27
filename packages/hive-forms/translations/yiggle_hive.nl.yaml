@@ -1,0 +1,206 @@
+yiggle_hive:
+  form:
+    price_at: '%label% – %price%'
+    price_each: '%label% – %price% per stuk'
+    template:
+      step:
+        contact: 'Je bericht'
+        your_details: 'Je gegevens'
+        extra: 'Nog iets?'
+        your_request: 'Je aanvraag'
+        newsletter: 'Nieuwsbrief'
+      field:
+        first_name: 'Voornaam'
+        last_name: 'Achternaam'
+        email: 'E-mailadres'
+        phone: 'Telefoonnummer'
+        message: 'Je bericht'
+        remarks: 'Wat moeten we weten?'
+        request: 'Wat kunnen we voor je doen?'
+        wanted_by: 'Wanneer heb je het nodig?'
+        attachment: 'Voeg een bestand toe'
+        company: 'Bedrijf'
+        mail_consent: 'Ja, stuur me nieuws per e-mail. Ik kan dit altijd stoppen.'
+    validation:
+      age:
+        min: 'De minimale leeftijd is %age% jaar.'
+        max: 'De maximale leeftijd is %age% jaar.'
+      repeatable_group:
+        exact_rows: 'Voeg precies {{ limit }} rijen toe.'
+        min_rows: 'Voeg minimaal {{ limit }} rijen toe.'
+        max_rows: 'Voeg maximaal {{ limit }} rijen toe.'
+      tel_format: 'Ongeldige telefoonnummerformaat'
+      email_format: 'Ongeldige e-mailadresformaat'
+      date:
+        min: 'Datum moet na'
+        max: 'Datum moet voor'
+      range:
+        between: 'Vul een waarde in van {{ min }} tot en met {{ max }}'
+        min: 'Minimum moet groter zijn dan'
+        max: 'Maximum moet kleiner zijn dan'
+    choice:
+      none: 'Geen van deze'
+      select_option: 'Maak je keuze...'
+      sold_out: 'uitverkocht'
+    country:
+      select: 'Kies een land...'
+    receipt:
+      checkbox_label: Ja
+      radio_yes: Ja
+      radio_no: Nee
+      title: Overzicht
+      total: Totaal
+      empty: 'Nog niets toegevoegd.'
+      mobile_toggle: Overzicht
+      subtotal: 'Subtotaal excl. %name%'
+    order_summary:
+      reverse_charge_note: 'Btw verlegd: je draagt de btw af in je eigen land.'
+      notice:
+        vat_number_checking: 'Je btw-nummer wordt gecontroleerd…'
+        vat_number_invalid: 'Dit btw-nummer kon niet worden bevestigd, dus rekenen we btw. Controleer het nummer of ga verder als particulier.'
+        sold_out: 'Een van je keuzes is uitverkocht. Kies iets anders om verder te gaan.'
+        sold_out_named: '%item% is uitverkocht. Kies iets anders om verder te gaan.'
+        price_changed: 'Een prijs is gewijzigd sinds je deze pagina opende. Controleer het totaal voordat je verdergaat.'
+        discount_minimum: '%item% geeft korting vanaf %minimum%. Bestel nog voor %missing% om hem te gebruiken.'
+        message: '%item%'
+    value:
+      'yes': Ja
+      'no': Nee
+  submission:
+    rating: '{value} van de {most}'
+    signature:
+      draw: 'Teken hier je handtekening'
+      type: 'Of typ je naam'
+      clear: 'Wissen'
+      upload: 'Kies een foto van je handtekening.'
+      done: 'Je hebt getekend.'
+      again: 'Opnieuw tekenen'
+    later:
+      action: 'Opslaan en later verdergaan'
+      title: 'Later verdergaan'
+      info: 'We mailen je een link naar wat je tot nu toe invulde. Bestanden kies je dan opnieuw.'
+      email: 'Je e-mailadres'
+      send: 'Mail me de link'
+      sent: 'Er is een link onderweg naar %email%. Hij werkt %days% dagen.'
+      invalid: 'Dit is geen e-mailadres. Kijk of er een typefout in staat.'
+      busy: 'Je vroeg te vaak om een link. Probeer het over een uur opnieuw.'
+      back: 'Nu verdergaan met het formulier'
+      expired: 'Deze link is te oud. Wat je invulde bewaren we niet meer.'
+      start: 'Opnieuw beginnen'
+      mail:
+        subject: 'Verdergaan met %form%'
+        text: 'Klik op de knop om verder te gaan waar je stopte. Hij werkt %days% dagen. Stuur deze mail niet door: hij opent wat je invulde.'
+        button: 'Verdergaan'
+        not_you: 'Heb je hier niet om gevraagd? Dan kun je deze mail weggooien.'
+    assisted:
+      label: 'Voor een klant.'
+      notice: 'Je vult dit in voor iemand anders. Daarna kom je terug in de admin.'
+    preview:
+      title: 'Voorbeeld: %title%'
+      label: 'Voorbeeld'
+      notice: 'Zo zien bezoekers het formulier. Niets wat je invult wordt opgeslagen of verstuurd.'
+    validation:
+      rate_limited: 'Er zijn vanaf deze verbinding te veel inzendingen verstuurd. Probeer het later opnieuw.'
+      captcha: 'Bevestig dat je geen robot bent en probeer het opnieuw.'
+      option_unavailable: 'Deze keuze is niet beschikbaar bij je eerdere antwoorden.'
+      required: 'Dit veld is verplicht.'
+    flow:
+      success_title: Bedankt
+      success_text: 'Je inzending is afgerond.'
+      fill_in_again: 'Nog een keer invullen'
+      prev: Vorige
+      next: Volgende
+      finish: Verzenden
+      reset: 'Opnieuw beginnen'
+      row_label: Rij
+      row_add: 'Rij toevoegen'
+      progress: 'Voortgang: stap %current% van %count%'
+      progress_label: Voortgang
+      continue_elsewhere: Verder
+      step_done: 'Afgerond:'
+      step_announcement: 'Stap %current% van %count%: %title%'
+      error_summary: 'Controleer deze antwoorden'
+      remove_row: 'Verwijder rij'
+      summary:
+        title: Samenvatting
+        reference: 'Je bestelnummer:'
+        details_title: Details
+    capacity:
+      not_open_title: 'Nog niet open'
+      not_open_text: 'Je kunt dit invullen vanaf %date%.'
+      closed_title: 'De inschrijving is gesloten'
+      closed_text: 'Je kunt je hiervoor niet meer inschrijven.'
+      full_title: Volgeboekt
+      full_text: 'Alle plekken zijn bezet.'
+      option_full: 'Deze keuze is vol. Kies een andere.'
+      option_full_label: vol
+      option_full_on_step: 'Een van je keuzes bij "%step%" is net uitverkocht. Ga terug naar die stap om een andere te kiezen.'
+      sold_out_title: Uitverkocht
+      sold_out_text: 'De plekken die je koos zijn bezet terwijl je betaling openstond. Er is niets afgeschreven.'
+    csv:
+      status: Status
+      date: Indiendatum
+      reference: Referentie
+      total: 'Totaal'
+      total_paid: 'Totaal Betaald'
+      total_excl_vat: 'Totaal excl. belasting'
+      vat: Belasting
+      row_price: 'Regel Prijs'
+    status:
+      submitted: Ingediend
+      awaiting_payment: 'Wacht op betaling'
+      completed: Afgerond
+      cancelled: Geannuleerd
+  upload:
+    validation:
+      type: '"%name%" is geen toegestaan bestandstype.'
+      size: 'Een bestand mag maximaal %size% MB zijn.'
+      count: 'Je kunt maximaal %count% bestand(en) uploaden.'
+      failed: 'Het uploaden is mislukt. Probeer het opnieuw.'
+    remove: Verwijderen
+    limit_reached: 'Je hebt het maximale aantal bestanden geüpload.'
+  mail:
+    digest:
+      subject: '%form%: één nieuwe inzending|%form%: %count% nieuwe inzendingen'
+      intro: 'Tussen %from% en %until% kwam één inzending binnen.|Tussen %from% en %until% kwamen %count% inzendingen binnen.'
+      open: 'Openen'
+      overdue: 'Eén bestelling is achterstallig: de factuur is niet op tijd betaald.|%count% bestellingen zijn achterstallig: de facturen zijn niet op tijd betaald.'
+    status_mail:
+      order_sent:
+        subject: 'Je bestelling is onderweg'
+        text: 'Je pakket is bij de bezorger. Hieronder zie je je bestelling.'
+      order_ready:
+        subject: 'Je bestelling ligt klaar'
+        text: 'Je bestelling ligt klaar. Je kunt hem komen ophalen.'
+      payment_request:
+        subject: 'Je kunt nu betalen'
+        text: 'We hebben %form% voor je ingevuld. Met de knop hieronder kun je betalen.'
+      payment_failed:
+        subject: 'Je betaling is niet gelukt'
+        text: 'Je betaling voor %form% is niet gelukt of afgebroken. Je inzending is nog niet compleet. Met de knop hieronder kun je alsnog betalen.'
+      invoice_reminder:
+        subject: 'Herinnering: de vervaldatum van je factuur is verstreken'
+        text: 'We hebben de betaling van onze factuur voor %form% nog niet volledig ontvangen, en de vervaldatum is verstreken. Wil je het openstaande bedrag zo snel mogelijk betalen? Heb je inmiddels betaald, dan kun je deze mail negeren.'
+      einvoice_by_mail:
+        subject: 'Je e-factuur'
+        text: 'Onze e-factuur voor %form% kon niet via het netwerk in je boekhoudpakket worden afgeleverd. Je vindt hem daarom als bijlage bij deze mail.'
+      payment_reminder:
+        subject: 'Je betaling staat nog open'
+        text: 'Je betaling voor %form% hebben we nog niet ontvangen. Met de knop hieronder kun je alsnog betalen.'
+      payment_refunded:
+        subject: 'Je krijgt geld terug'
+        text: 'We hebben geld voor %form% aan je terugbetaald. Het kan een paar dagen duren voordat het op je rekening staat.'
+      registration_cancelled:
+        subject: 'Je inzending is geannuleerd'
+        text: 'Je inzending voor %form% is geannuleerd. Neem contact met ons op als je dit niet verwachtte.'
+    summary_title: 'Ingevulde gegevens'
+    over_limit: 'Boven het maximum: deze inzending is betaald nadat de plaatsen vol waren en neemt één plaats meer dan er zijn.|Boven het maximum: deze inzending is betaald nadat de plaatsen vol waren en neemt %count% plaatsen meer dan er zijn.'
+    over_limit_items: 'Uitverkocht: deze bestelling is betaald nadat iemand anders de laatste kocht. In de inbox staat welk product te weinig is.'
+    extra_payment:
+      paid_twice: 'Twee keer betaald: deze inzending is een tweede keer betaald. De bestelling houdt de eerste betaling; stuur het extra geld terug vanuit de inbox.'
+      paid_after_cancelling: 'Betaald na annuleren: deze inzending is betaald nadat ze geannuleerd was. Stuur het geld terug vanuit de inbox.'
+    'yes': Ja
+    'no': Nee
+    receipt_title: 'Overzicht van kosten'
+    total: Totaal
+    reference: Referentie

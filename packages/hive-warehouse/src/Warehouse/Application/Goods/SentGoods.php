@@ -36,8 +36,8 @@ final readonly class SentGoods
         $this->goods->exclusively($places, function () use ($itemIds, $units, $orderId, $reference): void {
             foreach ($this->goods->of($itemIds) as $placed) {
                 $itemId = $placed->getItemId();
-                $going = min($units[$itemId], $placed->getUnits());
-                if ($going > 0 && $this->goods->change($placed->getPlace(), $itemId, -$going)) {
+                $going = $this->goods->take($placed->getPlace(), $itemId, $units[$itemId]);
+                if ($going > 0) {
                     $units[$itemId] -= $going;
                     $this->goods->log(new GoodsMove(MoveKind::Sent, $itemId, $going, $placed->getPlace()->getCode())->by(null, $this->clock->now())->forOrder($orderId, $reference));
                 }

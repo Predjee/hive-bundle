@@ -16,6 +16,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
@@ -33,7 +34,9 @@ final class PaymentMailContextProviderTest extends TestCase
 
         $translator = new Translator('nl');
         $translator->addLoader('yaml', new YamlFileLoader());
-        $translator->addResource('yaml', \dirname(__DIR__, 5) . '/packages/hive-core/translations/yiggle_hive.nl.yaml', 'nl', 'yiggle_hive');
+        foreach (Packages::translations('yiggle_hive', 'nl') as $file) {
+            $translator->addResource('yaml', $file, 'nl', 'yiggle_hive');
+        }
         $provider = new PaymentMailContextProvider(InMemorySubmissionPayments::with($payment), PaymentProfiles::charges($settings), $translator);
 
         self::assertSame([

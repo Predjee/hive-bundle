@@ -61,7 +61,7 @@ final readonly class WooCommerceFeed
         return ($this->readsStock ? [
             'stock' => $this->stock->recount(WooCommerce::NAME, WooCommerceNumbers::stock($items), $before),
         ] : []) + ($this->readsPrices ? [
-            'prices' => $this->prices->reprice(WooCommerce::NAME, WooCommerceNumbers::prices($items)),
+            'prices' => $this->prices->reprice(WooCommerce::NAME, $this->numbers->prices($items)),
         ] : []);
     }
 }

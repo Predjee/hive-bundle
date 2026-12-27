@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Shop\Application\Admin\Review;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shop\Domain\Model\Review;
 
 /**
@@ -45,7 +46,7 @@ final readonly class ReviewRows
         return array_map(fn (Review $review): array => [
             'id' => $review->getId(),
             'label' => self::stars($review) . ' ' . (isset($products[$review->getProductId()]) ? $products[$review->getProductId()]->name() : $this->trans('gone', $locale)),
-            'sub' => implode(' · ', array_filter([$this->who($review, $locale), $this->day($review, $locale), mb_strimwidth((string) preg_replace('/\s+/', ' ', (string) $review->getText()), 0, self::EXCERPT, '…')])),
+            'sub' => Joined::with(' · ', [$this->who($review, $locale), $this->day($review, $locale), mb_strimwidth((string) preg_replace('/\s+/', ' ', (string) $review->getText()), 0, self::EXCERPT, '…')]),
             'badges' => [[
                 'tone' => self::TONES[$review->getState()->value],
                 'text' => $this->trans('state.' . $review->getState()->value, $locale),
@@ -61,7 +62,7 @@ final readonly class ReviewRows
         return [
             'id' => $review->getId(),
             'title' => $this->all([$review], $locale)[0]['label'],
-            'review' => implode("\n\n", array_filter([self::stars($review), $review->getText(), '– ' . $this->who($review, $locale) . ', ' . $this->day($review, $locale)])),
+            'review' => Joined::with("\n\n", [self::stars($review), $review->getText(), '– ' . $this->who($review, $locale) . ', ' . $this->day($review, $locale)]),
             'state' => $review->getState()->value,
             'answer' => (string) $review->getAnswer(),
         ];
