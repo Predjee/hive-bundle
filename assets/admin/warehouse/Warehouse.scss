@@ -1,0 +1,111 @@
+@import '../shared/ui/tokens.scss';
+
+.stack,
+.form {
+    display: grid;
+    gap: $space-l;
+    align-content: start;
+    min-width: 0;
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+        border-top: 1px solid $color-line;
+    }
+}
+
+.product {
+    display: grid;
+    gap: $space-m;
+}
+
+.head,
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-m;
+    align-items: flex-start;
+}
+
+.row {
+    align-items: center;
+    padding: $space-m 0;
+}
+
+.picture {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border-radius: $radius-field;
+    background: $color-sunk;
+    object-fit: cover;
+}
+
+.what {
+    display: grid;
+    flex: 1 1 130px;
+    gap: $space-xs;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.name {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 700;
+}
+
+.sub {
+    color: $color-muted;
+    font-size: $font-size-small;
+}
+
+.code {
+    flex: none;
+    min-width: 88px;
+    padding: 0 $space-s;
+    border-radius: $radius-field;
+    background: $color-accent-wash;
+    color: $color-accent-ink;
+    text-align: center;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+}
+
+.link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.moves {
+    summary {
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    li {
+        display: grid;
+        gap: $space-xs;
+        padding: $space-s 0;
+    }
+}
+
+.error {
+    margin: 0;
+    color: $color-bad;
+    font-weight: 600;
+}

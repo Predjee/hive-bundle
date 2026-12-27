@@ -35,6 +35,7 @@ flowchart LR
     Catalog["catalog<br/>Catalog"]
     Shop["shop<br/>Shop"]
     Picking["picking<br/>Picking"]
+    Warehouse["warehouse<br/>Warehouse"]
     Crm["crm<br/>Crm"]
     Account["account<br/>Account"]
     Forms --> Core
@@ -43,17 +44,20 @@ flowchart LR
     Shop --> Commerce
     Shop --> Catalog
     Picking --> Core
+    Warehouse --> Catalog
     Crm --> Forms
     Account --> Crm
     Picking -.-> Catalog
     Picking -.-> Shop
+    Warehouse -.-> Shop
+    Warehouse -.-> Picking
     Crm -.-> Commerce
     Crm -.-> Shop
     Account -.-> Commerce
     Account -.-> Shop
 ```
 
-`Catalog` uses `Shared` only, and only `Shop` uses it: the catalogue never knows it is sold or offered in a form
+`Catalog` uses `Shared` only, and only `Shop`, `Picking` and `Warehouse` use it: the catalogue never knows it is sold or offered in a form
 ([ADR 023](../adr/023-one-package-with-catalog-and-shop.md) §2). Its terms and model are in [Catalog](catalog/glossary.md).
 `Shop` sells its items through orders and may use every other context. `Picking` asks it through `OrdersToSendInterface` what has to go out
 ([Shop](shop/glossary.md)).
@@ -83,6 +87,7 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 | `Catalog` | Products, variants, properties, product types and categories. |
 | `Shop` | What the products cost and on which terms they are sold, cart, shipping and fulfilment. |
 | `Picking` | Rounds past the shelves for the goods of several orders, and where each product lies. |
+| `Warehouse` | Every place, how many of what lie there, and what happened to them. It answers for picking where products lie. |
 | `Crm` | Who sent and bought what, on Sulu's contacts, with groups and mail consent. |
 | `Account` | What customers see of what is theirs. |
 

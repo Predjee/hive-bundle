@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Application\Stock;
 
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Feed\ItemFeedsInterface;
+use Yiggle\Hive\Catalog\Application\Feed\StockFeedInterface;
 use Yiggle\Hive\Catalog\Application\Website\OfferChangesInterface;
 use Yiggle\Hive\Catalog\Domain\Event\StockChangedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
@@ -23,7 +24,7 @@ use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
  */
 final readonly class StockWriter
 {
-    public const string FIELD = 'stock';
+    public const string FIELD = StockFeedInterface::FIELD;
 
     public function __construct(
         private SellableItems $items,

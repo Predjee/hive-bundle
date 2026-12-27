@@ -11,7 +11,7 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 /**
  * The *Catalogue* menu item the catalogue screens hang under; Sulu hides it while it has no screen.
  *
- * @internal
+ * @api
  */
 final class CatalogNavigation
 {

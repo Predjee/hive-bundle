@@ -75,7 +75,11 @@ final readonly class OrderHandling implements OrderHandlingInterface
             return;
         }
         $now = $this->clock->now();
+        $wasPickedUp = $fulfilment->getState() === FulfilmentState::PickedUp;
         $fulfilment->moveTo($state, $now, $trackingUrl);
+        if ($wasPickedUp || $state === FulfilmentState::PickedUp) {
+            $this->parcels->handedOver($order, $wasPickedUp);
+        }
         if ($state === FulfilmentState::Sent && $this->parcels->left($order) !== []) {
             $this->parcels->pack($order, null, $now, $trackingUrl);
         }

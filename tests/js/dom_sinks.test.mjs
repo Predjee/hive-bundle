@@ -25,6 +25,9 @@ const ALLOWLIST = {
         'tab.location.href = url;',
     ],
     // The bundle's own pages to print, of the round on the screen.
+    'admin/warehouse/WarehouseView.js': [
+      "print = () => window.open(`${URL}/labels?search=${encodeURIComponent(this.state.search.trim())}`, '_blank', 'noopener');",
+    ],
     'admin/picking/PickRoundView.js': [
       "const print = (path) => () => window.open(this.url + path, '_blank', 'noopener');",
     ],

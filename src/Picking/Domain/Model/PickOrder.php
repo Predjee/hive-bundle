@@ -135,4 +135,21 @@ final class PickOrder
 
         return array_filter($units);
     }
+
+    /**
+     * @return array<string, int> what goes out, of a set its parts
+     */
+    public function unitsByItem(): array
+    {
+        $sendable = $this->sendable();
+        $units = [];
+        foreach ($this->goods() as $goods) {
+            $going = ($sendable[$goods->getLineId()] ?? 0) * $goods->getPerUnit();
+            if ($goods->getItemId() !== null && $going > 0) {
+                $units[$goods->getItemId()] = ($units[$goods->getItemId()] ?? 0) + $going;
+            }
+        }
+
+        return $units;
+    }
 }

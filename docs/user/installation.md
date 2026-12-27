@@ -80,6 +80,7 @@ bin/console yiggle:hive:install
 The answers go to `config/packages/yiggle_hive.yaml`. When you have such a file already, it asks nothing and leaves the file
 alone. In a script, answer on the command line: `bin/console yiggle:hive:install --pim=own --shop=own --payments`,
 `--pim=own --no-forms` for a catalogue only, or `--warehouse=picking --no-forms` for only order picking.
+`--pim=own --warehouse=places` adds a [warehouse](warehouse.md) with places.
 
 | It writes | Unless |
 |-----------|--------|

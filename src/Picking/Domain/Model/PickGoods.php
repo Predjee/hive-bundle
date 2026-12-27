@@ -150,6 +150,11 @@ final class PickGoods
         return $this->units;
     }
 
+    public function getPerUnit(): int
+    {
+        return $this->perUnit;
+    }
+
     public function getPicked(): int
     {
         return $this->picked;

@@ -63,6 +63,9 @@ final readonly class InstallPlan
         if (self::isOn($configuration, 'shop') && ! self::isOn($configuration, 'catalog')) {
             throw new \InvalidArgumentException('The bundle\'s shop sells what is in its catalogue: choose where you keep your products too, such as --pim=own.');
         }
+        if (self::isOn($configuration, 'warehouse') && ! self::isOn($configuration, 'catalog')) {
+            throw new \InvalidArgumentException('A warehouse keeps where the products of the catalogue lie: choose --pim too, or --warehouse=picking for orders alone.');
+        }
         if (self::isOn($configuration, 'shop') && ! self::isOn($configuration, 'commerce')) {
             throw new \InvalidArgumentException('A shop takes payments: add --payments.');
         }

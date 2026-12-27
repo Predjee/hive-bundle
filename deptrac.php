@@ -60,6 +60,8 @@ return static function (DeptracConfig $config): void {
         'Shop' => [...$core, ...$money, 'Catalog'],
         // Takes the goods of orders off the shelves; nothing uses it.
         'Picking' => [...$core, ...$money, 'Catalog', 'Shop'],
+        // Keeps what lies where; nothing uses it.
+        'Warehouse' => ['Shared', 'Catalog', 'Ordering', 'Shop', 'Picking'],
         // Reads who sent and bought what; nothing uses the CRM.
         'Crm' => [...$core, ...$money, 'Shop'],
         // Shows customers what is theirs; nothing uses the account.
@@ -107,6 +109,8 @@ return static function (DeptracConfig $config): void {
         ],
     ];
 
+    $extraAccesses['Warehouse']['Infrastructure'][] = ['Catalog', 'Infrastructure'];
+
     // What every admin and website controller needs: sending a command, reading a list request, answering it.
     foreach (array_keys($contextRules) as $context) {
         if ($context !== 'Shared') {
@@ -117,7 +121,7 @@ return static function (DeptracConfig $config): void {
     }
 
     $layers = [];
-    foreach ([...$core, ...$money, 'Catalog', 'Shop', 'Picking', 'Crm', 'Account'] as $context) {
+    foreach ([...$core, ...$money, 'Catalog', 'Shop', 'Picking', 'Warehouse', 'Crm', 'Account'] as $context) {
         foreach (array_keys($layerRules) as $layer) {
             $layers[$context][$layer] = Layer::withName($context . $layer)
                 ->collectors($regex($ns . $context . '\\' . $layer . '\\'));

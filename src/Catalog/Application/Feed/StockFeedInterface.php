@@ -15,6 +15,11 @@ namespace Yiggle\Hive\Catalog\Application\Feed;
 interface StockFeedInterface
 {
     /**
+     * What `ItemFeedsInterface` calls the count of an item.
+     */
+    public const string FIELD = 'stock';
+
+    /**
      * @param string               $source    the system's name as editors know it, the same as for its orders
      * @param iterable<string, int> $units    on hand by article number; below zero counts as zero
      * @param \DateTimeImmutable   $countedAt when the system gave these numbers: what is sold here and was not known there

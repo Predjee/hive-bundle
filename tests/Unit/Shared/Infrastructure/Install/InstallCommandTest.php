@@ -105,6 +105,20 @@ final class InstallCommandTest extends TestCase
         self::assertSame(['commerce', 'catalog', 'shop', 'picking'], array_keys($this->written()));
     }
 
+    public function testAWarehouseWithPlacesNeedsTheCatalogue(): void
+    {
+        $command = $this->command();
+        $command->setInputs(['own', 'none', 'places', 'no']);
+        self::assertSame(Command::SUCCESS, $command->execute([]));
+        self::assertSame(['forms', 'catalog', 'picking', 'warehouse'], array_keys($this->written()));
+
+        $command = $this->command();
+        self::assertSame(Command::INVALID, $command->execute([
+            '--warehouse' => 'places',
+        ]));
+        self::assertStringContainsString('--pim', $command->getDisplay());
+    }
+
     public function testASiteThatOnlyShowsItsCatalogueHasNoForms(): void
     {
         $command = $this->command();

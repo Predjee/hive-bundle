@@ -33,11 +33,21 @@ const problemKinds = matches('assets/admin/form/builder/definitionProblems.js', 
 const paymentOutcomes = [RECEIVE, DIFFERENCE, PAY_BACK].flatMap((mode) => [null, 0, 500, 1000].flatMap((amount) => [true, false].flatMap((invoice) => [true, false]
   .map((sendInvoice) => confirmation(amount === null ? null : { open: 1000 }, mode, amount, { invoice, sendInvoice })))));
 const offlinePaymentKey = (key) => `yiggle_hive.commerce.offline_payment.dialog.${key}`;
+const GOODS_ACTIONS = ['put_in', 'move', 'count'];
 
 /**
  * `file|argument as written` => the keys it can produce.
  */
 const BUILT = {
+  'assets/admin/warehouse/GoodsDialog.js|`${name}.done`': each(GOODS_ACTIONS, (action) => `yiggle_hive.warehouse.${action}.done`),
+  'assets/admin/warehouse/GoodsDialog.js|`${name}.title`': each(GOODS_ACTIONS, (action) => `yiggle_hive.warehouse.${action}.title`),
+  'assets/admin/warehouse/GoodsDialog.js|`${name}.confirm`': each(GOODS_ACTIONS, (action) => `yiggle_hive.warehouse.${action}.confirm`),
+  'assets/admin/warehouse/GoodsDialog.js|`${name}.${field}`': ['put_in.place', 'put_in.units', 'move.to', 'move.units', 'count.units'].map((key) => `yiggle_hive.warehouse.${key}`),
+  'assets/admin/warehouse/GoodsDialog.js|`put_in.choice.${value}`': ['new', 'known'].map((key) => `yiggle_hive.warehouse.put_in.choice.${key}`),
+  'assets/admin/warehouse/GoodsDialog.js|`put_in.choice_help.${value}`': ['new', 'known'].map((key) => `yiggle_hive.warehouse.put_in.choice_help.${key}`),
+  'assets/admin/warehouse/ProductCard.js|`moves.${move.kind}`': each(enumValues('src/Warehouse/Domain/MoveKind.php'), (kind) => `yiggle_hive.warehouse.moves.${kind}`),
+  'assets/admin/warehouse/ProductCard.js|key': each(matches('assets/admin/warehouse/warehouseModel.js', /\['(on_shelves|for_sale|to_send)'/g), (key) => `yiggle_hive.warehouse.${key}`),
+  'assets/admin/warehouse/ProductCard.js|difference[0]': each(matches('assets/admin/warehouse/warehouseModel.js', /\['(without_place|too_many)'/g), (key) => `yiggle_hive.warehouse.${key}`),
   'assets/admin/picking/PickBox.js|`state.${state}`': each(matches('assets/admin/picking/pickingModel.js', /'(picking|ready|short|empty|ended)'/g), (state) => `yiggle_hive.picking.box.state.${state}`),
   'assets/admin/discount/DiscountKindView.js|`kind_${kind}`': each(DISCOUNT_KINDS, (kind) => `yiggle_hive.commerce.discount_codes.kind_${kind}`),
   'assets/admin/discount/DiscountKindView.js|`kind_${kind}_info`': each(DISCOUNT_KINDS, (kind) => `yiggle_hive.commerce.discount_codes.kind_${kind}_info`),

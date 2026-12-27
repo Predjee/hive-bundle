@@ -13,7 +13,7 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
  */
 final class Slices
 {
-    private const array KNOWN = [CoreSlice::class, FormsSlice::class, CommerceSlice::class, CatalogSlice::class, ShopSlice::class, PickingSlice::class, CrmSlice::class, AccountSlice::class];
+    private const array KNOWN = [CoreSlice::class, FormsSlice::class, CommerceSlice::class, CatalogSlice::class, ShopSlice::class, PickingSlice::class, WarehouseSlice::class, CrmSlice::class, AccountSlice::class];
 
     private function __construct()
     {

@@ -44,6 +44,7 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
 use Yiggle\Hive\Tests\Support\Admin\HiveScreensAssertions;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
+use Yiggle\Hive\Warehouse\Infrastructure\Sulu\Admin\WarehouseAdmin;
 
 final class HiveScreensTest extends TestCase
 {
@@ -73,6 +74,7 @@ final class HiveScreensTest extends TestCase
             new CatalogAdmin($security, new CatalogSetupViews($factory, $locales), new ProductViews($factory, $locales), new CategoryViews($factory, $locales)),
             new ShopAdmin($security, [new DeliveryViews($factory, $locales), new PriceAgreementViews($factory), new PromotionViews($factory, $locales), new GiftCardViews($factory), new WantedViews($factory, $locales), new ReviewViews($factory)], $factory),
             new PickingAdmin($security, $factory),
+            new WarehouseAdmin($security, $factory),
             new CrmAdmin($security, $factory, new ContactGroupViews($factory)),
             new HelpAdmin(),
         ];

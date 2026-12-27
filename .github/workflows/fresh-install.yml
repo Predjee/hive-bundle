@@ -190,6 +190,7 @@ jobs:
               catalog: { enabled: true }
               shop: { enabled: true, practice_carrier: true }
               picking: { enabled: true }
+              warehouse: { enabled: true }
               crm: { enabled: true }
               account: { enabled: true }
               spam_protection: { min_seconds: 0, max_completions: 1000 }

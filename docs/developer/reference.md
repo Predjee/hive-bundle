@@ -31,6 +31,8 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Shop\Domain\Event\ParcelStateChangedEvent` | When a [shipping service](extending/shipping-services.md) tells that a parcel is under way, at a pick-up point, delivered, or in trouble | `order`, `state`, `changedAt`, `trackingUrl` |
 | `Shop\Domain\Event\OrderWithdrawnEvent` | Once per withdrawal that names an order; it cancels and refunds nothing | `order`, `withdrawal` (the submission of the withdrawal form) |
 | `Shop\Domain\Event\StockRanLowEvent` | When an order takes the last units above a product type's *Running low at*, at most once per order; not for counts changed by hand | `order`, `items` (`itemId`, `name`, `left`) |
+| `Shop\Domain\Event\GoodsMovedEvent` | Goods of an order left, with a parcel or with the customer, or came back because that was undone | `order`, `units` by item, `cameBack` |
+| `Picking\Domain\Event\BoxSentEvent` | A box of a round went out, of our shop or another | `orderId` (`shop:…` for our own), `reference`, `units` by item |
 | `Crm\Domain\Event\MailConsentGivenEvent` | When a submission is linked to its contact and says yes to mailings; on the queue | `contactId`, `email`, `words`, `givenAt` |
 | `Crm\Domain\Event\MailConsentWithdrawnEvent` | Once per contact, when somebody or an editor withdraws it | `contactId`, `email`, `withdrawnAt` |
 | `Invoicing\Domain\Event\InvoiceIssuedEvent` | Once per invoice, after it is stored | `invoice` |
@@ -111,6 +113,7 @@ Inject these by interface. They are the supported way to read and act on forms a
 | `Catalog\Application\Fit\FinderLookupInterface` | Implement it to find what a visitor has by a licence plate or serial number ([The finder](extending/finder.md)). |
 | `Catalog\Application\View\ProductViewsInterface` | Read many products at once, with their variants. |
 | `Catalog\Application\Product\ProductDirectoryInterface` | Find the product of a variant, the article numbers of items, and which of the products you keep data for are gone for good. |
+| `Catalog\Application\Product\ItemCardsInterface` | The name, article number, barcode and picture of items, and the items for a scanned code or a part of a name. |
 | `Catalog\Application\Website\ProductCollectionsInterface` | List categories and product types, and the ids of the products shown in one. |
 | `Catalog\Application\Website\OfferChangesInterface` | Tell that a price or number you keep yourself changed: the product's cached pages go and it is indexed again. |
 | `Shared\Application\Time\SiteClock` | Read and write a date and time as an editor means it, know which day it is where the business is, and write a date out for people. Use it instead of PHP's own clock, which is that of the server. |

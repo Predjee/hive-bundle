@@ -23,6 +23,7 @@ final readonly class Parcels
         private OrderedGoods $goods,
         private ParcelLabels $labels,
         private RefundedUnitsInterface $refunded,
+        private GoodsTraffic $traffic,
     ) {
     }
 
@@ -86,6 +87,7 @@ final readonly class Parcels
             throw FulfilmentNotPossible::emptyParcel();
         }
         $this->parcels->add(new Parcel($order, $contents, $at, $trackingUrl));
+        $this->traffic->moved($order, array_column($contents, 'units', 'line'));
     }
 
     /**
@@ -98,6 +100,7 @@ final readonly class Parcels
         if ($last !== null) {
             $this->labels->cancel($last);
             $this->parcels->remove($last);
+            $this->traffic->moved($order, $this->unitsIn($order, $last), true);
         }
 
         return $last !== null;
@@ -120,5 +123,29 @@ final readonly class Parcels
         }
 
         return $perLine;
+    }
+
+    /**
+     * What a customer comes for never goes in a parcel.
+     */
+    public function handedOver(OrderInterface $order, bool $takenBack): void
+    {
+        $this->traffic->moved($order, array_column(array_map(static fn (GoodsLeft $left): array => [
+            'line' => $left->id(),
+            'units' => $left->units,
+        ], $this->left($order)), 'units', 'line'), $takenBack);
+    }
+
+    /**
+     * @return array<int, int> by the id of the line
+     */
+    private function unitsIn(OrderInterface $order, Parcel $parcel): array
+    {
+        $units = [];
+        foreach ($this->goods->linesOf($order) as $line) {
+            $units[(int) $line->getId()] = $parcel->unitsOf((int) $line->getId());
+        }
+
+        return $units;
     }
 }

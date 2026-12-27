@@ -20,6 +20,9 @@ Every product in the catalogue has a field *Place on the shelf*, such as `A-03-2
 - For many products at once, fill the column `shelf_place` in the [import file](catalog/import-export.md).
 - What has no place yet comes last, so you can start without any.
 
+Do you also want to know how many lie where? The [warehouse](warehouse.md) keeps that. Order picking then walks to where the goods are; for what is not put away
+there yet, it keeps using the place you filled in here.
+
 ## Pick a round
 
 1. *Sales > Order picking* shows the orders that may go out, the oldest first. The first ten are chosen; choose others when you like.
@@ -48,7 +51,8 @@ Once everything of an order is in its box, it says *Can go*:
   order then says *Something was missing* when you choose the next round.
 - *Not needed any more*: the order was cancelled, paid back or sent from another screen in the meantime. Put the goods back on the shelf.
 
-A number that is wrong on the shelf is also wrong in the catalogue: correct the stock on the product, so nobody orders what is not there.
+A number that is wrong on the shelf is also wrong in the catalogue: correct the stock on the product, or count its place in the
+[warehouse](warehouse.md), so nobody orders what is not there.
 
 Does another shop give no answer for a moment? The screen says so, and a round you are in goes on. WooCommerce takes an order in one go, so there what is
 incomplete goes back.

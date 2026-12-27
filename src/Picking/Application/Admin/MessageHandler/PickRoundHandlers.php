@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Picking\Application\Admin\MessageHandler;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Picking\Application\Admin\Message\LeaveOrderMessage;
 use Yiggle\Hive\Picking\Application\Admin\Message\PackOrderMessage;
 use Yiggle\Hive\Picking\Application\Admin\Message\PickMessage;
@@ -13,6 +14,7 @@ use Yiggle\Hive\Picking\Application\Admin\Message\StartRoundMessage;
 use Yiggle\Hive\Picking\Application\Orders\AllOrders;
 use Yiggle\Hive\Picking\Application\Orders\PackedBox;
 use Yiggle\Hive\Picking\Application\Round\StartRound;
+use Yiggle\Hive\Picking\Domain\Event\BoxSentEvent;
 use Yiggle\Hive\Picking\Domain\Model\PickRound;
 use Yiggle\Hive\Picking\Domain\PickingRefused;
 use Yiggle\Hive\Picking\Domain\Repository\PickRoundRepositoryInterface;
@@ -28,6 +30,7 @@ final readonly class PickRoundHandlers
         private StartRound $start,
         private AllOrders $orders,
         private ClockInterface $clock,
+        private EventDispatcherInterface $events,
     ) {
     }
 
@@ -66,6 +69,7 @@ final readonly class PickRoundHandlers
         } catch (\DomainException $refusal) {
             throw $refusal instanceof RefusedChangeInterface ? $refusal : PickingRefused::because($refusal->getMessage(), $refusal);
         }
+        $this->events->dispatch(new BoxSentEvent($message->orderId, $order->getReference(), $order->unitsByItem()));
         // What was refused stays in the round.
         $round->close($message->orderId, $this->clock->now());
 

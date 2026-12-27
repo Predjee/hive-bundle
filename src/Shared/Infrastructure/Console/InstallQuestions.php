@@ -52,7 +52,7 @@ final readonly class InstallQuestions
             $chosen[] = $this->choose($io, InstallBlock::Shop);
         }
         $ownShop = isset(end($chosen)->configuration()['shop']);
-        $chosen[] = $this->choose($io, InstallBlock::Warehouse);
+        $chosen[] = $this->choose($io, InstallBlock::Warehouse, isset($chosen[0]->configuration()['catalog']) ? [] : [OwnChoice::PLACES]);
         $hasMore = array_any($chosen, static fn (InstallChoiceInterface $choice): bool => $choice->key() !== OwnChoice::NONE);
         if ($hasMore && ! $ownShop && ! $io->confirm('Will the site have forms, such as a contact form?')) {
             return InstallPlan::of(false, $chosen, false);
@@ -64,9 +64,12 @@ final readonly class InstallQuestions
         return InstallPlan::of($payments, $chosen);
     }
 
-    private function choose(SymfonyStyle $io, InstallBlock $block): InstallChoiceInterface
+    /**
+     * @param list<string> $without answers that do not go with an earlier one
+     */
+    private function choose(SymfonyStyle $io, InstallBlock $block, array $without = []): InstallChoiceInterface
     {
-        $labels = array_map(static fn (InstallChoiceInterface $choice): string => $choice->label(), $this->choices->for($block));
+        $labels = array_map(static fn (InstallChoiceInterface $choice): string => $choice->label(), array_diff_key($this->choices->for($block), array_flip($without)));
         $key = $io->choice($block->question(), $labels, OwnChoice::NONE);
 
         return $this->choices->get($block, \is_string($key) ? $key : OwnChoice::NONE);

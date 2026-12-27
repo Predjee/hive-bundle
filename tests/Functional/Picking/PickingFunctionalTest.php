@@ -234,21 +234,6 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
         return $check->check();
     }
 
-    private function paidOrder(int $units, ?string $delivery = null): Order
-    {
-        $known = array_map(static fn (Order $order): string => $order->getId(), $this->em->getRepository(Order::class)->findAll());
-        $this->fillCart($units);
-        $this->toCheckout();
-        $this->customer();
-        $this->order($delivery);
-        $this->pay('Paid');
-        $this->em->clear();
-        $order = array_find($this->em->getRepository(Order::class)->findAll(), static fn (Order $order): bool => ! \in_array($order->getId(), $known, true));
-        self::assertInstanceOf(Order::class, $order);
-
-        return $order;
-    }
-
     /**
      * @param list<Order> $orders
      */

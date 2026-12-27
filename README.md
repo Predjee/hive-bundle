@@ -22,6 +22,7 @@ webhooks are handled in the background, so the bundle runs on shared hosting.
 | **Catalogue** | `catalog.enabled` | Products with variants, categories, stock, search and filters |
 | **Shop** | `shop.enabled`, with the two above | Prices per product, a cart, a checkout, delivery, orders and withdrawals |
 | **Order picking** | `picking.enabled` | Rounds past the shelves for several orders at once, of this shop or another |
+| **Warehouse** | `warehouse.enabled`, with the catalogue | Every place on your shelves, what lies there, and what came in, moved and went out |
 | **Contacts** | `crm.enabled` | Who sent and bought what, on Sulu's own contacts |
 | **Account** | `account.enabled`, with contacts | Customers log in with a link, see their orders, and get content by what they bought |
 
@@ -57,7 +58,7 @@ changes only come in a major release and are listed in
 - **Operating:** processing dashboard, failed message retry and a `yiggle:hive:check` setup check.
 - **Spam protection:** honeypot, timing and rate limits out of the box, Cloudflare Turnstile optional.
 - **No frontend build:** Stimulus controllers via AssetMapper, an optional stylesheet, or your own CSS classes.
-- **Only what you use:** forms, payments, catalogue, shop, order picking, contacts and account are switched on apart. A part that is off has no menus,
+- **Only what you use:** forms, payments, catalogue, shop, order picking, warehouse, contacts and account are switched on apart. A part that is off has no menus,
   fields, pages or services, and the others work without it.
 - **Extensible:** own field types, payment providers, form examples, sections beside a submission, mail variables and
   attachments, completion gates and event listeners, each with a documented [extension point](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/README.md).
@@ -79,6 +80,9 @@ changes only come in a major release and are listed in
   scanner or on paper. What is missing waits for the next round by itself. It works on the orders of the shop, and without it on those of WooCommerce or your own
   system. Off unless `picking.enabled` is set. See
   [Picking orders](https://github.com/Predjee/hive-bundle/blob/main/docs/user/picking.md).
+- **Warehouse (optional):** scan a product and see *row A1, shelf 14*. Put goods away, move and count them, and print stickers with a barcode for the shelves. The stock
+  follows, order picking walks to where the goods are, and what is sent comes off its place by itself. Off unless `warehouse.enabled` is set. See
+  [Warehouse](https://github.com/Predjee/hive-bundle/blob/main/docs/user/warehouse.md).
 - **By the rules, per country (optional):** a setup check for what the law asks where you sell (the EU built in, others with one class), texts and
   files per country and language, prices per kilo or litre and withdrawing online. No legal advice. See
   [Selling by the rules](https://github.com/Predjee/hive-bundle/blob/main/docs/user/selling-rules.md).

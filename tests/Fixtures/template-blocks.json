@@ -607,5 +607,9 @@
     "submission/pages/later_expired.html.twig": [
         "title",
         "page_content"
+    ],
+    "warehouse/place_labels.html.twig": [
+        "hive_place_labels_styles",
+        "hive_place_label"
     ]
 }

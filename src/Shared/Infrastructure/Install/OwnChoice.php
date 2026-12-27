@@ -22,6 +22,8 @@ final readonly class OwnChoice implements InstallChoiceInterface
 
     public const string PICKING = 'picking';
 
+    public const string PLACES = 'places';
+
     /**
      * @param array<string, mixed> $configuration
      * @param list<string>         $nextSteps
@@ -90,6 +92,12 @@ final readonly class OwnChoice implements InstallChoiceInterface
             ], [
                 'Orders come from the shop of this site, or from another one: connect it with yiggle/hive-woocommerce, or your own OrdersToPickInterface',
                 'Say where each product lies with Place on the shelf, one by one or with an import file',
+            ]),
+            new self(InstallBlock::Warehouse, self::PLACES, 'Yes, and keep what lies on every place, what came in and what went out', [
+                'picking' => $on,
+                'warehouse' => $on,
+            ], [
+                'Add your places under Catalogue > Warehouse, a whole row at once, and print the stickers',
             ]),
         ];
     }
