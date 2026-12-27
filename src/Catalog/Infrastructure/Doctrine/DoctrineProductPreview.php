@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Infrastructure\Doctrine;
 
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
+use Yiggle\Hive\Catalog\Application\Draft\ProductDrafts;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Product\ProductWriter;
 use Yiggle\Hive\Catalog\Application\View\ProductPreviewInterface;
@@ -29,6 +30,7 @@ final readonly class DoctrineProductPreview implements ProductPreviewInterface
         private ProductRepositoryInterface $products,
         private ProductWriter $writer,
         private ProductViewBuilder $views,
+        private ProductDrafts $drafts,
     ) {
     }
 
@@ -40,10 +42,10 @@ final readonly class DoctrineProductPreview implements ProductPreviewInterface
             if ($product === null) {
                 return null;
             }
+            // Before anything is typed: what was saved and is not live yet.
+            $form = $form === [] ? $this->drafts->form($product, $locale) : $form;
             try {
-                if ($form !== []) {
-                    $this->writer->apply($product, ProductChange::of(ProductFormData::saved(array_diff_key($form, array_flip(self::NOT_INPUT))), $locale));
-                }
+                $this->writer->apply($product, ProductChange::of(ProductFormData::saved(array_diff_key($form, array_flip(self::NOT_INPUT))), $locale));
             } catch (CatalogRuleViolation|InvalidAttributeInput) {
                 $this->rolledBack->forget();
                 $product = $this->products->get($productId) ?? $product;

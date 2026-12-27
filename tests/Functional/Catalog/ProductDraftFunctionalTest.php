@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
+use Yiggle\Hive\Catalog\Application\View\ProductPreviewInterface;
 use Yiggle\Hive\Tests\Functional\Shop\ShopFunctionalTestCase;
 
 /**
@@ -24,6 +25,9 @@ final class ProductDraftFunctionalTest extends ShopFunctionalTestCase
         $saved = $this->json('PUT', $url . '?locale=en&action=draft', $form);
         self::assertSame('Classic II', $saved['value_name']);
         self::assertNotNull($saved['draftSavedAt']);
+        $preview = self::getContainer()->get(ProductPreviewInterface::class);
+        self::assertInstanceOf(ProductPreviewInterface::class, $preview);
+        self::assertSame('Classic II', $preview->view($this->shirt->getId(), [], 'en')?->name(), 'The preview shows it before anything is typed.');
         $this->open();
         self::assertSelectorTextSame('h1', 'Classic');
         $list = $this->json('GET', self::API . '?locale=en&chip=draft');

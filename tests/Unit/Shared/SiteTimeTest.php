@@ -56,6 +56,18 @@ final class SiteTimeTest extends TestCase
         self::assertSame([], $unused, 'No longer needs an exception.');
     }
 
+    public function testDaysAreWrittenOutByTheClockOfTheSite(): void
+    {
+        $elsewhere = [];
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(\dirname(__DIR__, 3) . '/src', \FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file instanceof \SplFileInfo && $file->getFilename() !== 'SiteClock.php' && str_contains((string) file_get_contents($file->getPathname()), 'IntlDateFormatter::create(')) {
+                $elsewhere[] = $file->getFilename();
+            }
+        }
+
+        self::assertSame([], $elsewhere, 'Use SiteClock, which knows the time zone of the site.');
+    }
+
     public function testTemplatesShowMomentsWithTheHiveFilters(): void
     {
         $found = self::matching(

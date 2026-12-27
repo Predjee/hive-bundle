@@ -43,7 +43,7 @@ final class ReviewFunctionalTest extends ShopFunctionalTestCase
 
         $row = $this->json('GET', self::API)['_embedded']['hive_shop_reviews'][0];
         self::assertSame(['★★★★☆ Classic', 'Waits for you'], [$row['label'], $row['badges'][0]['text']]);
-        self::assertSame('shown', $this->json('GET', self::API . '/' . $row['id'])['state']);
+        self::assertSame('waiting', $this->json('GET', self::API . '/' . $row['id'])['state'], 'Showing it is a decision, so there is something to save.');
         $this->json('PUT', self::API . '/' . $row['id'], [
             'state' => 'shown',
             'answer' => 'Thanks Jan!',

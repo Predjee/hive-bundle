@@ -2845,6 +2845,7 @@ yiggle_hive:
       state:
         label: 'On the website'
         info: 'Show critical reviews too. In many countries it is against the law to leave them out while you show the good ones.'
+        undecided: 'Not decided yet: nobody sees it'
         show: 'Show it with the product'
         hide: 'Do not show it'
         waiting: 'Waits for you'

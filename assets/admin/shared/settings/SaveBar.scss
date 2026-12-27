@@ -11,7 +11,8 @@
     margin-top: -$space-m;
     padding: 10px 10px 10px 22px;
     border: 1px solid $color-line;
-    border-radius: $radius-pill;
+    /* Round around one row, and still a card around two. */
+    border-radius: 28px;
     background: $color-paper;
     box-shadow: $shadow-lifted;
 
@@ -61,6 +62,7 @@
 
 .actions {
     display: flex;
+    flex-wrap: wrap;
     gap: $space-s;
 }
 

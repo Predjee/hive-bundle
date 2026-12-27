@@ -36,6 +36,8 @@ interface AdminFieldTypeInterface
     /**
      * A decimal (`12.5` for € 12,50) the form builder shows with the form's currency.
      */
+    public const string READ_ONLY_TEXT_TYPE = 'hive_read_only_text';
+
     public const string MONEY_TYPE = 'hive_money';
 
     /**

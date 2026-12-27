@@ -2845,6 +2845,7 @@ yiggle_hive:
       state:
         label: 'Op de website'
         info: 'Toon ook kritische beoordelingen. In veel landen is het verboden om die weg te laten terwijl je de goede wel toont.'
+        undecided: 'Nog niet beslist: niemand ziet hem'
         show: 'Toon hem bij het product'
         hide: 'Toon hem niet'
         waiting: 'Wacht op jou'

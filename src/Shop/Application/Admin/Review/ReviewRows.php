@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Shop\Application\Admin\Review;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shop\Domain\Model\Review;
-use Yiggle\Hive\Shop\Domain\ReviewState;
 
 /**
  * Reviews in the list and on their own, with the name of the product.
@@ -29,6 +29,7 @@ final readonly class ReviewRows
     public function __construct(
         private ProductViewsInterface $products,
         private TranslatorInterface $translator,
+        private SiteClock $clock,
     ) {
     }
 
@@ -61,8 +62,7 @@ final readonly class ReviewRows
             'id' => $review->getId(),
             'title' => $this->all([$review], $locale)[0]['label'],
             'review' => implode("\n\n", array_filter([self::stars($review), $review->getText(), '– ' . $this->who($review, $locale) . ', ' . $this->day($review, $locale)])),
-            // One nobody read yet opens on what most shops do with it.
-            'state' => ($review->getState() === ReviewState::Waiting ? ReviewState::Shown : $review->getState())->value,
+            'state' => $review->getState()->value,
             'answer' => (string) $review->getAnswer(),
         ];
     }
@@ -79,7 +79,7 @@ final readonly class ReviewRows
 
     private function day(Review $review, string $locale): string
     {
-        return (string) \IntlDateFormatter::create($locale, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE)?->format($review->getWrittenAt());
+        return SiteClock::dayText($this->clock->dayOf($review->getWrittenAt()), $locale, \IntlDateFormatter::MEDIUM);
     }
 
     private function trans(string $key, string $locale): string
