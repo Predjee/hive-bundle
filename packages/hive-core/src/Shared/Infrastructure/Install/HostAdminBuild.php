@@ -22,6 +22,8 @@ final readonly class HostAdminBuild
 
     private const string PACKAGE = '@yiggle/hive-bundle';
 
+    private const string LOCK_FILE = 'assets/admin/package-lock.json';
+
     private const string OURS = '~^file:\.\./\.\./vendor/yiggle/hive-(bundle|core)/assets/admin/?$~';
 
     public function __construct(
@@ -50,12 +52,24 @@ final readonly class HostAdminBuild
             $dependencies->{self::PACKAGE} = $source;
             $package->dependencies = $dependencies;
             file_put_contents($packageFile, json_encode($package, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR) . "\n");
+            $this->moveInLock($source);
         }
         if (! $isImported) {
             file_put_contents($appFile, rtrim($app) . "\nimport '" . self::PACKAGE . "';\n");
         }
 
         return CheckResult::ok(self::LABEL, $isKnown && $isImported ? 'The bundle was already in the build.' : \sprintf('Added to %s and %s.', self::PACKAGE_FILE, self::APP_FILE));
+    }
+
+    /**
+     * npm reads the old path from its lock, and stops when that package is gone.
+     */
+    private function moveInLock(string $source): void
+    {
+        $file = $this->projectDir . '/' . self::LOCK_FILE;
+        if (is_file($file)) {
+            file_put_contents($file, preg_replace('~file:\.\./\.\./vendor/yiggle/hive-(bundle|core)/assets/admin(?=/?")~', rtrim($source, '/'), (string) file_get_contents($file)));
+        }
     }
 
     /**
