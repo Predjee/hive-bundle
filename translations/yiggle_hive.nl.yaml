@@ -488,6 +488,7 @@ yiggle_hive:
         subject: 'Je cadeaubon'
         text: 'Bestel ermee door de code in te vullen bij de winkelwagen. Wat overblijft, blijft op de bon staan voor een volgende keer.'
         until: 'Geldig tot en met %date%'
+        paid: 'Een cadeaubon die eindigt op %ending% betaalde er %paid% van. Er staat nog %left% op die bon.'
         button: 'Naar de shop'
     download:
       title: 'Je downloads'

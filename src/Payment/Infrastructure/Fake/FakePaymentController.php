@@ -12,9 +12,9 @@ use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal Checkout page of the fake payment provider (development and CI only). Part of that adapter: it is
@@ -35,7 +35,8 @@ final class FakePaymentController extends AbstractController
     #[Route('/_hive/fake-payment/{reference}', name: 'hive_fake_payment', methods: ['GET', 'POST'])]
     public function __invoke(Request $request, string $reference): Response
     {
-        $submission = $this->submissionOf($request, $reference);
+        $payment = $this->payment($request, $reference);
+        $submission = $payment->getSubmission();
 
         $outcome = FakePaymentProvider::OUTCOMES[(string) $request->request->get('outcome')] ?? null;
         if ($request->isMethod('POST') && $outcome !== null) {
@@ -50,7 +51,7 @@ final class FakePaymentController extends AbstractController
 
         return $this->render('@YiggleHive/payment/fake.html.twig', [
             'hiveForm' => $submission->getForm(),
-            'submission' => $submission,
+            'amount' => $payment->getAmount(),
             'outcomes' => array_keys(FakePaymentProvider::OUTCOMES),
             'action' => $request->getUri(),
         ]);
@@ -59,13 +60,13 @@ final class FakePaymentController extends AbstractController
     /**
      * Only through the signed link, and only for a payment of this provider.
      */
-    private function submissionOf(Request $request, string $reference): SubmissionInterface
+    private function payment(Request $request, string $reference): SubmissionPaymentInterface
     {
         $payment = $this->uriSigner->checkRequest($request) ? $this->payments->findByProviderReference($reference) : null;
         if ($payment === null || $payment->getProvider() !== FakePaymentProvider::ALIAS) {
             throw new NotFoundHttpException();
         }
 
-        return $payment->getSubmission();
+        return $payment;
     }
 }

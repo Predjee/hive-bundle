@@ -24,7 +24,7 @@ final readonly class GiftCardInput
         #[Assert\Length(max: 255)]
         public ?string $note = null,
         public ?string $validUntil = null,
-        public bool $blocked = false,
+        public ?bool $blocked = null,
     ) {
     }
 }

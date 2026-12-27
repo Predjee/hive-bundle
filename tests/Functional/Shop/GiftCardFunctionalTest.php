@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
+use Twig\Environment;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
@@ -34,7 +35,15 @@ final class GiftCardFunctionalTest extends ShopFunctionalTestCase
         $this->order();
         self::assertSame(0, $this->balance($id), 'Kept for the order while it is being paid.');
         self::assertSame(500, $this->payment()->getAmountMinor());
+        $this->client->request('GET', $this->payUrl);
+        self::assertSelectorTextContains('main', '€5.00');
         $this->pay('Paid');
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        self::assertStringContainsString('paid €15.00 of it. There is €0.00 left', $twig->render('@YiggleHive/shop/mail/_paid_with_card.txt.twig', [
+            'giftCard' => $this->find($id),
+            'giftCardPaid' => 1500,
+        ]));
 
         $order = $this->onlyOrder();
         self::assertSame([OrderState::Paid, 2000], [$order->getState(), $order->getTotal()->minor]);
@@ -137,6 +146,9 @@ final class GiftCardFunctionalTest extends ShopFunctionalTestCase
         $this->client->jsonRequest('POST', '/admin/api/hive/shop/gift-cards', [
             'amount' => '25.00',
             'note' => 'For the raffle',
+            'email' => null,
+            'validUntil' => null,
+            'blocked' => null,
         ]);
         self::assertResponseStatusCodeSame(201);
         $made = (array) json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);

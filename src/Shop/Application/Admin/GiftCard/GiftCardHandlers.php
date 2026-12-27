@@ -60,6 +60,6 @@ final readonly class GiftCardHandlers
     private function apply(GiftCard $card, GiftCardInput $input): void
     {
         $card->describe($input->note, $this->clock->read($input->validUntil));
-        $card->block($input->blocked);
+        $card->block($input->blocked === true);
     }
 }

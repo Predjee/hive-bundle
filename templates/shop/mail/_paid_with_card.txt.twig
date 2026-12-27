@@ -1,0 +1,7 @@
+{%- if giftCard|default(null) %}{{ 'yiggle_hive.shop.gift_card.mail.paid'|trans({
+    '%paid%': giftCardPaid|hive_money(giftCard.amount.currency),
+    '%ending%': giftCard.code|slice(-4),
+    '%left%': giftCard.balance.minor|hive_money(giftCard.amount.currency),
+}, 'yiggle_hive') }}
+
+{% endif %}

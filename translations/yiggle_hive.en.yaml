@@ -488,6 +488,7 @@ yiggle_hive:
         subject: 'Your gift card'
         text: 'Order with it by filling in the code on the cart. What is left stays on the card for a next time.'
         until: 'Valid until %date%'
+        paid: 'A gift card ending in %ending% paid %paid% of it. There is %left% left on that card.'
         button: 'To the shop'
     download:
       title: 'Your downloads'

@@ -13,8 +13,8 @@
     pointer-events: none;
 }
 
-.input {
-    padding-left: 34px;
+.affixed > .input {
+    padding-left: calc(24px + var(--hive-affix-length, 1) * 0.75em);
     font-variant-numeric: tabular-nums;
 }
 
@@ -25,7 +25,7 @@
     }
 
     > .input {
-        padding-right: 34px;
+        padding-right: calc(24px + var(--hive-affix-length, 1) * 0.75em);
         padding-left: 14px;
     }
 }

@@ -146,6 +146,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- A money field in the admin shows its currency on every screen, also for a new delivery method, and no longer writes the amount over it.
 - What somebody filled in stays when their last step is refused, such as a price that changed meanwhile. Trying again started at an empty first step.
 - A choice question without a single price no longer makes a form look like it costs something: no total of 0, no way of paying to choose and no price columns in the export.
 - A new code series starts with the usual code length filled in; number fields in the admin ignored the value they should start with.

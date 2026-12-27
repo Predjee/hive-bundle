@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsBlockType;
+use Yiggle\Hive\Shared\Application\Money\SiteCurrency;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 use Yiggle\Hive\Shop\Domain\DeliveryWay;
 
@@ -17,6 +18,11 @@ use Yiggle\Hive\Shop\Domain\DeliveryWay;
 final readonly class DeliveryMethodForm implements AdminFormInterface
 {
     private const string LABEL = 'yiggle_hive.shop.delivery.';
+
+    public function __construct(
+        private SiteCurrency $site,
+    ) {
+    }
 
     #[\Override]
     public static function key(): string
@@ -37,11 +43,11 @@ final readonly class DeliveryMethodForm implements AdminFormInterface
             ->visibleIf(\sprintf('way != "%s"', DeliveryWay::PickUp->value))
             ->help(self::LABEL . 'rates_info')
             ->translatedParam('add_button_text', self::LABEL . 'add_rate')
-            ->blockType('rate', self::LABEL . 'rate', static function (SettingsBlockType $rate): void {
+            ->blockType('rate', self::LABEL . 'rate', function (SettingsBlockType $rate): void {
                 $rate->preview('countries', 'price');
                 $rate->select('countries', self::LABEL . 'countries')->colspan(12)->help(self::LABEL . 'countries_info')->choicesFrom(DeliveryCountryValuesProvider::class);
-                $rate->field('price', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'price')->colspan(6)->param('currency_field', 'currency');
-                $rate->field('freeFrom', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'free_from')->colspan(6)->param('currency_field', 'currency')->help(self::LABEL . 'free_from_info');
+                $rate->field('price', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'price')->colspan(6)->param('currency', $this->site->currency->code);
+                $rate->field('freeFrom', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'free_from')->colspan(6)->param('currency', $this->site->currency->code)->help(self::LABEL . 'free_from_info');
                 $rate->number('maxWeight', self::LABEL . 'max_weight')->colspan(6)->param('min', 0)->param('step', '0.001')->help(self::LABEL . 'max_weight_info');
             });
         $form->singleSelect('taxCategory', self::LABEL . 'tax')->colspan(6)
