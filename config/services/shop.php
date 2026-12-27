@@ -30,6 +30,8 @@ use Yiggle\Hive\Shop\Application\Customer\NoKnownBuyer;
 use Yiggle\Hive\Shop\Application\Customer\NoMailableBuyers;
 use Yiggle\Hive\Shop\Application\Customer\OrderAftercare;
 use Yiggle\Hive\Shop\Application\Customer\OrderAftercareInterface;
+use Yiggle\Hive\Shop\Application\Download\DownloadFilesInterface;
+use Yiggle\Hive\Shop\Application\Download\NoDownloadFiles;
 use Yiggle\Hive\Shop\Application\Fulfilment\Deliveries;
 use Yiggle\Hive\Shop\Application\Fulfilment\DeliveriesInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandling;
@@ -84,6 +86,7 @@ use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineStockAlertRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineTermsRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineWishRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineWithdrawalRepository;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Media\SuluDownloadFiles;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\BuyerGroupValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryCountryValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryTaxValuesProvider;
@@ -188,6 +191,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(MailableBuyersInterface::class, NoMailableBuyers::class);
     $services->alias(CartMailerInterface::class, CartMailer::class);
     $services->alias(SignedPathsInterface::class, SignedPaths::class);
+    $services->alias(DownloadFilesInterface::class, NoDownloadFiles::class);
     $services->alias(ReviewMailerInterface::class, ReviewMailer::class);
     $services->alias(ReviewRepositoryInterface::class, DoctrineReviewRepository::class);
     $services->alias(KeptForBuyerInterface::class, KeptForBuyer::class);
@@ -223,6 +227,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     $services->load('Yiggle\\Hive\\Shop\\Infrastructure\\Sulu\\', '../../src/Shop/Infrastructure/Sulu/');
+    $services->alias(DownloadFilesInterface::class, SuluDownloadFiles::class);
     // Sulu reads the choices through an expression in the form metadata, so the provider is public.
     $services->alias(TermsFields::TAX_CHOICES, TaxChoicesProvider::class)->public();
     $services->set(DeliveryCountryValuesProvider::class)->public();

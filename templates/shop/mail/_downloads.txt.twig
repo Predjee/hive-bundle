@@ -1,0 +1,4 @@
+{%- trans_default_domain 'yiggle_hive' -%}
+{%- if downloadsUrl|default(null) and not forOrganisation|default(false) %}{{ 'yiggle_hive.shop.download.open'|trans }}: {{ downloadsUrl }}
+
+{% endif %}

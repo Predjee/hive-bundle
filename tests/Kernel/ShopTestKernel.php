@@ -10,6 +10,8 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
+use Yiggle\Hive\Shop\Application\Download\DownloadFilesInterface;
+use Yiggle\Hive\Shop\Application\Download\DownloadLink;
 use Yiggle\Hive\Shop\Application\Fulfilment\DeliveryWebhookSection;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
@@ -21,6 +23,7 @@ use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\GoodsToPack;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\WithdrawalDetailContributor;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Settings\FulfilmentMailsSection;
 use Yiggle\Hive\Submission\Application\Summary\AnswerSummaryBuilder;
+use Yiggle\Hive\Tests\Support\Shop\TestDownloadFiles;
 
 /**
  * The shop switched on, with search.
@@ -52,6 +55,9 @@ class ShopTestKernel extends CatalogSearchTestKernel
             $container->setAlias('test.market_rules_check', MarketRulesCheck::class)->setPublic(true);
         }
         $container->setAlias('test.checkout_form_kind', CheckoutFormKind::class)->setPublic(true);
+        $container->setAlias(DownloadFilesInterface::class, TestDownloadFiles::class);
+        $container->register(TestDownloadFiles::class);
+        $container->setAlias('test.download_link', DownloadLink::class)->setPublic(true);
         $container->setAlias('test.answer_summary_builder', AnswerSummaryBuilder::class)->setPublic(true);
         $container->setAlias('test.form_kind_starter', FormKindStarter::class)->setPublic(true);
 

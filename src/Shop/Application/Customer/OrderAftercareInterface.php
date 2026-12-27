@@ -29,4 +29,9 @@ interface OrderAftercareInterface
      * Where they say what they think of the products; null while they do not have them, and once they did.
      */
     public function reviewUrl(OrderInterface $order, string $locale): ?string;
+
+    /**
+     * Where they download what they bought; null when there is nothing to download, or it is not paid.
+     */
+    public function downloadsUrl(OrderInterface $order, string $locale): ?string;
 }

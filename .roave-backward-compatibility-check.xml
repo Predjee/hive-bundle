@@ -43,6 +43,7 @@
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Ordering\\Application\\Connection\\OrdersElsewhereInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Shop\\Application\\Fulfilment\\OrderHandlingInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Shop\\Application\\Order\\SoldItemsInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Catalog\\Application\\Product\\ProductFilesInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Shop\\Application\\Price\\PriceFeedInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Catalog\\Application\\Connection\\SoldHereInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Catalog\\Application\\Connection\\ConnectedOffersInterface$#</ignored-regex>

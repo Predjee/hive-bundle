@@ -42,11 +42,16 @@ enum AttributeRole: string
     case Barcode = 'barcode';
 
     /**
+     * What a customer gets for their money, such as an e-book: never on the website, only for who paid.
+     */
+    case Download = 'download';
+
+    /**
      * Whether only a shop has use for it.
      */
     public function isForSelling(): bool
     {
-        return \in_array($this, [self::GoesWith, self::Content, self::Weight], true);
+        return \in_array($this, [self::GoesWith, self::Content, self::Weight, self::Download], true);
     }
 
     /**
@@ -57,7 +62,7 @@ enum AttributeRole: string
     public function types(): array
     {
         return match ($this) {
-            self::Image => ['media'],
+            self::Image, self::Download => ['media'],
             self::Description => ['rich_text', 'long_text'],
             self::GoesWith => ['product'],
             self::Content, self::Weight => ['measurement'],

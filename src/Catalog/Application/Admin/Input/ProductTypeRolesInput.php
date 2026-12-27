@@ -35,6 +35,9 @@ final class ProductTypeRolesInput
     #[SerializedName('role_barcode')]
     public ?string $barcodeRole = null;
 
+    #[SerializedName('role_download')]
+    public ?string $downloadRole = null;
+
     public static function with(AttributeRole $role, string $propertyId): self
     {
         $input = new self();
@@ -46,6 +49,7 @@ final class ProductTypeRolesInput
             AttributeRole::Weight => $input->weightRole = $propertyId,
             AttributeRole::Brand => $input->brandRole = $propertyId,
             AttributeRole::Barcode => $input->barcodeRole = $propertyId,
+            AttributeRole::Download => $input->downloadRole = $propertyId,
         };
 
         return $input;
@@ -64,6 +68,7 @@ final class ProductTypeRolesInput
             AttributeRole::Weight->value => $this->weightRole,
             AttributeRole::Brand->value => $this->brandRole,
             AttributeRole::Barcode->value => $this->barcodeRole,
+            AttributeRole::Download->value => $this->downloadRole,
         ], static fn (?string $id): bool => $id !== null && $id !== '');
     }
 }

@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Functional\Shop;
+
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeRolesInput;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
+use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
+use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductFiles;
+use Yiggle\Hive\Catalog\UserInterface\Http\SoldFilesStayClosed;
+use Yiggle\Hive\Shop\Application\Download\DownloadLink;
+
+/**
+ * An e-book: only for who paid.
+ */
+final class DownloadFunctionalTest extends ShopFunctionalTestCase
+{
+    use OrdersThroughTheCheckout;
+
+    public function testWhoPaidDownloadsTheFiles(): void
+    {
+        $this->checkout();
+        $this->client->request('POST', '/_hive/en/cart/add', [
+            'product' => $this->book(),
+            'item' => $this->book(),
+            'units' => '1',
+        ]);
+        $this->client->followRedirect();
+        $this->toCheckout();
+        $this->customer();
+        $this->order();
+        $link = self::getContainer()->get('test.download_link');
+        self::assertInstanceOf(DownloadLink::class, $link);
+        self::assertNull($link->of($this->onlyOrder(), 'en'), 'Not before it is paid.');
+        $this->pay('Paid');
+
+        $path = $link->of($this->onlyOrder(), 'en');
+        self::assertNotNull($path);
+        $this->client->request('GET', $path);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.hive-downloads', 'Baking bread');
+        self::assertSelectorCount(2, '.hive-downloads__file');
+        $this->client->clickLink('Download');
+        self::assertResponseIsSuccessful();
+        self::assertSame('file 11', $this->client->getInternalResponse()->getContent());
+        self::assertResponseHeaderSame('Content-Disposition', 'attachment; filename="Br_ad 11.pdf"; filename*=utf-8\'\'Br%C3%A9ad%2011.pdf');
+
+        $this->client->request('GET', (string) strtok($path, '?'));
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testItsAddressInTheMediaLibraryIsClosed(): void
+    {
+        $this->book();
+        $listener = new SoldFilesStayClosed(new DoctrineProductFiles($this->em));
+        $asked = fn (int $id, string $route): ControllerEvent => new ControllerEvent(self::createStub(HttpKernelInterface::class), static fn (): null => null, new Request(attributes: [
+            '_route' => $route,
+            'id' => (string) $id,
+        ]), HttpKernelInterface::MAIN_REQUEST);
+        $listener->close($asked(10, 'sulu_media.website.media.download'));
+        $listener->close($asked(11, 'sulu_media.website.media.download_admin'));
+
+        $this->expectException(NotFoundHttpException::class);
+        $listener->close($asked(11, 'sulu_media.website.media.download'));
+    }
+
+    private ?string $bookId = null;
+
+    private function book(): string
+    {
+        if ($this->bookId !== null) {
+            return $this->bookId;
+        }
+        $file = $this->dispatch($this->createAttribute([
+            'label' => 'File',
+            'type' => 'media',
+        ], 'en'));
+        self::assertInstanceOf(Attribute::class, $file);
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'E-book',
+            'attributes' => [[
+                'attribute' => $file->getId(),
+            ]],
+        ]), 'en', ProductTypeRolesInput::with(AttributeRole::Download, $file->getId())));
+        self::assertInstanceOf(ProductType::class, $type);
+        $book = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
+            'sku' => 'BREAD',
+            'values' => [
+                'name' => 'Baking bread',
+            ],
+        ], 'en')));
+        self::assertInstanceOf(Product::class, $book);
+        // The media library is Sulu's, which is not in this kernel, so its files cannot be chosen.
+        foreach ([11, 12, 999] as $position => $media) {
+            $this->em->getConnection()->insert('hive_catalog_values', [
+                'owner_id' => $book->getId(),
+                'product_id' => $book->getId(),
+                'attribute_id' => $file->getId(),
+                'locale' => '',
+                'part' => 'value',
+                'position' => $position,
+                'reference_kind' => 'media',
+                'reference_id' => (string) $media,
+            ]);
+        }
+        $this->price($book->getId(), 900);
+
+        return $this->bookId = $book->getId();
+    }
+}

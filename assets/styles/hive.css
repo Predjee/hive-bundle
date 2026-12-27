@@ -2315,6 +2315,28 @@
         border-inline-start: 3px solid var(--hive-border);
     }
 
+    .hive-downloads {
+        max-width: 80ch;
+        margin-top: 32px;
+    }
+
+    .hive-downloads__files {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .hive-downloads__file {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+        border-top: 1px solid var(--hive-border);
+        overflow-wrap: anywhere;
+    }
+
     .hive-review-form {
         max-width: 60ch;
         margin-top: 32px;

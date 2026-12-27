@@ -25,6 +25,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   later. A group can hold everybody with a tag. Notes are part of what somebody downloads or has erased.
 - **Stop halfway and go on later.** A long form can offer visitors a link by mail to what they filled in so far, for 30 days and on any device. It is sealed with the
   key in that link, so nobody else reads it, editors included.
+- **Something to download.** Sell files, such as an e-book: who paid gets them in the mail and in the account, nobody else can open them.
 - **Results**, a tab on every form that adds up what everybody answered, per question and period.
 - **Rating**, a field with stars or a scale from 1 to 5, 1 to 10 or 0 to 10.
 - **A form that opens by itself.** *Open the form on a date*: until then visitors read from when they can fill it in.

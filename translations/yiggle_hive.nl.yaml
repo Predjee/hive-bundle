@@ -23,6 +23,7 @@ yiggle_hive:
       open: 'Inloggen'
       expired: 'Deze link is al gebruikt of te oud.'
     orders:
+      downloads: 'Download je bestanden'
       all: 'Alle bestellingen'
       back: 'Terug naar je bestellingen'
       one: 'Bestelling %reference%'
@@ -471,6 +472,13 @@ yiggle_hive:
     tax_excluded: 'excl. btw'
     choose_first: 'Kies hierboven een uitvoering om te bestellen.'
   shop:
+    download:
+      title: 'Je downloads'
+      open: 'Download je bestanden'
+      nothing: 'Er is hier niets te downloaden. Misschien is de link te oud: in je account staat altijd een nieuwe.'
+      button: 'Downloaden'
+      file: '%name% downloaden'
+      size: '%size% MB'
     later: 'Niet op voorraad: levering over ongeveer één dag|Niet op voorraad: levering over ongeveer %count% dagen'
     mail_why: 'Je krijgt deze mail omdat je akkoord ging met mailings.'
     mail_stop: 'Stop deze mails'

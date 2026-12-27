@@ -373,6 +373,15 @@
         "checkout_title",
         "form"
     ],
+    "shop/downloads.html.twig": [
+        "robots",
+        "catalog_element",
+        "title",
+        "catalog_content",
+        "downloads_title",
+        "downloads_nothing",
+        "downloads_list"
+    ],
     "shop/mail/back_in_stock.html.twig": [
         "hive_mail_header",
         "hive_mail_intro",

@@ -23,6 +23,7 @@ yiggle_hive:
       open: 'Log in'
       expired: 'This link was used already or is too old.'
     orders:
+      downloads: 'Download your files'
       all: 'All orders'
       back: 'Back to your orders'
       one: 'Order %reference%'
@@ -471,6 +472,13 @@ yiggle_hive:
     tax_excluded: 'excl. VAT'
     choose_first: 'Choose an option above to order.'
   shop:
+    download:
+      title: 'Your downloads'
+      open: 'Download your files'
+      nothing: 'There is nothing to download here. The link may be too old: your account always has a new one.'
+      button: 'Download'
+      file: 'Download %name%'
+      size: '%size% MB'
     later: 'Not in stock: delivered in about one day|Not in stock: delivered in about %count% days'
     mail_why: 'You get this mail because you agreed to mailings.'
     mail_stop: 'Stop these mails'

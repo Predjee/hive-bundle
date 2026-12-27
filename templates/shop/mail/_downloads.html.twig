@@ -1,0 +1,3 @@
+{% if downloadsUrl|default(null) and not forOrganisation|default(false) %}
+    <p style="{{ s.button_wrap }}"><a href="{{ downloadsUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.shop.download.open'|trans({}, 'yiggle_hive') }}</a></p>
+{% endif %}

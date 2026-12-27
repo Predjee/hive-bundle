@@ -1,0 +1,28 @@
+{#- What a customer bought to download. Read `downloads` (each with the `name` of the product and its `files`: `id`, `name` and `bytes`) and `urls` by the
+    id of a file. -#}
+{% extends '@YiggleHive/catalog/_page.html.twig' %}
+
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block catalog_element 'cart' %}
+
+{% block title %}{{ 'yiggle_hive.shop.download.title'|trans({}, 'yiggle_hive') }}{% endblock %}
+
+{% block catalog_content %}
+    {% block downloads_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.shop.download.title'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
+    {% if downloads is empty %}
+        {% block downloads_nothing %}<div class="{{ hive_class('catalog_empty') }}">{{ 'yiggle_hive.shop.download.nothing'|trans({}, 'yiggle_hive') }}</div>{% endblock %}
+    {% else %}
+        {% block downloads_list %}{% for download in downloads %}
+            <section class="{{ hive_class('downloads') }}">
+                <h2 class="{{ hive_class('reviews_title') }}">{{ download.name }}</h2>
+                <ul class="{{ hive_class('download_files') }}">
+                    {% for file in download.files %}<li class="{{ hive_class('download_file') }}">
+                        <span>{{ file.name }}{% if file.bytes > 0 %} <small>{{ 'yiggle_hive.shop.download.size'|trans({ '%size%': (file.bytes / 1048576)|round(1, 'ceil') }, 'yiggle_hive') }}</small>{% endif %}</span>
+                        <a class="{{ hive_class('catalog_button') }}" href="{{ urls[file.id] }}" data-turbo="false" download aria-label="{{ 'yiggle_hive.shop.download.file'|trans({ '%name%': file.name }, 'yiggle_hive') }}">{{ 'yiggle_hive.shop.download.button'|trans({}, 'yiggle_hive') }}</a>
+                    </li>{% endfor %}
+                </ul>
+            </section>
+        {% endfor %}{% endblock %}
+    {% endif %}
+{% endblock %}

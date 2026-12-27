@@ -1262,6 +1262,7 @@ yiggle_hive:
       content: 'Inhoud, voor de prijs per kilo, liter of meter'
       weight: 'Wat het weegt met verpakking, voor de verzendkosten'
       brand: 'Merk, voor zoekmachines en Google Shopping'
+      download: 'Wat een klant na betaling downloadt'
       barcode: 'Streepjescode (EAN, UPC of ISBN), voor zoekmachines en Google Shopping'
     filter_display:
       boxes: 'Van en tot'

@@ -159,6 +159,19 @@ with `shop.review_request_days`; it goes only to customers who agreed to mailing
 *Sales > Reviews* shows new ones first. Open one to show it with the product or not, and to answer it. The product's page then shows its stars, the reviews and that they come
 from customers, and tells search engines the rating. Show critical reviews too: many countries forbid leaving them out. Switch it all off with `shop.reviews`.
 
+## Sell something to download
+
+An e-book, a pattern or a course: the customer pays and downloads it at once.
+
+1. Make a property of the kind *Images or files*, such as *File*, and add it to the product type. Choose it there at *What a customer downloads after paying*.
+2. Put the file or files on the product, or on a variant for a file of its own, such as PDF and EPUB.
+3. Choose *Digital* at the product's kind of goods, so no address or delivery is asked and the tax is right.
+
+The mails about a paid order have a button to the files, and so has the order in the customer's account. The link in a mail works for a year; the account always has a
+new one. Without payment there is nothing to download, and after a full refund not any more. A new version of the file is there for who bought it before too.
+
+The file never shows on the website, and its address in the media library stops working for visitors. Do not use the same file as a free download somewhere else.
+
 ## Google Shopping and price comparison
 
 Give Google Merchant Center, Meta or a comparison site this address, with your own domain and language: `https://example.com/_hive/en/products.xml`. It lists everything that can be

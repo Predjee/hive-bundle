@@ -13,7 +13,7 @@ use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shop\Application\Cart\AddedToCart;
 use Yiggle\Hive\Shop\Application\Cart\CartEditor;
-use Yiggle\Hive\Shop\Application\Customer\OrderAftercare;
+use Yiggle\Hive\Shop\Application\Customer\WhatToOrderAgain;
 use Yiggle\Hive\Shop\Domain\Model\Cart;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
 use Yiggle\Hive\Shop\UserInterface\Website\CartGuard;
@@ -40,7 +40,7 @@ final readonly class OrderAgainController
     ) {
     }
 
-    #[Route(CartPageController::PATH . '/again', name: OrderAftercare::AGAIN, requirements: [
+    #[Route(CartPageController::PATH . '/again', name: WhatToOrderAgain::ROUTE, requirements: [
         '_locale' => PageRoute::LOCALE,
     ], methods: ['POST'])]
     public function __invoke(Request $request): RedirectResponse
