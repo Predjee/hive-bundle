@@ -24,6 +24,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   unless you say otherwise. A checkout with a way of paying that is ready no longer says that it is not.
 - **A discount code that does not work says so** beside the total while a customer types, not only after *Order and pay*.
 - The phone number from the account is filled in at the checkout. Links that look like a button keep their own colour, whatever the links of your site look like.
+- **A new price starts with tax on it.** A gift wrap or another extra in the checkout begins at the standard rate, as long as you charge tax. It began without.
 - **Documentation with the whole picture.** [How it all fits together](docs/user/how-it-works.md) and [Your order flow](docs/user/order-flow.md) for who runs the site,
   [What happens when](docs/developer/flows.md) and the [data model](docs/developer/data-model.md) for developers, and a diagram on every page that explains a process.
 - A withdrawal with an order number nobody knows, such as one with a typing error, is under *Shop > Withdrawal > Submissions*. It was only in the mail.

@@ -42,7 +42,8 @@ final class FixedAmountTaxFields
         $fixed = $settings->getFixedAmountWithTax();
 
         return [
-            self::CATEGORY => $fixed->taxCategory()->value ?? '',
+            // Before there is an amount, the rate most prices have is proposed.
+            self::CATEGORY => $fixed->taxCategory()->value ?? ($fixed->amount() === null ? TaxCategory::Standard->value : ''),
             self::EXCLUDES_TAX => $fixed->pricesExcludeTax(),
         ];
     }

@@ -98,7 +98,13 @@ final readonly class FieldSettingsMetadata
     public function addVat(FormMetadata $typeForm, string $locale): void
     {
         $labels = new TaxRateLabels($this->translator, $this->taxRates)->of($locale);
-        $typeForm->addItem($this->select(TaxCategory::CONFIG_KEY, 'yiggle_hive.form.field.tax.rate', $labels, $locale, 6, translateTitles: false));
+        $rate = $this->select(TaxCategory::CONFIG_KEY, 'yiggle_hive.form.field.tax.rate', $labels, $locale, 6, translateTitles: false);
+        // A price nobody thought about carries tax; one without is a choice.
+        $start = new OptionMetadata();
+        $start->setName('new_value');
+        $start->setValue(TaxCategory::Standard->value);
+        $rate->addOption($start);
+        $typeForm->addItem($rate);
 
         $exclusive = $this->checkbox(TaxCategory::PRICES_EXCLUDE_TAX_KEY, 'yiggle_hive.form.field.tax.excludes', $locale, 6);
         $exclusive->setDisabledCondition(\sprintf('!%1$s || %1$s == "%2$s" || %1$s == "%3$s"', TaxCategory::CONFIG_KEY, TaxCategory::Exempt->value, TaxCategory::Zero->value));

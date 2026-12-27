@@ -75,7 +75,7 @@ On *Shop > Checkout > Steps & fields*, choose *Add step* and call it *Is it a gi
 
 ![The list of fields you can add, in a new step](../images/order-flow-fields.jpg)
 
-Call it *Wrap it as a gift*, fill in `3.50` at *Price*, and choose its *Tax rate*. A price without a tax rate carries no tax.
+Call it *Wrap it as a gift*, fill in `3.50` at *Price*, and look at its *Tax rate*: a new price starts at the standard rate.
 
 ### 2. A question that follows the answer
 
@@ -202,7 +202,7 @@ stateDiagram-v2
 |---------|-----|---------|
 | No *Checkout* button on the cart | No checkout is online | Set the status to *Online* on *Settings* |
 | Your question does not show | Its rule is not true, or the change is not live | Look at it in *Preview*; choose *Save and publish* |
-| An extra has no VAT on the receipt | It has no *Tax rate* | Choose one in the settings of the question |
+| An extra has no VAT on the receipt | Its *Tax rate* says *No tax on the receipt* | Choose one in the settings of the question |
 | No way to deliver to choose | None goes to that country, or the parcel is too heavy | *Shop > Delivery*, see [Choose how goods are delivered](shop.md#choose-how-goods-are-delivered) |
 | Customers go back to the cart at the last button | A price rose or something sold out meanwhile | Nothing; the cart says what changed |
 | The checkout is in the wrong language | There is none in that language | Make one checkout per language |
