@@ -95,10 +95,13 @@ of text on buttons and of links follow from the main colour, so they can always 
 
 It runs `composer require` for the modules that are not there yet, and the answers go to `config/packages/yiggle_hive.yaml`.
 
+Last, it offers to **set everything up**: clear the caches, run the database migrations, make the queue, give editors their rights and build the admin. Say yes on a new
+site and steps 2 and 3 below are done. Say no when you do these in your own deployment; it then lists them. When one fails, it stops and says what to run.
+
 **Another module later?** Run it again: what you have stays ticked, and it adds the rest. Once you edited `yiggle_hive.yaml` yourself, it leaves the file
 alone and shows what to add.
 
-In a script, answer on the command line: `bin/console yiggle:hive:install --modules=shop,account --color=#0f766e`. The other options are `--corners`
+In a script, answer on the command line: `bin/console yiggle:hive:install --modules=shop,account --color=#0f766e`. Add `--setup` to do the rest as well. The other options are `--corners`
 (`square`, `soft` or `round`), `--font` and `--logo`. `--modules=catalog` is a site that only shows its products, `--modules=picking` one that only picks orders.
 
 | It writes | Unless |

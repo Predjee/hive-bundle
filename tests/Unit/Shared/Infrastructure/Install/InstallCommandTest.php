@@ -15,9 +15,11 @@ use Yiggle\Hive\Shared\Infrastructure\Console\InstallCommand;
 use Yiggle\Hive\Shared\Infrastructure\Console\InstallQuestions;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostAdminBuild;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostConfiguration;
+use Yiggle\Hive\Shared\Infrastructure\Install\HostFiles;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostInstaller;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostMessenger;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostPackages;
+use Yiggle\Hive\Shared\Infrastructure\Install\HostSetup;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallChoices;
 use Yiggle\Hive\Shared\Infrastructure\Install\SiteLooks;
 use Yiggle\Hive\Tests\Support\Bridge\OutsideShopChoice;
@@ -70,6 +72,34 @@ final class InstallCommandTest extends TestCase
             ],
         ], $this->written());
         self::assertStringContainsString('hive_cart_link()', $command->getDisplay());
+    }
+
+    public function testItSetsUpTheRestWhenSomebodyWantsThat(): void
+    {
+        $console = <<<'PHP'
+            <?php
+            file_put_contents(__DIR__ . '/../ran.txt', basename(__FILE__) . ' ' . $argv[1] . "\n", FILE_APPEND);
+            exit(is_file(__DIR__ . '/../broken') && $argv[1] === 'doctrine:migrations:migrate' ? 1 : 0);
+            PHP;
+        foreach (['console', 'websiteconsole', 'adminconsole'] as $name) {
+            new Filesystem()->dumpFile($this->project . '/bin/' . $name, $console);
+        }
+        $command = $this->command();
+        $command->setInputs(['1', '', '', '', '', 'yes']);
+        self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
+        self::assertSame(['console cache:clear', 'websiteconsole cache:clear', 'console doctrine:migrations:migrate', 'console messenger:setup-transports', 'adminconsole yiggle:hive:grant-rights'], file($this->project . '/ran.txt', \FILE_IGNORE_NEW_LINES));
+        self::assertStringNotContainsString('Run bin/console doctrine:migrations:migrate', $command->getDisplay());
+
+        // What fails says how to go on, and nothing after it runs.
+        new Filesystem()->dumpFile($this->project . '/broken', '');
+        new Filesystem()->remove($this->project . '/ran.txt');
+        $command = $this->command();
+        self::assertSame(Command::FAILURE, $command->execute([
+            '--modules' => 'forms',
+            '--setup' => true,
+        ]));
+        self::assertStringContainsString(', run: ', $command->getDisplay());
+        self::assertStringNotContainsString('messenger', (string) file_get_contents($this->project . '/ran.txt'));
     }
 
     public function testASiteWithFormsOnlyNeedsNoFile(): void
@@ -305,7 +335,7 @@ final class InstallCommandTest extends TestCase
     {
         $configuration = new HostConfiguration($this->project, $current);
 
-        return new CommandTester(new InstallCommand(new HostPackages($this->project), new HostInstaller($this->project), $configuration, $this->messenger(), new HostAdminBuild($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]), new HouseStyleQuestions(new SiteLooks($this->project)), $configuration)));
+        return new CommandTester(new InstallCommand(new HostPackages($this->project), new HostFiles(new HostInstaller($this->project), $configuration, $this->messenger(), new HostAdminBuild($this->project)), new HostSetup($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]), new HouseStyleQuestions(new SiteLooks($this->project)), $configuration)));
     }
 
     /**

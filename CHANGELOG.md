@@ -19,6 +19,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **Every screen says what it is**: its name in the menu stands above it.
 - **The checkout opens at once**, as a screen of its own under *Shop* with its questions, payment, mails and settings, instead of a list of forms. A form kind of yours can do the
   same with `FormKindWithScreenInterface`.
+- **The installer sets everything up**, when you say yes: caches, tables, the queue, the rights of editors and the admin build. In a script: `--setup`.
 - **An installer to tick.** `yiggle:hive:install` shows every module: tick what you want, and what it needs comes along. It asks for your house style too, and proposes the
   colour, logo and fonts it finds in your site. Run it again to add a module.
 - **No field you have no use for.** *External ID* shows only on what really comes from another system, and is not typed by hand any more.
