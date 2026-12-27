@@ -115,6 +115,8 @@ moves what you set for the controllers and the admin build. Leave options of par
 A site with forms only needs no configuration file. Set the sender, and the Mollie key when you take payments, in `.env.local`:
 
 ```dotenv
+# The address of the site. Mails leave from the queue, which does not know it, so without this their links go to http://localhost.
+DEFAULT_URI=https://www.example.com
 YIGGLE_HIVE_DEFAULT_FROM_EMAIL=forms@example.com
 YIGGLE_HIVE_DEFAULT_FROM_NAME="My Organisation"
 YIGGLE_HIVE_MOLLIE_API_KEY=test_…

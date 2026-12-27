@@ -133,7 +133,7 @@ final class InstallCommand extends Command
     private static function nextSteps(?InstallPlan $plan): array
     {
         return [
-            'Set YIGGLE_HIVE_DEFAULT_FROM_EMAIL in .env.local',
+            'Set YIGGLE_HIVE_DEFAULT_FROM_EMAIL in .env.local, and DEFAULT_URI to the address of your site: links in mails start with it',
             'Outside development, clear both caches: bin/adminconsole cache:clear and bin/websiteconsole cache:clear',
             'Run bin/console doctrine:migrations:migrate',
             'Run bin/console messenger:setup-transports, and keep bin/console messenger:consume async running',

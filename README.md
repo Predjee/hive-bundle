@@ -136,8 +136,8 @@ load `{{ importmap('app') }}` in your base template; the
 [installation guide](https://github.com/Predjee/hive-bundle/blob/main/docs/user/installation.md#starting-from-the-sulu-skeleton)
 explains why.
 
-1. Install the bundle, connect it and set the sender in `.env.local`
-   (`YIGGLE_HIVE_DEFAULT_FROM_EMAIL`; without Flex, register `Yiggle\Hive\YiggleHiveBundle` in `config/bundles.php`):
+1. Install the bundle and connect it (without Flex, register `Yiggle\Hive\YiggleHiveBundle` in `config/bundles.php`). In `.env.local`,
+   set the sender (`YIGGLE_HIVE_DEFAULT_FROM_EMAIL`) and the address of your site (`DEFAULT_URI`), which links in mails start with:
 
    ```bash
    composer require yiggle/hive-core

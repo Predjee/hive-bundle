@@ -15,6 +15,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   refunds from the order, chargebacks and *try again* for who goes back. A provider whose webhook looks different can now say so with `PaymentNewsInterface`.
 - **Your layout, whichever block it has.** `theme.page_template` works with the layout of a new Sulu site too, which has a block `content` and no `body`; the pages of the bundle
   were empty in it.
+- **Links in mails that work.** The setup check warns while `DEFAULT_URI` is still `http://localhost`, where the link to log in would go.
 - **Only the packages you use.** Every part is a composer package of its own: `yiggle/hive-core` with `-forms`, `-commerce`, `-catalog`, `-shop`, `-picking`, `-warehouse`, `-crm` or
   `-account`. `yiggle:hive:install` asks what the site will do and gets them. `yiggle/hive-bundle` is still all of them at once.
 - **Only the tables you use.** A site with forms has no tables of a shop. Switch a part on later and `doctrine:migrations:migrate` makes them; switch it off and they
