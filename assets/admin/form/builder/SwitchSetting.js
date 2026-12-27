@@ -2,16 +2,8 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { SwitchRow } from '../../shared/ui';
 
-/** Honours the checkbox's `default_value` the way Sulu's does. */
+/** A setting that was never made is off; what a new field starts with is in settingDefaults. */
 class SwitchSetting extends React.Component {
-  constructor(props) {
-    super(props);
-    const defaultValue = props.schemaOptions?.default_value?.value;
-    if (typeof defaultValue === 'boolean' && props.value === undefined) {
-      props.onChange(defaultValue, { isDefaultValue: true });
-    }
-  }
-
   handleChange = (checked) => {
     this.props.onChange(checked);
     this.props.onFinish();

@@ -37,6 +37,6 @@ final readonly class PriceAgreementForm implements AdminFormInterface
                 $step->number('from', self::LABEL . 'from')->colspan(6)->defaultValue(1)->param('min', 1);
                 $step->text('value', self::LABEL . 'value')->colspan(6)->help(self::LABEL . 'value_info');
             });
-        $form->switch('active', self::LABEL . 'active')->colspan(12)->param('default_value', true);
+        $form->switch('active', self::LABEL . 'active')->colspan(12)->defaultValue(true);
     }
 }

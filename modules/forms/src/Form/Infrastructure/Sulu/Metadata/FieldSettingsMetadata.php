@@ -29,8 +29,7 @@ final readonly class FieldSettingsMetadata
         '3' => '25%',
     ];
 
-    private const array INPUT_CHECKBOXES = [
-        'required' => 'yiggle_hive.form.field.required',
+    private const array MAIL_CHECKBOXES = [
         'includeInAdminMail' => 'yiggle_hive.form.field.include_in_admin_mail',
         'includeInCustomerMail' => 'yiggle_hive.form.field.include_in_customer_mail',
     ];
@@ -57,8 +56,11 @@ final readonly class FieldSettingsMetadata
         if (! $takesInput) {
             return;
         }
-        foreach (\array_slice(self::INPUT_CHECKBOXES, $isAsked ? 0 : 1) as $name => $labelKey) {
-            $typeForm->addItem($this->checkbox($name, $labelKey, $locale, 4));
+        if ($isAsked) {
+            $typeForm->addItem($this->checkbox('required', 'yiggle_hive.form.field.required', $locale, 4));
+        }
+        foreach (array_keys(self::MAIL_CHECKBOXES) as $name) {
+            $typeForm->addItem($this->mailCheckbox($name, $locale, 4));
         }
     }
 
@@ -79,7 +81,7 @@ final readonly class FieldSettingsMetadata
         $source->setDescription($this->trans('yiggle_hive.form.field.known_answer.info', $locale), $locale);
         $source->setRequired(true);
         $typeForm->addItem($source);
-        $typeForm->addItem($this->checkbox('includeInAdminMail', self::INPUT_CHECKBOXES['includeInAdminMail'], $locale, 12));
+        $typeForm->addItem($this->mailCheckbox('includeInAdminMail', $locale, 12));
     }
 
     private function requiredText(string $name, string $labelKey, string $locale): FieldMetadata
@@ -157,6 +159,22 @@ final readonly class FieldSettingsMetadata
         $option->setTitle($label, $locale);
 
         return $option;
+    }
+
+    /**
+     * On for a new question: a mail that leaves an answer out is a choice.
+     *
+     * @param key-of<self::MAIL_CHECKBOXES> $name
+     */
+    private function mailCheckbox(string $name, string $locale, int $colSpan): FieldMetadata
+    {
+        $checkbox = $this->checkbox($name, self::MAIL_CHECKBOXES[$name], $locale, $colSpan);
+        $default = new OptionMetadata();
+        $default->setName('default_value');
+        $default->setValue(true);
+        $checkbox->addOption($default);
+
+        return $checkbox;
     }
 
     private function checkbox(string $name, string $labelKey, string $locale, int $colSpan): FieldMetadata

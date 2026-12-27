@@ -68,23 +68,30 @@ final readonly class PropertyFieldMetadata
         $option->setType($type);
         $value = $param['value'] ?? null;
         if ($type !== 'collection') {
-            $option->setValue(\is_scalar($value) ? (string) $value : json_encode($value));
+            // Sulu takes a switch's default only as a boolean.
+            $option->setValue(\is_bool($value) || \is_string($value) ? $value : json_encode($value));
 
             return $option;
         }
 
-        foreach ((array) $value as $row) {
-            if (! isset($row['name'])) {
-                continue;
-            }
-            $valueOption = new OptionMetadata();
-            $valueOption->setName((string) $row['name']);
-            if (isset($row['title'])) {
-                $valueOption->setTitle($this->translator->trans((string) $row['title'], [], 'admin', $locale), $locale);
-            }
-            $option->addValueOption($valueOption);
+        foreach (array_filter((array) $value, static fn (mixed $row): bool => isset($row['name'])) as $row) {
+            $option->addValueOption($this->choice($row, $locale));
         }
 
         return $option;
+    }
+
+    /**
+     * @param array{name: mixed, title?: mixed} $row
+     */
+    private function choice(array $row, string $locale): OptionMetadata
+    {
+        $choice = new OptionMetadata();
+        $choice->setName((string) $row['name']);
+        if (isset($row['title'])) {
+            $choice->setTitle($this->translator->trans((string) $row['title'], [], 'admin', $locale), $locale);
+        }
+
+        return $choice;
     }
 }

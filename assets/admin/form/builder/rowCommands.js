@@ -2,10 +2,11 @@
 import { focusId, moveButtonAfter, positionAfterDelete } from './builderFocus.js';
 import { fieldKeyAt, rowKeyAt, rowLabelAt } from './builderPlaces.js';
 import {
-  addRowField, duplicateRowField, moveRowField, removeRowField, updateRowField,
+  addRowField, duplicateRowField, moveRowField, removeRowField, rowFieldTypeSchema, updateRowField,
 } from './builderRows.js';
 import { fieldsOf, fieldTypeCatalog, rowFieldsOf, selectedStep } from './builderState.js';
 import { isSaved } from './fieldNames.js';
+import { settingDefaults } from './settingDefaults.js';
 
 export default class RowCommands {
   constructor(store) {
@@ -44,9 +45,13 @@ export default class RowCommands {
     this.store.set({ rowPalette: null });
   };
 
+  rowSchema(field, type) {
+    return rowFieldTypeSchema(this.store.types, fieldsOf(selectedStep(this.store.builder))[field]?.type, type);
+  }
+
   selectType(field, type) {
     const title = fieldTypeCatalog(this.store.types).find((candidate) => candidate.key === type)?.title ?? type;
-    const next = addRowField(this.store.groupState(field), type, title);
+    const next = addRowField(this.store.groupState(field), type, title, settingDefaults(this.rowSchema(field, type)));
     this.store.afterAction(focusId('row', rowKeyAt(next.steps, next.selectedStep, field, next.selectedRow)), this.store.t('announce.field_added', { label: title }));
     this.store.set({ rowPalette: null });
     this.store.finishRow(next);

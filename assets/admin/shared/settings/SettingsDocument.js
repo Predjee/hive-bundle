@@ -1,5 +1,5 @@
 import React from 'react';
-import { action, extendObservable, reaction, toJS } from 'mobx';
+import { action, extendObservable, observable, reaction, toJS } from 'mobx';
 import { observer } from 'mobx-react';
 import jexl from 'jexl';
 import { Loader } from 'sulu-admin-bundle/components';
@@ -44,7 +44,8 @@ class SettingsDocument extends React.Component {
       schema: null,
       failed: false,
       saved: {},
-    });
+    // The schema never changes. Observable, its lists would be no arrays to the sections that read their own choices.
+    }, { schema: observable.ref });
 
     const { resourceStore, router } = props;
     const { formKey, routerAttributesToFormRequest, routerAttributesToFormMetadata } = router.route.options;

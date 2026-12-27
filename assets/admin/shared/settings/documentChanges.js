@@ -1,6 +1,7 @@
 // Which sections of a settings document the editor changed. Free of React and Sulu, so node tests cover it.
 
 import { DISPLAY_TYPES, sectionId } from './documentModel.js';
+import { startOf } from './fieldModel.js';
 
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
@@ -10,7 +11,7 @@ const isEmpty = (value) => value === null || value === undefined || value === ''
 function changedField(field, saved, current) {
   const was = saved?.[field.name];
   const is = current?.[field.name];
-  if (isEmpty(was) && field.options?.default_value !== undefined && same(field.options.default_value, is)) {
+  if (isEmpty(was) && startOf(field) !== undefined && same(startOf(field), is)) {
     return false;
   }
 

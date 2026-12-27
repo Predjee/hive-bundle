@@ -186,7 +186,7 @@ final readonly class FormStructureSynchronizer
     {
         $stepField->resize($settings->width);
         $stepField->makeRequired($settings->required);
-        $stepField->includeInAdminMail($settings->includeInAdminMail ?? false);
-        $stepField->includeInCustomerMail($settings->includeInCustomerMail ?? false);
+        $stepField->includeInAdminMail($settings->includeInAdminMail ?? true);
+        $stepField->includeInCustomerMail($settings->includeInCustomerMail ?? true);
     }
 }

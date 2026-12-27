@@ -267,6 +267,6 @@ test('a new record starts with the defaults of what the document draws itself', 
     { name: 'plain', type: 'checkbox', options: {} },
   ] }];
 
-  assert.deepEqual(missingDefaults(sections, {}), { active: true, kind: 'percentage' });
-  assert.deepEqual(missingDefaults(sections, { active: false, kind: null }), {});
+  assert.deepEqual(missingDefaults(sections, {}), { active: true, kind: 'percentage', plain: false }, 'A switch nobody touched is off: the server takes no unknown.');
+  assert.deepEqual(missingDefaults(sections, { active: false, kind: null, plain: true }), {});
 });

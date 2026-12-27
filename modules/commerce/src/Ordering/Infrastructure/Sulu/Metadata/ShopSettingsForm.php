@@ -191,7 +191,7 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->help(self::LABEL . 'invoices.prefix_info');
         $invoices->switch('invoiceNumberWithYear', self::LABEL . 'invoices.with_year')->colspan(4)
             ->help(self::LABEL . 'invoices.with_year_info')
-            ->param('default_value', true);
+            ->defaultValue(true);
         $invoices->number('invoiceNumberDigits', self::LABEL . 'invoices.digits')->colspan(4)->required()
             ->param('min', InvoiceNumberFormat::MIN_DIGITS)
             ->param('max', InvoiceNumberFormat::MAX_DIGITS);

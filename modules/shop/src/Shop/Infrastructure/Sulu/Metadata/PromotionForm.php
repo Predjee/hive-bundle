@@ -30,6 +30,6 @@ final readonly class PromotionForm implements AdminFormInterface
         CoveringFormFields::build($form);
         $form->dateTime('startsAt', self::LABEL . 'starts_at')->colspan(6)->help(self::LABEL . 'starts_at_info');
         $form->dateTime('endsAt', self::LABEL . 'ends_at')->colspan(6);
-        $form->switch('active', self::LABEL . 'active')->colspan(12)->param('default_value', true);
+        $form->switch('active', self::LABEL . 'active')->colspan(12)->defaultValue(true);
     }
 }

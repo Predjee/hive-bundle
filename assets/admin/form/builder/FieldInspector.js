@@ -5,7 +5,7 @@ import { t } from './builderParts';
 import { rowFieldTypeSchema } from './builderRows';
 import { fieldRows, fieldsOf, fieldTypeCatalog, rowFieldRows, rowFieldsOf, selectedStep } from './builderState';
 import FieldNameSetting from './FieldNameSetting';
-import { isNameLocked } from './fieldNames';
+import { isNameLocked, isSaved } from './fieldNames';
 import FieldSettings from './FieldSettings';
 import { fieldTypeSchema } from './settingsGroups';
 
@@ -59,7 +59,7 @@ export const FieldSettingsPanel = observer(function FieldSettingsPanel({ store, 
     key: row.key,
     field,
     type: row,
-    notice: store.priceNotice(field?.type),
+    notice: store.priceNotice(field?.type, isSaved(store.saved, field)),
     schema: fieldTypeSchema(types, field?.type),
     schemaPath: `${schemaPath}/types/step/form/fields/types/${field?.type}/form`,
     dataPath: `${dataPath}/${stepIndex}/fields/${fieldIndex}`,
@@ -85,7 +85,7 @@ export const RowFieldSettingsPanel = observer(function RowFieldSettingsPanel({ s
     field: rowField,
     type: rowFieldRows(group, fieldTypeCatalog(types))[rowIndex],
     backLabel: t('back_to_group'),
-    notice: store.priceNotice(rowField?.type),
+    notice: store.priceNotice(rowField?.type, isSaved(store.saved, group, rowField)),
     schema: rowFieldTypeSchema(types, group?.type, rowField?.type),
     schemaPath: `${schemaPath}/types/step/form/fields/types/${group?.type}/form/rowFields/types/${rowField?.type}/form`,
     dataPath: `${dataPath}/${stepIndex}/fields/${fieldIndex}/rowFields/${rowIndex}`,

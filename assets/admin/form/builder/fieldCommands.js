@@ -4,6 +4,8 @@ import { focusId, moveButtonAfter, positionAfterDelete } from './builderFocus.js
 import { conditionFieldTypes } from './conditionStatus.js';
 import { fieldKeyAt, fieldLabelAt } from './builderPlaces.js';
 import { fieldsOf, fieldTypeCatalog, selectedStep, stepTitle } from './builderState.js';
+import { settingDefaults } from './settingDefaults.js';
+import { fieldTypeSchema } from './settingsGroups.js';
 import { moveWarnings } from './fieldDependents.js';
 import { isSaved } from './fieldNames.js';
 import { uuidV7 } from './uuid.js';
@@ -61,7 +63,7 @@ export default class FieldCommands {
 
   selectType = (type) => {
     const title = this.typeTitle(type);
-    const next = addField(this.store.builder, type, title, uuidV7());
+    const next = addField(this.store.builder, type, title, uuidV7(), settingDefaults(fieldTypeSchema(this.store.types, type)));
     this.store.afterAction(focusId('field', fieldKeyAt(next.steps, next.selectedStep, next.selectedField)), this.store.t('announce.field_added', { label: title }));
     this.store.set({ paletteOpen: false, moveWarning: null });
     this.store.finish(next);

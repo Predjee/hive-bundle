@@ -32,7 +32,7 @@ return static function (ContainerBuilder $builder): void {
                 'resources' => [
                     FormAdminKeys::RESOURCE_KEY => [
                         'name' => 'yiggle_hive.form.forms',
-                        'icon' => 'su-forms',
+                        'icon' => 'su-list-check',
                         'route' => [
                             'name' => FormAdminKeys::EDIT_VIEW,
                             'resultToRoute' => [
@@ -61,7 +61,7 @@ return static function (ContainerBuilder $builder): void {
                             'adapter' => 'table',
                             'list_key' => FormAdminKeys::LIST_KEY,
                             'display_properties' => ['title'],
-                            'icon' => 'su-forms',
+                            'icon' => 'su-list-check',
                             'label' => 'yiggle_hive.commerce.discount_codes.forms_label',
                             'overlay_title' => 'yiggle_hive.select_form',
                         ],
@@ -84,7 +84,7 @@ return static function (ContainerBuilder $builder): void {
                             'adapter' => 'table',
                             'list_key' => FormAdminKeys::LIST_KEY,
                             'display_properties' => ['title'],
-                            'icon' => 'su-forms',
+                            'icon' => 'su-list-check',
                             'overlay_title' => 'yiggle_hive.select_form',
                             'empty_text' => 'yiggle_hive.no_form_selected',
                         ],

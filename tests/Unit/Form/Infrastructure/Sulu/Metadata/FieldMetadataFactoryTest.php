@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Metadata;
 
 use PHPUnit\Framework\TestCase;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
@@ -49,10 +51,35 @@ final class FieldMetadataFactoryTest extends TestCase
         self::assertSame(['price', 'showPrice', 'receiptLabel'], array_values(array_diff($priced, $unpriced)));
     }
 
+    public function testANewQuestionShowsItsPriceAndIsInTheMails(): void
+    {
+        $form = $this->form(new CheckboxWithPriceFieldTypeHandler(), withPricePart: true, key: CoreFieldType::CHECKBOX_WITH_PRICE);
+        $defaults = [];
+        foreach ($form->getItems() as $item) {
+            self::assertInstanceOf(FieldMetadata::class, $item);
+            foreach ($item->getOptions() as $option) {
+                if ($option->getName() === 'default_value') {
+                    $defaults[$item->getName()] = $option->getValue();
+                }
+            }
+        }
+
+        self::assertEquals([
+            'includeInAdminMail' => true,
+            'includeInCustomerMail' => true,
+            'showPrice' => true,
+        ], array_filter($defaults, static fn (mixed $value): bool => $value === true), 'A switch takes only a boolean.');
+    }
+
     /**
      * @return list<string>
      */
     private function items(FieldTypeHandlerInterface $handler, bool $withPricePart, string $key = self::KEY): array
+    {
+        return array_map(strval(...), array_keys($this->form($handler, $withPricePart, $key)->getItems()));
+    }
+
+    private function form(FieldTypeHandlerInterface $handler, bool $withPricePart, string $key): FormMetadata
     {
         $parts = $withPricePart ? [
             AsFieldType::partId(CoreFieldType::PRICE_PART, $key) => static fn (): object => new \stdClass(),
@@ -63,7 +90,7 @@ final class FieldMetadataFactoryTest extends TestCase
         $translator = new IdentityTranslator();
         $factory = new FieldMetadataFactory($registry, $translator, new ConditionFieldMetadataFactory(new ConditionFieldTypes($registry), $translator), new HandlerSettingsMetadata($translator, new NoPaymentProfile()));
 
-        return array_map(strval(...), array_keys($factory->createFromHandler($key, $handler, 'en')->getItems()));
+        return $factory->createFromHandler($key, $handler, 'en');
     }
 
     private function handler(): FieldTypeHandlerInterface

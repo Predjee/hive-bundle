@@ -14,6 +14,7 @@ enum OrderSummaryNoticeKind: string
     case SoldOut = 'sold_out';
     case PriceChanged = 'price_changed';
     case DiscountMinimum = 'discount_minimum';
+    case DiscountRefused = 'discount_refused';
     case Message = 'message';
 
     public function isBlocking(): bool

@@ -39,6 +39,6 @@ final readonly class DiscountCodeForm implements AdminFormInterface
             ->paramList('request_parameters', [
                 'editable' => 'true',
             ]);
-        $form->switch('active', self::LABEL . 'active_switch')->param('default_value', true);
+        $form->switch('active', self::LABEL . 'active_switch')->defaultValue(true);
     }
 }

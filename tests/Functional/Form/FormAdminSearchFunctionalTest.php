@@ -43,7 +43,7 @@ final class FormAdminSearchFunctionalTest extends FunctionalTestCase
 
         self::assertSame([
             'name' => 'yiggle_hive.form.forms',
-            'icon' => 'su-forms',
+            'icon' => 'su-list-check',
             'route' => [
                 'name' => FormAdminKeys::EDIT_VIEW,
                 'resultToRoute' => [

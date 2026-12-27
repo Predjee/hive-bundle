@@ -147,6 +147,7 @@ final class AccountFunctionalTest extends CrmFunctionalTestCase
         $this->fillCart(1);
         $this->toCheckout();
         self::assertStringContainsString('Rokin 2', (string) $this->client->getResponse()->getContent());
+        self::assertStringContainsString('030 1234567', (string) $this->client->getResponse()->getContent());
     }
 
     /**

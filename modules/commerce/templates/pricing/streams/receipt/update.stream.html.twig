@@ -1,7 +1,7 @@
 {% set locale = hive_form_locale(hiveForm) %}
 <turbo-stream action="update" target="hive-receipt-container">
     <template>
-        {% include '@YiggleHive/pricing/flow/_receipt.html.twig' with { receipt: receipt, hiveForm: hiveForm } only %}
+        {% include '@YiggleHive/pricing/flow/_receipt.html.twig' with { receipt: receipt, hiveForm: hiveForm, moreNotices: notices|default([]) } only %}
     </template>
 </turbo-stream>
 <turbo-stream action="update" target="hive-receipt-container-mobile">
@@ -9,12 +9,12 @@
 </turbo-stream>
 <turbo-stream action="update" target="hive-receipt-mobile-body">
     <template>
-        {% include '@YiggleHive/pricing/flow/_receipt.html.twig' with { receipt: receipt, hiveForm: hiveForm, compact: true } only %}
+        {% include '@YiggleHive/pricing/flow/_receipt.html.twig' with { receipt: receipt, hiveForm: hiveForm, moreNotices: notices|default([]), compact: true } only %}
     </template>
 </turbo-stream>
 <turbo-stream action="update" target="hive-receipt-review">
     <template>
-        {% include '@YiggleHive/pricing/flow/_receipt.html.twig' with { receipt: receipt, hiveForm: hiveForm } only %}
+        {% include '@YiggleHive/pricing/flow/_receipt.html.twig' with { receipt: receipt, hiveForm: hiveForm, moreNotices: notices|default([]) } only %}
     </template>
 </turbo-stream>
 <turbo-stream action="update" target="hive-receipt-announcer">

@@ -29,6 +29,6 @@ final class DiscountCodeSeriesTerms
             ->paramList('request_parameters', [
                 'editable' => 'true',
             ]);
-        $form->switch('active', self::SERIES . 'active_switch')->param('default_value', true);
+        $form->switch('active', self::SERIES . 'active_switch')->defaultValue(true);
     }
 }

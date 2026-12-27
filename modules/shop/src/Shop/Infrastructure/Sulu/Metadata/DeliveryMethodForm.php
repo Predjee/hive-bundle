@@ -40,7 +40,7 @@ final readonly class DeliveryMethodForm implements AdminFormInterface
             DeliveryWay::Send->value => self::LABEL . 'way.send',
             DeliveryWay::PickUp->value => self::LABEL . 'way.pick_up',
         ]);
-        $form->switch('active', self::LABEL . 'active')->colspan(6)->param('default_value', true);
+        $form->switch('active', self::LABEL . 'active')->colspan(6)->defaultValue(true);
         $form->blocks('rates', self::LABEL . 'rates')
             ->visibleIf(\sprintf('way != "%s"', DeliveryWay::PickUp->value))
             ->help(self::LABEL . 'rates_info')

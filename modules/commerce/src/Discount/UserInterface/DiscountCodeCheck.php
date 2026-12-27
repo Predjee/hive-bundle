@@ -81,6 +81,24 @@ final readonly class DiscountCodeCheck
         return $postData;
     }
 
+    /**
+     * The code somebody typed that `withoutRejectedCodes()` took out, whatever the reason.
+     *
+     * @param array<array-key, mixed> $posted
+     * @param array<array-key, mixed> $kept
+     */
+    public static function rejected(array $posted, array $kept): ?string
+    {
+        foreach (array_filter($posted, \is_array(...)) as $stepUuid => $stepData) {
+            $code = $stepData[DiscountResolver::CODE_FIELD] ?? null;
+            if (\is_string($code) && trim($code) !== '' && ! isset($kept[$stepUuid][DiscountResolver::CODE_FIELD])) {
+                return trim($code);
+            }
+        }
+
+        return null;
+    }
+
     private function client(): string
     {
         return RateLimitPolicy::key((string) $this->requestStack->getCurrentRequest()?->getClientIp());

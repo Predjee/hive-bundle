@@ -30,10 +30,16 @@ final readonly class KnownAnswers implements SuggestedAnswersInterface
             return [];
         }
         $known = [];
+        $phone = $this->details->phone($customer);
         foreach ($form->getSteps() as $step) {
             $answers = [];
             foreach ($step->getStepFields() as $stepField) {
-                $answers[$stepField->getField()->getName()] = $this->answerTo($stepField->getField()->getType(), $stepField->getField()->getSetting('role'), $customer);
+                $field = $stepField->getField();
+                $answers[$field->getName()] = $this->answerTo($field->getType(), $field->getSetting('role'), $customer);
+                // Another number in the same form is somebody else's, such as who to call in an emergency.
+                if ($field->getType() === CoreFieldType::TEL) {
+                    [$answers[$field->getName()], $phone] = [$phone, ''];
+                }
             }
             $known[$step->getUuid()] = array_filter($answers, static fn (mixed $answer): bool => $answer !== null && $answer !== '');
         }

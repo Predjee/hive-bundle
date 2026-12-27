@@ -262,4 +262,11 @@ final class SettingsSectionBuilderTest extends TestCase
         $this->expectException(\LogicException::class);
         new SettingsField('name', 'text_line')->defaultValue('Ann');
     }
+
+    public function testASwitchStartsOnOrOff(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('only a switch is on or off');
+        new SettingsSectionBuilder('section')->switch('a', 'l')->defaultValue(1);
+    }
 }

@@ -40,6 +40,6 @@ final readonly class DiscountAmountFields
             ->param('currency', $this->site->currency->code);
         $form->field('minimum', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'minimum')->colspan(6)->help(self::LABEL . 'minimum_info')
             ->param('currency', $this->site->currency->code);
-        $form->switch('skipsSurcharges', self::LABEL . 'skips_surcharges')->help(self::LABEL . 'skips_surcharges_info')->param('default_value', true);
+        $form->switch('skipsSurcharges', self::LABEL . 'skips_surcharges')->help(self::LABEL . 'skips_surcharges_info')->defaultValue(true);
     }
 }

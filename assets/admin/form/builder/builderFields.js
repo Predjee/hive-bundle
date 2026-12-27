@@ -32,7 +32,8 @@ export function uniqueName(taken, base) {
   return `${stem}_${number}`;
 }
 
-export function addField(state, type, label, newId) {
+/** `defaults` are the settings it starts with. */
+export function addField(state, type, label, newId, defaults = {}) {
   const step = state.steps[state.selectedStep];
   if (!step || textOf(type) === '') {
     return state;
@@ -40,7 +41,7 @@ export function addField(state, type, label, newId) {
 
   const fields = fieldsOf(step);
   const position = state.selectedField === null ? fields.length : state.selectedField + 1;
-  const field = { id: newId, type, name: uniqueFieldName(state.steps, nameFromLabel(label) || type), label: textOf(label), width: FULL_WIDTH };
+  const field = { id: newId, type, name: uniqueFieldName(state.steps, nameFromLabel(label) || type), label: textOf(label), width: FULL_WIDTH, ...defaults };
 
   return {
     ...state,

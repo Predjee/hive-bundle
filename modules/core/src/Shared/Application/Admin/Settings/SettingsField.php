@@ -167,11 +167,10 @@ final class SettingsField
         ));
     }
 
-    public function defaultValue(string|int $value): self
+    public function defaultValue(string|int|bool $value): self
     {
-        if (\in_array($this->type, ['text_line', 'text_area', 'text_editor', 'email', 'date', 'datetime'], true)) {
-            throw new \LogicException(\sprintf('The field "%s" of type "%s" cannot start with a value.', $this->name, $this->type));
-        }
+        SettingsFieldStart::check($this->name, $this->type, $value);
+
         return $this->param('default_value', $value);
     }
 

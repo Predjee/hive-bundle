@@ -62,6 +62,7 @@ yiggle_hive:
         sold_out_named: '%item% is sold out. Choose something else to continue.'
         price_changed: 'A price changed since you opened this page. Check the total before you continue.'
         discount_minimum: '%item% gives a discount from %minimum%. Order for %missing% more to use it.'
+        discount_refused: '“%item%” gives no discount on this order.'
         message: '%item%'
     value:
       'yes': 'Yes'

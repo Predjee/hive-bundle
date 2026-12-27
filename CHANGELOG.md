@@ -20,6 +20,10 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **The checkout opens at once**, as a screen of its own under *Shop* with its questions, payment, mails and settings, instead of a list of forms. A form kind of yours can do the
   same with `FormKindWithScreenInterface`.
 - **The installer sets everything up**, when you say yes: caches, tables, the queue, the rights of editors and the admin build. In a script: `--setup`.
+- **What you add works at once.** A category or a property could not be added while a switch on the screen was not touched. A new question now shows its price, and its answer is in the mails,
+  unless you say otherwise. A checkout with a way of paying that is ready no longer says that it is not.
+- **A discount code that does not work says so** beside the total while a customer types, not only after *Order and pay*.
+- The phone number from the account is filled in at the checkout. Links that look like a button keep their own colour, whatever the links of your site look like.
 - **An installer to tick.** `yiggle:hive:install` shows every module: tick what you want, and what it needs comes along. It asks for your house style too, and proposes the
   colour, logo and fonts it finds in your site. Run it again to add a module.
 - **No field you have no use for.** *External ID* shows only on what really comes from another system, and is not typed by hand any more.

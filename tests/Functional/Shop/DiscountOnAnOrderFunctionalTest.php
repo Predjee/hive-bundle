@@ -60,6 +60,26 @@ final class DiscountOnAnOrderFunctionalTest extends ShopFunctionalTestCase
         self::assertSame([], $this->em->getRepository(Order::class)->findAll());
     }
 
+    public function testAWrongCodeSaysSoWhileOneTypes(): void
+    {
+        $delivery = $this->shop(new DiscountConditions());
+        $this->fillCart(1);
+        $this->toCheckout();
+        $this->customer();
+        $form = $this->client->getCrawler()->filter('button[name$="[finish]"]')->form()->getPhpValues();
+        self::assertIsArray($form['hive_flow']);
+        $form['hive_flow']['order'] = [
+            'delivery' => $delivery,
+            'fw:discount_code' => 'NOPE',
+        ];
+        $this->client->request('POST', '/_hive/receipt-preview/checkout', $form);
+        self::assertStringContainsString('“NOPE” gives no discount on this order.', (string) $this->client->getResponse()->getContent());
+
+        $form['hive_flow']['order']['fw:discount_code'] = 'TEN';
+        $this->client->request('POST', '/_hive/receipt-preview/checkout', $form);
+        self::assertStringNotContainsString('gives no discount', (string) $this->client->getResponse()->getContent());
+    }
+
     public function testTheSameCodeWorksOnceTheAmountIsReached(): void
     {
         $delivery = $this->shop(new DiscountConditions(2500));

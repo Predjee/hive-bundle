@@ -25,6 +25,11 @@ final readonly class PropertyForm implements AdminFormInterface
 {
     private const string LABEL = 'yiggle_hive.catalog.setup.';
 
+    /**
+     * What most properties are comes first; a kind of your own goes last.
+     */
+    private const array ORDER = ['text', 'long_text', 'rich_text', 'choice', 'choices', 'yes_no', 'whole_number', 'decimal', 'measurement', 'range', 'date', 'media', 'link', 'page', 'product'];
+
     public function __construct(
         private AttributeTypeRegistry $types,
     ) {
@@ -40,6 +45,7 @@ final readonly class PropertyForm implements AdminFormInterface
     public function build(AdminFormBuilder $form): void
     {
         $types = $this->types->all();
+        uksort($types, static fn (string $a, string $b): int => self::placeOf($a) <=> self::placeOf($b));
         $form->text('label', self::LABEL . 'property_label')->required()->colspan(6);
         $form->singleSelect('type', self::LABEL . 'kind')->required()->colspan(6)
             ->choices(array_map(static fn (AttributeTypeInterface $type): string => $type->labelKey(), $types))
@@ -50,7 +56,7 @@ final readonly class PropertyForm implements AdminFormInterface
             ->disabledIf('fixedKind == true');
         $form->switch('uniqueValues', self::LABEL . 'unique')->colspan(6)->help(self::LABEL . 'unique_info')
             ->visibleIf(self::typeIn(array_filter($types, static fn (AttributeTypeInterface $type): bool => $type->canBeUnique())));
-        $form->switch('shownToVisitors', self::LABEL . 'shown')->colspan(6)->help(self::LABEL . 'shown_info')->defaultValue(1);
+        $form->switch('shownToVisitors', self::LABEL . 'shown')->colspan(6)->help(self::LABEL . 'shown_info')->defaultValue(true);
         $form->switch('filterable', self::LABEL . 'filterable')->colspan(6)->help(self::LABEL . 'filterable_info')
             ->visibleIf(self::typeIn(array_filter($types, static fn (AttributeTypeInterface $type): bool => $type->filterKind(AttributeSettings::none()) !== FilterKind::None)));
         $form->singleSelect('filterDisplay', self::LABEL . 'filter_display')->colspan(6)->help(self::LABEL . 'filter_display_info')
@@ -76,5 +82,12 @@ final readonly class PropertyForm implements AdminFormInterface
         }
 
         return implode(' || ', array_map(static fn (string $key): string => \sprintf("type == '%s'", $key), array_keys($types)));
+    }
+
+    private static function placeOf(string $kind): int
+    {
+        $place = array_search($kind, self::ORDER, true);
+
+        return $place === false ? \count(self::ORDER) : $place;
     }
 }

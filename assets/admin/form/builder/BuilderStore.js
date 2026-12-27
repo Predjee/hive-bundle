@@ -159,11 +159,11 @@ export default class BuilderStore {
     return this.stepTitleHasError(index) || problems.some((problem) => problem.step === index);
   }
 
-  // Orders keep the lines they were placed with, so a price change only reaches new orders.
-  priceNotice(type) {
+  // Orders keep the lines they were placed with, so a price change only reaches new orders. No order has a new field.
+  priceNotice(type, wasThere) {
     const orders = this.usage?.orders ?? 0;
 
-    return orders > 0 && isPricedType(this.types, type) ? this.t('price_change_notice', { count: orders }) : null;
+    return wasThere && orders > 0 && isPricedType(this.types, type) ? this.t('price_change_notice', { count: orders }) : null;
   }
 
   connect(formInspector) {

@@ -54,6 +54,11 @@ final readonly class CustomerDetails
         return $saved ?? $this->lastGiven($customer)?->answer($role);
     }
 
+    public function phone(Customer $customer): string
+    {
+        return $this->people?->of($customer->contactId)->phone ?? '';
+    }
+
     public function change(Customer $customer, PersonDetails $details): void
     {
         $this->people?->change($customer->contactId, $details);

@@ -733,6 +733,17 @@
         line-height: 1.1;
     }
 
+    /* A link that is a button. The site's own rule for links would win from this layer, and give it the colour of its background. */
+    a.hive-btn-primary {
+        color: var(--hive-on-primary) !important;
+        text-decoration: none !important;
+    }
+
+    a.hive-btn-secondary {
+        color: var(--hive-text) !important;
+        text-decoration: none !important;
+    }
+
     .hive-shell .hive-btn:active {
         transform: translateY(1px);
     }
@@ -3247,7 +3258,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        text-decoration: none;
+        /* As for `a.hive-btn-primary`. */
+        color: var(--hive-on-primary) !important;
+        text-decoration: none !important;
     }
 
     .hive-catalog-button:hover {

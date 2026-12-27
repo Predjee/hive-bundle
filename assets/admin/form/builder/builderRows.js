@@ -36,7 +36,7 @@ export function uniqueRowFieldName(group, base) {
   return uniqueName(new Set(rowFieldsOf(group).map(nameOf)), base);
 }
 
-export function addRowField(state, type, label) {
+export function addRowField(state, type, label, defaults = {}) {
   const group = selectedGroup(state);
   if (!group || textOf(type) === '') {
     return state;
@@ -44,7 +44,7 @@ export function addRowField(state, type, label) {
 
   const rowFields = rowFieldsOf(group);
   const position = state.selectedRow === null ? rowFields.length : state.selectedRow + 1;
-  const rowField = { type, name: uniqueRowFieldName(group, nameFromLabel(label) || type), label: textOf(label) };
+  const rowField = { type, name: uniqueRowFieldName(group, nameFromLabel(label) || type), label: textOf(label), ...defaults };
 
   return { ...withRowFields(state, insertAt(rowFields, position, rowField)), selectedRow: position };
 }
