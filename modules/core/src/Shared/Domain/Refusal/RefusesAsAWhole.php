@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Shared\Domain\Refusal;
 /**
  * For a refusal that blames no field and has nothing to fill in.
  *
- * @internal
+ * @api
  */
 trait RefusesAsAWhole
 {

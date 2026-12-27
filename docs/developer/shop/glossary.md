@@ -25,3 +25,6 @@ The reasons are in [ADR 059](../../adr/059-what-the-shop-owns-beside-the-catalog
 | Delivery method | Delivery | Bezorging | A way to get the order, with a price per group of countries: sent, or picked up. | Shop |
 | Fulfilment | To send, Sent, Ready, Picked up | Te versturen, Verstuurd, Klaar, Afgehaald | How far the goods of a paid order are. | Shop |
 | Withdrawal | Withdraw from the purchase | Aankoop herroepen | A consumer's notice that they want out of the purchase within the legal period. | Shop |
+| Return | Return | Retour | Units of an order that come back to the shop, with a number of their own. It follows the goods; a refund is the money. | Returns |
+| Announced, received, settled, cancelled | On its way, To refund, Done, Called off | Onderweg, Terug te betalen, Klaar, Gaat niet door | Where a return is. | Returns |
+| Sellable | Can be sold again | Weer te verkopen | Received units that go back into the stock. | Returns |

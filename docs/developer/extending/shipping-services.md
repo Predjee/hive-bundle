@@ -10,6 +10,7 @@ you by [`yiggle/hive-sendcloud`](../../../packages/hive-sendcloud/README.md), wh
 |-------------|------|
 | `ShippingServiceInterface` | Implement it: the ways to send, a label, and calling it off. |
 | `PickupPointsInterface` | Implement it too when customers can collect a parcel somewhere. |
+| `ReturnLabelsInterface` | Implement it too when you make labels for [what customers send back](../../user/returns.md): the ways back, a label from the customer to the shop, and calling it off. |
 | `ParcelNewsInterface` | Call it when the service tells where a parcel is. |
 | `LabelledParcelsInterface` | Call it to send an order with a label from your own screen or command. |
 | `ShippingFailed` | Throw it with a reason an editor can do something with. |

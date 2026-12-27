@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Slice;
 
 /**
- * Sells what is in the catalogue through orders.
+ * Sells what is in the catalogue through orders, and takes it back.
  *
  * @internal
  */
@@ -26,7 +26,7 @@ final class ShopSlice extends Slice
     #[\Override]
     public function contexts(): array
     {
-        return ['shop'];
+        return ['shop', 'returns'];
     }
 
     #[\Override]

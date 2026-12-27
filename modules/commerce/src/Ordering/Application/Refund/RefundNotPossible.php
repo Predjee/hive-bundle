@@ -10,7 +10,7 @@ use Yiggle\Hive\Shared\Domain\Refusal\RefusesAsAWhole;
 /**
  * The reason is a translation key under `yiggle_hive.commerce.refund.errors` in the `admin` domain.
  *
- * @internal
+ * @api
  */
 final class RefundNotPossible extends \DomainException implements RefusedChangeInterface
 {

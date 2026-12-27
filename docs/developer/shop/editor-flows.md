@@ -34,7 +34,11 @@ to show it as a reduction; the earlier price is filled in by the shop.
 ## 4. Handle a withdrawal
 
 The order shows that the customer withdrew, from which items and when. The customer already has a confirmation. The
-editor refunds when the goods are back.
+editor refunds when the goods are back: when the order went out already, a return for everything starts by itself.
+
+### Take a return in
+
+*Sales > Returns* opens the order. *It arrived* asks how many came and can be sold again; *Refund…* counts the money, with the delivery when nothing stays with the customer.
 
 ## 5. What the visitor does
 

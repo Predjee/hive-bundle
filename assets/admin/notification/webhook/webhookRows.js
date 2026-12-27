@@ -10,6 +10,7 @@ export const EXTRA_EVENTS = [
   'submission.invoice_overdue',
   'submission.fulfilment_changed',
   'submission.withdrawn',
+  'submission.returned',
 ];
 
 let offeredEvents = [];

@@ -1,0 +1,21 @@
+{#- Where a customer without an account finds the order they want to return something of. Read `problem` (`not_found`, `too_many` or null), `reference` and `email`. -#}
+{% extends '@YiggleHive/catalog/_page.html.twig' %}
+
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block catalog_element 'checkout' %}
+
+{% block title %}{{ 'yiggle_hive.returns.title'|trans({}, 'yiggle_hive') }}{% endblock %}
+
+{% block catalog_content %}
+    {% block return_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.returns.title'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
+    {% block return_intro %}<p>{{ 'yiggle_hive.returns.start.intro'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
+    <form method="post" class="{{ hive_class('return_form') }}">
+        {% if problem %}<p class="{{ hive_class('alert_error') }}" role="alert">{{ ('yiggle_hive.returns.start.' ~ problem)|trans({}, 'yiggle_hive') }}</p>{% endif %}
+        <label class="{{ hive_class('label') }}" for="hive-return-reference">{{ 'yiggle_hive.returns.start.reference'|trans({}, 'yiggle_hive') }}</label>
+        <input class="{{ hive_class('catalog_input') }}" id="hive-return-reference" name="reference" value="{{ reference }}" required autocomplete="off">
+        <label class="{{ hive_class('label') }}" for="hive-return-email">{{ 'yiggle_hive.returns.start.email'|trans({}, 'yiggle_hive') }}</label>
+        <input class="{{ hive_class('catalog_input') }}" id="hive-return-email" name="email" type="email" value="{{ email }}" required autocomplete="email">
+        <p><button class="{{ hive_class('catalog_button') }}" type="submit">{{ 'yiggle_hive.returns.start.next'|trans({}, 'yiggle_hive') }}</button></p>
+    </form>
+{% endblock %}

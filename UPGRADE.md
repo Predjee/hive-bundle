@@ -155,7 +155,7 @@ payloads and console commands keeps working until 2.0. Everything marked `@inter
    without a language keeps working and answers in the default one.
 7. **Your own tax regime.** `TaxTransaction` has a `delivery` address, null unless goods go to another one than the
    customer's. A regime that taxes goods where they arrive reads it. `FieldRole` has five delivery cases, so a `match`
-   over it needs them. So do `WebhookEvent` (`FulfilmentChanged`, `Withdrawn`) and `OrderSummaryNoticeKind`
+   over it needs them. So do `WebhookEvent` (`FulfilmentChanged`, `Withdrawn`, `Returned`) and `OrderSummaryNoticeKind`
    (`DiscountMinimum`, `Message`).
 8. **Your own order line source.** A buyer who pays no VAT (reverse charge, export) now pays the unit price without your
    own VAT; before, they paid the full amount at 0%. `SourcePrice` has `includesTax`, `false` for prices without VAT.

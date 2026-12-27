@@ -19,6 +19,8 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeKind;
+use Yiggle\Hive\Returns\Domain\ReturnReason;
+use Yiggle\Hive\Returns\Domain\ReturnState;
 use Yiggle\Hive\Shared\Domain\Brand\BrandFont;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
@@ -130,6 +132,13 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
             'yiggle_hive.form.mail_variables.' => ['admin', self::service(MailVariableBuilder::class)->generalVariableNames($this->formPaidOnline())],
             'yiggle_hive.shop.orders.batch.' => ['admin', ['done', 'partly']],
             'yiggle_hive.submission.inbox.batch.done.' => ['admin', ['handled', 'unhandled', 'removed']],
+            'yiggle_hive.returns.done.' => ['admin', ['registered', 'received', 'settled', 'cancelled', 'labelled', 'refunded', 'on_its_way']],
+            'yiggle_hive.returns.reason.' => ['yiggle_hive', self::values(ReturnReason::cases())],
+            'yiggle_hive.returns.mail.' => ['yiggle_hive', array_map(static fn (string $mail): string => $mail . '.subject', ['announced', 'received', 'cancelled', 'to_shop'])],
+            'yiggle_hive.returns.mail.announced.' => ['yiggle_hive', ['text', 'withdrew']],
+            'yiggle_hive.returns.state.' => ['yiggle_hive', self::values(ReturnState::cases())],
+            'yiggle_hive.returns.' => ['yiggle_hive', ['free', 'own_cost', 'not_sent', 'over', 'nothing']],
+            'yiggle_hive.returns.start.' => ['yiggle_hive', ['not_found', 'too_many']],
             'yiggle_hive.shop.delivery.way.' => ['admin', ['send', 'pick_up']],
             'yiggle_hive.shop.shipping.state.' => ['admin', self::values(ParcelState::cases())],
             'yiggle_hive.account.orders.parcel.' => ['yiggle_hive', ['delivered', 'at_pickup_point', 'underway']],

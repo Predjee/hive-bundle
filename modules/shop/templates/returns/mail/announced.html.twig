@@ -1,0 +1,10 @@
+{#- To the customer, once they announced a return: how to send it. See `_layout.html.twig` for what to read. -#}
+{%- extends '@YiggleHive/returns/mail/_layout.html.twig' -%}
+
+{% block hive_mail_intro %}<p style="{{ s.lead }}">{{ ('yiggle_hive.returns.mail.announced.' ~ (withdrew ? 'withdrew' : 'text'))|trans({ '%number%': number, '%reference%': reference }, 'yiggle_hive', language) }}</p>
+    <p style="{{ s.lead }}">{{ goods|join('\n')|nl2br }}</p>
+    <p style="{{ s.lead }}">{{ 'yiggle_hive.returns.steps.pack'|trans({ '%number%': number }, 'yiggle_hive', language) }}</p>
+    {% if instructions.labelPath %}<p style="{{ s.lead }}">{{ 'yiggle_hive.returns.steps.label'|trans({}, 'yiggle_hive', language) }} <a href="{{ site ~ instructions.labelPath }}" style="{{ s.link }}">{{ 'yiggle_hive.returns.steps.open_label'|trans({}, 'yiggle_hive', language) }}</a></p>
+    {% elseif instructions.address is not empty %}<p style="{{ s.lead }}">{{ 'yiggle_hive.returns.steps.address'|trans({}, 'yiggle_hive', language) }}<br>{{ instructions.address|join('\n')|nl2br }}</p>{% endif %}
+    <p style="{{ s.lead }}">{{ 'yiggle_hive.returns.steps.before'|trans({ '%date%': instructions.sendBefore|hive_date(language) }, 'yiggle_hive', language) }}</p>
+    {% if instructions.text %}<p style="{{ s.lead }}">{{ instructions.text|nl2br }}</p>{% endif %}{% endblock %}

@@ -98,6 +98,7 @@ final readonly class OrdersSection implements AccountPageInterface
             'withdrawalUrl' => $this->aftercare?->withdrawalUrl($order, $locale),
             'downloadsUrl' => $this->aftercare?->downloadsUrl($order, $locale),
             'reviewUrl' => $this->aftercare?->reviewUrl($order, $locale),
+            'links' => $this->aftercare?->links($order, $locale) ?? [],
         ]);
     }
 }

@@ -284,6 +284,51 @@
         "order_summary_total",
         "order_summary_tax_included"
     ],
+    "returns/_link.html.twig": [
+        "return_link_label"
+    ],
+    "returns/_steps.html.twig": [
+        "return_pack"
+    ],
+    "returns/mail/_layout.html.twig": [
+        "hive_mail_header",
+        "hive_mail_actions",
+        "hive_mail_footer"
+    ],
+    "returns/mail/announced.html.twig": [
+        "hive_mail_intro"
+    ],
+    "returns/mail/cancelled.html.twig": [
+        "hive_mail_intro"
+    ],
+    "returns/mail/received.html.twig": [
+        "hive_mail_intro"
+    ],
+    "returns/mail/to_shop.html.twig": [
+        "hive_mail_intro",
+        "hive_mail_actions"
+    ],
+    "returns/return.html.twig": [
+        "robots",
+        "catalog_element",
+        "title",
+        "catalog_content",
+        "return_title",
+        "return",
+        "return_form",
+        "return_reason",
+        "return_note",
+        "return_nothing",
+        "return_excluded"
+    ],
+    "returns/start.html.twig": [
+        "robots",
+        "catalog_element",
+        "title",
+        "catalog_content",
+        "return_title",
+        "return_intro"
+    ],
     "shared/pages/_layout.html.twig": [
         "content"
     ],

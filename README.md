@@ -20,7 +20,7 @@ webhooks are handled in the background, so the bundle runs on shared hosting.
 | **Forms** | always on | Multi-step forms, submissions, mails, webhooks |
 | **Money** | `commerce.enabled` | Prices, Mollie, Stripe or payment afterwards, VAT, discount codes, invoices, refunds |
 | **Catalogue** | `catalog.enabled` | Products with variants, categories, stock, search and filters |
-| **Shop** | `shop.enabled`, with the two above | Prices per product, a cart, a checkout, delivery, orders and withdrawals |
+| **Shop** | `shop.enabled`, with the two above | Prices per product, a cart, a checkout, delivery, orders, returns and withdrawals |
 | **Order picking** | `picking.enabled` | Rounds past the shelves for several orders at once, of this shop or another |
 | **Warehouse** | `warehouse.enabled`, with the catalogue | Every place on your shelves, what lies there, and what came in, moved and went out |
 | **Contacts** | `crm.enabled` | Who sent and bought what, on Sulu's own contacts |
@@ -93,7 +93,7 @@ All code, issues and documentation are in this repository, the bundle in [`modul
   `commerce.enabled` is set.
 - **Shop (optional):** a price per product and variant, prices for a group of customers and for who orders more at once, promotions such as 3 for 2 without a code, the old price struck through beside every lower one, sales that begin and end by themselves with the lowest price of the last 30 days beside them, a
   cart, a checkout that is a form you can change and that asks only what the cart needs, delivery methods per country and weight, pick-up, paying afterwards, orders with
-  a packing slip and tracking link, shipping labels, *delivered* and pick-up points through a shipping service, products that go with what is in the cart, files to download after paying, gift cards, often bought together, engraving and other texts of the customer, product sets, orders sent in parts, products with pictures in any form, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, selling on when it is out with the delivery time beside it, a wish list, *mail me when it is back*, a cart by mail for another device, reviews of customers who bought it, a feed for Google Shopping, and withdrawal by the customer.
+  a packing slip and tracking link, shipping labels, *delivered* and pick-up points through a shipping service, returns from the announcement to the refund, products that go with what is in the cart, files to download after paying, gift cards, often bought together, engraving and other texts of the customer, product sets, orders sent in parts, products with pictures in any form, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, selling on when it is out with the delivery time beside it, a wish list, *mail me when it is back*, a cart by mail for another device, reviews of customers who bought it, a feed for Google Shopping, and withdrawal by the customer.
   Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).
 - **Order picking (optional):** the goods of several orders in one round, in the order of your shelves and with a numbered box per order, on a phone, with a barcode
   scanner or on paper. What is missing waits for the next round by itself. It works on the orders of the shop, and without it on those of WooCommerce or your own

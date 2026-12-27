@@ -1,0 +1,4 @@
+{%- trans_default_domain 'yiggle_hive' -%}
+{%- if returnUrl|default(null) and not forOrganisation|default(false) %}{{ 'yiggle_hive.returns.link'|trans }}: {{ returnUrl }}
+
+{% endif %}

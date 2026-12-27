@@ -234,3 +234,22 @@ services:
 ```
 
 It is asked in the cart, the checkout and the request for a visitor's own prices, never while a page is made that is cached for others.
+
+## A link on an order
+
+Implement `Shop\Application\Customer\OrderLinksInterface` to add a button to the page of an order, such as a warranty claim. It is autoconfigured; return no link when there is nothing to do with that
+order.
+
+```php
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Shop\Application\Customer\OrderLink;
+use Yiggle\Hive\Shop\Application\Customer\OrderLinksInterface;
+
+final readonly class WarrantyLink implements OrderLinksInterface
+{
+    public function of(OrderInterface $order, string $locale): array
+    {
+        return [new OrderLink('/' . $locale . '/warranty/' . $order->getSubmission()->getReference(), 'Claim warranty')];
+    }
+}
+```

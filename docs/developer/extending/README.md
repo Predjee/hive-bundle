@@ -51,6 +51,8 @@ flowchart TD
 | Have every order in the back office of a webshop, an ERP or a till too | [Orders, stock and prices of another system](orders-elsewhere.md) | `ConnectedOrdersInterface` |
 | Keep stock, prices or a field of your own equal to another system | [Orders, stock and prices of another system](orders-elsewhere.md#stock) | Call `StockFeedInterface`, `PriceFeedInterface`, `ItemFeedsInterface` |
 | Make labels and offer pick-up points with a carrier | [Shipping services](shipping-services.md) | Implement `ShippingServiceInterface` |
+| Send money of an order back from your own code | [Money back](money-back.md) | Use `MoneyOfOrdersInterface` |
+| Add a link to an order in the account | [Customer account](account.md#a-link-on-an-order) | Implement `OrderLinksInterface` |
 | Report an order as sent from a warehouse or carrier | [Orders, stock and prices of another system](orders-elsewhere.md#sent) | Call `OrderHandlingInterface` |
 | Check what the law asks in the countries you sell to, or refuse an order | [Rules of a market](market-rules.md) | `MarketRulesInterface`, `SubmittedDataProcessorInterface` |
 | Pick the orders of another shop, a marketplace or an ERP | [Orders to pick](orders-to-pick.md) | `OrdersToPickInterface` |

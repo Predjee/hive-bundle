@@ -76,6 +76,7 @@ receiving system right away. Do this when the secret may have leaked.
 | `submission.invoice_overdue` | An invoice that asks for payment is still not paid in full the day after its due date: once per invoice, in the morning. |
 | `submission.fulfilment_changed` | With the shop: an editor marked an order as sent, ready or picked up, or put that back. Once per change; `delivery.state` says which and `delivery.trackingUrl` holds the link to follow the parcel. |
 | `submission.withdrawn` | With the shop: a customer withdrew from the order through the withdrawal form. Once per withdrawal; the payload is the order's. It cancels and refunds nothing. |
+| `submission.returned` | With the shop: goods of an order come back. Once when it is announced, and again when they arrive, when it is settled or called off; the payload is the order's. |
 
 A `POST` with `Content-Type: application/json` and these headers:
 

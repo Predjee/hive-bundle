@@ -1,0 +1,9 @@
+{#- To the shop, when a customer announces a return. See `_layout.html.twig` for what to read. -#}
+{%- extends '@YiggleHive/returns/mail/_layout.html.twig' -%}
+
+{% block hive_mail_intro %}<p style="{{ s.lead }}">{{ 'yiggle_hive.returns.mail.to_shop.text'|trans({ '%number%': number, '%reference%': reference }, 'yiggle_hive', language) }}</p>
+    <p style="{{ s.lead }}">{{ goods|join('\n')|nl2br }}</p>
+    {% if reason %}<p style="{{ s.lead }}">{{ ('yiggle_hive.returns.reason.' ~ reason)|trans({}, 'yiggle_hive', language) }}</p>{% endif %}
+    {% if note %}<p style="{{ s.lead }}">{{ note|nl2br }}</p>{% endif %}{% endblock %}
+
+{% block hive_mail_actions %}{% endblock %}

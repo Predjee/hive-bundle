@@ -12,8 +12,13 @@ use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Shared\Application\Check\CheckStatus;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shop\Application\Fulfilment\DeliveriesInterface;
+use Yiggle\Hive\Shop\Application\Shipping\ParcelContents;
 use Yiggle\Hive\Shop\Application\Shipping\PickupPointSearch;
+use Yiggle\Hive\Shop\Application\Shipping\Shipment;
+use Yiggle\Hive\Shop\Application\Shipping\ShippedGoods;
+use Yiggle\Hive\Shop\Application\Shipping\ShippingAddress;
 use Yiggle\Hive\Shop\Application\Shipping\ShippingFailed;
 use Yiggle\Hive\Shop\Domain\DeliveryRate;
 use Yiggle\Hive\Shop\Domain\DeliveryWay;
@@ -217,6 +222,47 @@ final class SendcloudFunctionalTest extends ShopFunctionalTestCase
 
         $this->expectException(ShippingFailed::class);
         $sendcloud->pickupPoints('postnl:pakjegemak', new PickupPointSearch('NL', '1012 AB'));
+    }
+
+    public function testALabelForTheWayBackIsMadeAndCalledOff(): void
+    {
+        $sendcloud = self::getContainer()->get('test.sendcloud');
+        self::assertInstanceOf(Sendcloud::class, $sendcloud);
+        $this->sendcloudAnswers(new JsonMockResponse([
+            'data' => [[
+                'code' => 'postnl:return',
+                'name' => 'PostNL Return',
+            ]],
+        ]), new JsonMockResponse([
+            'return_id' => 1751075,
+            'parcel_id' => 67880,
+            'multi_collo_ids' => [],
+        ], [
+            'http_code' => 201,
+        ]), new JsonMockResponse([
+            'tracking_number' => '3SBACK',
+            'tracking_url' => 'https://tracking.example/3SBACK',
+            'label' => [
+                'normal_printer' => ['https://panel.sendcloud.sc/api/v3/parcels/8/documents/label?paper_size=a4'],
+                'label_printer' => 'https://panel.sendcloud.sc/api/v3/parcels/8/documents/label',
+            ],
+        ]), new MockResponse('%PDF'), new JsonMockResponse([
+            'errors' => [[
+                'message' => 'Return is not cancellable.',
+            ]],
+        ], [
+            'http_code' => 409,
+        ]));
+
+        self::assertSame('postnl:return', $sendcloud->returnOptions()[0]->code);
+        self::assertTrue($this->asked[0][2]['functionalities']['returns']);
+        $customer = new ShippingAddress('Jan Bakker', 'Damrak 1', '1012 AB', 'Amsterdam', 'NL');
+        $shop = new ShippingAddress('Shirts and more', 'Kade 5', '3011 AA', 'Rotterdam', 'NL');
+        $label = $sendcloud->returnLabel(new Shipment('a-return', 'postnl:return', $customer, $shop, new ParcelContents('ABCD-2345-R1', 250, [new ShippedGoods('Shirt', 1, 250, new Money(2000, 'EUR'))])));
+        self::assertSame(['1751075', '%PDF', 'application/pdf', '3SBACK'], [$label->reference, $label->content, $label->mimeType, $label->trackingNumber]);
+        self::assertSame(['/api/v3/returns/announce-synchronously', 'Damrak 1', 'Kade 5', 'postnl:return', 0.25], [$this->asked[1][1], $this->asked[1][2]['from_address']['address_line_1'], $this->asked[1][2]['to_address']['address_line_1'], $this->asked[1][2]['ship_with']['shipping_option_code'], $this->asked[1][2]['weight']['value']]);
+        $sendcloud->cancelReturn($label->reference);
+        self::assertSame(['PATCH', '/api/v3/returns/1751075/cancel'], \array_slice($this->asked[4], 0, 2));
     }
 
     /**

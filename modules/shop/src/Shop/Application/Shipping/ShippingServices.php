@@ -57,12 +57,37 @@ final readonly class ShippingServices
     }
 
     /**
+     * The ways back, of the services that make labels for them.
+     *
+     * @return array<string, ShippingOption> by {@see ShippingChoice::key()}
+     */
+    public function returnOptions(): array
+    {
+        $options = [];
+        foreach ($this->services as $service) {
+            foreach ($service instanceof ReturnLabelsInterface ? $this->remembered('returns' . $service->name(), $service->returnOptions(...)) : [] as $option) {
+                $options[new ShippingChoice($service->name(), $option->code)->key()] = $option;
+            }
+        }
+
+        return $options;
+    }
+
+    public function chosenForReturn(string $key): ?ShippingChoice
+    {
+        return self::choiceOf($key, $this->returnOptions()[$key] ?? null);
+    }
+
+    /**
      * What an editor chose, null when no service offers it.
      */
     public function chosen(string $key): ?ShippingChoice
     {
-        $option = $this->options()[$key] ?? null;
+        return self::choiceOf($key, $this->options()[$key] ?? null);
+    }
 
+    private static function choiceOf(string $key, ?ShippingOption $option): ?ShippingChoice
+    {
         return $option === null ? null : new ShippingChoice(substr($key, 0, -\strlen($option->code) - 1), $option->code, $option->toPickupPoint);
     }
 

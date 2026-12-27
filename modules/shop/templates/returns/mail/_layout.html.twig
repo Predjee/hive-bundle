@@ -1,0 +1,11 @@
+{#- What the mails about a return share. Read `number`, `reference`, `goods` (texts), `reason`, `note`, `withdrew`, `instructions`, `path`, `site`, `subject`, `senderName`, `branding` and `language`. -#}
+{%- extends '@YiggleHive/notification/mail/_layout.html.twig' -%}
+
+{% block hive_mail_header %}
+    {% if branding.logoUrl %}<p style="{{ s.logo_wrap }}"><img src="{{ branding.logoUrl }}" alt="{{ senderName }}" style="{{ s.logo }}"></p>{% endif %}
+    <h1 style="{{ s.title }}">{{ subject }}</h1>
+{% endblock %}
+
+{% block hive_mail_actions %}<p style="{{ s.button_wrap }}"><a href="{{ site ~ path }}" style="{{ s.button }}">{{ 'yiggle_hive.returns.mail.button'|trans({}, 'yiggle_hive', language) }}</a></p>{% endblock %}
+
+{% block hive_mail_footer %}{% if branding.footerText %}{{ branding.footerText|nl2br }}{% else %}&copy; {{ "now"|date("Y") }} {{ senderName }}{% endif %}{% endblock %}

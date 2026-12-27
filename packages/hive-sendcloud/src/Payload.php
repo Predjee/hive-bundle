@@ -59,6 +59,35 @@ final readonly class Payload
     }
 
     /**
+     * From the customer to where the shop takes goods back.
+     *
+     * @return array<string, mixed>
+     */
+    public function ofReturn(Shipment $shipment): array
+    {
+        $value = $shipment->contents->value();
+
+        return [
+            'from_address' => self::address($shipment->from),
+            'to_address' => self::address($shipment->to),
+            'ship_with' => [
+                'type' => 'shipping_option_code',
+                'shipping_option_code' => $shipment->option,
+            ],
+            'weight' => [
+                'value' => max(1, $shipment->contents->grams ?: $this->defaultWeight) / 1000,
+                'unit' => 'kg',
+            ],
+            'order_number' => $shipment->contents->orderNumber,
+            'external_reference' => $shipment->reference,
+            'total_order_value' => [
+                'value' => (float) Currency::of($value->currency)->toDecimal($value->minor),
+                'currency' => $value->currency,
+            ],
+        ];
+    }
+
+    /**
      * @return array<string, string>
      */
     private static function address(ShippingAddress $address): array

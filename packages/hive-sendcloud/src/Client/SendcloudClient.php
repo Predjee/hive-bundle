@@ -57,6 +57,16 @@ final readonly class SendcloudClient
     }
 
     /**
+     * @param list<int> $accepted statuses that are an answer too, not a failure
+     *
+     * @throws ShippingFailed
+     */
+    public function patch(string $path, array $accepted = []): Answer
+    {
+        return $this->send('PATCH', $path, [], self::SECONDS, $accepted);
+    }
+
+    /**
      * A document Sendcloud named in an answer. The keys only go to Sendcloud itself.
      *
      * @throws ShippingFailed
@@ -110,7 +120,11 @@ final readonly class SendcloudClient
             throw self::failed(self::reason($status, $answer));
         }
 
-        return new Answer($status, \is_array($answer['data'] ?? null) ? $answer['data'] : []);
+        return new Answer($status, match (true) {
+            \is_array($answer['data'] ?? null) => $answer['data'],
+            $status < 400 => $answer,
+            default => [],
+        });
     }
 
     /**

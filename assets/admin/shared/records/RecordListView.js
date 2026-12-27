@@ -41,7 +41,10 @@ class RecordListView extends React.Component {
     return this.props.router.attributes.locale;
   }
 
-  open = (id) => this.props.router.navigate(this.options.editView, this.locale ? { id, locale: this.locale } : { id });
+  open = (id) => {
+    const record = { [this.options.opensAs ?? 'id']: id };
+    this.props.router.navigate(this.options.editView, this.locale ? { ...record, locale: this.locale } : record);
+  };
 
   add = () => this.props.router.navigate(this.options.addView, this.locale ? { locale: this.locale } : {});
 

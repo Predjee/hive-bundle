@@ -1,0 +1,14 @@
+{{ subject }}
+
+{{ 'yiggle_hive.returns.mail.to_shop.text'|trans({ '%number%': number, '%reference%': reference }, 'yiggle_hive', language) }}
+
+{% for one in goods %}{{ one }}
+{% endfor %}
+{% if reason %}
+
+{{ ('yiggle_hive.returns.reason.' ~ reason)|trans({}, 'yiggle_hive', language) }}
+{% endif %}
+{% if note %}
+
+{{ note }}
+{% endif %}

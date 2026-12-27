@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Ordering\Application\Refund;
+
+use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
+use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
+use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
+use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
+
+/**
+ * @internal
+ */
+final readonly class MoneyOfOrders implements MoneyOfOrdersInterface
+{
+    public function __construct(
+        private OrderRefunds $refunds,
+        private RefundableLines $lines,
+        private RefundRepositoryInterface $made,
+        private ?OrderingActivityLogInterface $log = null,
+    ) {
+    }
+
+    #[\Override]
+    public function canGoBack(OrderInterface $order): bool
+    {
+        return $this->refunds->canRefund($order);
+    }
+
+    #[\Override]
+    public function itemsOf(OrderInterface $order): array
+    {
+        return array_map(static fn (array $row): RefundableItem => new RefundableItem($row['position'], $row['label'], $row['left'], new Money($row['paidMinor'], $order->getCurrency())), $this->lines->rows($order));
+    }
+
+    #[\Override]
+    public function worth(OrderInterface $order, array $units): Money
+    {
+        return $this->refunds->preview($order, $this->lines->selection($order, $units))->amount;
+    }
+
+    #[\Override]
+    public function sendBack(OrderInterface $order, array $units, string $key): bool
+    {
+        $repeated = array_any($this->made->forOrder($order), static fn (RefundInterface $refund): bool => $refund->getIdempotencyKey() === $key);
+        $refund = $this->refunds->refund($order, $this->lines->selection($order, $units), $key);
+        if (! $repeated) {
+            $this->log?->record(OrderingActivity::refunded($refund));
+        }
+
+        return $refund->getStatus() === RefundStatus::Refunded;
+    }
+}

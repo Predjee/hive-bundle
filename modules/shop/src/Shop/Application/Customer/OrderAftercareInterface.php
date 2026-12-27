@@ -34,4 +34,11 @@ interface OrderAftercareInterface
      * Where they download what they bought; null when there is nothing to download, or it is not paid.
      */
     public function downloadsUrl(OrderInterface $order, string $locale): ?string;
+
+    /**
+     * What other parts add, such as sending something back.
+     *
+     * @return list<OrderLink>
+     */
+    public function links(OrderInterface $order, string $locale): array;
 }

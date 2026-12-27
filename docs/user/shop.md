@@ -458,6 +458,8 @@ Who hears what, and when:
 | Ready for pick-up | Mail | |
 | Money back | Mail, with the credit note when you send invoices | |
 | Withdrawn | Mail with the date and time | The order is under *To do* |
+| A return announced | Mail with the number and how to send it | Mail; under *Sales > Returns* |
+| A return arrived | Mail | Under *Sales > Returns*, to refund |
 | A product runs low | | Mail, when you set *Running low at* on its product type |
 
 ### Order for a customer on the phone
@@ -512,6 +514,8 @@ number, is under *Shop > Withdrawal > Submissions* and in the mail to your organ
 
 *Withdrawal* on a product says that something cannot be sent back, such as what is made to order. Visitors read it below
 *Add to cart*, and you read it when a customer withdraws anyway.
+
+Did the order go out already? Then a [return](returns.md) starts by itself, and the customer reads how to send it back.
 
 ## Sell products in another form
 

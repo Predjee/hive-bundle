@@ -1,0 +1,8 @@
+{{ subject }}
+
+{{ 'yiggle_hive.returns.mail.received.text'|trans({ '%number%': number, '%reference%': reference }, 'yiggle_hive', language) }}
+
+{% for one in goods %}{{ one }}
+{% endfor %}
+
+{{ 'yiggle_hive.returns.mail.button'|trans({}, 'yiggle_hive', language) }}: {{ site ~ path }}

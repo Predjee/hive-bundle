@@ -28,6 +28,7 @@ Prices, payments, discount codes, VAT, invoices and refunds are switched on with
 | [Payments](payments.md) | Prices, paying online or offline, VAT on a form, discount codes, what happens to a payment |
 | [Revenue and VAT](revenue.md) | What was sold in a period, the VAT on it per country, and every order as a file |
 | [Selling products](shop.md) | Prices, promotions, the cart, delivery, orders, returns, gift cards and reviews |
+| [Returns](returns.md) | What customers send back: announce, take in, refund, labels |
 | [Your order flow](order-flow.md) | Build the checkout yourself: steps, questions, extras, rules, mails and versions, with an example |
 | [Picking orders](picking.md) | The goods of several orders off the shelves in one round |
 | [Warehouse](warehouse.md) | What lies on which shelf: put away, move, count, and stickers |

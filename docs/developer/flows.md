@@ -138,6 +138,7 @@ Your listener stands beside these, with `#[AsEventListener]` ([Events](extending
 |-------|---------------------|
 | `SubmissionCreatedEvent` | `WebhookTrigger`; `OrderPlacedNotifier`, which turns it into `OrderPlacedEvent` |
 | `SubmissionCompletedEvent` | `WebhookTrigger`, `DiscountUsageRecorder`, `LinkCompleted` (contacts), `WatchLowStock`, `RecordWithdrawal` |
+| `OrderWithdrawnEvent` | `ShopWebhooks`; `WithdrawnOrders`, which starts a return when the goods went out |
 | `SubmissionCancelledEvent` | `CancellationNotifier`, `WebhookTrigger`, `CancelUnpaidOrder` |
 | `InvoiceIssuedEvent`, `CreditNoteIssuedEvent` | `SendEInvoiceOnIssue` |
 | `StockChangedEvent` | `WatchRestock` (mails who waited), `RefreshSets` |
@@ -170,6 +171,32 @@ sequenceDiagram
 - One order at a time, under a lock, as a label costs money. When storing fails after the label was made, the label is called off.
 - Without a shipping service the editor's screen calls `OrderHandling` straight away. From your own code, call `OrderHandlingInterface` or `LabelledParcelsInterface`.
 - What the carrier says later comes in through `ParcelNewsInterface` and becomes `ParcelStateChangedEvent`.
+
+## Goods that come back
+
+```mermaid
+sequenceDiagram
+    actor Customer
+    actor Editor
+    participant Returns
+    participant Labels as ReturnLabels
+    participant In as GoodsIn
+    participant Money as MoneyBack
+    participant Orders as MoneyOfOrdersInterface
+    Customer->>Returns: announce(order, units)
+    Returns->>Labels: tryFor(return), when the shop pays
+    Returns-->>Customer: ReturnMails, with the address or the label
+    Editor->>In: It arrived
+    In->>In: releaseUnits() puts back what can be sold, GoodsMovedEvent its place
+    In-->>Customer: mail
+    Editor->>Orders: sendBack(units, the return as key)
+    Orders-->>Money: OrderRefundedEvent
+    Money->>Money: settle(return), and the withdrawal it came from
+```
+
+- Every step dispatches `ReturnChangedEvent` and queues the webhook `submission.returned`.
+- `MoneyBack` listens to every refund, so one an editor makes from the payment settles the return as well.
+- A carrier that does not answer never stops a customer: the label is made later, beside the order.
 
 ## A picking round
 

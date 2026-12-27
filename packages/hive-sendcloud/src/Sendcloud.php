@@ -9,6 +9,7 @@ use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Shop\Application\Shipping\PickupPoint;
 use Yiggle\Hive\Shop\Application\Shipping\PickupPointSearch;
 use Yiggle\Hive\Shop\Application\Shipping\PickupPointsInterface;
+use Yiggle\Hive\Shop\Application\Shipping\ReturnLabelsInterface;
 use Yiggle\Hive\Shop\Application\Shipping\Shipment;
 use Yiggle\Hive\Shop\Application\Shipping\ShippingFailed;
 use Yiggle\Hive\Shop\Application\Shipping\ShippingOption;
@@ -21,7 +22,7 @@ use Yiggle\HiveSendcloud\Client\SendcloudClient;
  *
  * @internal
  */
-final readonly class Sendcloud implements ShippingServiceInterface, PickupPointsInterface
+final readonly class Sendcloud implements ShippingServiceInterface, PickupPointsInterface, ReturnLabelsInterface
 {
     public const string NAME = 'Sendcloud';
 
@@ -43,6 +44,7 @@ final readonly class Sendcloud implements ShippingServiceInterface, PickupPoints
     public function __construct(
         private SendcloudClient $client,
         private Payload $payload,
+        private SendcloudReturns $returns,
         private BusinessProfileInterface $business,
         private array $carriers,
     ) {
@@ -57,11 +59,36 @@ final readonly class Sendcloud implements ShippingServiceInterface, PickupPoints
     #[\Override]
     public function options(): array
     {
-        $answer = $this->client->post('shipping-options', [
+        return $this->optionsFor([
             'from_address' => [
                 'country_code' => $this->business->country(),
             ],
         ]);
+    }
+
+    #[\Override]
+    public function returnOptions(): array
+    {
+        return $this->optionsFor([
+            'to_address' => [
+                'country_code' => $this->business->country(),
+            ],
+            'functionalities' => [
+                'returns' => true,
+            ],
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $asked
+     *
+     * @return list<ShippingOption>
+     *
+     * @throws ShippingFailed
+     */
+    private function optionsFor(array $asked): array
+    {
+        $answer = $this->client->post('shipping-options', $asked);
         $options = [];
         foreach ($answer->data as $one) {
             $code = $one['code'] ?? null;
@@ -102,6 +129,18 @@ final readonly class Sendcloud implements ShippingServiceInterface, PickupPoints
     {
         // Called off already, or too late for it.
         $this->client->post('shipments/' . rawurlencode($reference) . '/cancel', accepted: [404, self::CONFLICT]);
+    }
+
+    #[\Override]
+    public function returnLabel(Shipment $shipment): ShippingLabel
+    {
+        return $this->returns->label($shipment);
+    }
+
+    #[\Override]
+    public function cancelReturn(string $reference): void
+    {
+        $this->returns->cancel($reference);
     }
 
     #[\Override]

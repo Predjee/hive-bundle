@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Shop\Infrastructure\Practice;
 use Yiggle\Hive\Shop\Application\Shipping\PickupPoint;
 use Yiggle\Hive\Shop\Application\Shipping\PickupPointSearch;
 use Yiggle\Hive\Shop\Application\Shipping\PickupPointsInterface;
+use Yiggle\Hive\Shop\Application\Shipping\ReturnLabelsInterface;
 use Yiggle\Hive\Shop\Application\Shipping\Shipment;
 use Yiggle\Hive\Shop\Application\Shipping\ShippingOption;
 use Yiggle\Hive\Shop\Application\Shipping\ShippingServiceInterface;
@@ -17,13 +18,15 @@ use Yiggle\Hive\Shop\Domain\ShippingLabel;
  *
  * @internal
  */
-final readonly class PracticeCarrier implements ShippingServiceInterface, PickupPointsInterface
+final readonly class PracticeCarrier implements ShippingServiceInterface, PickupPointsInterface, ReturnLabelsInterface
 {
     public const string NAME = 'Practice carrier';
 
     public const string HOME = 'home';
 
     public const string PICKUP_POINT = 'pickup_point';
+
+    public const string BACK = 'back';
 
     private const array POINTS = [
         '1' => ['Corner Shop', 1, 200],
@@ -60,6 +63,23 @@ final readonly class PracticeCarrier implements ShippingServiceInterface, Pickup
     public function pickupPoints(string $option, PickupPointSearch $search): array
     {
         return \array_slice(array_map(static fn (int|string $id, array $point): PickupPoint => new PickupPoint((string) $id, $point[0], trim('High Street ' . $point[1]), $search->city ?? $search->postalCode, $point[2]), array_keys(self::POINTS), self::POINTS), 0, $search->limit);
+    }
+
+    #[\Override]
+    public function returnOptions(): array
+    {
+        return [new ShippingOption(self::BACK, 'Back to the shop')];
+    }
+
+    #[\Override]
+    public function returnLabel(Shipment $shipment): ShippingLabel
+    {
+        return $this->label($shipment);
+    }
+
+    #[\Override]
+    public function cancelReturn(string $reference): void
+    {
     }
 
     private static function drawing(Shipment $shipment, string $number): string

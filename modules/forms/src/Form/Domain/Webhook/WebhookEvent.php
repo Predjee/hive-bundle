@@ -48,4 +48,9 @@ enum WebhookEvent: string
      * Once per withdrawal, on the order it is about. Only with the shop.
      */
     case Withdrawn = 'submission.withdrawn';
+
+    /**
+     * Each time a return is announced, arrives, is settled or is called off, on the order it is about. Only with returns.
+     */
+    case Returned = 'submission.returned';
 }

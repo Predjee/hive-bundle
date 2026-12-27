@@ -8,6 +8,7 @@ Labels, tracking and pick-up points of PostNL, DHL, DPD, UPS and every other car
 | | |
 |---|---|
 | Labels | *Mark as sent* makes the label and opens it to print, one order or the parcels of a whole day. |
+| Return labels | Choose one under *Shop > Return settings*, and customers get it when they announce a return. |
 | Tracking | The customer's mail has the link by itself. *Under way*, *at the pick-up point* and *delivered* show on the order and in the account. |
 | Pick-up points | Customers choose a shop or locker near their address in the checkout. |
 | Order picking | A packed box gets its label in the same step. |
@@ -53,4 +54,3 @@ hive_sendcloud:
   the parcel.
 - **Customs.** A parcel that needs a customs form, such as from the EU to Switzerland, needs codes the catalogue does not keep. Make that label in Sendcloud, and paste its link at
   *Mark as sent*.
-- **Return labels** you make in Sendcloud, or offer its return portal.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Customer;
 
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Shop\Application\Download\DownloadLink;
 use Yiggle\Hive\Shop\Application\Review\ReviewLink;
@@ -15,12 +16,17 @@ use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalLink;
  */
 final readonly class OrderAftercare implements OrderAftercareInterface
 {
+    /**
+     * @param iterable<OrderLinksInterface> $more
+     */
     public function __construct(
         private WhatToOrderAgain $again,
         private WithdrawalLink $withdrawal,
         private Reviews $reviews,
         private ReviewLink $review,
         private DownloadLink $downloads,
+        #[AutowireIterator(OrderLinksInterface::class)]
+        private iterable $more = [],
     ) {
     }
 
@@ -46,5 +52,11 @@ final readonly class OrderAftercare implements OrderAftercareInterface
     public function downloadsUrl(OrderInterface $order, string $locale): ?string
     {
         return $this->downloads->of($order, $locale);
+    }
+
+    #[\Override]
+    public function links(OrderInterface $order, string $locale): array
+    {
+        return array_merge(...array_map(static fn (OrderLinksInterface $more): array => $more->of($order, $locale), [...$this->more]));
     }
 }

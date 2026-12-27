@@ -1,0 +1,8 @@
+{#- How to send it back, on the page of a return. Read `number`, `instructions` and `site` (empty on the site itself). -#}
+<ol class="{{ hive_class('return_steps') }}">
+    {% block return_pack %}<li>{{ 'yiggle_hive.returns.steps.pack'|trans({ '%number%': number }, 'yiggle_hive') }}</li>{% endblock %}
+    {% if instructions.labelPath %}<li>{{ 'yiggle_hive.returns.steps.label'|trans({}, 'yiggle_hive') }} <a href="{{ site ~ instructions.labelPath }}" target="_blank" rel="noopener" data-turbo="false">{{ 'yiggle_hive.returns.steps.open_label'|trans({}, 'yiggle_hive') }}</a>{% if instructions.trackingUrl %} · <a href="{{ instructions.trackingUrl }}" rel="noopener">{{ 'yiggle_hive.returns.steps.track'|trans({}, 'yiggle_hive') }}</a>{% endif %}</li>
+    {% elseif instructions.address is not empty %}<li>{{ 'yiggle_hive.returns.steps.address'|trans({}, 'yiggle_hive') }}<address class="{{ hive_class('return_address') }}">{{ instructions.address|join('\n')|nl2br }}</address></li>{% endif %}
+    <li>{{ 'yiggle_hive.returns.steps.before'|trans({ '%date%': instructions.sendBefore|hive_date(app.locale) }, 'yiggle_hive') }}</li>
+</ol>
+{% if instructions.text %}<p>{{ instructions.text|nl2br }}</p>{% endif %}

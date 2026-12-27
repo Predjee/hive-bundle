@@ -1,0 +1,53 @@
+{#- What a customer sends back of one order. Read `reference`, `goods` (each with its `line`, an OrderLineInterface, and `units`), `excluded` (names of what cannot
+    come back), `lastDay` (null while nothing was delivered), `isOver`, `reasons`, `freeLabel`, `returns` (each with its `return`, a CustomerReturn, and `instructions`: `address`, `text`,
+    `labelPath`, `trackingUrl` and `sendBefore`, or null), `url` to post to and `refused` (nothing was chosen). -#}
+{% extends '@YiggleHive/catalog/_page.html.twig' %}
+
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block catalog_element 'checkout' %}
+
+{% block title %}{{ 'yiggle_hive.returns.of_order'|trans({ '%reference%': reference }, 'yiggle_hive') }}{% endblock %}
+
+{% block catalog_content %}
+    {% block return_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.returns.of_order'|trans({ '%reference%': reference }, 'yiggle_hive') }}</h1>{% endblock %}
+
+    {% for one in returns %}
+        {% block return %}<section class="{{ hive_class('return') }}" aria-labelledby="hive-return-{{ loop.index }}">
+            <h2 id="hive-return-{{ loop.index }}" class="{{ hive_class('return_title') }}">{{ 'yiggle_hive.returns.one'|trans({ '%number%': one.return.number }, 'yiggle_hive') }}</h2>
+            <p class="{{ hive_class('shop_notice', one.return.state.value == 'cancelled' ? '' : 'is-success') }}" role="status">{{ ('yiggle_hive.returns.state.' ~ one.return.state.value)|trans({}, 'yiggle_hive') }}</p>
+            <p>{{ one.return.texts|join(', ') }}</p>
+            {% if one.instructions %}
+                {{ include('@YiggleHive/returns/_steps.html.twig', { number: one.return.number, instructions: one.instructions, site: '' }, with_context: false) }}
+                <form method="post" action="{{ url }}"><input type="hidden" name="keep" value="{{ one.return.id }}"><button class="{{ hive_class('button_secondary') }}" type="submit">{{ 'yiggle_hive.returns.keep'|trans({}, 'yiggle_hive') }}</button></form>
+            {% endif %}
+        </section>{% endblock %}
+    {% endfor %}
+
+    {% if goods is not empty %}
+        {% block return_form %}<form method="post" action="{{ url }}" class="{{ hive_class('return_form') }}">
+            <h2 class="{{ hive_class('return_title') }}">{{ 'yiggle_hive.returns.what'|trans({}, 'yiggle_hive') }}</h2>
+            <p>{{ 'yiggle_hive.returns.until'|trans({ '%date%': lastDay|hive_date(app.locale) }, 'yiggle_hive') }} {{ ('yiggle_hive.returns.' ~ (freeLabel ? 'free' : 'own_cost'))|trans({}, 'yiggle_hive') }}</p>
+            {% if refused %}<p class="{{ hive_class('alert_error') }}" role="alert">{{ 'yiggle_hive.returns.nothing_chosen'|trans({}, 'yiggle_hive') }}</p>{% endif %}
+            <ul class="{{ hive_class('return_lines') }}">
+                {% for left in goods %}<li class="{{ hive_class('return_line') }}">
+                    <label for="hive-return-line-{{ left.id }}">{{ left.line.label }}{% if left.line.description %}<br><small>{{ left.line.description }}</small>{% endif %}</label>
+                    <select class="{{ hive_class('return_units') }}" id="hive-return-line-{{ left.id }}" name="units[{{ left.id }}]">
+                        {% for number in 0..left.units %}<option value="{{ number }}"{% if goods|length == 1 and number == left.units %} selected{% endif %}>{{ number == 0 ? 'yiggle_hive.returns.i_keep_it'|trans({}, 'yiggle_hive') : 'yiggle_hive.returns.units'|trans({ '{units}': number }, 'yiggle_hive') }}</option>{% endfor %}
+                    </select>
+                </li>{% endfor %}
+            </ul>
+            {% block return_reason %}<label class="{{ hive_class('label') }}" for="hive-return-reason">{{ 'yiggle_hive.returns.why'|trans({}, 'yiggle_hive') }}</label>
+            <select class="{{ hive_class('catalog_input') }}" id="hive-return-reason" name="reason">
+                <option value="">{{ 'yiggle_hive.returns.rather_not'|trans({}, 'yiggle_hive') }}</option>
+                {% for reason in reasons %}<option value="{{ reason.value }}">{{ ('yiggle_hive.returns.reason.' ~ reason.value)|trans({}, 'yiggle_hive') }}</option>{% endfor %}
+            </select>{% endblock %}
+            {% block return_note %}<label class="{{ hive_class('label') }}" for="hive-return-note">{{ 'yiggle_hive.returns.note'|trans({}, 'yiggle_hive') }}</label>
+            <textarea class="{{ hive_class('catalog_input') }}" id="hive-return-note" name="note" rows="3" maxlength="2000"></textarea>{% endblock %}
+            <p><button class="{{ hive_class('catalog_button') }}" type="submit">{{ 'yiggle_hive.returns.announce'|trans({}, 'yiggle_hive') }}</button></p>
+        </form>{% endblock %}
+    {% elseif returns is empty %}
+        {% block return_nothing %}<div class="{{ hive_class('catalog_empty') }}">{{ (lastDay is null ? 'yiggle_hive.returns.not_sent' : (isOver ? 'yiggle_hive.returns.over' : 'yiggle_hive.returns.nothing'))|trans({ '%date%': lastDay ? lastDay|hive_date(app.locale) : '' }, 'yiggle_hive') }}</div>{% endblock %}
+    {% endif %}
+    {% if excluded is not empty and (goods is not empty or returns is empty) %}{% block return_excluded %}<p>{{ 'yiggle_hive.returns.excluded'|trans({ '%products%': excluded|join(', ') }, 'yiggle_hive') }}</p>{% endblock %}{% endif %}
+{% endblock %}

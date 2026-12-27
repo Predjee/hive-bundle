@@ -30,6 +30,7 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Shop\Domain\Event\OrderParcelSentEvent` | When a part of an order goes out and the rest follows | `order`, `sentAt`, `trackingUrl` |
 | `Shop\Domain\Event\ParcelStateChangedEvent` | When a [shipping service](extending/shipping-services.md) tells that a parcel is under way, at a pick-up point, delivered, or in trouble | `order`, `state`, `changedAt`, `trackingUrl` |
 | `Shop\Domain\Event\OrderWithdrawnEvent` | Once per withdrawal that names an order; it cancels and refunds nothing | `order`, `withdrawal` (the submission of the withdrawal form) |
+| `Returns\Domain\Event\ReturnChangedEvent` | Once when a return is announced, and again when it arrives, is settled or is called off | `order`, `number`, `state`, `units` by the id of the order line |
 | `Shop\Domain\Event\StockRanLowEvent` | When an order takes the last units above a product type's *Running low at*, at most once per order; not for counts changed by hand | `order`, `items` (`itemId`, `name`, `left`) |
 | `Shop\Domain\Event\GoodsMovedEvent` | Goods of an order left, with a parcel or with the customer, or came back because that was undone | `order`, `units` by item, `cameBack` |
 | `Picking\Domain\Event\BoxSentEvent` | A box of a round went out, of our shop or another | `orderId` (`shop:…` for our own), `reference`, `units` by item |
@@ -163,6 +164,7 @@ deleting it.
 | `hive_wish_list_link()` | The link to the visitor's wish list with its number of products, for your site's header. |
 | `hive_cart_link()` | The link to the cart with its number of units, for your site's header. |
 | `hive_withdrawal_link()` | The link to withdraw from a purchase, for your site's footer. |
+| `hive_return_link()` | The link to announce a return, for your site's footer. |
 | `hive_account_link()` | The link to the customer account, for your site's header. |
 | `hive_account_part(part)` | A part of the account on a page of your own: `login`, `orders`, `sent`, `details` or a section you added. The page can stay cached; see [Customer account](extending/account.md#make-it-your-own). |
 | `hive_account_url(slug = null, item = null)` | The address of the account, of one of its pages or of one thing on it, such as `hive_account_url('orders', reference)`. |

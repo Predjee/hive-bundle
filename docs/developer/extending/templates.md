@@ -88,6 +88,9 @@ Go down only as far as you need: the higher you stop, the less there is to look 
 | `shop/_added.html.twig` | What came of adding to or changing the cart, below the button and on the cart |
 | `shop/withdrawal.html.twig` | The page around the withdrawal form: `formId`. Block `form` |
 | `shop/_withdrawal_link.html.twig` | The link to withdraw from a purchase, for your site's footer: `{{ hive_withdrawal_link() }}`. Empty while no withdrawal form is online |
+| `returns/return.html.twig`, `returns/_steps.html.twig`, `returns/start.html.twig` | What a customer sends back of an order, how to send it, and finding an order by its number: see the top of each. Blocks `return`, `return_form`, `return_reason`, `return_note`, `return_nothing` and `return_excluded` |
+| `returns/_link.html.twig` | The link to announce a return, for your site's footer: `{{ hive_return_link() }}`. Empty while customers cannot do that on the site |
+| `returns/mail/announced.html.twig`, `received`, `cancelled`, `to_shop`, each with a `.txt.twig`, and `returns/mail/_layout.html.twig` | The mails about a return: `number`, `reference`, `goods`, `instructions`, `path` and `site` |
 | `shop/packing_slip.html.twig` | The page to print for a parcel: `locale` and `slips`, one per order. The blocks inside a slip read its `reference`, `date`, `address` (lines) and `lines`. Blocks `hive_packing_slip_styles`, `hive_packing_slip_head` for a logo and `hive_packing_slip_foot` |
 | `shop/_stock_alert.html.twig`, `shop/stock_alert.html.twig`, `shop/mail/back_in_stock.html.twig`, `.txt.twig` | *Mail me when it is back*, what came of it and the mail |
 | `shop/mail/cart.html.twig`, `shop/mail/cart.txt.twig` | *Mail me this cart*, and the reminder of a cart that was left |
@@ -476,6 +479,15 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `cart_link` | `hive-cart-link` |
 | `cart_link_count` | `hive-cart-link__count` |
 | `withdrawal_link` | `hive-withdrawal-link` |
+| `return_link` | `hive-return-link` |
+| `return_form` | `hive-return-form` |
+| `return_lines` | `hive-return-form__lines` |
+| `return_line` | `hive-return-form__line` |
+| `return_units` | `hive-return-form__units` |
+| `return` | `hive-return` |
+| `return_title` | `hive-return__title` |
+| `return_steps` | `hive-return__steps` |
+| `return_address` | `hive-return__address` |
 | `account` | `hive-account` |
 | `account_head` | `hive-account__head` |
 | `account_section` | `hive-account__section` |

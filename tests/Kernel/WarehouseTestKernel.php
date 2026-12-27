@@ -13,7 +13,7 @@ use Yiggle\Hive\Picking\Application\Shelf\ShelfPlacesInterface;
 /**
  * A shop that picks its orders in a warehouse with places.
  */
-final class WarehouseTestKernel extends PickingTestKernel
+class WarehouseTestKernel extends PickingTestKernel
 {
     #[\Override]
     public function getCacheDir(): string

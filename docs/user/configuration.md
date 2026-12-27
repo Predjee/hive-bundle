@@ -273,6 +273,7 @@ before anything is stored.
 | `shop.cart_offers` | `4` | The cart should offer more or fewer products that go with it (up to 12); `0` offers none. |
 | `shop.practice_carrier` | `false` | You want to see how labels, tracking links and pick-up points work before you connect a shipping service. **Not while you sell.** |
 | `shop.product_feed` | `true` | `/_hive/<language>/products.xml` should not list what you sell. |
+| `shop.returns` | `true` | You sell nothing that can come back: no page to announce a return, no menus and no mails. See [Returns](returns.md). |
 | `shop.reviews` | `true` | Customers should not review what they bought. |
 | `shop.bought_together` | `3` | *Often bought together* should need more or fewer orders in common over the last year; `0` turns it off. |
 | `shop.gift_card_months` | `0` | Gift cards you sell should end, this many months after they were bought; 0 is never. The law of your country may ask for a minimum. |

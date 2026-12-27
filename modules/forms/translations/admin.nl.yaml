@@ -982,6 +982,7 @@ yiggle_hive:
       when_invoice_overdue: 'Ook als een factuur te laat is betaald'
       when_fulfilment_changed: 'Ook als een bestelling verstuurd, klaargezet of opgehaald is'
       when_withdrawn: 'Ook als een klant een aankoop herroept'
+      when_returned: 'Ook als een klant iets terugstuurt, en als het binnen is'
       test: 'Testbericht versturen'
       save_first: 'Sla je wijzigingen eerst op.'
       history_show: 'Eerdere verzendingen tonen ({count})'

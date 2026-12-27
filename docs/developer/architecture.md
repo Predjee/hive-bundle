@@ -33,7 +33,7 @@ flowchart LR
     Forms["forms<br/>Form, Submission, Notification, Upload"]
     Commerce["commerce<br/>Pricing, Discount, Tax, Payment, Ordering, Invoicing"]
     Catalog["catalog<br/>Catalog"]
-    Shop["shop<br/>Shop"]
+    Shop["shop<br/>Shop, Returns"]
     Picking["picking<br/>Picking"]
     Warehouse["warehouse<br/>Warehouse"]
     Crm["crm<br/>Crm"]
@@ -86,6 +86,7 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 | `Invoicing` | Invoices and credit notes: numbering, issuing, rendering and each form's answer to *Send an invoice?*. `Ordering` asks about them only through `OrderDocumentsInterface`, which `Invoicing` implements. |
 | `Catalog` | Products, variants, properties, product types and categories. |
 | `Shop` | What the products cost and on which terms they are sold, cart, shipping and fulfilment. |
+| `Returns` | What customers send back: announced, received, settled. It follows the goods; `Ordering` sends the money, which it asks through `MoneyOfOrdersInterface`. |
 | `Picking` | Rounds past the shelves for the goods of several orders, and where each product lies. |
 | `Warehouse` | Every place, how many of what lie there, and what happened to them. It answers for picking where products lie. |
 | `Crm` | Who sent and bought what, on Sulu's contacts, with groups and mail consent. |

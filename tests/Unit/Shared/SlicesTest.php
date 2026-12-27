@@ -40,14 +40,14 @@ final class SlicesTest extends TestCase
         yield 'forms that take payments' => [['forms', 'commerce'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing']];
         yield 'forms and contacts' => [['forms', 'crm'], ['shared', 'submission', 'notification', 'crm']];
         yield 'forms and an account' => [['forms', 'crm', 'account'], ['shared', 'submission', 'notification', 'crm', 'account']];
-        yield 'a shop' => [['forms', 'commerce', 'catalog', 'shop'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop']];
-        yield 'a shop with a warehouse' => [['forms', 'commerce', 'catalog', 'shop', 'picking'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'picking']];
+        yield 'a shop' => [['forms', 'commerce', 'catalog', 'shop'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'returns']];
+        yield 'a shop with a warehouse' => [['forms', 'commerce', 'catalog', 'shop', 'picking'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'returns', 'picking']];
         yield 'order picking for another shop' => [['picking'], ['shared', 'picking']];
         yield 'order picking with our catalogue' => [['catalog', 'picking'], ['shared', 'catalog', 'picking']];
         yield 'a warehouse' => [['catalog', 'warehouse'], ['shared', 'catalog', 'warehouse']];
         yield 'order picking in a warehouse' => [['catalog', 'picking', 'warehouse'], ['shared', 'catalog', 'picking', 'warehouse']];
-        yield 'a shop with contacts' => [['forms', 'commerce', 'catalog', 'shop', 'crm'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'crm']];
-        yield 'everything' => [['forms', 'commerce', 'catalog', 'shop', 'picking', 'warehouse', 'crm', 'account'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'picking', 'warehouse', 'crm', 'account']];
+        yield 'a shop with contacts' => [['forms', 'commerce', 'catalog', 'shop', 'crm'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'returns', 'crm']];
+        yield 'everything' => [['forms', 'commerce', 'catalog', 'shop', 'picking', 'warehouse', 'crm', 'account'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'returns', 'picking', 'warehouse', 'crm', 'account']];
     }
 
     /**

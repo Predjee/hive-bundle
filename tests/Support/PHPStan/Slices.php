@@ -16,7 +16,7 @@ final class Slices
         'Forms' => ['Form', 'Submission', 'Upload', 'Notification', 'Processing'],
         'Commerce' => ['Pricing', 'Discount', 'Tax', 'Payment', 'Ordering', 'Invoicing'],
         'Catalog' => ['Catalog'],
-        'Shop' => ['Shop'],
+        'Shop' => ['Shop', 'Returns'],
         'Picking' => ['Picking'],
         'Warehouse' => ['Warehouse'],
         'Crm' => ['Crm'],

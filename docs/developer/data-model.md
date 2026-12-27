@@ -147,6 +147,8 @@ erDiagram
     hive_orders ||--o{ hive_shop_parcels : "goes out in"
     hive_shop_parcels ||--o| hive_shop_parcel_labels : wears
     hive_orders ||--o{ hive_shop_withdrawals : "is withdrawn"
+    hive_orders ||--o{ hive_returns : "comes back in"
+    hive_returns ||--o| hive_return_labels : wears
 ```
 
 | Table | One row says |
@@ -159,6 +161,8 @@ erDiagram
 | `hive_shop_fulfilments` | Where the goods of an order are |
 | `hive_shop_parcels`, `hive_shop_parcel_labels` | What went out at one moment; its label and where it is now |
 | `hive_shop_withdrawals` | An order somebody withdrew from |
+| `hive_returns`, `hive_return_labels` | What comes back of an order, how many arrived and can be sold again; the label for the way back |
+| `hive_return_settings` | How this shop takes goods back; one row |
 | `hive_shop_gift_cards`, `hive_shop_gift_card_uses` | A gift card; money that went on or off it |
 | `hive_shop_reviews`, `hive_shop_wishes`, `hive_shop_stock_alerts` | A review; a product on a wish list; somebody who waits for a mail when it is back |
 

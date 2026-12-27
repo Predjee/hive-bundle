@@ -1,0 +1,5 @@
+{#- To the customer, once a return is cancelled. See `_layout.html.twig` for what to read. -#}
+{%- extends '@YiggleHive/returns/mail/_layout.html.twig' -%}
+
+{% block hive_mail_intro %}<p style="{{ s.lead }}">{{ 'yiggle_hive.returns.mail.cancelled.text'|trans({ '%number%': number, '%reference%': reference }, 'yiggle_hive', language) }}</p>
+    <p style="{{ s.lead }}">{{ goods|join('\n')|nl2br }}</p>{% endblock %}

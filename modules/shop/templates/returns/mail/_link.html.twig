@@ -1,0 +1,3 @@
+{% if returnUrl|default(null) and not forOrganisation|default(false) %}
+    <p style="{{ s.intro }}"><a href="{{ returnUrl }}" style="{{ s.link }}">{{ 'yiggle_hive.returns.link'|trans({}, 'yiggle_hive') }}</a></p>
+{% endif %}

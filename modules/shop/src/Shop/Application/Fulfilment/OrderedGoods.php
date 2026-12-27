@@ -54,12 +54,17 @@ final readonly class OrderedGoods
     {
         $names = [];
         foreach ($order->getLines() as $line) {
-            if ($this->termsOf($line)?->withdrawal === WithdrawalRight::Excluded) {
+            if ($this->isExcludedFromWithdrawal($line)) {
                 $names[] = $line->getLabel();
             }
         }
 
         return array_values(array_unique($names));
+    }
+
+    public function isExcludedFromWithdrawal(OrderLineInterface $line): bool
+    {
+        return $this->termsOf($line)?->withdrawal === WithdrawalRight::Excluded;
     }
 
     private function termsOf(OrderLineInterface $line): ?SaleTerms

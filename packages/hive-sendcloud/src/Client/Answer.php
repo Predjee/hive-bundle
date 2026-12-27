@@ -12,7 +12,7 @@ use Yiggle\HiveSendcloud\Sendcloud;
 final readonly class Answer
 {
     /**
-     * @param array<mixed> $data what Sendcloud put under `data`
+     * @param array<mixed> $data what Sendcloud put under `data`, or all of it when there is no such key
      */
     public function __construct(
         public int $status,
