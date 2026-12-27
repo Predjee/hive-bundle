@@ -68,6 +68,9 @@ jobs:
       - name: JavaScript tests
         run: composer test-js
 
+      - name: Diagrams in the documentation
+        run: npm install --no-save --silent --prefix "$RUNNER_TEMP/mermaid" mermaid@11 jsdom && node .github/scripts/diagrams.mjs "$RUNNER_TEMP/mermaid"
+
       # Last: dumps the autoloader without autoload-dev and require-dev, so runtime code importing a dev-only class fails here.
       - name: Runtime without dev autoload
         run: composer smoke-no-dev

@@ -98,6 +98,7 @@ final class WithdrawalFunctionalTest extends ShopFunctionalTestCase
             'form' => 'withdrawal',
         ]), static fn (Submission $submission): bool => $submission !== $matched[0]->getSubmission()));
         self::assertCount(2, $unmatched);
+        self::assertContains('submissions', WithdrawalFormKind::TABS, 'Where the editor finds it.');
         self::assertStringContainsString('No order has this number', json_encode($this->load('submissions/' . $unmatched[0]->getUuid()), \JSON_THROW_ON_ERROR));
     }
 

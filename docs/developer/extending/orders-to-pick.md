@@ -21,6 +21,15 @@ yiggle_hive:
         enabled: true
 ```
 
+```mermaid
+flowchart LR
+    Shop["Shop of Hive"] --> I["OrdersToPickInterface"]
+    Woo["WooCommerce"] --> I
+    ERP["Your ERP"] --> I
+    I --> Screen["One list, one round"]
+    Screen -->|"a box is packed"| I
+```
+
 ## An ERP
 
 ```php

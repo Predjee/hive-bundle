@@ -7,6 +7,24 @@
 The *Connections* section, the last one on a form's *Settings* tab, sends every submission to another system, for example a CRM or a spreadsheet tool.
 Each connection (a *webhook*) is a card.
 
+```mermaid
+sequenceDiagram
+    actor Visitor
+    participant Hive as Your site
+    participant Other as The other system
+    Visitor->>Hive: sends the form
+    Hive-->>Visitor: Thank you, at once
+    Hive->>Other: the answers, signed with the secret
+    alt accepted
+        Other-->>Hive: 2xx
+        Hive->>Hive: Delivered
+    else an error or no answer in 10 seconds
+        Other-->>Hive: 5xx or nothing
+        Hive->>Other: tries again a few times, with the same delivery id
+        Hive->>Hive: then Failed messages, where you can retry
+    end
+```
+
 ## Setting up a connection
 
 1. Open the form, go to *Settings* and scroll to *Connections*.

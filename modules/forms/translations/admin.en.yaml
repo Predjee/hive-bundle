@@ -488,7 +488,7 @@ yiggle_hive:
         consent: 'Consent (privacy/terms)'
         choice_with_price: 'Choice field (with price)'
         quantity_with_price: 'Quantity (with price)'
-        radio_with_price: 'Radio (with price)'
+        radio_with_price: 'Yes or no (with price)'
         repeatable_group: 'Repeatable group'
         file_upload: 'File upload'
         content_block: 'Text / image'

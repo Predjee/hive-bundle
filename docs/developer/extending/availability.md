@@ -11,6 +11,16 @@
 | `Submission\Application\Availability\ItemUnavailable` | Thrown by `reserve()` when fewer units are left than asked. |
 | `Submission\Domain\Model\ItemReference` | What a reservation holds units of: `form:…` for the bundle's own items, anything else for yours. |
 
+```mermaid
+stateDiagram-v2
+    [*] --> held: reserve(), the order is placed
+    held --> confirmed: confirm(), paid or nothing to pay
+    held --> released: release(), failed, cancelled or too late
+    released --> held: the customer tries again
+    released --> confirmed: paid after all
+    confirmed --> released: refunded or cancelled, when the editor says so
+```
+
 ## How places are held
 
 A form with *Limit the number of registrations* and every choice option with *Places* are items with a limit. When a

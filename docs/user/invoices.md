@@ -20,6 +20,23 @@ On a form that costs money, the *Payment* tab asks **Send an invoice?**:
   failed. When you cancel a submission whose invoice is not paid yet, a credit note for the whole invoice follows.
   When part of it was paid, the order stays open: refund or settle what came in first.
 
+```mermaid
+flowchart TD
+    Placed([Order placed]) --> Mode{"Send an invoice?"}
+    Mode -->|Off| Receipt["Receipt in the confirmation"]
+    Mode -->|When the payment comes in| Paid{Paid?}
+    Mode -->|When the order is placed| Way{"How is it paid?"}
+    Way -->|Online| Paid
+    Way -->|By transfer or by hand| Now["Invoice at once,<br/>with a due date"]
+    Paid -->|Yes| Inv["Invoice, paid already"]
+    Paid -->|Not yet| Wait["No invoice yet"]
+    Now --> Late{"Paid in time?"}
+    Late -->|No| Remind["Overdue, reminders"]
+    Inv --> Back{"Refunded or cancelled?"}
+    Now --> Back
+    Back -->|Yes| Credit["Credit note"]
+```
+
 An invoice needs your business details. While the [business settings](shop-settings.md) still lack one of them, the choice
 cannot be changed and the tab shows **Fill in business details**, which opens the business settings. A form that already
 sends invoices keeps doing so. When a detail is missing at the moment a payment comes in, the payment is remembered as

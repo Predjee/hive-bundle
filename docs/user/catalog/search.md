@@ -11,6 +11,16 @@ Visitors find products by name, by every text of the product and by article numb
 or dashes, such as `04E 115 561 H`, is also found as `04E115561H`. So put the numbers of other brands or the maker's own in a
 *Text* property, with commas between them. The best match comes first, and visitors can sort by name or price instead.
 
+```mermaid
+flowchart LR
+    Save["A product, price, stock<br/>or review changes"] --> Msg["ProductsChanged<br/>on the queue"]
+    Msg --> Worker["Worker"] --> Index[("hive_catalog")]
+    Index --> Search["Search"]
+    Index --> Filter["Filters and counts"]
+    Index --> Admin["The list in the admin"]
+    Engine["Your SEAL engine:<br/>Loupe, Meilisearch, …"] --- Index
+```
+
 ## Loupe on shared hosting
 
 [Loupe](https://github.com/loupe-php/loupe) keeps the index in SQLite files and needs no search server:

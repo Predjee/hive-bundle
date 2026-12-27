@@ -9,6 +9,21 @@ To send every submission to another system without code, editors can configure a
 The bundle dispatches these events with Symfony's event dispatcher. All are `@api`, live in `<Context>/Domain/Event`
 and are dispatched synchronously, after the state they describe is saved ([ADR 002](../../adr/002-domain-events.md)).
 
+```mermaid
+flowchart LR
+    Created["SubmissionCreatedEvent"] --> Pay{"To be paid<br/>online?"}
+    Pay -->|No| Completed["SubmissionCompletedEvent"]
+    Pay -->|Yes| Init["PaymentInitiatedEvent"]
+    Init -->|"paid"| Completed
+    Init -->|"tried again"| Init
+    Created -.->|"has a price"| Placed["OrderPlacedEvent"]
+    Init -->|"paid"| OPaid["OrderPaidEvent"]
+    OPaid -.-> Refunded["OrderRefundedEvent"]
+    Completed -.-> Cancelled["SubmissionCancelledEvent"]
+```
+
+Which listeners the bundle has itself is in [What happens when](../flows.md#who-listens-to-an-order).
+
 | Event | Dispatched | Payload |
 |-------|------------|---------|
 | `Submission\Domain\Event\SubmissionCreatedEvent` | Once per submission, right after it is stored; before mails, webhooks and payment start | `form`, `submission` (status `completed` or `awaiting_payment`), `payload` (submitted data as entered) |

@@ -38,6 +38,15 @@ final readonly class SwissRules implements MarketRulesInterface
 What the customer reads is no code: editors show texts and attach files per country and language, see
 [Selling by the rules](../../user/selling-rules.md). `shop.lowest_price_days` and `shop.price_units` set how reductions and unit prices are shown.
 
+```mermaid
+flowchart LR
+    Sells["Countries you sell to"] --> Check["yiggle:hive:check"]
+    EU["Rules of the EU and EEA"] --> Check
+    Yours["Your MarketRulesInterface"] --> Check
+    Check --> Known["What is missing, per country"]
+    Check --> Unknown["For which country<br/>it knows no rules"]
+```
+
 ## Refuse or change an order
 
 A rule that has to stop an order, such as an age or a country you may not send something to, belongs in

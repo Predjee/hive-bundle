@@ -30,6 +30,19 @@ and on what a form asks.
 
 ## How contacts are made
 
+```mermaid
+flowchart TD
+    Sent([A form is completed]) --> Out{"Is this form<br/>left out?"}
+    Out -->|Yes| None["No contact"]
+    Out -->|No| Mail{"An email address<br/>in it?"}
+    Mail -->|No| Hand["No contact,<br/>choose one by hand"]
+    Mail -->|Yes| Known{"Do we know<br/>the address?"}
+    Known -->|Yes| Same["The contact there is.<br/>Its name stays"]
+    Known -->|No| New["A new contact"]
+    Same --> Act["Shows on Activity"]
+    New --> Act
+```
+
 - When a form is completed; with an online payment, once it is paid.
 - By email address, in capitals or not. Somebody with a second address becomes a second contact.
 - With the first and last name from the form. A contact that exists keeps its name, so a correction of yours stays.

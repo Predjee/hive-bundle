@@ -54,6 +54,8 @@ All code, issues and documentation are in this repository, the bundle in [`modul
 ## Features
 
 - **Under way in minutes:** one installer, one command for the rights of a role, and a guide in the admin from an empty shop to the first order.
+- **An order flow of your own:** the checkout is built in the same builder. Add a step, a question, an extra with a price or a rule on what is in the cart, look at it, and
+  publish, without a developer ([Your order flow](https://github.com/Predjee/hive-bundle/blob/main/docs/user/order-flow.md)).
 - **Start from an example:** contact, a registration, a quote or a newsletter with its questions in place, or a copy of a
   form you have.
 - **Visual form builder:** steps as tabs, a searchable field list, settings next to the field, drag to reorder, a
@@ -200,8 +202,9 @@ step in full, including the cron lines for shared hosting.
 
 | Guide | For |
 |-------|-----|
+| [How it all fits together](https://github.com/Predjee/hive-bundle/blob/main/docs/user/how-it-works.md) | The whole of Hive in pictures: the parts, a product, a form and an order from beginning to end |
 | [User guide](https://github.com/Predjee/hive-bundle/blob/main/docs/user/README.md) | Installing, configuring, building forms, submissions and operating |
-| [Developer guide](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/README.md) | Your first extension in fifteen minutes, every extension point, reference and testing |
+| [Developer guide](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/README.md) | Your first extension in fifteen minutes, every extension point, what happens when, the data model, reference and testing |
 | [Architecture decisions](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/README.md) | Why the bundle is built the way it is |
 | [UPGRADE](https://github.com/Predjee/hive-bundle/blob/main/UPGRADE.md) | Steps for every release |
 | [CHANGELOG](https://github.com/Predjee/hive-bundle/blob/main/CHANGELOG.md) | What changed in every release |

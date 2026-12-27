@@ -10,6 +10,19 @@ developer switches it on with `warehouse.enabled: true`, see [Configuration](con
 Whoever works between the shelves needs just the permission *warehouse* (`yiggle.hive.warehouse`). Without the right to edit, somebody can look things up and
 change nothing.
 
+![Every place, what lies there and how many](../images/warehouse.jpg)
+
+```mermaid
+flowchart LR
+    In([Goods come in]) -->|"Put on a place"| Shelf["Place A1-14"]
+    Reserve["Reserve"] -->|Move| Shelf
+    Shelf -->|Move| Reserve
+    Shelf -->|"An order is sent"| Out([Customer])
+    Out -->|"Sending is undone"| Shelf
+    Count["Count"] -.->|"corrects the number"| Shelf
+    Shelf -.->|"what came in or was counted"| Stock["Stock you can sell"]
+```
+
 ## Name your places
 
 1. Open *Catalogue > Warehouse* and choose *Add places*.

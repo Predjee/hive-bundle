@@ -31,6 +31,17 @@ link to each other in any order. A link to a product further down is filled in a
 
 ## Import
 
+```mermaid
+flowchart LR
+    File["CSV file"] --> Read["Read file"]
+    Read --> Match["What each column<br/>fills in"]
+    Match --> Try["Check"]
+    Try --> Rows{"Rows refused?"}
+    Rows -->|Yes| Fix["Correct the file"] --> File
+    Rows -->|No| Import["Import, in the background"]
+    Import --> Report["Added, changed,<br/>and why a row was refused"]
+```
+
 1. *Products › Import*, choose the CSV file and **Read file**. A file saved by a Dutch spreadsheet with semicolons
    is read as well.
 2. Check what each column fills in. Columns named as in an export are matched already; choose *Leave out* for a

@@ -6,6 +6,16 @@
 A new site chooses with `bin/console yiggle:hive:install`. This page is for a site with products and orders in it. Why it goes in
 steps: [ADR 062](../../adr/062-move-between-blocks-in-steps.md).
 
+```mermaid
+flowchart LR
+    Both["Both run,<br/>Hive comes first"] --> Some["Move a few products"]
+    Some --> Fine{"Fine?"}
+    Fine -->|No| Back["Move them back"] --> Both
+    Fine -->|Yes| Day["The day itself:<br/>one setting"]
+    Day --> Rest["The old one finishes<br/>its orders"]
+    Rest --> Off["Switch it off"]
+```
+
 ## Products: from this catalogue to a PIM
 
 1. Give the products the same article numbers in both, or give them the PIM's key as `external_id` in an import. The

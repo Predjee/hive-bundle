@@ -8,6 +8,14 @@ The shop sells the products of the [catalogue](catalog/products.md). A developer
 
 ## Start here
 
+```mermaid
+flowchart LR
+    Who["Who you are<br/>Business settings"] --> Product["A product with a price<br/>Catalogue > Products"]
+    Product --> Deliver["How you deliver<br/>Shop > Delivery"]
+    Deliver --> Checkout["A checkout online<br/>Shop > Checkout"]
+    Checkout --> Open([Your shop is open])
+```
+
 *Sales > Orders* is empty at first and says what to do before the first order can come in: fill in who you are, add a product with a price, say how
 you deliver and set a checkout online. Each step opens where you do it and is ticked off when it is done. When all four are, *See the shop*
 opens the page with everything you sell. Put a link to that page in the menu of your site.
@@ -26,6 +34,24 @@ prices at once with *Change products* or the [import file](catalog/import-export
 When you lower a price, visitors see the lowest price of the 30 days before beside the new one. The shop works it out;
 you type only the new price. Another period, or none: `shop.lowest_price_days`. The price per kilo, litre or metre shows too, see
 [Selling by the rules](selling-rules.md#price-per-kilo-litre-or-metre).
+
+### What a customer pays in the end
+
+```mermaid
+flowchart TD
+    Price["Price of the variant,<br/>else of the product"] --> Lowest{"The lowest that counts<br/>for this customer"}
+    Sale["Sale, while it lasts"] --> Lowest
+    Group["Agreement with their group"] --> Lowest
+    More["Agreement for more at once"] --> Lowest
+    Lowest --> Promo["Promotion over the cart<br/>3 for 2"]
+    Promo --> Code["Discount code"]
+    Code --> Delivery["Delivery, unless free<br/>from this amount"]
+    Delivery --> Total["Total of the order"]
+    Total --> Card["Gift card pays<br/>what it can"]
+    Card --> Pay["What is left is paid online"]
+```
+
+Each of these is explained below. The tax is worked out per line, over what is really paid for it.
 
 ## Put products in the sale
 
@@ -103,6 +129,8 @@ A price agreement for everybody from one unit is simply your price, so nothing i
 
 ## What the visitor sees
 
+![A product page: the price, a promotion, and a name for each mug](../images/product-page.jpg)
+
 - **On a product's page**: the price, a quantity and *Add to cart*. With variants, the visitor chooses one first.
 - **In the cart**: a line per product with its price today. A changed price is said, and so is a product with fewer
   units left than the visitor wants. What is sold out or no longer for sale stays visible until the visitor removes it
@@ -110,6 +138,8 @@ A price agreement for everybody from one unit is simply your price, so nothing i
 - **In your site's header**: a link to the cart with the number of products, once your developer adds
   `{{ hive_cart_link() }}` to the site's template.
 - **Under the cart**: *Goes well with your order*, see below.
+
+![The cart: three mugs with a name on each, and one of them free](../images/cart.jpg)
 
 A cart reserves nothing: units are set aside when the order is placed. The cart is kept in the visitor's browser with a
 cookie, set when the first product is added, for 30 days after the last change (`shop.cart_days`).
@@ -246,6 +276,9 @@ needs besides, such as Google's own category, is [one small class](../developer/
 The arrow at the top left shows all of them, with *Add*. Make one checkout per language; a visitor gets the one in their language, else another that is online, with the products in their own
 language. `yiggle:hive:check` says when none is online, when a language has none, when two share one and when the currency differs.
 
+The checkout is yours to shape: add steps, questions, extras with a price, rules and mails without a developer. [Your order flow](order-flow.md) shows all of it, with an
+example from beginning to end.
+
 ### Ask only what this order needs
 
 The checkout is a form like any other: move questions, make steps, show one question after the answer to another. It can also look at
@@ -278,7 +311,7 @@ meaning when you choose other words. See [Selling by the rules](selling-rules.md
 - **After ordering.** The customer gets a confirmation with what they ordered. The cart is emptied when the order is
   paid, or placed to be paid later; after a failed payment everything is still in it.
 
-Orders come in under *Forms*' submissions of the checkout, like any paid form.
+Orders come in under *Sales > Orders*, see [Handle orders](#handle-orders).
 
 ## Let customers pay afterwards
 
@@ -347,8 +380,8 @@ customer's address, with how far they are. When the service gives no answer, cus
 *Ready for pick-up*, *Done* and *All*. Search by name, email address or order number. An order from any form shows here
 once it holds a product.
 
-For your bookkeeping, *Sales > Revenue and VAT* adds up what you sold: see [Revenue and VAT](revenue.md). *Export* on the checkout's *Submissions* gives
-a file with the products, amounts, VAT, payment and delivery of every order of that checkout.
+For your bookkeeping, *Sales > Revenue and VAT* adds up what you sold and gives every order as an Excel or CSV
+file: see [Revenue and VAT](revenue.md).
 
 Choose an order to see where it goes, how many of what to get ready with the article numbers, and what the customer
 wrote. *Packing slip* opens a page to print, in the customer's language and without prices.
@@ -379,6 +412,53 @@ refunded is no longer to do. Cancelling or refunding asks whether the products g
 
 A payment can arrive after somebody else bought the last one. The order then says which product is short. Send it later,
 or refund it.
+
+### The states of an order
+
+An order has two: whether the money is in, and where the goods are. They do not wait for each other more than they have to.
+
+```mermaid
+stateDiagram-v2
+    state "The money" as Money {
+        state "Not paid" as Open
+        state "Money back, all of it" as Back
+        [*] --> Open
+        Open --> Paid: paid online, or Mark as paid…
+        Open --> Cancelled: you cancel it, or the payment never came
+        Cancelled --> Paid: paid after all
+        Paid --> Back: Refund money…
+    }
+    state "The goods" as Goods {
+        state "To send" as Send
+        state "To get ready" as Get
+        state "Ready for pick-up" as Ready
+        state "Picked up" as Picked
+        [*] --> Send: goes to an address
+        [*] --> Get: is collected
+        Send --> Sent: Mark as sent…
+        Sent --> Send: Not sent after all
+        Get --> Ready: Ready for pick-up…
+        Ready --> Picked: Picked up
+    }
+```
+
+- Goods are *To do* once the order is paid, or at once with *Get it ready before it is paid* on the delivery method.
+- An order in parts stays *To send* until the last parcel. With a shipping service each parcel also says where it is: *under way*, *at the pick-up point*, *delivered*.
+- An order of only services or files has no goods to send.
+
+Who hears what, and when:
+
+| Moment | Customer | You |
+|--------|----------|-----|
+| Ordered and paid | Confirmation, with the invoice, files or gift card when there are any | Mail to your organisation; the order is under *To do* |
+| Ordered, to be paid later | Confirmation, with an invoice when you send one | Mail to your organisation; under *Not paid*, and under *To do* when it may go before it is paid |
+| Payment left open | A reminder, when you switch it on | Under *Not paid* |
+| Payment failed | A mail, when you switch it on | Under *All*, as cancelled, until they try again |
+| Sent, in parts too | Mail with what is in it and the link | |
+| Ready for pick-up | Mail | |
+| Money back | Mail, with the credit note when you send invoices | |
+| Withdrawn | Mail with the date and time | The order is under *To do* |
+| A product runs low | | Mail, when you set *Running low at* on its product type |
 
 ### Order for a customer on the phone
 
@@ -427,8 +507,8 @@ mails about their order. The cart and the footer keep it for everybody, as nobod
 
 The customer gets a mail with what they sent and the date and time. A withdrawal with the number and the email address of
 an order shows on that order, under *Sales > Orders > To do*, until you choose *Mark as settled* or refund all of
-it. Nothing is refunded by itself. A withdrawal no order matches says so in the submissions of the form;
-the customer sees no difference, so nobody can find out which orders exist.
+it. Nothing is refunded by itself. A withdrawal no order matches, for example because of a typing error in the
+number, is under *Shop > Withdrawal > Submissions* and in the mail to your organisation; the customer sees no difference, so nobody can find out which orders exist.
 
 *Withdrawal* on a product says that something cannot be sent back, such as what is made to order. Visitors read it below
 *Add to cart*, and you read it when a customer withdraws anyway.

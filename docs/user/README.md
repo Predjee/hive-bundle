@@ -3,6 +3,8 @@
 > **Who is this for:** site builders and editors who install and use the bundle; no knowledge of its internals needed.
 > **What you will know:** which page answers your question, in the order you will need them.
 
+Start with **[How it all fits together](how-it-works.md)**: every part, form, product and order from beginning to end, in pictures.
+
 | Page | Covers |
 |------|--------|
 | [Installation](installation.md) | Composer, install command, migrations, admin build, Messenger worker, cron |
@@ -25,7 +27,8 @@ Prices, payments, discount codes, VAT, invoices and refunds are switched on with
 |------|--------|
 | [Payments](payments.md) | Prices, paying online or offline, VAT on a form, discount codes, what happens to a payment |
 | [Revenue and VAT](revenue.md) | What was sold in a period, the VAT on it per country, and every order as a file |
-| [Selling products](shop.md) | Prices, what visitors see and how the cart behaves |
+| [Selling products](shop.md) | Prices, promotions, the cart, delivery, orders, returns, gift cards and reviews |
+| [Your order flow](order-flow.md) | Build the checkout yourself: steps, questions, extras, rules, mails and versions, with an example |
 | [Picking orders](picking.md) | The goods of several orders off the shelves in one round |
 | [Warehouse](warehouse.md) | What lies on which shelf: put away, move, count, and stickers |
 | [Selling by the rules](selling-rules.md) | What the law asks per country, what Hive does and what you fill in, cookies |
@@ -48,3 +51,4 @@ Products with properties and variants, switched on with `catalog.enabled` ([Conf
 | [Products and variants](catalog/products.md) | Adding products, filling in languages, making variants |
 | [Categories](catalog/categories.md) | The category tree, ordering products, putting a product in categories |
 | [Search and filters](catalog/search.md) | The search index, Loupe on shared hosting, reindexing, filters and search |
+| [Import and export](catalog/import-export.md) | Products in a spreadsheet, and stock from another system |

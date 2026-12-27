@@ -8,6 +8,19 @@
 | `Submission\Application\Completion\CompletionGateInterface` | The single decision: hold, start, report status. |
 | `Submission\Application\Completion\CompletionStatus` | What `status()` returns for a held submission. |
 
+```mermaid
+flowchart LR
+    Sent["The last step is sent"] --> Holds{"holds()"}
+    Holds -->|No| Done["completed<br/>SubmissionCompletedEvent"]
+    Holds -->|Yes| Stored["stored, awaiting_payment"]
+    Stored --> Start["start()"]
+    Start -->|a URL| Away["The visitor goes there"]
+    Start -->|null| Page["The page after sending"]
+    Away --> Later["You complete it later"]
+    Page --> Later
+    Later --> Done
+```
+
 ## How the gate decides
 
 The gate decides whether a finished form completes right away or is *held* until something else happens:

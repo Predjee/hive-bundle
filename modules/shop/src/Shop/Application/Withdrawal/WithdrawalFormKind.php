@@ -24,9 +24,9 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 final readonly class WithdrawalFormKind implements FormKindDefaultsInterface, FormKindMailsInterface, FormKindWithScreenInterface
 {
     /**
-     * What an editor sets here; what came in is under *Orders*.
+     * What an editor sets here. A withdrawal of a known order is under *Orders*; one with a number nobody knows only here.
      */
-    public const array TABS = ['steps', 'email', 'details'];
+    public const array TABS = ['steps', 'email', 'details', 'submissions'];
 
     public const string KEY = 'withdrawal';
 

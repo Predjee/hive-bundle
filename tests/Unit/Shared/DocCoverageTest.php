@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\Yaml\Yaml;
 use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 /**
@@ -28,6 +29,7 @@ final class DocCoverageTest extends TestCase
         yield 'console commands' => ["/AsCommand\\(\\s*(?:name: )?'((?:yiggle|debug|make):[^']+)'/", [self::REFERENCE], 'Add the command to the reference.'];
         yield 'Twig functions and filters' => ["/new Twig(?:Function|Filter)\\('(hive_\\w+)'/", [self::REFERENCE, '/docs/developer/extending/templates.md'], 'Add the function to the reference, or to the page on templates.'];
         yield 'messages on the queue' => ['/^final (?:readonly )?class (\\w+)(?: extends \\w+)? implements [^{]*(?:QueuedMessageInterface|AboutSubmissionInterface)/m', [self::REFERENCE], 'Add the message to the reference: a host routes it.'];
+        yield 'tables' => ["/Table\\(name: '(hive_\\w+)'/", ['/docs/developer/data-model.md'], 'Add the table to the data model.'];
         yield 'extension points' => ['/@api\\b(?:(?!\\*\\/).)*\\*\\/\\s*#\\[AutoconfigureTag\\]\\s*interface (\\w+)/s', ['/docs/developer'], 'Name the interface on a page of the developer guide.'];
     }
 
@@ -52,6 +54,14 @@ final class DocCoverageTest extends TestCase
 
         self::assertNotSame([], $found, 'The pattern finds nothing any more.');
         self::assertSame([], $missing, $advice);
+    }
+
+    public function testEveryKindOfFieldIsExplainedToEditors(): void
+    {
+        $names = Yaml::parseFile(Modules::ROOT . '/modules/forms/translations/admin.en.yaml')['yiggle_hive']['form']['field']['type'];
+        $guide = self::text('/docs/user/building-forms.md');
+
+        self::assertSame([], array_values(array_filter($names, static fn (string $name): bool => preg_match('/^\|[^|]*(?<![\w])' . preg_quote($name, '/') . '(?![\w])[^|]*\|/m', $guide) !== 1)), 'Add the field to the table under Fields.');
     }
 
     private static function text(string $place): string

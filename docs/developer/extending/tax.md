@@ -17,6 +17,19 @@
 | `Shared\Domain\Tax\TaxJurisdiction` | Where the rate applies: a country, optionally an ISO 3166-2 subdivision and a locality (`NL`, `US-CA`, `US-CA:LOS_ANGELES`). |
 | `Shared\Domain\Tax\TaxScheme` | `origin` (the seller's rate), `destination` (the customer's), `reverse_charge`, `zero_rated`, `exempt`. |
 
+```mermaid
+sequenceDiagram
+    participant Price as Receipt
+    participant Seller as SellerTaxProfileInterface
+    participant Regime as TaxRegimeInterface
+    participant Order as hive_order_lines
+    Price->>Seller: where from, do they charge tax?
+    Price->>Regime: TaxTransaction: seller, customer, day, lines
+    Regime->>Regime: what is sold, to whom, where?
+    Regime-->>Price: TaxQuote, a TaxDecision per line
+    Price->>Order: stored with the line, never decided again
+```
+
 ## How a price gets its VAT
 
 An editor picks a category on the price field, never a rate ([ADR 019](../../adr/019-order-in-core-shop-in-bridge-product-in-pim.md),

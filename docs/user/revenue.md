@@ -24,6 +24,18 @@ country whose VAT you charge, VAT reverse-charged, the zero rate, and what carri
 
 **Money the bank took back** (a chargeback) is named apart and not taken off, as the rules for that differ.
 
+```mermaid
+flowchart LR
+    Order["Every order"] --> Day{"Which day counts?"}
+    Day -->|Paid| P["The day all money was in"]
+    Day -->|Placed| Q["The day it was ordered"]
+    P --> Period["Your period"]
+    Q --> Period
+    Refund["Refunds"] -->|"on the day of the refund"| Period
+    Period --> Rows["Per country and rate"]
+    Period --> File["Excel or CSV,<br/>a row per order and rate"]
+```
+
 ## Every order behind it
 
 *Orders as Excel* and *Orders as CSV* give a row per order and rate, and one per refund with a minus: date, order number, form, country, company

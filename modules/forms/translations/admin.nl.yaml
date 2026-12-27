@@ -482,13 +482,13 @@ yiggle_hive:
         country: Land
         date: Datum
         integer: 'Getal (heel)'
-        number: 'Getal (decimal)'
+        number: 'Getal (decimaal)'
         checkbox: Checkbox
         checkbox_with_price: 'Checkbox (met prijs)'
         consent: 'Toestemming (privacy/voorwaarden)'
         choice_with_price: 'Keuzeveld (met prijs)'
         quantity_with_price: 'Aantal (met prijs)'
-        radio_with_price: 'Radio (met prijs)'
+        radio_with_price: 'Ja of nee (met prijs)'
         repeatable_group: 'Herhaalbare groep'
         file_upload: 'Bestand uploaden'
         content_block: 'Tekst / afbeelding'

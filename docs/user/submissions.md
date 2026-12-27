@@ -6,6 +6,24 @@
 Submissions contain personal data. Only roles with `VIEW` on `yiggle.hive.submissions` see them; see
 [Operating](operating.md#before-you-go-live) for the permissions.
 
+What happens to a submission from the moment somebody sends it:
+
+```mermaid
+stateDiagram-v2
+    state "Waiting for payment" as Waiting
+    [*] --> Completed: sent, nothing to pay online
+    [*] --> Waiting: sent, to be paid online
+    Waiting --> Completed: paid
+    Waiting --> Waiting: failed, tried again
+    Completed --> Cancelled: you cancel it
+    Waiting --> Cancelled: you cancel it
+    Completed --> [*]: removed after the time you set
+    Cancelled --> [*]: removed after the time you set
+```
+
+Mails, connections and the contact follow when it is *Completed*. *Handled* is something you add yourself, on a form that
+[follows up its submissions](#following-up).
+
 ## The inbox
 
 ![The inbox: who filled in the form on the left, their answers on the right](../images/submissions.png)

@@ -10,6 +10,12 @@
 | `Form\Application\Admin\Settings\FormSettingsSectionInterface` | A section of your own on a form settings tab: fields, availability and storage (autoconfigured). |
 | `Form\Application\Admin\FormListColumnInterface`, `Submission\Application\Admin\SubmissionListColumnInterface` | Add values to the admin lists (autoconfigured). |
 
+```mermaid
+erDiagram
+    hive_forms ||..o| your_form_table : "form_uuid"
+    hive_submission ||..o| your_submission_table : "submission_uuid"
+```
+
 ## Keep your data in an entity of your own
 
 The bundle's entities are final: you do not extend them or add columns to their tables. Store your data in an entity

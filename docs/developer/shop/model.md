@@ -9,6 +9,8 @@ Terms are those of the [glossary](glossary.md). The shop reads the catalogue thr
 
 ## Tables
 
+The tables a cart, an order and its goods use. All tables of the shop are in [Data model](../data-model.md#shop).
+
 ```mermaid
 erDiagram
     catalogue_item ||--o{ hive_shop_prices : "costs"

@@ -79,6 +79,21 @@ bin/console messenger:failed:retry
 
 ## Troubleshooting
 
+A mail that does not arrive is the question that comes up most. Go through it in this order:
+
+```mermaid
+flowchart TD
+    Start([A mail did not arrive]) --> Beat{"Processing last seen<br/>in the last 5 minutes?"}
+    Beat -->|No| Run["Start messenger:consume async"]
+    Beat -->|Yes| Fail{"Listed under<br/>Failed messages?"}
+    Fail -->|Yes| Reason["Read the error, solve it,<br/>choose Retry"]
+    Fail -->|No| Who{"On the form, does Emails<br/>say who gets it?"}
+    Who -->|Needs attention| Fix["Choose a receiver, or the<br/>question with the address"]
+    Who -->|Yes| Hist{"History of the submission<br/>says it was sent?"}
+    Hist -->|Yes| Spam["Look in the spam folder,<br/>check SPF and DKIM"]
+    Hist -->|No| Again["Send confirmation again"]
+```
+
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | No mails arrive, *Processing last seen* is red | The worker does not run. | Start `messenger:consume async`, or check its cron line, see [Installation](installation.md#6-run-the-worker-and-the-scheduled-commands). |
@@ -90,7 +105,7 @@ bin/console messenger:failed:retry
 | Starting a payment fails on `localhost` | Mollie cannot call `localhost`. | Use the *Test payment* provider or a tunnel, see [Configuration](configuration.md#testing-payments-locally). |
 | Every visitor is blocked by the spam limits | Behind a proxy all visitors share its IP address. | Set `framework.trusted_proxies`, see [Before you go live](#before-you-go-live). |
 | Visitors are rejected as too fast | Autofill finishes the form within `min_seconds`. | Lower `spam_protection.min_seconds`. |
-| The form shows nothing on the page | The form is a draft, closed or full, or the Stimulus controllers are not enabled. | Set the status to *Online*; check *Registrations protection*; check `assets/controllers.json`. |
+| The form shows nothing on the page | The form is a draft, closed or full, or the Stimulus controllers are not enabled. | Set the status to *Online*; look at *Settings > Registering*; check `assets/controllers.json`. |
 | Conditional fields never appear | The `condition` controller is not loaded. | Enable it in `assets/controllers.json`. |
 | The admin misses the Yiggle Hive screens or shows old ones | The admin was not rebuilt after an update, or npm kept its old copy of the admin package. | `rm -rf node_modules/@yiggle && npm install` in `assets/admin`, then `bin/adminconsole sulu:admin:update-build`. |
 | Uploads fail for larger files | PHP limits are below the field's limit. | Raise `upload_max_filesize` and `post_max_size`. |
@@ -98,7 +113,7 @@ bin/console messenger:failed:retry
 | A registration is *Over the limit* | Its payment completed after the reservation time (`capacity.reservation_minutes`), for example by bank transfer, and the places were taken by then. | Make room (raise the maximum or an option's *Places*) or cancel and refund the registration. To prevent it, offer only ways of paying that finish within the reservation time in your provider's dashboard. |
 | A submission is *Paid twice* or *Paid after cancelling* | A second payment was paid while the first was open, or a payment completed after the submission was cancelled. | Open the person and use *Send back…*; see [Refunds](refunds.md#money-the-order-does-not-keep). The order keeps its own payment. |
 | A rule in a mail or field never matches | It points to a deleted field or option. | Run `bin/console yiggle:hive:validate` and fix the rule. |
-| `doctrine:migrations:diff` shows `hive_*` changes | Bundle migrations did not run, or the mapping was changed. | Run `doctrine:migrations:migrate`; never commit a generated `fw_*` migration. |
+| `doctrine:migrations:diff` shows `hive_*` changes | Bundle migrations did not run, or the mapping was changed. | Run `doctrine:migrations:migrate`; never commit a generated migration for them. |
 | *Missing confirmation* stays above 0 | Failed mails, submissions from before the worker ran, or a worker that stopped while sending (its mail is sent again by the next retry). | Retry the failed messages, or **Send confirmation again**. |
 
 ## HTTP cache and Varnish

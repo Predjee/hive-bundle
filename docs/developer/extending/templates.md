@@ -42,6 +42,19 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
    when an original you replaced changed, naming the block. Compare the two, then run the command with `--accept`. An
    override you wrote yourself has no first line to compare with; `--accept` adds it.
 
+```mermaid
+flowchart TD
+    Want([You want it to look different]) --> C{"Colours, corners, fonts?"}
+    C -->|Yes| H["House style in the admin,<br/>or --hive-* in your CSS"]
+    C -->|No| K{"Your own CSS framework?"}
+    K -->|Yes| M["theme.classes"]
+    K -->|No| B{"Other HTML in one place?"}
+    B -->|Yes| O["yiggle:hive:template,<br/>one block"]
+    B -->|No| P["Something extra beside it?"] --> S["A section or Twig function<br/>of your own"]
+```
+
+Go down only as far as you need: the higher you stop, the less there is to look after when you update.
+
 ## Templates and blocks
 
 | Template | Purpose |

@@ -3,6 +3,20 @@
 > **Who is this for:** site builders adding the bundle to a Sulu 3 project.
 > **What you will know:** how to go from `composer require` to a working first form, including the Messenger worker and scheduled commands.
 
+```mermaid
+flowchart TD
+    A["composer require yiggle/hive-bundle"] --> B["yiggle:hive:install<br/>tick what the site uses"]
+    B --> C["doctrine:migrations:migrate<br/>messenger:setup-transports"]
+    C --> D["Build the Sulu admin"]
+    D --> E["Start the worker"]
+    E --> F["yiggle:hive:check"]
+    F -->|Something is missing| G["Do what the line says"] --> F
+    F -->|All fine| H["yiggle:hive:grant-rights<br/>for the role of your editors"]
+    H --> I([First form online])
+```
+
+Steps 1 to 8 below are these blocks, with what to do when your project differs. Run `yiggle:hive:install` again later to switch on another part.
+
 ## Requirements
 
 | Component | Version |
@@ -309,6 +323,21 @@ On shared hosting, start it from cron every minute; the time limit stops it befo
 17 3 * * *  cd /path/to/project && bin/console yiggle:hive:purge --quiet
 0 7 * * *   cd /path/to/project && bin/console yiggle:hive:send-digests --quiet
 ```
+
+What the worker and the scheduler do, and what happens without them:
+
+```mermaid
+flowchart LR
+    Visitor([Visitor]) --> Web["Website<br/>stores the answers"]
+    Web --> Async[("async")]
+    Async --> Worker["messenger:consume async"]
+    Worker --> Out["Mails, webhooks,<br/>search index, contacts"]
+    Worker -->|Keeps failing| Failed[("failed")]
+    Failed --> Admin["Settings > Processing<br/>Retry"] --> Async
+    Cron([Scheduler or cron]) --> Tasks["Reminders, summaries, purge,<br/>sales that begin or end"]
+```
+
+Without the worker a form still stores what visitors send, and orders are still paid; the mails wait until it runs.
 
 | Command | How often | Why |
 |---------|-----------|-----|

@@ -20,7 +20,7 @@ A notice, terms or a warning is a question of country and language, so you decid
 1. On the checkout, add the field *Text / image* above the last button. Type the text, with links, or choose a picture. Its label is the heading.
    *Show only the heading* keeps the page short: the rest opens on a click.
 2. Only for some countries? Give it the rule *Country · is · …*, or *The cart · includes · …* for some products. It follows the answers.
-3. Under *Settings > Emails > Extra texts*, add a text with *Files to attach*, such as your terms as a PDF, with the same rule. The files go with the
+3. On *Emails*, under *Extra texts*, add a text with *Files to attach*, such as your terms as a PDF, with the same rule. The files go with the
    confirmation, so the customer can keep them.
 
 One checkout per language gives every language its own texts and files.

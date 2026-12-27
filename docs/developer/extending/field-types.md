@@ -20,6 +20,19 @@ fill in and its place in the builder's palette). A price is an optional part of 
 | `Form\Domain\Condition\ConditionOperator` | The operators conditions on this field may use. |
 | `Pricing\Domain\FieldType\FieldPriceInterface` | Optional: what an answer costs. |
 
+```mermaid
+flowchart LR
+    You["Your handler<br/>#[AsFieldType]"]
+    You --> Builder["In the builder:<br/>icon, group, settings"]
+    You --> Site["On the site:<br/>a Symfony form type"]
+    You --> Rules["In rules:<br/>which operators it takes"]
+    You -.->|FieldPriceInterface| Receipt["On the receipt: what it costs"]
+    Site --> Answer["The answer"]
+    Answer --> Inbox["Inbox, mails,<br/>export, webhooks"]
+```
+
+You write the left side. What is on the right works by itself.
+
 ## 1. Generate the handler
 
 With `symfony/maker-bundle` installed:

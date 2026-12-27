@@ -58,6 +58,16 @@ final class CartLineSource implements OrderLineSourceInterface
 The class is autoconfigured. Two sources with the same key fail the container build. A source for a kind that is not
 registered never adds lines.
 
+```mermaid
+flowchart LR
+    Cart["Your source:<br/>SourceLine per product"] --> Price["Pricing: tax, totals"]
+    Fields["Fields with a price"] --> Price
+    Code["Discount code"] --> Price
+    Price --> Receipt["The receipt beside the form"]
+    Price --> Order["hive_order_lines"]
+    Order --> Rest["Invoice, refund, mails,<br/>export, webhook"]
+```
+
 ## What the bundle enforces
 
 - **Checked lines.** `SourceLine` refuses an empty label or item reference, one longer than 255 bytes or with control

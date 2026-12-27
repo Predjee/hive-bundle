@@ -53,7 +53,7 @@ PHP code) while the forms, the part projects use now, were never declared final.
 ```mermaid
 flowchart LR
     T0[tag v0.N] --> W[tickets: drafts, rewrite docs and migration] --> T1[tag v0.N+1]
-    T0 -. bc-check, UPGRADE.md, migration .-> T1
+    T0 -. "bc-check, UPGRADE.md, migration" .-> T1
 ```
 
 ## Consequences

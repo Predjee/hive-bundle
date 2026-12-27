@@ -79,8 +79,9 @@ the last unit twice and parallel deliveries lose nothing. A copy starts uncounte
 restore brings them back. Read, take and put back stock through `StockInterface` (`@api`); every change dispatches
 `StockChangedEvent` and queues the product for the search index.
 
-Products and variants have no draft or live stage and no versions ([ADR 053](../../adr/053-catalog-model-after-sulu-product-bundle.md)
-§5): a saved change is what the website shows. Their URL is a Sulu route per locale.
+A change that waits is kept beside the product, in `hive_catalog_product_drafts`: per language, and only what differs. Products and variants themselves
+have no draft or live stage and no versions ([ADR 053](../../adr/053-catalog-model-after-sulu-product-bundle.md)
+§5): what is in their tables is what the website shows. Their URL is a Sulu route per locale.
 
 ## Values
 

@@ -20,6 +20,29 @@ the example to copy: about ten small classes that use everything on this page.
 Use the same name for the system everywhere, such as `WooCommerce`: editors see it, and Hive knows by it which orders a stock count
 already holds.
 
+```mermaid
+flowchart LR
+    subgraph Hive["Your site, with Hive"]
+        Products
+        Orders
+        Stock
+        Prices
+        Sent
+    end
+    subgraph Other["Webshop back office, ERP or till"]
+        OP["Products"]
+        OO["Orders"]
+        OS["Stock"]
+        OPr["Prices"]
+        OSe["Sent, tracking"]
+    end
+    OP -->|ProductSyncInterface| Products
+    Orders -->|ConnectedOrdersInterface| OO
+    OS -->|StockFeedInterface| Stock
+    OPr -->|PriceFeedInterface| Prices
+    OSe -->|OrderHandlingInterface| Sent
+```
+
 ## Orders
 
 ```php

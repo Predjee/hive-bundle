@@ -15,6 +15,21 @@ marked `@use-only`, such as the form and submission models and repositories, are
 interfaces; without autoconfiguration, tag its service with the interface's name. Anything else, such as decorating an `@internal` service or
 extending a class that is not `Base*` or `Abstract*`, is unsupported and may break in any release.
 
+```mermaid
+flowchart TD
+    Start([What do you want?]) --> Q1{"Change how it looks?"}
+    Q1 -->|Yes| T["Template override or theme.*"]
+    Q1 -->|No| Q2{"React to what happened?"}
+    Q2 -->|Yes| E["#[AsEventListener]"]
+    Q2 -->|No| Q3{"Add one of a kind an<br/>editor picks from a list?"}
+    Q3 -->|Yes| A["An attribute with a key,<br/>such as #[AsFieldType]"]
+    Q3 -->|No| Q4{"Add to what is there, or<br/>answer a question of Hive?"}
+    Q4 -->|Yes| I["Implement an interface,<br/>it is found by itself"]
+    Q4 -->|No| Q5{"Replace the one answer?"}
+    Q5 -->|Yes| S["Alias of the interface<br/>in services.yaml"]
+    Q5 -->|No| O["Your own entity, beside ours"]
+```
+
 | You want to | Page | Registered by |
 |-------------|------|---------------|
 | Add an input type editors can pick | [Field types](field-types.md) | `#[AsFieldType('key')]` |

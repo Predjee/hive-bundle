@@ -48,6 +48,21 @@ yiggle_hive:
 
 What is off has no menus, fields, pages or services. Its tables stay, so nothing is lost when you turn it off. Clear the cache after a change.
 
+```mermaid
+flowchart BT
+    forms["forms.enabled"]
+    commerce["commerce.enabled"] --> forms
+    catalog["catalog.enabled"]
+    shop["shop.enabled"] --> commerce
+    shop --> catalog
+    warehouse["warehouse.enabled"] --> catalog
+    crm["crm.enabled"] --> forms
+    account["account.enabled"] --> crm
+    picking["picking.enabled"]
+```
+
+An arrow means *needs*. Switch on a part without what it needs and the site says so when it clears the cache.
+
 ## Sender of the mails
 
 | Option | Default | Change it when |

@@ -14,6 +14,18 @@ the other system ([ADR 060](../../adr/060-replace-whole-blocks-not-parts.md)).
 | `Catalog\Application\Sync\IncomingChoice` | A choice with labels, added to its property when it is new. |
 | `Catalog\Application\Sync\SyncReport` | How many were made, changed and unchanged, and the reason for each one refused. |
 
+```mermaid
+flowchart LR
+    PIM["Your PIM"] --> Run["Your command,<br/>every so often"]
+    Run -->|IncomingProduct| Sync["ProductSyncInterface"]
+    Sync --> Same{"Changed since<br/>last time?"}
+    Same -->|No| Skip["Skipped"]
+    Same -->|Yes| Write["Written, its fields read-only"]
+    Write --> Site["Pages, search, shop"]
+    Sync --> Report["SyncReport:<br/>made, changed, refused and why"]
+    Run -->|switchOffMissing| Off["What is gone<br/>is switched off"]
+```
+
 ## Before the first run
 
 Make the product types, properties and categories under *Catalogue*, and give them the codes and external ids the other

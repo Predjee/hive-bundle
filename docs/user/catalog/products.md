@@ -7,6 +7,8 @@
 their product type. You can make a product type while adding a product; for more properties or tabs, see
 [Setting up the catalogue](setting-up.md).
 
+![A product, with its page as visitors see it beside the form](../../images/product.jpg)
+
 ## Add a product
 
 1. *Products > Add*: choose the product type (type a name that does not exist yet to create it as *New product
@@ -23,6 +25,21 @@ their product type. You can make a product type while adding a product; for more
 
 
 ## Before it goes live
+
+```mermaid
+stateDiagram-v2
+    state "Live" as Live
+    state "Changes not live" as Draft
+    state "Waits for approval" as Wait
+    [*] --> Live: Save and publish
+    Live --> Draft: Save, not live yet
+    Draft --> Live: publish
+    Draft --> Live: throw the changes away
+    Live --> Wait: somebody without the right to publish saves
+    Wait --> Live: a colleague publishes
+```
+
+The third state is only there with `catalog.approval` on.
 
 *Save and publish* changes the website at once. *Save, not live yet* keeps your changes aside, per language: the preview beside the form shows them, visitors do not. The
 list names them under *Changes not live*. Open the product to publish them or throw them away. Only what you changed is kept, so stock that is sold meanwhile, or a price

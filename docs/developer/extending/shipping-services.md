@@ -70,6 +70,29 @@ The class is found by itself, and its options show under *Shop > Delivery*. Seve
 - **A label as PNG** prints together with others, one per sheet. A PDF opens by itself.
 - **The weight** is 0 when the catalogue does not know it. Send a weight of your own then.
 
+```mermaid
+sequenceDiagram
+    actor Customer
+    actor Editor
+    participant Hive
+    participant You as Your service class
+    participant Carrier
+    Customer->>Hive: address, in the checkout
+    Hive->>You: pick-up points near it
+    You-->>Customer: shops and lockers to choose
+    Editor->>Hive: Mark as sent…
+    Hive->>You: label(shipment)
+    You->>Carrier: book it
+    alt refused
+        You-->>Editor: ShippingFailed, with the reason
+    else booked
+        You-->>Hive: ShippingLabel, with the tracking link
+        Hive-->>Customer: mail with the link
+    end
+    Carrier->>You: under way, delivered
+    You->>Hive: ParcelNewsInterface
+```
+
 ## Pick-up points
 
 `pickupPoints()` gives the nearest points to an address, for an option made with `toPickupPoint: true`. Each is a choice in the checkout, with the price of its delivery method.

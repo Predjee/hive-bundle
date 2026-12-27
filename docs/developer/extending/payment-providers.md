@@ -17,6 +17,27 @@ per form on the payment tab.
 | `Payment\Application\PaymentDescription` | What the customer reads at the provider: the form and the reference. |
 | `Submission\Application\Security\ReturnUrlServiceInterface` | Signs the URL the visitor returns to. |
 
+```mermaid
+sequenceDiagram
+    actor Customer
+    participant Hive
+    participant You as Your provider class
+    participant PSP as The payment service
+    Hive->>You: start the attempt
+    You->>PSP: amount, description, return URL, webhook URL
+    PSP-->>You: id and payment page
+    You-->>Hive: ProviderCheckout
+    Hive-->>Customer: to the payment page
+    Customer->>PSP: pays
+    PSP->>Hive: POST /_hive/webhook/{alias}
+    Hive->>You: fetchPayment(id)
+    You->>PSP: how is it going?
+    You-->>Hive: ProviderPayment with a PaymentStatus
+    Customer->>Hive: comes back, asked in the same way
+```
+
+You write the three arrows that touch the payment service; the rest is there.
+
 ## 1. Generate the provider
 
 ```bash

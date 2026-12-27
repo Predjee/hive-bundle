@@ -63,6 +63,21 @@ The class is autoconfigured. Two sources with the same key fail the container bu
 `admin` domain, in every admin language you support. The *Options from* setting only appears once a source is
 registered.
 
+```mermaid
+sequenceDiagram
+    actor Editor
+    actor Visitor
+    participant Hive
+    participant You as Your source
+    Editor->>Hive: chooses your source under Options from
+    Hive->>You: options(request)
+    You-->>Hive: SourceOption per choice: label, price, tax, item
+    Hive-->>Visitor: the choices, the sold out ones greyed
+    Visitor->>Hive: sends the form
+    Hive->>You: options(request), once more
+    Hive->>Hive: still there? priced and reserved
+```
+
 ## Many lists in one source
 
 An `OptionListsInterface` offers every list as a choice of its own under *Options from*. A field stores the source's key

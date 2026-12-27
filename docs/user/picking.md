@@ -11,6 +11,18 @@ Without it, orders are sent from *Sales > Orders* as before.
 Whoever only picks needs just the permission *picking* (`yiggle.hive.picking`): they see names, products and places, and no amounts, addresses or
 answers. The packing slip has the address.
 
+```mermaid
+flowchart LR
+    Orders["Orders that may go"] --> Start["Start picking<br/>a box per order"]
+    Start --> Walk["Walk past the places,<br/>one product at a time"]
+    Walk --> Found{"All there?"}
+    Found -->|Yes| Walk
+    Found -->|Fewer| Short["First boxes first,<br/>the rest is noted"] --> Walk
+    Walk -->|Everything picked| Pack["Pack and send, per box"]
+    Pack -->|Complete| Sent["Sent: label, mail,<br/>off the shelves"]
+    Pack -->|Incomplete| Part["Send what is there"] --> Next["The rest waits<br/>for a next round"]
+```
+
 ## Say where everything lies
 
 Every product in the catalogue has a field *Place on the shelf*, such as `A-03-2`. The list follows the places in this order, so name them in the order you walk:
@@ -32,6 +44,8 @@ there yet, it keeps using the place you filled in here.
    as *Barcode*, and the article number. Something that does not belong in the round says so.
 5. *There are fewer*? Say how many you found. The first boxes are filled first, so as few orders as possible have to wait.
 
+![Six mugs from place A1-15, for three boxes, with the name that goes on each](../images/picking-round.jpg)
+
 What comes after it stands below; *Do this first* when you pass something else on your way. *Pick again* brings back what is done. Under *The orders in this round* you
 see what each customer ordered, and *Take out of this round* lets an order wait again with the others.
 
@@ -45,6 +59,8 @@ What the customer wants [on the product](shop.md#something-made-for-the-customer
 ## Pack and send
 
 Once everything is picked, the second step shows each box with what is in it:
+
+![A box per order, with what is in it and the button to send it](../images/picking-boxes.jpg)
 
 - *Print packing slip* prints what goes in, with the address.
 - *Send this box* finishes the order, with the link to follow the parcel and the mail to the customer, the same as in *Sales > Orders*. With a

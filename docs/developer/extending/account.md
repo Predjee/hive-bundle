@@ -11,6 +11,16 @@
 | `Account\Application\Customer\CurrentCustomerInterface` | Who is logged in. |
 | `Account\Application\Customer\Customer` | Their contact, name and address. |
 
+```mermaid
+flowchart LR
+    Who["CurrentCustomerInterface<br/>who is looking"] --> Page["My account"]
+    Orders["Orders"] --> Page
+    Sent["What you sent us"] --> Page
+    Details["My details"] --> Page
+    Yours["Your AccountSectionInterface"] --> Page
+    Page --> Own["Or as parts on a page<br/>of your own"]
+```
+
 ## Make it your own
 
 Go as far as your site needs. Each step works without the next.

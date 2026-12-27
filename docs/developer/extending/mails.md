@@ -13,6 +13,19 @@
 | `Notification\Application\Mail\Port\MailContextProviderInterface` | Extra variables for a mail template of your own (autoconfigured). |
 | `Notification\Application\Mail\Port\SubmissionMailerInterface` | Sends the confirmation and notification mails of a submission. |
 
+```mermaid
+flowchart LR
+    Event["Something happened"] --> Msg["ProcessSubmission<br/>or SendStatusMail"]
+    Msg --> Worker
+    Worker --> Claim{"Sent already?<br/>hive_sent_notifications"}
+    Claim -->|Yes| Stop["Nothing"]
+    Claim -->|No| Build["Text of the editor<br/>+ variables + parts + files"]
+    Build --> Template["Mail template<br/>in the house style"]
+    Template --> Mailer["Symfony Mailer"]
+```
+
+You can add to every part of *Build*, and replace the template.
+
 ## Lifecycle mails
 
 A new form mails the organisation at the address that `Form\Application\Mail\OrganisationMailboxInterface` answers. With commerce on, that is the one of the business settings. Without it, implement the interface and alias it to your class; return `null` when you know none.

@@ -7,6 +7,22 @@ With `account.enabled` on, your site has a page *My account*. It needs [Contacts
 
 ## How somebody logs in
 
+```mermaid
+sequenceDiagram
+    actor Customer
+    participant Site as My account
+    participant Mail as Their mailbox
+    Customer->>Site: fills in an email address
+    Site-->>Customer: "Look in your mail", for every address
+    alt we know the address
+        Site->>Mail: a link, once, for 15 minutes
+        Customer->>Site: opens the link
+        Site-->>Customer: logged in for 30 days
+    else we do not
+        Site->>Site: sends nothing and does not say so
+    end
+```
+
 They fill in their email address and get a mail with a link. The link works once, for 15 minutes. There is no password to forget, and
 nobody has to register: who ordered before the account existed sees those orders too.
 
@@ -15,6 +31,8 @@ The page says the same for every address, so nobody can find out who your custom
 A browser stays logged in for 30 days (`account.days`), or until the customer logs out.
 
 ## What they see
+
+![My account: orders with the parcel and the invoice, the wish list and their details](../images/account.jpg)
 
 - **Orders:** what, when, how much, whether it is paid and sent, with *Pay now*, *Follow the parcel* and their invoices. An order has a page with
   its lines and addresses, *Order again*, and the way to withdraw from it when that is possible. *Order again* puts what is still for sale in the cart,

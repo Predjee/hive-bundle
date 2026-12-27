@@ -23,12 +23,26 @@ between *Everything that is left* and *Part of it* and change a quantity, *Escap
 A refund cannot be undone. Clicking twice, or trying again after an error, never refunds twice: the dialog sends the
 same request every time. Close the dialog and open it again for another refund.
 
+![The dialog says what goes back, and names the amount on the button](../images/refund.jpg)
+
 ## What happens afterwards
+
+```mermaid
+flowchart LR
+    You["You choose what goes back"] --> Prov["Payment provider"]
+    Prov --> Cust["Money to the customer"]
+    Prov -->|confirmed| Order["Order: how much went back, per line"]
+    Order --> Note["Credit note"]
+    Order --> Mail["Mail to the customer"]
+    Order --> Stock["Back in stock, when you say so"]
+    Order --> Send["Off the list of what to send"]
+    Order --> Card["Gift card: its part goes back on it"]
+```
 
 - The payment provider sends the money back. Most refunds are done at once; some take a while, and the person shows
   "€ 45,00 is on its way to the customer." until the provider confirms it.
 - Each line shows how much of it is refunded ("1 of 2 refunded"), and the block shows the total refunded.
-- The order becomes *Partly refunded*, or *Refunded* once nothing is left. The *Refunded* view in the inbox finds them.
+- The order stays *Paid* with the amount that went back below its total, and becomes *Refunded* once nothing is left. The *Refunded* view in the inbox finds them.
 - When the form sends invoices, a credit note is created for the refunded lines; see [Invoices](invoices.md).
 - When *Mail when money is refunded* is on (the form's *Payment* tab, off by default), the person gets a mail with a
   link to the credit note.
@@ -54,8 +68,8 @@ refund.
 
 ## Refunds and chargebacks at the payment provider
 
-- **A refund made in the provider's dashboard** reaches the site when the provider reports it: the order becomes
-  *Partly refunded* or *Refunded*, and a credit note is created for the amount when the form sends invoices. A
+- **A refund made in the provider's dashboard** reaches the site when the provider reports it: the order shows
+  what went back, and a credit note is created for the amount when the form sends invoices. A
   partial refund there names no lines, so the credit note spreads the amount over what is left of each line.
 - **A chargeback**, when the customer's bank takes a payment back, marks the payment and the order *Charged back*.
   The *Charged back* view in the inbox finds them; on a form that follows up its submissions the person is back

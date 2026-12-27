@@ -16,6 +16,20 @@ Everything below is under *Catalogue > Setup* and needs the permission *Catalogu
 the item, and **Add** in the toolbar. A property shows *Per language* and
 *Filterable* when it is. Labels are kept per language: switch the language at the top right to fill in another one.
 
+How the words belong together:
+
+```mermaid
+flowchart LR
+    Tab["Tab<br/>Specifications"] --> Prop["Property<br/>Colour, Weight"]
+    Prop --> Choice["Choices<br/>Red, Blue"]
+    Type["Product type<br/>T-shirt"] -->|has| Prop
+    Type -->|"variants differ in"| Axis["Colour, Size"]
+    Type --> Product["Product<br/>Harbour tee"]
+    Product --> Variant["Variant<br/>Red, L"]
+```
+
+You set up the first four once. After that everybody only adds products.
+
 ## 1. Tabs
 
 A tab is a tab of the product form. *General* always exists and cannot be removed. Add a tab such as

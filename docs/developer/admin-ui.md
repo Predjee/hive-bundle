@@ -8,6 +8,19 @@ Every Hive screen is one of five kinds. Pick the kind from what the editor sets 
 behind the screen ([ADR 055](../adr/055-four-screen-types-one-action-model.md),
 [ADR 056](../adr/056-the-admin-follows-the-task-not-the-model.md)).
 
+```mermaid
+flowchart TD
+    Start([The editor…]) --> A{"works through records,<br/>one after the other?"}
+    A -->|Yes| W["Workspace"]
+    A -->|No| B{"looks for a record<br/>to open?"}
+    B -->|Yes| L["List"]
+    B -->|No| C{"fills in one record?"}
+    C -->|Yes| D["Document"]
+    C -->|No| E{"puts parts in place?"}
+    E -->|Yes| F["Builder"]
+    E -->|No| G["Dashboard"]
+```
+
 ## Pick the kind
 
 | The editor… | Kind | Frame | Examples |

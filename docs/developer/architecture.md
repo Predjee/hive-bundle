@@ -3,7 +3,7 @@
 > **Who is this for:** developers who need a mental model of the bundle before changing or extending it.
 > **What you will know:** the bounded contexts and their dependencies, how requests and messages flow, and which tables hold what.
 
-This page names internal classes so you can find your way in `src/`. Extensions use only the `@api` types listed in
+This page names internal classes so you can find your way in `modules/`. Extensions use only the `@api` types listed in
 [Extending](extending/README.md) and [Reference](reference.md) ([ADR 005](../adr/005-public-api-boundary.md)).
 
 ## Concepts
@@ -18,7 +18,7 @@ This page names internal classes so you can find your way in `src/`. Extensions 
 
 ## Context map
 
-`src/` holds seventeen bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
+The modules hold eighteen bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
 `Infrastructure`, `UserInterface`). A context may use another context's `Domain` and `Application` layers only.
 `deptrac.php` enforces both rules ([ADR 007](../adr/007-bounded-contexts-as-vertical-slices.md),
 [ADR 031](../adr/031-contexts-after-the-commerce-split.md)). Every context is stable. A new context may start `@experimental`,
@@ -104,6 +104,8 @@ a figure on *Processing*.
 The names from before the rename to Yiggle Hive are gone without aliases; only the released migrations keep their
 namespace `Yiggle\FormWizardBundle\Migrations`, so `doctrine_migration_versions` keeps matching. Hosts rename
 with the Rector set `rector/hive-rename.php` and UPGRADE.md. `PublicApiTest` fails when an old name shows up again.
+
+[What happens when](flows.md) follows an order, a payment, a parcel, a refund and more through these classes.
 
 ## Website request
 
@@ -324,32 +326,7 @@ The bundle owns its tables and ships their migrations ([ADR 012](../adr/012-bund
 tables of the slices it uses ([ADR 084](../adr/084-a-site-has-the-tables-it-uses.md)): each slice has its own directory in `migrations/`, and its entities are
 mapped only while it is on.
 
-```mermaid
-erDiagram
-    hive_forms ||--o{ hive_steps : has
-    hive_forms ||--o{ hive_form_versions : "went live as"
-    hive_steps ||--o{ hive_step_fields : places
-    hive_step_fields ||--|| hive_fields : configures
-    hive_forms ||--o{ hive_submission : receives
-    hive_submission ||--o{ hive_sent_notifications : "mail log"
-    hive_forms ||--o| hive_form_payment_settings : "Payment"
-    hive_submission ||--o{ hive_submission_payment : "Payment attempts"
-    hive_submission ||--o| hive_orders : "Ordering"
-    hive_orders ||--|{ hive_order_lines : contains
-    hive_submission ||..o{ hive_webhook_attempts : "by submission_uuid"
-```
-
-| Table | Holds |
-|-------|-------|
-| `hive_forms` | Form settings, locale, revision and webhooks (JSON). Replaceable entity, see [Own data](extending/own-data.md). |
-| `hive_form_versions` | The questions of a form every time they went live. While `hive_forms.changes_waiting` is set, visitors get the last one through `LiveForm` (ADR 078). |
-| `hive_steps`, `hive_step_fields`, `hive_fields` | Steps, the placement of a field on a step (width, order) and the field's configuration. |
-| `hive_submission` | Answers (`data`, JSON), status, total and currency, editor note and timestamps. Replaceable entity. |
-| `hive_sent_notifications` | One row per mail type per submission, which keeps mails idempotent: claimed before sending (`claimed_at`), `sent_at` set after. |
-| `hive_webhook_attempts` | The delivery log of every webhook attempt; references form and submission by UUID, without foreign keys. |
-| `hive_orders`, `hive_order_lines` | Ordering: the order of a submission with prices (state, currency, total, the customer's tax profile and the billing name, address and reference) and its lines as the customer saw them: quantity, unit price, discount share, net, VAT, gross, the tax decision (category, rate, country, scheme) and where the price came from (field uuid, sub-field path, option value or discount code). Never recalculated. |
-| `hive_tax_rates` | Tax: VAT rates administrators added per country and category with a start date (ADR 021). Only added, never changed. |
-| `hive_form_payment_settings`, `hive_submission_payment`, `hive_discount_codes`, `hive_discount_code_series` | Payment and Discount: price settings per form, payment attempts, discount codes (which list their forms in JSON) and series of generated single-use codes, whose codes read their settings from the series. |
+Every table, per slice and with a diagram, is in [Data model](data-model.md).
 
 Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-per-context.md)). Admin settings
 screens are task-based tabs on Sulu form metadata and share the UI parts in `assets/admin/shared/ui/` with the builder

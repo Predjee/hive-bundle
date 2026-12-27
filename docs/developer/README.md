@@ -11,6 +11,8 @@ Start with [Getting started](getting-started.md): one extension built, named, tr
 |------|--------|
 | [Getting started](getting-started.md) | Your first extension, end to end, and where to go next |
 | [Extending](extending/README.md) | Every extension point, one page each with a runnable example |
+| [What happens when](flows.md) | An order, a payment, a parcel, a refund, a login: which classes, events and messages take part |
+| [Data model](data-model.md) | Every table and how they hang together |
 | [Reference](reference.md) | Events, messages, services, tags, Twig functions, console commands, translation domains, routes |
 | [Testing your extension](testing.md) | Unit tests for field types, listeners and payment providers, and checking the wiring |
 

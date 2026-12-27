@@ -60,10 +60,16 @@ diffable. Pick the type by what the diagram shows:
 
 Rules:
 
-- Use only syntax GitHub renders: no `%%{init}%%` themes, no click handlers, no icons, no HTML labels.
-- Label nodes with names from the code (class, message, event, state) so readers can search for them.
-- One diagram, one point. More than about 15 nodes means the diagram should be split.
+- Use only syntax GitHub renders: no `%%{init}%%` themes, no click handlers, no icons, no HTML in a label but `<br/>`.
+- In `developer/`, label nodes with names from the code (class, message, event, state) so readers can search for them. In `user/`, use the words of the admin.
+- One diagram, one point. More than about 15 nodes means the diagram should be split; `DocDiagramsTest` stops at 20.
+- Put what is not a plain word in quotes: `A["Mark as sent…"]`.
 - A diagram supports the text; the text must still make sense without it.
+
+## Pictures
+
+- From the demo shop, in English, without real people. Cut away what the text is not about.
+- JPEG, at most 1300 pixels wide and 150 kB, in `docs/images/`. The alt text says what there is to see.
 
 ## Links
 

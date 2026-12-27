@@ -17,6 +17,23 @@ Hive ships two sets of rules; a developer can add rules for other countries (see
 Receipts, mails, invoices and the admin use that name: *VAT 21%* and *Subtotal excl. VAT*, or *Tax 8.875%* and
 *Subtotal excl. tax*.
 
+```mermaid
+flowchart TD
+    Charge{"Do you charge tax?"} -->|No| None["No tax anywhere"]
+    Charge -->|Yes| Where{"Where do you sell from?"}
+    Where -->|Outside the EU| Own["Your own rate,<br/>for every customer"]
+    Where -->|In the EU| Cust{"Where is the customer?"}
+    Cust -->|Your country| Home["Your VAT"]
+    Cust -->|Outside the EU| World["Goods you send: 0%<br/>Digital: your VAT, or theirs<br/>once you are registered there"]
+    Cust -->|Another EU country| Who{"A business with<br/>a valid VAT number?"}
+    Who -->|Yes| Reverse["Goods, services, digital:<br/>reverse charge<br/>Tickets: your VAT"]
+    Who -->|No| Limit{"Above the EU threshold,<br/>or registered for OSS?"}
+    Limit -->|No| Home
+    Limit -->|Yes| Dest["Goods you send and digital:<br/>their VAT. Else: your VAT"]
+```
+
+The table in [Payments](payments.md#what-is-sold-who-buys-and-where) has every case, online events included. This is no tax advice.
+
 ## EU VAT
 
 What you sell, who buys and where they are decide the VAT, as

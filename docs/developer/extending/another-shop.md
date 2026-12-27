@@ -16,6 +16,15 @@ A class that implements one is found by itself. To sell here while the other sys
 orders, stock and prices, see [Orders, stock and prices of another system](orders-elsewhere.md). With several, the first that knows a product keeps it; set the order with
 `#[AsTaggedItem(priority: 10)]`, highest first.
 
+```mermaid
+flowchart TD
+    Ask([What does it cost? Is it there?]) --> Own{"Does Hive know?"}
+    Own -->|Yes| Hive["Hive answers"]
+    Own -->|No| One{"The first connected system<br/>that knows it?"}
+    One -->|Found| Other["Its answer, in the look<br/>of your site"]
+    One -->|Nobody| None["Shown, not for sale"]
+```
+
 ## Another shop
 
 ```php

@@ -2,7 +2,7 @@
 
 > **Who is this for:** editors building forms in the Sulu admin.
 > **What you will know:** how to set up steps, fields, conditions, mails, places and webhooks, and how a visitor moves through the form.
-> Prices and payments are in [Payments](payments.md).
+> Prices and payments are in [Payments](payments.md). Shaping the checkout of a shop is in [Your order flow](order-flow.md).
 
 Forms live under *Forms* in the admin menu, a list with each form's completed submissions and whether it is online; *Show*
 lists only those online, or only the drafts. Click a form to open it, and delete it from its own page. A form has steps, a step has fields, and every finished form becomes a
@@ -113,15 +113,16 @@ readers announce every change, for example "Field "Email" moved to position 2 of
 
 | Field type | Use it for |
 |------------|------------|
-| Text, Multi-line text | Names, remarks. Limited to 255 and 5000 characters. |
-| E-mail, Phone | Contact details. The e-mail field can receive the customer mail. |
+| Text field, Text field (multiple lines) | Names, remarks. Limited to 255 and 5000 characters. |
+| Email address, Phone number | Contact details. The e-mail field can receive the customer mail. |
 | Country | A list of all countries in the visitor's language, EU countries first. Mails and exports show the country's name. |
-| Date, Whole number, Decimal number | Birth dates, ages, amounts; numbers can have a minimum and maximum. |
-| Checkbox | Consent, yes/no without a price. |
-| Checkbox with price, Yes/no with price | Optional extras, for example a medal for € 3. |
-| Choice with price | One or more options as a list, radio buttons or checkboxes; every option can have a price and *Places*. |
+| Date, Number (integer), Number (decimal) | Birth dates, ages, amounts; numbers can have a minimum and maximum. |
+| Checkbox | Yes or no without a price. |
+| Consent (privacy/terms) | Agreeing to your terms or privacy statement, with a link to read them. It can also keep a yes to [mailings](contacts.md#ask-whether-you-may-send-mailings). |
+| Checkbox (with price), Yes or no (with price) | Optional extras, for example a medal for € 3. |
+| Choice field (with price) | One or more options as a list, radio buttons or checkboxes; every option can have a price and *Places*. |
 | Rating | Five stars or a number on a scale, with a text beside the lowest and highest. *0 to 10* suits "Would you recommend us?". Rules can ask why only when it is lower than 4. |
-| Quantity with price | Unit price × quantity, with minimum, maximum, step and default; the receipt shows "3 × € 15,00". |
+| Quantity (with price) | Unit price × quantity, with minimum, maximum, step and default; the receipt shows "3 × € 15,00". |
 | Repeatable group | The same fields for every participant, see [Repeatable groups](#repeatable-groups). |
 | File upload | Attachments, see [File uploads](#file-uploads). |
 | Signature | Drawn with a finger or mouse, or a typed name. Kept as a picture, with the same rules as an upload: only admins open it, and it goes when the submission goes. It shows somebody agreed; it is not a certified digital signature. |
