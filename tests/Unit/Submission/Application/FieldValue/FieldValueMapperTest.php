@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\FieldValue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\TranslatableMessage;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class FieldValueMapperTest extends TestCase
@@ -53,6 +54,27 @@ final class FieldValueMapperTest extends TestCase
             'noLabel' => 'Nope',
             'receiptLabelNo' => 'Not wanted',
         ], [], [], 'Not wanted'];
+        yield 'one child is a number' => [1, [
+            'type' => CoreFieldType::INTEGER,
+        ], [], [], 1];
+        yield 'none as well' => ['0', [
+            'type' => CoreFieldType::INTEGER,
+        ], [], [], '0'];
+        yield 'a ticked box however it was stored' => ['1', [
+            'type' => CoreFieldType::CHECKBOX,
+            'yesLabel' => 'Ticked',
+        ], [], [], 'Ticked'];
+        yield 'a number in a row' => [[[
+            'age' => 1,
+        ]], [], [], [[
+            'name' => 'age',
+            'label' => 'Age',
+            'type' => CoreFieldType::INTEGER,
+        ]], [[[
+            'label' => 'Age',
+            'value' => 1,
+            'width' => 12,
+        ]]]];
         yield 'a list of options' => [['a', 'b', 'z'], [], self::OPTIONS, [], 'Apple, Banana, z'];
         yield 'a list without options' => [['x', 3, ['nested']], [], [], [], 'x, 3'];
         yield 'an empty list' => [[], [], [], [], ''];

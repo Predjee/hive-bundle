@@ -148,6 +148,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- An answer of 0 or 1 to a question for a number or text reads as 0 or 1 in the inbox, the mails and the export. It read as *No* or *Yes*.
+- The ring around a field you are in, and a few greys, follow the house style. They kept a green or blue tint.
 - The number in the cart link, the page around a form and the page to pay again take the house style. They kept the default colours.
 - A form with a question of a type the site no longer has, such as one with a price after commerce was turned off, shows its other questions instead of an error page.
 - A choice in digits, such as size 38 or 250 g, keeps them in its code and in the article numbers made from it. They were called `property` or `g`.

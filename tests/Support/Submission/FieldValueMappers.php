@@ -11,8 +11,10 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\Search\AnswerSearchText;
 use Yiggle\Hive\Submission\Application\Search\ChoiceAnswers;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CountryFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\DateFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\IntegerFieldTypeHandler;
 
 final class FieldValueMappers
 {
@@ -37,6 +39,8 @@ final class FieldValueMappers
 
         return new FieldTypeRegistry(new ServiceLocator([
             CoreFieldType::COUNTRY => static fn (): CountryFieldTypeHandler => new CountryFieldTypeHandler($translator),
+            CoreFieldType::CHECKBOX => static fn (): CheckboxFieldTypeHandler => new CheckboxFieldTypeHandler(),
+            CoreFieldType::INTEGER => static fn (): IntegerFieldTypeHandler => new IntegerFieldTypeHandler($translator),
             CoreFieldType::DATE => static fn (): DateFieldTypeHandler => new DateFieldTypeHandler($translator),
         ]));
     }

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\FieldValue;
 
 use Symfony\Component\Translation\TranslatableMessage;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AnswerDisplayInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\Domain\Answer\Answer;
@@ -37,7 +39,10 @@ final readonly class FieldValueMapper
             return $display->displayValue($config, $value);
         }
 
-        return $this->readable($value, $config, \is_array($config['options'] ?? null) ? $config['options'] : [], FieldConfig::of($config)->rowFields());
+        return $this->readable($value, [
+            ...$config,
+            'type' => $field->getType(),
+        ], \is_array($config['options'] ?? null) ? $config['options'] : [], FieldConfig::of($config)->rowFields());
     }
 
     /**
@@ -82,7 +87,7 @@ final readonly class FieldValueMapper
             return array_map(static fn (FileReference $file): string => $file->name, FileReference::listFrom($value));
         }
         if (! \is_array($value)) {
-            return self::scalar($value, $config, OptionLabels::of($options));
+            return $this->scalar($value, $config, OptionLabels::of($options));
         }
         if ($rowFields !== []) {
             return $this->rows($value, $rowFields);
@@ -150,24 +155,35 @@ final readonly class FieldValueMapper
             $display !== null => $display->displayValue($rowField, $value),
             \is_array($value) => self::flatten($value),
             $value === null || $value === '' => $value,
-            default => self::scalar($value, $rowField, OptionLabels::of(\is_array($rowField['options'] ?? null) ? $rowField['options'] : [])),
+            default => $this->scalar($value, $rowField, OptionLabels::of(\is_array($rowField['options'] ?? null) ? $rowField['options'] : [])),
         };
     }
 
     /**
      * @param array<string, mixed> $config
      */
-    private static function scalar(mixed $value, array $config, OptionLabels $options): mixed
+    private function scalar(mixed $value, array $config, OptionLabels $options): mixed
     {
         $label = \is_scalar($value) ? $options->labelOf((string) $value) : null;
         if ($label !== null) {
             return $label;
         }
-        if (! \is_bool($value) && ! \in_array($value, ['1', '0', 1, 0], true)) {
+        if (! \is_bool($value) && (! \in_array($value, ['1', '0', 1, 0], true) || ! $this->mayBeYesOrNo($config['type'] ?? null))) {
             return $value;
         }
 
         return self::yesOrNo(\in_array($value, [true, '1', 1], true), $config);
+    }
+
+    /**
+     * One child or a score of 1 is a number, so only a question of yes or no, a box to tick or a question whose type is gone reads 1 as
+     * yes.
+     */
+    private function mayBeYesOrNo(mixed $type): bool
+    {
+        $handler = \is_string($type) && $this->fieldTypes->has($type) ? $this->fieldTypes->get($type) : null;
+
+        return $handler === null || $handler->getValueKind() === FieldValueKind::YesNo || \in_array(ConditionOperator::IsChecked, $handler->getSupportedConditionOperators(), true);
     }
 
     /**
