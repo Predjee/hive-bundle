@@ -64,8 +64,8 @@ final readonly class AttributeChoicesMapper
             $current = $existing[(string) SetupFields::text($row->code)] ?? null;
             $labels = SetupFields::label($current?->getLabels() ?? Labels::of([]), $locale, $row->label, 'choices');
             $code = $current === null
-                ? Code::chosen($row->code, $labels, static fn (string $code): bool => isset($existing[$code]) || isset($taken[$code]))
-                : Code::of($current->getCode());
+                ? Code::chosenForChoice($row->code, $labels, static fn (string $code): bool => isset($existing[$code]) || isset($taken[$code]))
+                : Code::ofChoice($current->getCode());
             $attribute->offerChoice($code, $labels);
             $kept[] = $code->value;
             $taken[$code->value] = true;

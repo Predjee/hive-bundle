@@ -29,7 +29,8 @@ final readonly class SkuFromName
         if ($productType->hasVariants() || trim($change->sku() ?? '') !== '' || ! \is_string($name) || trim($name) === '') {
             return $change;
         }
-        $base = trim(substr(strtoupper(str_replace('_', '-', Code::fromLabel($name)->value)), 0, self::MAX_LENGTH), '-');
+        $base = trim(substr(strtoupper(str_replace('_', '-', Code::slug($name))), 0, self::MAX_LENGTH), '-');
+        $base = $base === '' ? 'P' : $base;
         $sku = $base;
         for ($number = 2; $this->products->skuOwner($sku) !== null; ++$number) {
             $sku = $base . '-' . $number;

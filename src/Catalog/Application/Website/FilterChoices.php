@@ -38,7 +38,7 @@ final readonly class FilterChoices
         $texts = \is_array($values) ? \array_slice(array_values(array_unique(array_filter($values, is_string(...)))), 0, self::MOST_SENT) : [];
 
         return match ($this->properties->storage($attribute)) {
-            StorageKind::Option => array_values(array_intersect(array_keys($this->labels($attribute, null, '')), $texts)),
+            StorageKind::Option => array_values(array_intersect(array_map(strval(...), array_keys($this->labels($attribute, null, ''))), $texts)),
             StorageKind::Boolean => array_values(array_intersect(['1', '0'], $texts)),
             default => array_values(array_filter($texts, static fn (string $text): bool => $text !== '' && \strlen($text) <= 255)),
         };

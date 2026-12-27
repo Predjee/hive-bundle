@@ -24,7 +24,7 @@ final class GenerateVariantsFunctionalTest extends CatalogFunctionalTestCase
     {
         parent::setUp();
         $colour = $this->property('Colour', ['Red', 'Blue', 'Green', 'Black']);
-        $size = $this->property('Size', ['XS', 'S', 'M', 'L', 'XL']);
+        $size = $this->property('Size', ['XS', 'S', 'M', 'L', 'XL', '38', 'One size']);
         $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'T-shirt',
             'attributes' => [[
@@ -87,6 +87,16 @@ final class GenerateVariantsFunctionalTest extends CatalogFunctionalTestCase
             'skuPattern' => 'classic-{size}',
         ])['examples']);
         self::assertSame([], $this->em->getConnection()->fetchFirstColumn('SELECT id FROM hive_catalog_variants'), 'An example makes nothing.');
+    }
+
+    public function testASizeInDigitsIsReadInTheArticleNumber(): void
+    {
+        self::assertSame(['TS-RED-38', 'TS-RED-ONE-SIZE'], array_column($this->post('/generate', [
+            'axes' => [
+                'colour' => ['red'],
+                'size' => ['38', 'one_size'],
+            ],
+        ])['variants'], 'sku'));
     }
 
     public function testSeveralVariantsChangeAtOnce(): void

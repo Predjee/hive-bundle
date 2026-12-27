@@ -146,6 +146,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- A choice in digits, such as size 38 or 250 g, keeps them in its code and in the article numbers made from it. They were called `property` or `g`.
 - A money field in the admin shows its currency on every screen, also for a new delivery method, and no longer writes the amount over it.
 - What somebody filled in stays when their last step is refused, such as a price that changed meanwhile. Trying again started at an empty first step.
 - A choice question without a single price no longer makes a form look like it costs something: no total of 0, no way of paying to choose and no price columns in the export.

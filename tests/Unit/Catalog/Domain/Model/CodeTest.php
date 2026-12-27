@@ -63,4 +63,17 @@ final class CodeTest extends TestCase
             self::assertSame('yiggle_hive.catalog.error.code_taken', $violation->getMessage());
         }
     }
+
+    public function testAChoiceKeepsTheDigitsItStartsWith(): void
+    {
+        $code = static fn (string $label, string ...$taken): string => Code::chosenForChoice(null, Labels::of([
+            'en' => $label,
+        ]), static fn (string $code): bool => \in_array($code, $taken, true))->value;
+
+        self::assertSame(['38', '250_g', '2_5_kg', '50', 'choice'], [$code('38'), $code('250 g'), $code('2,5 kg'), $code('€50'), $code('★')]);
+        self::assertSame('38_2', $code('38', '38'));
+        self::assertSame('42', Code::ofChoice('42')->value);
+        $this->expectException(CatalogRuleViolation::class);
+        Code::ofChoice('XL size');
+    }
 }

@@ -29,7 +29,7 @@ final class VariantSkuPattern
     {
         $replace = [
             '{sku}' => $base ?? $product->getSku() ?? 'P' . substr($product->getId(), -6),
-            '{axes}' => implode('-', $codes),
+            '{axes}' => str_replace('_', '-', implode('-', $codes)),
         ];
         foreach ($product->getProductType()->getAxes() as $position => $axis) {
             $replace['{' . $axis->getAttribute()->getCode()->value . '}'] = $codes[$position] ?? '';

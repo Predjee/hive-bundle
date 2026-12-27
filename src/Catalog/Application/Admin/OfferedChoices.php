@@ -50,7 +50,7 @@ final readonly class OfferedChoices
         }
         $labels = SetupFields::label(Labels::of([]), $locale, trim($name), 'label');
         $taken = array_map(static fn (AttributeOption $choice): string => $choice->getCode(), $attribute->getChoices());
-        $choice = $attribute->offerChoice(Code::chosen(null, $labels, static fn (string $code): bool => \in_array($code, $taken, true)), $labels);
+        $choice = $attribute->offerChoice(Code::chosenForChoice(null, $labels, static fn (string $code): bool => \in_array($code, $taken, true)), $labels);
         $this->events->dispatch(new CatalogSetupChangedEvent(CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $attribute->getId(), $attribute->getLabels()->shownIn($locale), $locale));
 
         return $choice;

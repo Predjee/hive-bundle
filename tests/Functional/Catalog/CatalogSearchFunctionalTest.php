@@ -205,6 +205,37 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
         self::assertSelectorExists('input[name="range[test_distance][min]"][value="12.5"]');
     }
 
+    public function testVisitorsFilterOnAChoiceInDigits(): void
+    {
+        $size = $this->property([
+            'label' => 'Shoe size',
+            'type' => 'choice',
+            'filterable' => true,
+            'choices' => [[
+                'label' => '38',
+            ], [
+                'label' => '40',
+            ]],
+        ]);
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'Shoe',
+            'attributes' => [[
+                'attribute' => $size->getId(),
+            ]],
+        ]), 'en'));
+        self::assertInstanceOf(ProductType::class, $type);
+        foreach ($size->getChoices() as $choice) {
+            $this->product($type, 'Boot ' . $choice->getCode(), [
+                'shoe_size' => $choice->getId(),
+            ]);
+        }
+
+        $this->client->request('GET', '/_hive/en/catalog/search?filter[shoe_size][]=38');
+        self::assertSame(['Boot 38'], $this->client->getCrawler()->filter('.hive-catalog-card__name')->each(static fn ($name): string => $name->text()));
+        self::assertSelectorExists('input[name="filter[shoe_size][]"][value="38"][checked]');
+        self::assertSelectorExists('input[name="filter[shoe_size][]"][value="40"]:not([checked])');
+    }
+
     public function testVisitorsFilterOnTextAndOnYesOrNo(): void
     {
         $brand = $this->property([

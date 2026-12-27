@@ -75,7 +75,7 @@ final readonly class IncomingChoices
             $this->locales->all()[0] => $incoming->code,
         ]) : $given;
         $taken = array_map(static fn (AttributeOption $choice): string => $choice->getCode(), $attribute->getChoices());
-        $code = Code::chosen(null, Labels::required([
+        $code = Code::chosenForChoice(null, Labels::required([
             $this->locales->all()[0] => $incoming->code,
         ]), static fn (string $code): bool => \in_array($code, $taken, true));
         $choice = $attribute->offerChoice($code, $labels);

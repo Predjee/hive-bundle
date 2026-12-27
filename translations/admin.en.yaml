@@ -1491,6 +1491,7 @@ yiggle_hive:
       axes_fixed: 'What the variants vary in cannot change while there are products of this type.'
       product_type_in_use: '{count} products have this type; remove them first.'
       invalid_code: '"{code}" cannot be a code: use lowercase letters, digits and underscores, starting with a letter.'
+      invalid_choice_code: '"{code}" cannot be the code of a choice: use lowercase letters, digits and underscores.'
       code_taken: 'The code "{code}" is already in use.'
       label_required: 'Fill in a name.'
       text_too_long: 'This text is longer than {max} characters.'

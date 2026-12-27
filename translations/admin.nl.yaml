@@ -1491,6 +1491,7 @@ yiggle_hive:
       axes_fixed: 'Waarin de varianten verschillen, kan niet veranderen zolang er producten van dit type zijn.'
       product_type_in_use: '{count} producten hebben dit type; verwijder ze eerst.'
       invalid_code: '"{code}" kan geen code zijn: gebruik kleine letters, cijfers en lage streepjes, en begin met een letter.'
+      invalid_choice_code: '"{code}" kan geen code van een keuze zijn: gebruik kleine letters, cijfers en onderstrepingstekens.'
       code_taken: 'De code "{code}" is al in gebruik.'
       label_required: 'Vul een naam in.'
       text_too_long: 'Deze tekst is langer dan {max} tekens.'
