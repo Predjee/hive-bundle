@@ -27,6 +27,7 @@ use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Admin\InvoicingAdmin;
 use Yiggle\Hive\Ordering\Application\Business\BusinessProfile;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Admin\OrderingAdmin;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\PaymentAdmin;
+use Yiggle\Hive\Picking\Infrastructure\Sulu\Admin\PickingAdmin;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Admin\ProcessingAdmin;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandAdmin;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Help\HelpAdmin;
@@ -71,6 +72,7 @@ final class HiveScreensTest extends TestCase
             new BrandAdmin($factory, $security),
             new CatalogAdmin($security, new CatalogSetupViews($factory, $locales), new ProductViews($factory, $locales), new CategoryViews($factory, $locales)),
             new ShopAdmin($security, [new DeliveryViews($factory, $locales), new PriceAgreementViews($factory), new PromotionViews($factory, $locales), new GiftCardViews($factory), new WantedViews($factory, $locales), new ReviewViews($factory)], $factory),
+            new PickingAdmin($security, $factory),
             new CrmAdmin($security, $factory, new ContactGroupViews($factory)),
             new HelpAdmin(),
         ];

@@ -52,6 +52,16 @@ final readonly class SessionCompletionState implements CompletionStateInterface
         return $this->getSubmissionUuid($formId) !== null || $this->existingSession()?->get($this->key($formId)) === true;
     }
 
+    #[\Override]
+    public function leaveSettled(string $formId): void
+    {
+        $session = $this->existingSession();
+        $status = $session?->get($this->key($formId) . '_status');
+        if ($session?->get($this->key($formId)) === true || (\is_string($status) && CompletionStatus::tryFrom($status)?->isSettled() === true)) {
+            $this->clear($formId);
+        }
+    }
+
     public function getSubmissionUuid(string $formId): ?string
     {
         $uuid = $this->existingSession()?->get($this->key($formId) . '_submission');

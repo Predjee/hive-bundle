@@ -544,6 +544,128 @@ final class Version20280501120000 extends AbstractMigration
                 'fk_386fddc64584665a' => ['product_id', 'hive_catalog_products', 'id', 'CASCADE'],
             ],
         ],
+        'hive_picking_rounds' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'picker_id' => [
+                    Types::INTEGER, [
+                        'notnull' => false,
+                    ]],
+                'started_at' => [Types::DATETIME_IMMUTABLE, []],
+                'finished_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'indexes' => [
+                'hive_picking_rounds_finished' => ['finished_at'],
+            ],
+        ],
+        'hive_picking_orders' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'round_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'order_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'open_order_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                        'notnull' => false,
+                    ]],
+                'box' => [Types::SMALLINT, []],
+            ],
+            'primary' => ['id'],
+            'indexes' => [
+                'idx_50594564a6005ca0' => ['round_id'],
+                'idx_505945648d9f6d38' => ['order_id'],
+            ],
+            'unique' => [
+                'hive_picking_orders_open' => ['open_order_id'],
+            ],
+            'foreignKeys' => [
+                'fk_50594564a6005ca0' => ['round_id', 'hive_picking_rounds', 'id', 'CASCADE'],
+                'fk_505945648d9f6d38' => ['order_id', 'hive_orders', 'id', 'CASCADE'],
+            ],
+        ],
+        'hive_picking_goods' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'pick_order_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'position' => [Types::SMALLINT, []],
+                'line_id' => [Types::INTEGER, []],
+                'product' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'item_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                        'notnull' => false,
+                    ]],
+                'label' => [
+                    Types::STRING, [
+                        'length' => 255,
+                    ]],
+                'article_number' => [
+                    Types::STRING, [
+                        'length' => 100,
+                        'notnull' => false,
+                    ]],
+                'units' => [Types::INTEGER, []],
+                'per_unit' => [Types::INTEGER, []],
+                'picked' => [Types::INTEGER, []],
+                'short' => [Types::BOOLEAN, []],
+                'customer_text' => [
+                    Types::TEXT, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'indexes' => [
+                'idx_a3140290a51c5fd7' => ['pick_order_id'],
+            ],
+            'foreignKeys' => [
+                'fk_a3140290a51c5fd7' => ['pick_order_id', 'hive_picking_orders', 'id', 'CASCADE'],
+            ],
+        ],
+        'hive_picking_shelf_places' => [
+            'columns' => [
+                'item_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'product_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'place' => [
+                    Types::STRING, [
+                        'length' => 50,
+                    ]],
+            ],
+            'primary' => ['item_id'],
+            'indexes' => [
+                'hive_picking_shelf_places_product' => ['product_id'],
+            ],
+        ],
         'hive_crm_contact_notes' => [
             'columns' => [
                 'id' => [

@@ -38,8 +38,9 @@ final class SlicesTest extends TestCase
         yield 'forms and contacts' => [['forms', 'crm'], ['shared', 'submission', 'notification', 'crm']];
         yield 'forms and an account' => [['forms', 'crm', 'account'], ['shared', 'submission', 'notification', 'crm', 'account']];
         yield 'a shop' => [['forms', 'commerce', 'catalog', 'shop'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop']];
+        yield 'a shop with a warehouse' => [['forms', 'commerce', 'catalog', 'shop', 'picking'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'picking']];
         yield 'a shop with contacts' => [['forms', 'commerce', 'catalog', 'shop', 'crm'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'crm']];
-        yield 'everything' => [['forms', 'commerce', 'catalog', 'shop', 'crm', 'account'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'crm', 'account']];
+        yield 'everything' => [['forms', 'commerce', 'catalog', 'shop', 'picking', 'crm', 'account'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'picking', 'crm', 'account']];
     }
 
     /**
@@ -95,7 +96,7 @@ final class SlicesTest extends TestCase
     {
         $readers = [];
         foreach (self::sources() as $file => $text) {
-            if (preg_match("/\\['(?:forms|commerce|catalog|shop|crm|account)'\\]\\['enabled'\\]|yiggle_hive\\.(?:forms|commerce|catalog|shop|crm|account)\\.enabled['%]/", $text) === 1) {
+            if (preg_match("/\\['(?:forms|commerce|catalog|shop|picking|crm|account)'\\]\\['enabled'\\]|yiggle_hive\\.(?:forms|commerce|catalog|shop|picking|crm|account)\\.enabled['%]/", $text) === 1) {
                 $readers[] = $file;
             }
         }
@@ -135,7 +136,7 @@ final class SlicesTest extends TestCase
     private static function namedIn(string $text): array
     {
         $named = [];
-        foreach (['/Yiggle\\\\Hive\\\\([A-Z]\w+)\\\\\w+/', '/@YiggleHive\/(\w+)\/[\w.\/]*/', '/from \'(?:\.\.\/)+(\w+)\/[\w.\/]*\'/', '/yiggle_hive\.(catalog|shop|crm|account)\.\w+/', '/yiggle_hive\.commerce\.(payment|invoice)/'] as $pattern) {
+        foreach (['/Yiggle\\\\Hive\\\\([A-Z]\w+)\\\\\w+/', '/@YiggleHive\/(\w+)\/[\w.\/]*/', '/from \'(?:\.\.\/)+(\w+)\/[\w.\/]*\'/', '/yiggle_hive\.(catalog|shop|picking|crm|account)\.\w+/', '/yiggle_hive\.commerce\.(payment|invoice)/'] as $pattern) {
             preg_match_all($pattern, $text, $matches, \PREG_SET_ORDER);
             foreach ($matches as $match) {
                 $named[lcfirst($match[1])] = $match[0];

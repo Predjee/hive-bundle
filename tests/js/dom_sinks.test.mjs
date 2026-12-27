@@ -24,6 +24,10 @@ const ALLOWLIST = {
     'admin/invoicing/layout/layoutToolbar.js': [
         'tab.location.href = url;',
     ],
+    // The bundle's own pages to print, of the round on the screen.
+    'admin/picking/PickRoundView.js': [
+      "const print = (path) => () => window.open(this.url + path, '_blank', 'noopener');",
+    ],
     // The bundle's own export endpoint; the query is built with URLSearchParams from the workspace's filters.
     'admin/ordering/report/SalesReport.js': [
       'onClick: () => window.location.assign(fileUrl(format, this)),',

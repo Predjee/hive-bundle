@@ -22,6 +22,7 @@ const CONTEXTS = [
     'commerce' => ['Pricing', 'Discount', 'Tax', 'Payment', 'Ordering', 'Invoicing'],
     'catalog' => ['Catalog'],
     'shop' => ['Shop'],
+    'picking' => ['Picking'],
     'crm' => ['Crm'],
     'account' => ['Account'],
 ];

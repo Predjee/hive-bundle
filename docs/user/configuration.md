@@ -41,6 +41,7 @@ yiggle_hive:
 | `commerce.enabled` | `false` | Prices, payments, discount codes, VAT, orders and invoices. Needs forms. |
 | `catalog.enabled` | `false` | Products with properties, variants and categories. Needs nothing else. |
 | `shop.enabled` | `false` | Selling what is in the catalogue. Needs the catalogue and commerce. |
+| `picking.enabled` | `false` | Order picking. Needs the shop. |
 | `crm.enabled` | `false` | Contacts: who sent what. Needs forms. |
 | `account.enabled` | `false` | The customer account. Needs contacts. |
 
@@ -265,6 +266,9 @@ before anything is stored.
 | `shop.lowest_price_days` | `30` | The law where you sell compares a reduction with another period; `0` shows no earlier price. |
 | `shop.withdrawal_countries` | `[]` | Only customers in some countries may withdraw, such as `[NL, DE]`; empty offers it to everybody while a withdrawal form is online. |
 | `shop.price_units` | `{weight: kg, volume: l, length: m}` | Prices per unit should be in another unit, such as `{weight: g}`, or your own [measurement](../developer/extending/property-types.md). |
+| `picking.enabled` | `false` | Somebody gets the goods of several orders off the shelves at once. It needs `shop.enabled`. See [Picking orders](picking.md). |
+| `picking.orders_per_round` | `10` | A round should start with more or fewer of the oldest orders, up to 50. |
+| `picking.keep_days` | `90` | Rounds that are done should be kept shorter or longer. |
 | `crm.enabled` | `false` | You want to see who sent and bought what. `true` finds or makes a contact in Sulu for everybody who completes a form with an email address; say so in your privacy statement. See [Contacts](contacts.md). |
 | `account.enabled` | `false` | Customers should find their own orders. It needs `crm.enabled`. See [Customer account](account.md). |
 | `account.days` | `30` | A browser should stay logged in for a shorter or longer time. |

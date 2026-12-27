@@ -6,7 +6,7 @@ Coming from an earlier version, do the steps of every version in between.
 
 ### Steps
 
-1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds twenty-one columns and seventeen tables,
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds twenty-one columns and twenty-one tables,
    and moves the forms a discount code counts in from a list in a column to a table. A code whose forms were all deleted keeps counting nowhere.
 2. **Run `bin/console yiggle:hive:install` again.** It keeps what you have. It routes messages you did not route yet in
    `config/packages/yiggle_hive_messenger.yaml`, and adds the admin to your Sulu build when it is not in there. Then run
@@ -70,7 +70,7 @@ Coming from an earlier version, do the steps of every version in between.
      `#[AutowireIterator(FormSettingsSectionInterface::class)]`. Attributes such as `#[AsFieldType]` keep their tags.
    - `ProductDisplayInterface` has no `offer()` any more. Move it to `ProductOfferInterface`, which the same class can implement; drop it when it
      returned nothing.
-   - The cart makes its own lines: the constructor of `CartLineView` is internal and takes a `WantedItem`. Reading a line, as a template does, stays the same.
+   - The cart makes its own lines: the constructor of `CartLineView` is internal and takes other arguments. Reading a line, as a template does, stays the same.
 
 ### What 1.0 promises
 

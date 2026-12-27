@@ -49,6 +49,9 @@ final class CheckoutPageController extends AbstractController
         $token = $this->cookie->token($request);
         $formId = $this->forms->idFor(CheckoutFormKind::KEY, $request->getLocale());
         $cart = $this->carts->of($token, $request->getLocale());
+        if ($formId !== null && $cart->isReady()) {
+            $this->completion->leaveSettled($formId);
+        }
         if ($formId === null || (! $cart->isReady() && ! $this->completion->hasEnded($formId))) {
             return new RedirectResponse((string) $this->urls->to($request->getLocale()), Response::HTTP_SEE_OTHER);
         }

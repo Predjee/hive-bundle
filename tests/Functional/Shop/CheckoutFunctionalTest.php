@@ -40,6 +40,20 @@ final class CheckoutFunctionalTest extends ShopFunctionalTestCase
 {
     use OrdersThroughTheCheckout;
 
+    public function testANewOrderIsNotHeldUpByTheLastOne(): void
+    {
+        $this->checkout();
+        foreach ([1, 2] as $orders) {
+            $this->fillCart(1);
+            $this->toCheckout();
+            $this->customer();
+            $this->order();
+            $this->pay('Paid');
+            // The thank-you page is not opened: the customer closed the tab.
+            self::assertCount($orders, $this->em->getRepository(Order::class)->findAll());
+        }
+    }
+
     public function testACartIsOrderedPaidAndEmptied(): void
     {
         $this->checkout();

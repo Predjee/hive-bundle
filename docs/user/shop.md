@@ -330,6 +330,8 @@ a file with the products, amounts, VAT, payment and delivery of every order of t
 Choose an order to see where it goes, how many of what to get ready with the article numbers, and what the customer
 wrote. *Packing slip* opens a page to print, in the customer's language and without prices.
 
+Do you get the goods of many orders off the shelves at once? [Order picking](picking.md) makes one list of them, in the order of your shelves.
+
 For the parcels of a whole day, choose **Select** and tick the orders:
 
 - *Packing slips* opens them as one document, a page per order.

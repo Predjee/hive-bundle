@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'yiggle_hive.picking.list.title'|trans({}, 'admin', locale) }}</title>
+    {% block hive_pick_list_styles %}
+        <style>{{ include('@YiggleHive/shop/packing_slip.css.twig') }}</style>
+    {% endblock %}
+</head>
+<body>
+    {% block hive_pick_list_head %}{% endblock %}
+    <h1>{{ 'yiggle_hive.picking.list.title'|trans({}, 'admin', locale) }}</h1>
+    <p>{{ [started, round.picker]|filter(part => part)|join(' · ') }}</p>
+    {% block hive_pick_list_products %}
+        <table>
+            <thead><tr><th scope="col">{{ 'yiggle_hive.picking.list.place'|trans({}, 'admin', locale) }}</th><th scope="col">{{ 'yiggle_hive.picking.list.number'|trans({}, 'admin', locale) }}</th><th scope="col">{{ 'yiggle_hive.picking.list.product'|trans({}, 'admin', locale) }}</th><th scope="col">{{ 'yiggle_hive.picking.list.boxes'|trans({}, 'admin', locale) }}</th></tr></thead>
+            <tbody>
+                {% for product in round.products %}
+                    <tr>
+                        <td><strong>{{ product.place }}</strong></td>
+                        <td>{{ product.units }}</td>
+                        <td>{{ product.label }}{% if product.number %}<br><small>{{ product.number }}</small>{% endif %}</td>
+                        <td>{% for box in product.boxes %}{{ 'yiggle_hive.picking.list.box'|trans({'{box}': box.box, '{units}': box.units}, 'admin', locale) }}{% if box.text %} <strong>{{ box.text }}</strong>{% endif %}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endblock %}
+    {% block hive_pick_list_orders %}
+        <h2>{{ 'yiggle_hive.picking.list.orders'|trans({}, 'admin', locale) }}</h2>
+        <table>
+            <tbody>
+                {% for order in round.orders %}
+                    <tr><td><strong>{{ order.box }}</strong></td><td>{{ [order.reference, order.customer, order.method]|filter(part => part)|join(' · ') }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endblock %}
+</body>
+</html>

@@ -154,6 +154,9 @@ $this->handling->sendPart($orderId, ['MUG-BLUE' => 2], $webhook->trackingUrl);
 
 With the last units the order is sent. Your own code hears of a part with `Shop\Domain\Event\OrderParcelSentEvent`.
 
+A warehouse system that comes to ask what it has to send gets it from `Shop\Application\Fulfilment\OrdersToSendInterface`: `waiting()` gives the orders that
+may go out, with what is left of each, and `sendGoods()` reports a parcel by the ids of those lines. `PackingSlipsInterface` gives the page that goes in the box.
+
 ## On the clock and in the check
 
 - Implement `Shared\Application\Schedule\ScheduledTasksInterface` to read stock and prices every few minutes, on the schedule Hive already runs.

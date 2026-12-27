@@ -50,6 +50,13 @@ final readonly class OrderHandling implements OrderHandlingInterface
         $this->sendParcel($submissionUuid, $this->parcels->perLine($order, $units), true, $trackingUrl, $tellCustomer);
     }
 
+    #[\Override]
+    public function sendGoods(string $orderId, array $units, bool $restFollows = true, ?string $trackingUrl = null, bool $tellCustomer = true): void
+    {
+        $fulfilment = $this->fulfilments->ofOrder($orderId) ?? throw FulfilmentNotPossible::alreadyMoved();
+        $this->sendParcel($fulfilment->getSubmissionUuid(), $units, $restFollows, $trackingUrl, $tellCustomer);
+    }
+
     /**
      * @throws FulfilmentNotPossible
      */

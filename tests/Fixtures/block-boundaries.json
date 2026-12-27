@@ -70,6 +70,7 @@
         "Yiggle\\Hive\\Submission\\Domain\\Model\\ReservationState",
         "Yiggle\\Hive\\Submission\\Domain\\Repository\\ReservationRepositoryInterface"
     ],
+    "Picking": [],
     "Crm": [
         "Yiggle\\Hive\\Notification\\Application\\Mail\\Admin\\ConfirmationSubmissionListColumn",
         "Yiggle\\Hive\\Submission\\Application\\Admin\\PersonNameSubmissionListColumn",

@@ -58,6 +58,8 @@ return static function (DeptracConfig $config): void {
         'Catalog' => ['Shared'],
         // Sells the catalogue's items through orders; nothing uses the shop.
         'Shop' => [...$core, ...$money, 'Catalog'],
+        // Takes the goods of orders off the shelves; nothing uses it.
+        'Picking' => [...$core, ...$money, 'Catalog', 'Shop'],
         // Reads who sent and bought what; nothing uses the CRM.
         'Crm' => [...$core, ...$money, 'Shop'],
         // Shows customers what is theirs; nothing uses the account.
@@ -94,6 +96,9 @@ return static function (DeptracConfig $config): void {
         'Shop' => [
             'Infrastructure' => [['Payment', 'Infrastructure'], ['Form', 'Infrastructure'], ['Shared', 'Infrastructure']],
         ],
+        'Picking' => [
+            'Infrastructure' => [['Payment', 'Infrastructure'], ['Shared', 'Infrastructure']],
+        ],
         // The document view of an admin record, and the file an editor downloads.
         'Crm' => [
             'Infrastructure' => [['Shared', 'Infrastructure']],
@@ -113,7 +118,7 @@ return static function (DeptracConfig $config): void {
     }
 
     $layers = [];
-    foreach ([...$core, ...$money, 'Catalog', 'Shop', 'Crm', 'Account'] as $context) {
+    foreach ([...$core, ...$money, 'Catalog', 'Shop', 'Picking', 'Crm', 'Account'] as $context) {
         foreach (array_keys($layerRules) as $layer) {
             $layers[$context][$layer] = Layer::withName($context . $layer)
                 ->collectors($regex($ns . $context . '\\' . $layer . '\\'));

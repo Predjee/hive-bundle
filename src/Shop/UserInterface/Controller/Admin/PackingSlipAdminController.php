@@ -11,15 +11,12 @@ use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Twig\Environment;
-use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Input\BatchInput;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
-use Yiggle\Hive\Shop\Application\Fulfilment\AddressLines;
-use Yiggle\Hive\Shop\Application\Fulfilment\Parcels;
+use Yiggle\Hive\Shop\Application\Fulfilment\PackingSlipsInterface;
 use Yiggle\Hive\Submission\Application\Admin\GrantedSubmissions;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
@@ -38,17 +35,17 @@ final readonly class PackingSlipAdminController
     public function __construct(
         private GrantedSubmissions $submissions,
         private OrderRepositoryInterface $orders,
-        private Parcels $parcels,
-        private FormLocaleInterface $locale,
-        private Environment $twig,
-        private SiteClock $clock,
+        private PackingSlipsInterface $slips,
     ) {
     }
 
+    /**
+     * Of an order that was sent, too: with what went.
+     */
     #[Route('/admin/api/hive/shop/orders/{uuid}/packing-slip', name: self::ROUTE, methods: ['GET'])]
     public function one(string $uuid): Response
     {
-        return $this->page([$this->slip($uuid) ?? throw new NotFoundHttpException()]);
+        return $this->page([$uuid]);
     }
 
     /**
@@ -57,37 +54,16 @@ final readonly class PackingSlipAdminController
     #[Route('/admin/api/hive/shop/packing-slips', name: 'hive_shop_packing_slips', methods: ['GET'])]
     public function several(#[MapQueryString] ListQuery $list): Response
     {
-        $slips = array_values(array_filter(array_map($this->slip(...), \array_slice($list->ids() ?? [], 0, BatchInput::MAX)), static fn (?array $slip): bool => $slip !== null && $slip['lines'] !== []));
-
-        return $this->page($slips === [] ? throw new NotFoundHttpException() : $slips);
+        return $this->page(\array_slice($list->ids() ?? [], 0, BatchInput::MAX));
     }
 
     /**
-     * @param non-empty-list<array<string, mixed>> $slips
+     * @param list<string> $uuids
      */
-    private function page(array $slips): Response
+    private function page(array $uuids): Response
     {
-        return new Response($this->twig->render('@YiggleHive/shop/packing_slip.html.twig', [
-            'locale' => $slips[0]['locale'],
-            'slips' => $slips,
-        ]));
-    }
+        $orders = array_values(array_filter(array_map(fn (string $uuid): ?OrderInterface => $this->orders->findBySubmission($this->submissions->get($uuid, PermissionTypes::VIEW)), $uuids)));
 
-    /**
-     * @return array<string, mixed>|null null without an order
-     */
-    private function slip(string $uuid): ?array
-    {
-        $submission = $this->submissions->get($uuid, PermissionTypes::VIEW);
-        $order = $this->orders->findBySubmission($submission);
-        $locale = $this->locale->of($submission->getForm());
-
-        return $order === null ? null : [
-            'locale' => $locale,
-            'reference' => $submission->getReference(),
-            'date' => $this->clock->dateText($order->getPlacedAt(), $locale),
-            'address' => AddressLines::of($order, $locale),
-            'lines' => $this->parcels->toPack($order),
-        ];
+        return new Response($this->slips->page($orders) ?? throw new NotFoundHttpException());
     }
 }

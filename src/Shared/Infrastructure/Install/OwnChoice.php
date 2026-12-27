@@ -20,6 +20,8 @@ final readonly class OwnChoice implements InstallChoiceInterface
 
     public const string WITH_ACCOUNT = 'account';
 
+    public const string WITH_PICKING = 'picking';
+
     /**
      * @param array<string, mixed> $configuration
      * @param list<string>         $nextSteps
@@ -50,6 +52,19 @@ final readonly class OwnChoice implements InstallChoiceInterface
                 'For search and filters: composer require cmsig/seal-loupe-adapter, then bin/console cmsig:seal:reindex --index=hive_catalog --drop',
                 'Set up product types and properties under Catalogue > Setup',
             ]),
+            ...self::selling($on),
+            ...self::contacts($on),
+        ];
+    }
+
+    /**
+     * @param array{enabled: true} $on
+     *
+     * @return list<self>
+     */
+    private static function selling(array $on): array
+    {
+        return [
             new self(InstallBlock::Shop, self::NONE, 'Nothing, products are only shown'),
             new self(InstallBlock::Shop, self::OWN, 'With the bundle\'s shop', [
                 'shop' => $on,
@@ -57,7 +72,14 @@ final readonly class OwnChoice implements InstallChoiceInterface
                 'Put {{ hive_cart_link() }} in the header of your site and {{ hive_withdrawal_link() }} in its footer',
                 'Add a checkout under Sales > Checkout and a delivery method under Sales > Delivery',
             ]),
-            ...self::contacts($on),
+            new self(InstallBlock::Shop, self::WITH_PICKING, 'With the bundle\'s shop, and rounds past the shelves for who picks the orders', [
+                'shop' => $on,
+                'picking' => $on,
+            ], [
+                'Put {{ hive_cart_link() }} in the header of your site and {{ hive_withdrawal_link() }} in its footer',
+                'Add a checkout under Sales > Checkout and a delivery method under Sales > Delivery',
+                'Say where each product lies with Place on the shelf, one by one or with an import file',
+            ]),
         ];
     }
 

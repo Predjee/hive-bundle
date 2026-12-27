@@ -25,6 +25,7 @@ final class BlockBoundariesTest extends TestCase
         'Commerce' => ['Pricing', 'Discount', 'Tax', 'Payment', 'Ordering', 'Invoicing'],
         'Catalog' => ['Catalog'],
         'Shop' => ['Shop'],
+        'Picking' => ['Picking'],
         'Crm' => ['Crm'],
         'Account' => ['Account'],
     ];

@@ -22,8 +22,14 @@ interface FulfilmentRepositoryInterface
     public function ofSubmissions(array $submissionUuids): array;
 
     /**
-     * At once, so what listens to a change finds it stored.
+     * Of orders that may go out now, the oldest first.
+     *
+     * @param list<string>|null $orderIds only among these
+     *
+     * @return list<Fulfilment>
      */
+    public function goingOut(int $limit, ?array $orderIds = null): array;
+
     /**
      * With the customer since a moment in this time, and never asked for a review.
      *
@@ -31,5 +37,8 @@ interface FulfilmentRepositoryInterface
      */
     public function toReview(\DateTimeImmutable $from, \DateTimeImmutable $until): array;
 
+    /**
+     * At once, so what listens to a change finds it stored.
+     */
     public function save(Fulfilment $fulfilment): void;
 }

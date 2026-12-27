@@ -18,7 +18,7 @@ This page names internal classes so you can find your way in `src/`. Extensions 
 
 ## Context map
 
-`src/` holds sixteen bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
+`src/` holds seventeen bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
 `Infrastructure`, `UserInterface`). A context may use another context's `Domain` and `Application` layers only.
 `deptrac.php` enforces both rules ([ADR 007](../adr/007-bounded-contexts-as-vertical-slices.md),
 [ADR 031](../adr/031-contexts-after-the-commerce-split.md)). Every context is stable. A new context may start `@experimental`,
@@ -34,6 +34,7 @@ flowchart LR
     Commerce["commerce<br/>Pricing, Discount, Tax, Payment, Ordering, Invoicing"]
     Catalog["catalog<br/>Catalog"]
     Shop["shop<br/>Shop"]
+    Picking["picking<br/>Picking"]
     Crm["crm<br/>Crm"]
     Account["account<br/>Account"]
     Forms --> Core
@@ -41,6 +42,7 @@ flowchart LR
     Commerce --> Forms
     Shop --> Commerce
     Shop --> Catalog
+    Picking --> Shop
     Crm --> Forms
     Account --> Crm
     Crm -.-> Commerce
@@ -51,7 +53,7 @@ flowchart LR
 
 `Catalog` uses `Shared` only, and only `Shop` uses it: the catalogue never knows it is sold or offered in a form
 ([ADR 023](../adr/023-one-package-with-catalog-and-shop.md) §2). Its terms and model are in [Catalog](catalog/glossary.md).
-`Shop` sells its items through orders and may use every other context; nothing uses `Shop`
+`Shop` sells its items through orders and may use every other context. `Picking` asks it through `OrdersToSendInterface` what has to go out
 ([Shop](shop/glossary.md)).
 
 No
@@ -78,6 +80,7 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 | `Invoicing` | Invoices and credit notes: numbering, issuing, rendering and each form's answer to *Send an invoice?*. `Ordering` asks about them only through `OrderDocumentsInterface`, which `Invoicing` implements. |
 | `Catalog` | Products, variants, properties, product types and categories. |
 | `Shop` | What the products cost and on which terms they are sold, cart, shipping and fulfilment. |
+| `Picking` | Rounds past the shelves for the goods of several orders, and where each product lies. |
 | `Crm` | Who sent and bought what, on Sulu's contacts, with groups and mail consent. |
 | `Account` | What customers see of what is theirs. |
 

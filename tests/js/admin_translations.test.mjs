@@ -38,6 +38,7 @@ const offlinePaymentKey = (key) => `yiggle_hive.commerce.offline_payment.dialog.
  * `file|argument as written` => the keys it can produce.
  */
 const BUILT = {
+  'assets/admin/picking/PickBox.js|`state.${state}`': each(matches('assets/admin/picking/pickingModel.js', /'(picking|ready|short|empty|ended)'/g), (state) => `yiggle_hive.picking.box.state.${state}`),
   'assets/admin/discount/DiscountKindView.js|`kind_${kind}`': each(DISCOUNT_KINDS, (kind) => `yiggle_hive.commerce.discount_codes.kind_${kind}`),
   'assets/admin/discount/DiscountKindView.js|`kind_${kind}_info`': each(DISCOUNT_KINDS, (kind) => `yiggle_hive.commerce.discount_codes.kind_${kind}_info`),
   'assets/admin/form/ConditionBuilder.js|`send_${key}`': each(matches('assets/admin/form/ConditionBuilder.js', /this\.label\('([a-z_]+)'\)/g), (key) => `yiggle_hive.form.condition.send_${key}`),

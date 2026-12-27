@@ -9,7 +9,6 @@ use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Ordering\Application\Connection\OrdersElsewhereInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
-use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shop\Application\Admin\Order\OrderListQueryInterface;
 use Yiggle\Hive\Shop\Application\Admin\Order\OrderListView;
@@ -17,7 +16,6 @@ use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Model\Withdrawal;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * @internal
@@ -84,12 +82,10 @@ final readonly class DoctrineOrderListQuery implements OrderListQueryInterface
 
     private function inView(QueryBuilder $query, OrderListView $view): QueryBuilder
     {
-        $paid = [OrderState::Paid->value, OrderState::PartiallyRefunded->value];
-
         return match ($view) {
             OrderListView::All => $query,
             OrderListView::Unpaid => $query->andWhere('o.lifecycle.state = :state AND o.totalMinor > 0')->setParameter('state', OrderState::Placed->value),
-            OrderListView::ToDo => $query->andWhere('(f.state = :open AND submission.progress.status <> :cancelled AND (o.lifecycle.state IN (:paid) OR (o.lifecycle.state = :placed AND (o.totalMinor = 0 OR (f.beforePayment = true AND o.paymentMethod = :offline))))) OR (o.lifecycle.state IN (:kept) AND EXISTS (SELECT 1 FROM ' . Withdrawal::class . ' w WHERE w.order = o AND w.settledAt IS NULL)) OR o.id IN (:stuck)')->setParameter('stuck', $this->elsewhere->stuckOrderIds())->setParameter('placed', OrderState::Placed->value)->setParameter('offline', OrderPaymentMethod::Offline->value)->setParameter('cancelled', SubmissionStatus::Cancelled->value)->setParameter('kept', [OrderState::Placed->value, ...$paid])->setParameter('open', FulfilmentState::Open->value)->setParameter('paid', $paid),
+            OrderListView::ToDo => GoingOut::fill($query->andWhere(GoingOut::CONDITION . ' OR (o.lifecycle.state IN (:kept) AND EXISTS (SELECT 1 FROM ' . Withdrawal::class . ' w WHERE w.order = o AND w.settledAt IS NULL)) OR o.id IN (:stuck)'))->setParameter('stuck', $this->elsewhere->stuckOrderIds())->setParameter('kept', [OrderState::Placed->value, OrderState::Paid->value, OrderState::PartiallyRefunded->value]),
             OrderListView::Ready => $query->andWhere('f.state = :ready')->setParameter('ready', FulfilmentState::Ready->value),
             OrderListView::Done => $query->andWhere('f.state IN (:done)')->setParameter('done', FulfilmentState::done()),
         };

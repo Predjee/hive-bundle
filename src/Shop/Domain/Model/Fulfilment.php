@@ -51,6 +51,11 @@ final class Fulfilment
     ) {
     }
 
+    public function getOrder(): OrderInterface
+    {
+        return $this->order;
+    }
+
     public function getOrderId(): string
     {
         return $this->order->getId();

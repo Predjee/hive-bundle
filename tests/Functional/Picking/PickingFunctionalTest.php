@@ -1,0 +1,256 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Functional\Picking;
+
+use Symfony\Component\Mime\Email;
+use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Picking\Application\Cleanup\CleanUpPicking;
+use Yiggle\Hive\Picking\Domain\Model\PickRound;
+use Yiggle\Hive\Picking\Domain\Model\ShelfPlace;
+use Yiggle\Hive\Picking\Infrastructure\Scheduler\CleanUpPickingHandler;
+use Yiggle\Hive\Shop\Application\Fulfilment\DeliveriesInterface;
+use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
+use Yiggle\Hive\Shop\Domain\DeliveryWay;
+use Yiggle\Hive\Shop\Domain\FulfilmentState;
+use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
+use Yiggle\Hive\Tests\Functional\Shop\OrdersThroughTheCheckout;
+use Yiggle\Hive\Tests\Functional\Shop\ShopFunctionalTestCase;
+use Yiggle\Hive\Tests\Kernel\PickingTestKernel;
+
+final class PickingFunctionalTest extends ShopFunctionalTestCase
+{
+    use OrdersThroughTheCheckout;
+
+    private const string URL = '/admin/api/hive/picking';
+
+    #[\Override]
+    protected static function getKernelClass(): string
+    {
+        return PickingTestKernel::class;
+    }
+
+    public function testTwoOrdersArePickedTogetherAndSent(): void
+    {
+        $this->checkout();
+        $orders = [$this->paidOrder(2), $this->paidOrder(1)];
+        $this->em->persist(new ShelfPlace($this->shirt->getId(), $this->shirt->getId(), 'B-02'));
+        $this->em->flush();
+
+        $overview = $this->get('');
+        self::assertSame(10, $overview['perRound']);
+        self::assertSame([$orders[0]->getId(), $orders[1]->getId()], array_column($overview['waiting'], 'id'));
+        self::assertSame(['2 × Classic · S'], $overview['waiting'][0]['goods']);
+
+        $id = $this->start($orders);
+        self::assertSame([], $this->get('')['waiting']);
+        self::assertSame([[2, 3, 0]], array_map(static fn (array $round): array => [$round['orders'], $round['units'], $round['picked']], $this->get('')['rounds']));
+        $this->client->jsonRequest('POST', self::URL, [
+            'orders' => [$orders[0]->getId()],
+        ]);
+        self::assertResponseStatusCodeSame(422);
+
+        $round = $this->get('/' . $id);
+        self::assertCount(1, $round['products']);
+        self::assertSame(['B-02', 'TS-0', 3, [[1, 2], [2, 1]]], [$round['products'][0]['place'], $round['products'][0]['number'], $round['products'][0]['units'], array_map(static fn (array $box): array => [$box['box'], $box['units']], $round['products'][0]['boxes'])]);
+
+        // Only two on the shelf: the first box is filled, the second waits.
+        $round = $this->pick($id, $round['products'][0]['key'], 2, true);
+        self::assertSame([[true, true], [true, false]], array_map(static fn (array $order): array => [$order['picked'], $order['complete']], $round['orders']));
+
+        $round = $this->pack($id, $orders[0], [
+            'trackingUrl' => 'https://post.test/1',
+        ]);
+        self::assertSame([2], array_column($round['orders'], 'box'));
+        self::assertSame(FulfilmentState::Sent, $this->state($orders[0]));
+        $mail = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $mail);
+        self::assertStringContainsString('https://post.test/1', (string) $mail->getTextBody());
+
+        $this->pack($id, $orders[1]);
+        self::assertResponseStatusCodeSame(422);
+        $round = $this->json('DELETE', '/' . $id . '/orders/' . $orders[1]->getId());
+        self::assertTrue($round['finished']);
+        self::assertSame([true], array_column($this->get('')['waiting'], 'short'));
+        self::assertSame([], $this->get('')['rounds']);
+    }
+
+    public function testWhatIsThereGoesAndTheRestWaits(): void
+    {
+        $this->checkout();
+        $order = $this->paidOrder(3);
+        $id = $this->start([$order]);
+        $key = $this->get('/' . $id)['products'][0]['key'];
+
+        $this->pack($id, $order);
+        self::assertResponseStatusCodeSame(422);
+        $this->pick($id, $key, 1);
+        $this->pack($id, $order);
+        self::assertResponseStatusCodeSame(422);
+        $this->pick($id, $key, 2, true);
+        self::assertTrue($this->pack($id, $order)['finished']);
+        self::assertSame(FulfilmentState::Open, $this->state($order));
+        self::assertSame([1], array_column($this->get('')['waiting'], 'units'));
+
+        $id = $this->start([$order]);
+        $this->pick($id, $key, 1);
+        $this->pack($id, $order, [
+            'tellCustomer' => false,
+        ]);
+        self::assertSame(FulfilmentState::Sent, $this->state($order));
+    }
+
+    public function testAnOrderToCollectStandsReady(): void
+    {
+        $this->checkout();
+        $order = $this->paidOrder(2);
+        $this->em->createQuery('UPDATE ' . Fulfilment::class . ' f SET f.way = :way')->execute([
+            'way' => DeliveryWay::PickUp->value,
+        ]);
+        $id = $this->start([$order]);
+        $round = $this->get('/' . $id);
+        self::assertTrue($round['orders'][0]['pickedUp']);
+
+        $this->pick($id, $round['products'][0]['key'], 1, true);
+        $this->pack($id, $order);
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('in one go', (string) $this->client->getResponse()->getContent());
+        self::assertCount(1, $this->get('/' . $id)['orders'], 'A refused box stays in the round.');
+
+        $this->pick($id, $round['products'][0]['key'], 2);
+        $this->pack($id, $order);
+        self::assertSame(FulfilmentState::Ready, $this->state($order));
+    }
+
+    public function testAnOrderThatWasSentElsewhereIsNotNeededAnyMore(): void
+    {
+        $this->checkout();
+        $order = $this->paidOrder(1);
+        $id = $this->start([$order]);
+        $handling = self::getContainer()->get(OrderHandlingInterface::class);
+        self::assertInstanceOf(OrderHandlingInterface::class, $handling);
+        $handling->move($order->getId(), FulfilmentState::Sent, tellCustomer: false);
+
+        self::assertSame([true], array_column($this->get('/' . $id)['orders'], 'ended'));
+    }
+
+    public function testTheListAndThePackingSlipsArePrinted(): void
+    {
+        $this->expectLoggedErrors('/NotFoundHttpException/', '/No pick round/');
+        $this->checkout();
+        $order = $this->paidOrder(2);
+        $id = $this->start([$order]);
+
+        $this->client->request('GET', self::URL . '/' . $id . '/list');
+        self::assertSelectorTextContains('tbody', 'Box 1: 2');
+        $this->client->request('GET', self::URL . '/' . $id . '/packing-slips?order=' . $order->getId());
+        self::assertSelectorTextContains('address', 'Damrak 1');
+        $this->client->request('GET', self::URL . '/' . $id . '/packing-slips?order=other');
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('GET', self::URL . '/unknown');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testOldRoundsAndPlacesOfRemovedProductsGo(): void
+    {
+        $this->checkout();
+        $order = $this->paidOrder(1);
+        $id = $this->start([$order]);
+        $this->json('DELETE', '/' . $id . '/orders/' . $order->getId());
+        $this->em->persist(new ShelfPlace('gone', 'gone', 'A-01'));
+        $this->em->persist(new ShelfPlace($this->small, $this->shirt->getId(), 'B-02'));
+        $this->em->flush();
+        $this->em->createQuery('UPDATE ' . PickRound::class . ' round SET round.finishedAt = :old')->execute([
+            'old' => new \DateTimeImmutable('-1 year'),
+        ]);
+
+        $cleanUp = self::getContainer()->get(CleanUpPickingHandler::class);
+        self::assertInstanceOf(CleanUpPickingHandler::class, $cleanUp);
+        $cleanUp(new CleanUpPicking());
+        $this->em->clear();
+        self::assertSame([], $this->em->getRepository(PickRound::class)->findAll());
+        self::assertSame([$this->small], array_map(static fn (ShelfPlace $place): string => $place->getItemId(), $this->em->getRepository(ShelfPlace::class)->findAll()));
+    }
+
+    private function paidOrder(int $units): Order
+    {
+        $known = array_map(static fn (Order $order): string => $order->getId(), $this->em->getRepository(Order::class)->findAll());
+        $this->fillCart($units);
+        $this->toCheckout();
+        $this->customer();
+        $this->order();
+        $this->pay('Paid');
+        $this->em->clear();
+        $order = array_find($this->em->getRepository(Order::class)->findAll(), static fn (Order $order): bool => ! \in_array($order->getId(), $known, true));
+        self::assertInstanceOf(Order::class, $order);
+
+        return $order;
+    }
+
+    /**
+     * @param list<Order> $orders
+     */
+    private function start(array $orders): string
+    {
+        $id = $this->json('POST', '', [
+            'orders' => array_map(static fn (Order $order): string => $order->getId(), $orders),
+        ])['id'];
+        self::assertResponseStatusCodeSame(201);
+
+        return $id;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function get(string $path): array
+    {
+        return $this->json('GET', $path);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function pick(string $id, string $product, int $units, bool $noMore = false): array
+    {
+        return $this->json('POST', '/' . $id . '/picked', [
+            'product' => $product,
+            'units' => $units,
+            'noMore' => $noMore,
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    private function pack(string $id, Order $order, array $data = []): array
+    {
+        return $this->json('POST', '/' . $id . '/orders/' . $order->getId() . '/packed', $data);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    private function json(string $method, string $path, array $data = []): array
+    {
+        $this->em->clear();
+        $this->client->jsonRequest($method, self::URL . $path, $data);
+
+        return json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+    }
+
+    private function state(Order $order): ?FulfilmentState
+    {
+        $this->em->clear();
+        $deliveries = self::getContainer()->get(DeliveriesInterface::class);
+        self::assertInstanceOf(DeliveriesInterface::class, $deliveries);
+        $uuid = $order->getSubmission()->getUuid();
+
+        return ($deliveries->ofSubmissions([$uuid])[$uuid] ?? null)?->state;
+    }
+}

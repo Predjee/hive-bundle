@@ -36,6 +36,9 @@ use Yiggle\Hive\Shop\Application\Fulfilment\Deliveries;
 use Yiggle\Hive\Shop\Application\Fulfilment\DeliveriesInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandling;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
+use Yiggle\Hive\Shop\Application\Fulfilment\OrdersToSend;
+use Yiggle\Hive\Shop\Application\Fulfilment\OrdersToSendInterface;
+use Yiggle\Hive\Shop\Application\Fulfilment\PackingSlipsInterface;
 use Yiggle\Hive\Shop\Application\GiftCard\GiftCardMailerInterface;
 use Yiggle\Hive\Shop\Application\GiftCard\Message\IssueGiftCards;
 use Yiggle\Hive\Shop\Application\Order\BoughtTogetherInterface;
@@ -106,6 +109,7 @@ use Yiggle\Hive\Shop\Infrastructure\Symfony\LowStockMailer;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\ReviewMailer;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\SignedPaths;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\StockAlertMailer;
+use Yiggle\Hive\Shop\Infrastructure\Twig\PackingSlips;
 use Yiggle\Hive\Shop\UserInterface\Website\AskedMailGuard;
 use Yiggle\Hive\Shop\UserInterface\Website\AssistedBuyer;
 use Yiggle\Hive\Shop\UserInterface\Website\BesideTheOrder;
@@ -142,7 +146,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->exclude([
             __DIR__ . '/../../src/Shop/Domain/',
             __DIR__ . '/../../src/Shop/Application/Cart/{AddedToCart,CartLineView,CartOffer,CartView,ReducedUnits,SellableItem}.php',
-            __DIR__ . '/../../src/Shop/Application/Fulfilment/{Delivery,PackedItem}.php',
+            __DIR__ . '/../../src/Shop/Application/Fulfilment/{Delivery,LineToSend,OrderToSend,PackedItem}.php',
             __DIR__ . '/../../src/Shop/Application/Customer/{MailableBuyer,OrderAgain}.php',
             __DIR__ . '/../../src/Shop/Application/Cart/Later/RemindCarts.php',
             __DIR__ . '/../../src/Shop/Application/Review/{AskForReviews,ReviewableProduct,WrittenReview}.php',
@@ -191,6 +195,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(DeliveriesInterface::class, Deliveries::class);
     $services->alias(OrderAftercareInterface::class, OrderAftercare::class);
     $services->alias(OrderHandlingInterface::class, OrderHandling::class);
+    $services->alias(OrdersToSendInterface::class, OrdersToSend::class);
+    $services->alias(PackingSlipsInterface::class, PackingSlips::class);
     $services->alias(ParcelRepositoryInterface::class, DoctrineParcelRepository::class);
     $services->alias(FulfilmentRepositoryInterface::class, DoctrineFulfilmentRepository::class);
     $services->alias(OrderListQueryInterface::class, DoctrineOrderListQuery::class);

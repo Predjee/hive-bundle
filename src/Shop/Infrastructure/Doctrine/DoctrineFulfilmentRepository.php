@@ -50,6 +50,26 @@ final class DoctrineFulfilmentRepository extends ServiceEntityRepository impleme
     }
 
     #[\Override]
+    public function goingOut(int $limit, ?array $orderIds = null): array
+    {
+        $query = $this->createQueryBuilder('f')
+            ->select('f', 'o', 'submission')
+            ->join('f.order', 'o')
+            ->join('o.submission', 'submission')
+            ->where(GoingOut::CONDITION)
+            ->orderBy('o.placedAt')
+            ->addOrderBy('o.id')
+            ->setMaxResults($limit);
+        if ($orderIds !== null) {
+            $query->andWhere('o.id IN (:orders)')->setParameter('orders', $orderIds);
+        }
+        /** @var list<Fulfilment> $fulfilments */
+        $fulfilments = GoingOut::fill($query)->getQuery()->getResult();
+
+        return $fulfilments;
+    }
+
+    #[\Override]
     public function toReview(\DateTimeImmutable $from, \DateTimeImmutable $until): array
     {
         /** @var list<Fulfilment> $fulfilments */

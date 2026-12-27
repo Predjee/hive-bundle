@@ -37,4 +37,13 @@ interface OrderHandlingInterface
      * @throws \DomainException when it cannot, as with `move()`, or when nothing of it still has to go
      */
     public function sendPart(string $orderId, array $units, ?string $trackingUrl = null, bool $tellCustomer = true): void;
+
+    /**
+     * One parcel with what `OrdersToSendInterface` says is left. With nothing left, or when the rest does not follow, the order is sent.
+     *
+     * @param array<int, int> $units by the id of the line
+     *
+     * @throws \DomainException as with `sendPart()`
+     */
+    public function sendGoods(string $orderId, array $units, bool $restFollows = true, ?string $trackingUrl = null, bool $tellCustomer = true): void;
 }

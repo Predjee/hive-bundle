@@ -1,0 +1,284 @@
+@import '../shared/ui/tokens.scss';
+
+.stack {
+    display: grid;
+    gap: $space-l;
+    align-content: start;
+    min-width: 0;
+}
+
+.list,
+.stops,
+.into,
+.contents {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.list > li {
+    border-top: 1px solid $color-line;
+}
+
+.round,
+.order {
+    display: flex;
+    gap: $space-m;
+    align-items: center;
+    padding: $space-m 0;
+}
+
+.order {
+    align-items: flex-start;
+    cursor: pointer;
+}
+
+.order input,
+.all input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: $color-ink;
+}
+
+.what {
+    display: grid;
+    flex: 1;
+    gap: $space-xs;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.sub {
+    color: $color-muted;
+    font-size: $font-size-small;
+}
+
+.goods {
+    font-size: $font-size-small;
+}
+
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-m;
+    align-items: center;
+    justify-content: space-between;
+    margin: $space-m 0;
+}
+
+.all {
+    display: flex;
+    gap: $space-m;
+    align-items: center;
+    cursor: pointer;
+}
+
+.head {
+    display: grid;
+    gap: $space-xs;
+    padding: $space-l 0;
+}
+
+.title {
+    margin: 0;
+    font-size: $font-size-title;
+    font-weight: 700;
+}
+
+.progress {
+    width: 100%;
+    height: 8px;
+    border: 0;
+    border-radius: $radius-pill;
+    background: $color-sunk;
+    overflow: hidden;
+    appearance: none;
+
+    &::-webkit-progress-bar {
+        background: $color-sunk;
+    }
+
+    &::-webkit-progress-value {
+        background: $color-ok;
+    }
+
+    &::-moz-progress-bar {
+        background: $color-ok;
+    }
+}
+
+.columns {
+    display: grid;
+    gap: $space-l;
+    align-items: start;
+}
+
+@container hive-page (min-width: 980px) {
+    .columns {
+        grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+    }
+}
+
+.scan {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: $space-m $space-l;
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-paper;
+    box-shadow: $shadow-rest;
+}
+
+.scanRow {
+    display: flex;
+    gap: $space-s;
+
+    > input {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+.heard {
+    min-height: 1.5em;
+    margin: $space-xs 0 0;
+    font-weight: 600;
+}
+
+.good {
+    color: $color-ok;
+}
+
+.bad {
+    color: $color-bad;
+}
+
+.stops {
+    display: grid;
+    gap: $space-m;
+}
+
+.stop {
+    display: grid;
+    gap: $space-m;
+    justify-items: start;
+    padding: $space-l;
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-paper;
+}
+
+.settled {
+    background: $color-sunk;
+}
+
+.stopHead,
+.boxHead {
+    display: flex;
+    gap: $space-m;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.picture {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border-radius: $radius-field;
+    background: $color-sunk;
+    object-fit: cover;
+}
+
+.place {
+    justify-self: start;
+    padding: 0 $space-s;
+    border-radius: $radius-field;
+    background: $color-accent-wash;
+    color: $color-accent-ink;
+    font-weight: 700;
+}
+
+.units {
+    display: grid;
+    justify-items: end;
+    text-align: right;
+
+    > strong {
+        font-size: 32px;
+        line-height: 1;
+    }
+}
+
+.text {
+    display: block;
+    font-style: normal;
+    font-weight: 600;
+    white-space: pre-line;
+}
+
+.into {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+
+    > li {
+        padding: $space-xs $space-m;
+        border: 1px solid $color-line-strong;
+        border-radius: $radius-field;
+    }
+
+    em {
+        display: block;
+        font-style: normal;
+        font-weight: 600;
+    }
+}
+
+.full {
+    background: $color-ok-wash;
+}
+
+.shortage {
+    width: 100%;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+}
+
+.done summary {
+    margin-bottom: $space-m;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.box {
+    display: grid;
+    gap: $space-m;
+    padding: $space-l 0;
+}
+
+.number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: $radius-field;
+    background: $color-ink;
+    color: $color-paper;
+}
+
+.contents {
+    display: grid;
+    gap: $space-xs;
+}
+
+.box p {
+    margin: 0;
+}

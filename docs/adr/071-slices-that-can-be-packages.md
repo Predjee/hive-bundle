@@ -30,6 +30,7 @@ packages of their own. The classes were nearly ready for that: the catalogue use
    | `commerce` | Pricing, Discount, Tax, Payment, Ordering, Invoicing | `forms` |
    | `catalog` | Catalog | |
    | `shop` | Shop | `catalog`, `commerce` |
+   | `picking` | Picking | `shop` |
    | `crm` | Crm | `forms`; shows orders with `commerce` and `shop` |
    | `account` | Account | `crm`; shows orders with `commerce` and `shop` |
 

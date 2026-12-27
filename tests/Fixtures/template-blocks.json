@@ -259,6 +259,12 @@
         "body",
         "payment_retry_title"
     ],
+    "picking/pick_list.html.twig": [
+        "hive_pick_list_styles",
+        "hive_pick_list_head",
+        "hive_pick_list_products",
+        "hive_pick_list_orders"
+    ],
     "pricing/flow/_receipt_review.html.twig": [
         "receipt_review"
     ],

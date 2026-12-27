@@ -27,6 +27,9 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   key in that link, so nobody else reads it, editors included.
 - **Often bought together.** Product pages and the cart offer what customers buy in the same order. Replace it with recommendations of your own through
   `BoughtTogetherInterface`.
+- **Order picking**, a part of its own on top of the shop. *Sales > Order picking* makes one list of the goods of several orders, in the order of your shelves, with a
+  numbered box per order; tick off, scan or print. What is not there waits for the next round. Whoever picks needs one permission and sees no amounts. For a warehouse
+  system of your own there is `OrdersToSendInterface`. Off unless `picking.enabled` is set.
 - **Send an order in parts.** Choose what goes in a parcel. Each has its own tracking link and mail, and the order stays to do with what is left.
 - **Product sets.** Sell a gift box or a kit as one product. Its stock follows from its parts, also with a stock elsewhere, and the packing slip says what is in it.
 - **The customer's own text.** Ask for a name to engrave or a message for a card at *Add to cart*; it goes along to the order, the mails and the packing slip.
@@ -155,6 +158,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- A customer who closed the tab after paying and ordered again saw the thanks for the first order instead of the checkout.
 - An answer of 0 or 1 to a question for a number or text reads as 0 or 1 in the inbox, the mails and the export. It read as *No* or *Yes*.
 - The ring around a field you are in, and a few greys, follow the house style. They kept a green or blue tint.
 - The number in the cart link, the page around a form and the page to pay again take the house style. They kept the default colours.

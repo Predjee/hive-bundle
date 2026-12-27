@@ -1,0 +1,51 @@
+# Picking orders
+
+> **Who is this for:** who gets the goods off the shelves, and the developer who switches it on.
+> **What you will know:** how to pick several orders in one round, on a phone, with a scanner or on paper, and how they go out.
+
+Order picking is a part of its own on top of the [shop](shop.md). A developer switches it on with `picking.enabled: true`, see
+[Configuration](configuration.md), and gives your role the right with `bin/adminconsole yiggle:hive:grant-rights`. Without it, orders are sent from
+*Sales > Orders* as before.
+
+Whoever only picks needs just the permission *picking* (`yiggle.hive.picking`): they see names, products and places, and no amounts, addresses or
+answers. The packing slip has the address.
+
+## Say where everything lies
+
+Every product has a field *Place on the shelf*, such as `A-03-2`. The list follows the places in this order, so name them in the order you walk:
+`A-2` comes before `A-10`.
+
+- A variant without a place of its own lies where the product lies.
+- For many products at once, fill the column `shelf_place` in the [import file](catalog/import-export.md).
+- What has no place yet comes last, so you can start without any.
+
+## Pick a round
+
+1. *Sales > Order picking* shows the orders that may go out, the oldest first. The first ten are chosen; choose others when you like.
+2. *Start picking*. Each order gets a box with a number, and nobody else can start on it any more.
+3. Walk past the shelves. Every product is on the list once, with how many you need and in which boxes they go. *Picked all* ticks it off.
+4. With a scanner, scan each product: the screen says in which box it goes and counts along. It reads the barcode, from the property your product type uses
+   as *Barcode*, and the article number. Something that does not belong in the round says so.
+5. *Not enough*? Say how many you found. The first boxes are filled first, so as few orders as possible have to wait.
+
+It works on a phone or tablet, and more people can pick at the same time, each in a round of their own. You can stop halfway: the round waits under *Being picked
+now*. *Print the list* puts it on paper.
+
+A [set](shop.md#sell-products-as-a-set) is picked by what is in it. Give the set itself a place when you pack it beforehand; then you pick it as one.
+
+What the customer wants [on the product](shop.md#something-made-for-the-customer), such as a name to engrave, stands with its box.
+
+## Pack and send
+
+Once everything of an order is in its box, it says *Can go*:
+
+- *Packing slip* prints what goes in, with the address.
+- *Send* finishes the order, with the link to follow the parcel and the mail to the customer, the same as in *Sales > Orders*. An order to collect gets *Ready for the
+  customer* instead.
+- *Incomplete*: send what is there, and the rest waits for a next round. The customer reads what is still to come. Or *Put back* and send everything later; the
+  order then says *Something was missing* when you choose the next round.
+- *Not needed any more*: the order was cancelled, paid back or sent from another screen in the meantime. Put the goods back on the shelf.
+
+A number that is wrong on the shelf is also wrong in the catalogue: correct the stock on the product, so nobody orders what is not there.
+
+A round that is done is kept for 90 days (`picking.keep_days`).

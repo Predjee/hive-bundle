@@ -129,7 +129,7 @@ final class InstallCommandTest extends TestCase
             ], 'leave out --no-forms'],
             [[
                 '--shop' => 'sylius',
-            ], '--shop takes none, own, outside, not "sylius"'],
+            ], '--shop takes none, own, picking, outside, not "sylius"'],
         ] as [$options, $message]) {
             $command = $this->command();
             self::assertSame(Command::INVALID, $command->execute($options));
