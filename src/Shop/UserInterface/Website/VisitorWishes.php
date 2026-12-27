@@ -65,6 +65,16 @@ final readonly class VisitorWishes
     }
 
     /**
+     * What was kept in this browser goes on the list of somebody who logged in.
+     */
+    public function takeAlong(Request $request): void
+    {
+        if ($this->isOffered && $this->cookie->token($request) !== null) {
+            $this->owners($request);
+        }
+    }
+
+    /**
      * @return list<string>
      */
     private function owners(Request $request): array

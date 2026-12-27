@@ -73,6 +73,17 @@ final class TranslationKeysTest extends TestCase
         self::assertSame([], array_values(array_diff($dutch, $english)), 'Missing in English.');
     }
 
+    /**
+     * The admin shows a text as it is, so a star around a word shows as a star.
+     */
+    public function testAdminTextsHoldNoMarkdown(): void
+    {
+        foreach (['en', 'nl'] as $locale) {
+            preg_match_all('/^.*\*\p{L}[^*]*\*.*$/mu', (string) file_get_contents(\dirname(__DIR__, 3) . '/translations/admin.' . $locale . '.yaml'), $found);
+            self::assertSame([], $found[0], 'Write a name between quotes.');
+        }
+    }
+
     #[DataProvider('domains')]
     public function testEveryKeyIsUsed(string $domain): void
     {

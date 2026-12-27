@@ -3162,7 +3162,7 @@ yiggle_hive:
       gift_card: 'This is a gift card'
       gift_card_info: 'Who buys it gets a gift card worth the price, with the code by mail once it is paid. Choose the tax without a rate: the tax is due when somebody orders with it.'
       text: 'What should the customer write?'
-      text_info: 'Such as *Name to engrave*. The field shows above *Add to cart*, and what they write stands on the order, in the mail and on the packing slip. Leave empty to ask nothing. What is made to order often cannot be sent back; say so at *Withdrawal*.'
+      text_info: 'Such as "Name to engrave". The field shows above "Add to cart", and what they write stands on the order, in the mail and on the packing slip. Leave empty to ask nothing. What is made to order often cannot be sent back; say so at "Withdrawal".'
       text_length: 'At most how many characters'
       text_length_info: '50 when it is empty.'
       text_required: 'Must be filled in'

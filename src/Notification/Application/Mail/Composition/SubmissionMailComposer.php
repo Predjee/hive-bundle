@@ -41,19 +41,19 @@ final readonly class SubmissionMailComposer
         if ($envelope === null) {
             return null;
         }
-
         $submissionData = $this->conditions->visibleData($form, $submission);
         $receipt = $this->receipts->of($submission, $submissionData);
         $variables = $this->variables->variables($form, $submission, $submissionData, $receipt);
         $lists = $this->variables->lists($form, $submissionData);
-        $subject = $statusMail['subject'] ?? $this->subjectFor($form, $isAdmin);
+        $subject = $this->templateRenderer->render($statusMail['subject'] ?? $this->subjectFor($form, $isAdmin), $variables, false, $lists);
         $intro = $this->introText($form, $statusMail['text'] ?? self::mainText($form, $isAdmin), $variables, $lists, $submissionData, $isAdmin || $statusMail !== null);
 
         return new ComposedMail(
             envelope: $envelope,
-            subject: $this->templateRenderer->render($subject, $variables, false, $lists),
+            subject: $subject,
             context: [
                 ...$this->context($form, $submission, $submissionData, $receipt, $isAdmin, $statusMail !== null),
+                'mailTitle' => $isAdmin ? $form->getTitle() : $subject,
                 'branding' => $envelope->branding,
                 'senderName' => $envelope->fromName,
                 'introText' => $intro,

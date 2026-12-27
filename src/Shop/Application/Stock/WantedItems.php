@@ -42,10 +42,10 @@ final readonly class WantedItems
                 $rows[] = [
                     'id' => $item['itemId'],
                     'opens' => $item['productId'],
-                    'label' => implode(' · ', array_unique(array_filter([$product->name(), $shown->identity->variantId === null ? null : $shown->sku()]))),
-                    'sub' => $this->translator->trans('yiggle_hive.shop.wanted.since', [
+                    'label' => implode(' · ', array_unique(array_filter([$product->name(), $shown->isVariant() ? $shown->variantLabel() : null]))),
+                    'sub' => implode(' · ', array_filter([$shown->sku(), $this->translator->trans('yiggle_hive.shop.wanted.since', [
                         '{date}' => $this->clock->dateText($item['since'], $adminLocale),
-                    ], 'admin', $adminLocale),
+                    ], 'admin', $adminLocale)])),
                     'badges' => [[
                         'tone' => 'warning',
                         'text' => $this->translator->trans('yiggle_hive.shop.wanted.people', [

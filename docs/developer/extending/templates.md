@@ -125,7 +125,7 @@ and `on…` handlers out of your overrides and use a Stimulus controller instead
 - `hive_product_url(id)`, `hive_category_url(id)` – the page of a product or category in the current language, or
   null when it has none (catalogue on).
 - `hive_product_cards(products)` – what other slices show on the cards of these products, such as prices, by product id;
-  `hive_product_selling(product, variant)` the same for a product's page, `hive_product_sections(product)` the parts at the end of it, such as reviews, `hive_product_facts(product)` what search engines read of those,
+  `hive_product_selling(product, variant)` the same for a product's page, `hive_product_sections(product)` its parts, such as what is in a set (`true` as second argument: those of a `LeadingSectionInterface`, above the linked products) and reviews (`false`), `hive_product_facts(product)` what search engines read of those,
   `hive_product_offer(product, shown)` for its
   schema.org offer, and `hive_sells_products()` whether anything sells at all (catalogue on).
 - `hive_finder(code, context = {})` – asks a visitor which car, printer or other thing they have, `hive_fit_url(code, productId)` the

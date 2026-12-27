@@ -373,7 +373,7 @@ yiggle_hive:
     status_mail:
       order_sent:
         subject: 'Je bestelling is onderweg'
-        text: 'We hebben je bestelling verstuurd. Hieronder staat wat erin zit.'
+        text: 'Je pakket is bij de bezorger. Hieronder zie je je bestelling.'
       order_ready:
         subject: 'Je bestelling ligt klaar'
         text: 'Je bestelling ligt klaar. Je kunt hem komen ophalen.'

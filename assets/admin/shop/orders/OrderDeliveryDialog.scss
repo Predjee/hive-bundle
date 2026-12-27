@@ -26,10 +26,16 @@
     small {
         display: block;
         color: $color-muted;
+        font-size: $font-size-small;
     }
 }
 
 .units {
     flex: 0 0 80px;
     width: 80px;
+}
+
+.fields {
+    display: grid;
+    gap: $space-m;
 }

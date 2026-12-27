@@ -94,6 +94,7 @@
     </turbo-frame>
     {% block fits %}{% for fit in fits|default([]) %}{% include '@YiggleHive/catalog/_fits.html.twig' with { fit: fit } only %}{% endfor %}{% endblock %}
     {% block fitting %}{% for code, one in fitting|default({}) %}{% include '@YiggleHive/catalog/_linked.html.twig' with { label: 'yiggle_hive.catalog.finder.fits_this'|trans({ '{name}': product.name }, 'yiggle_hive'), products: one.products, total: one.total, all: one.total > one.products|length ? hive_fit_url(code, product.id) : null } only %}{% endfor %}{% endblock %}
-    {% block sections %}{{ hive_product_sections(product) }}{% endblock %}
+    {% block leading_sections %}{{ hive_product_sections(product, true) }}{% endblock %}
     {% block linked %}{% for label, products in linked|default({}) %}{% include '@YiggleHive/catalog/_linked.html.twig' with { label: label, products: products } only %}{% endfor %}{% endblock %}
+    {% block sections %}{{ hive_product_sections(product, false) }}{% endblock %}
 {% endblock %}

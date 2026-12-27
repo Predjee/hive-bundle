@@ -13,6 +13,9 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Notification\Application\Mail\Branding\BrandMailTheme;
+use Yiggle\Hive\Notification\Application\Mail\Branding\ResolvedMailBranding;
+use Yiggle\Hive\Shared\Domain\Brand\BrandDefaults;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
@@ -89,6 +92,7 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
         $html = $twig->render('@YiggleHive/notification/mail/form_mail.html.twig', [
+            'branding' => new ResolvedMailBranding(BrandMailTheme::of(BrandDefaults::brand()), null, null, '', ''),
             'hiveForm' => $hiveForm,
             'introText' => $admin ? $hiveForm->getMailSettings()->adminMail()->text() : $hiveForm->getMailSettings()->customerMail()->text(),
             'fields' => [[
@@ -97,6 +101,7 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
                 'width' => 12,
             ]],
             'showData' => true,
+            'receipt' => null,
         ]);
         $crawler = new Crawler($html);
         $this->assertSafeHtml($crawler);

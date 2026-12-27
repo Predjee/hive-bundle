@@ -373,7 +373,7 @@ yiggle_hive:
     status_mail:
       order_sent:
         subject: 'Your order is on its way'
-        text: 'We have sent your order. Below is what is in it.'
+        text: 'Your parcel is with the carrier. Below you see your order.'
       order_ready:
         subject: 'Your order is ready for you'
         text: 'Your order is ready. You can come and collect it.'

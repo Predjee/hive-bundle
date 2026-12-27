@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Catalog\UserInterface\Website;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Twig\Environment;
 use Yiggle\Hive\Catalog\Application\Set\SetContentsInterface;
-use Yiggle\Hive\Catalog\Application\View\ProductSectionInterface;
+use Yiggle\Hive\Catalog\Application\View\LeadingSectionInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 
 /**
@@ -16,7 +16,7 @@ use Yiggle\Hive\Catalog\Application\View\ProductView;
  * @internal
  */
 #[AsTaggedItem(priority: 50)]
-final readonly class SetSection implements ProductSectionInterface
+final readonly class SetSection implements LeadingSectionInterface
 {
     public function __construct(
         private SetContentsInterface $sets,

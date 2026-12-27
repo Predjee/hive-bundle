@@ -35,7 +35,7 @@ class MinimalTestKernel extends Kernel
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/hive_bundle/cache/' . $this->environment . '_minimal_v46' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
+        return sys_get_temp_dir() . '/hive_bundle/cache/' . $this->environment . '_minimal_v47' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
     }
 
     #[\Override]
@@ -96,6 +96,8 @@ class MinimalTestKernel extends Kernel
 
         $container->loadFromExtension('twig', [
             'default_path' => dirname(__DIR__) . '/Fixtures/templates',
+            // A site in development stops at a variable that is not there; here that would pass unseen.
+            'strict_variables' => true,
         ]);
 
         $container->loadFromExtension($this->configurationKey(), [

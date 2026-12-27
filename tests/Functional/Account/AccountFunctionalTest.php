@@ -199,8 +199,8 @@ final class AccountFunctionalTest extends CrmFunctionalTestCase
 
         $this->client->request('GET', $this->link('jan@example.test'));
         $this->client->submitForm('Log in');
-        $this->client->request('GET', '/_hive/en/wish-list');
-        self::assertSelectorExists('.hive-wishes');
+        $this->client->followRedirect();
+        self::assertSelectorExists('.hive-wishes', 'Without going by the wish list first.');
         $this->em->clear();
         $owner = $this->em->getRepository(Wish::class)->findAll()[0]->getOwner();
         self::assertStringStartsWith('buyer:', $owner);

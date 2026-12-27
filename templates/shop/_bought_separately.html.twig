@@ -1,2 +1,2 @@
 {#- What a set saves, below what is in it. Takes `separately` and `saved` (Money) and the `locale`. -#}
-{% block bought_separately %}<p class="{{ hive_class('catalog_price_note') }}">{{ 'yiggle_hive.shop.bought_separately'|trans({ '{price}': separately.minor|hive_money(separately.currency, locale), '{saved}': saved.minor|hive_money(saved.currency, locale) }, 'yiggle_hive') }}</p>{% endblock %}
+{% block bought_separately %}<p class="{{ hive_class('bought_separately') }}">{{ 'yiggle_hive.shop.bought_separately'|trans({ '{price}': separately.minor|hive_money(separately.currency, locale), '{saved}': saved.minor|hive_money(saved.currency, locale) }, 'yiggle_hive') }}</p>{% endblock %}

@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Twig\Environment;
 use Yiggle\Hive\Catalog\Application\Set\SetContent;
 use Yiggle\Hive\Catalog\Application\Set\SetContentsInterface;
-use Yiggle\Hive\Catalog\Application\View\ProductSectionInterface;
+use Yiggle\Hive\Catalog\Application\View\LeadingSectionInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shop\Application\Cart\SellableItems;
@@ -19,7 +19,7 @@ use Yiggle\Hive\Shop\Application\Cart\SellableItems;
  * @internal
  */
 #[AsTaggedItem(priority: 49)]
-final readonly class BoughtSeparately implements ProductSectionInterface
+final readonly class BoughtSeparately implements LeadingSectionInterface
 {
     public function __construct(
         private SetContentsInterface $sets,

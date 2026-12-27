@@ -46,7 +46,7 @@ export default function OrderDeliveryDialog({ endpoint, onClose, onDone }) {
     onCancel: onClose,
   },
   kind === 'sent'
-    ? h('div', null,
+    ? h('div', { className: styles.fields },
       goods.reduce((sum, line) => sum + line.units, 0) > 1 ? h('fieldset', { className: styles.goods },
         h('legend', null, t('goods')),
         ...goods.map((line) => h('div', { key: line.id, className: styles.line },

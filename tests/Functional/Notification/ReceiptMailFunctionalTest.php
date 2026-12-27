@@ -11,6 +11,9 @@ use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineContext;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
+use Yiggle\Hive\Notification\Application\Mail\Branding\BrandMailTheme;
+use Yiggle\Hive\Notification\Application\Mail\Branding\ResolvedMailBranding;
+use Yiggle\Hive\Shared\Domain\Brand\BrandDefaults;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
@@ -28,6 +31,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         $form->rename('Registration');
 
         $html = $twig->render('@YiggleHive/notification/mail/form_mail.html.twig', [
+            'branding' => new ResolvedMailBranding(BrandMailTheme::of(BrandDefaults::brand()), null, null, '', ''),
             'hiveForm' => $form,
             'fields' => [],
             'introText' => null,
@@ -58,6 +62,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         $form->rename('Contact');
 
         $html = $twig->render('@YiggleHive/notification/mail/form_mail.html.twig', [
+            'branding' => new ResolvedMailBranding(BrandMailTheme::of(BrandDefaults::brand()), null, null, '', ''),
             'hiveForm' => $form,
             'fields' => [],
             'introText' => null,
@@ -85,6 +90,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
 
         foreach (['html', 'txt'] as $format) {
             $mail = html_entity_decode($twig->render('@YiggleHive/notification/mail/form_mail.' . $format . '.twig', [
+                'branding' => new ResolvedMailBranding(BrandMailTheme::of(BrandDefaults::brand()), null, null, '', ''),
                 'hiveForm' => new Form('vat-mail'),
                 'fields' => [],
                 'introText' => null,
@@ -110,6 +116,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
 
         foreach (['html', 'txt'] as $format) {
             $mail = html_entity_decode($twig->render('@YiggleHive/notification/mail/form_mail.' . $format . '.twig', [
+                'branding' => new ResolvedMailBranding(BrandMailTheme::of(BrandDefaults::brand()), null, null, '', ''),
                 'hiveForm' => new Form('vat-mail'),
                 'fields' => [],
                 'introText' => null,

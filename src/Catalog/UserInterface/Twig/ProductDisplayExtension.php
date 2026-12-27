@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Twig\Extension\AbstractExtension;
 use Twig\Markup;
 use Twig\TwigFunction;
+use Yiggle\Hive\Catalog\Application\View\LeadingSectionInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductDisplayInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductOfferInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductSectionInterface;
@@ -78,11 +79,14 @@ final class ProductDisplayExtension extends AbstractExtension
         return new Markup($html, 'UTF-8');
     }
 
-    public function sections(ProductView $product): Markup
+    /**
+     * @param bool|null $leading only those about the product itself, or only the others; null for all
+     */
+    public function sections(ProductView $product, ?bool $leading = null): Markup
     {
         $html = '';
         foreach ($this->sections as $section) {
-            $html .= $section->section($product);
+            $html .= $leading === null || $leading === $section instanceof LeadingSectionInterface ? $section->section($product) : '';
         }
 
         return new Markup($html, 'UTF-8');

@@ -77,9 +77,9 @@ final readonly class TermsFields implements ItemFieldsInterface
         ])->help(self::LABEL . 'withdrawal_info')->colspan(6);
         $form->number(self::LATER, self::LABEL . 'later')->param('min', 0)->param('max', self::MOST_DAYS)->help(self::LABEL . 'later_info')->colspan(6);
         $form->switch(self::GIFT_CARD, self::LABEL . 'gift_card')->help(self::LABEL . 'gift_card_info')->colspan(12);
-        $form->text(self::TEXT, self::LABEL . 'text')->help(self::LABEL . 'text_info')->colspan(6);
-        $form->number(self::TEXT_LENGTH, self::LABEL . 'text_length')->param('min', 1)->param('max', TextQuestion::MAX_LENGTH)->help(self::LABEL . 'text_length_info')->colspan(3);
-        $form->switch(self::TEXT_REQUIRED, self::LABEL . 'text_required')->colspan(3);
+        $form->text(self::TEXT, self::LABEL . 'text')->help(self::LABEL . 'text_info')->colspan(12);
+        $form->number(self::TEXT_LENGTH, self::LABEL . 'text_length')->param('min', 1)->param('max', TextQuestion::MAX_LENGTH)->help(self::LABEL . 'text_length_info')->colspan(6);
+        $form->switch(self::TEXT_REQUIRED, self::LABEL . 'text_required')->colspan(6);
     }
 
     #[\Override]

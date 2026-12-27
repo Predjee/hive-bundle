@@ -83,7 +83,7 @@
                             {% if branding.logoUrl|default(null) %}
                                 <p style="{{ s.logo_wrap }}"><img src="{{ branding.logoUrl }}" alt="{{ senderName|default(hiveForm.title) }}" style="{{ s.logo }}"></p>
                             {% endif %}
-                            <h1 style="{{ s.title }}">{{ hiveForm.title }}</h1>
+                            <h1 style="{{ s.title }}">{{ mailTitle|default(hiveForm.title) }}</h1>
                         {% endblock %}
                         {% block hive_mail_intro %}{% endblock %}
                         {% block hive_mail_actions %}{% endblock %}

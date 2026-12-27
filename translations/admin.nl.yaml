@@ -3162,7 +3162,7 @@ yiggle_hive:
       gift_card: 'Dit is een cadeaubon'
       gift_card_info: 'Wie dit koopt, krijgt een cadeaubon ter waarde van de prijs, met de code per mail zodra er betaald is. Kies de belasting zonder tarief: de belasting komt pas als iemand ermee bestelt.'
       text: 'Wat moet de klant opschrijven?'
-      text_info: 'Zoals *Naam voor de gravure*. Het veld staat boven *In winkelwagen*, en wat ze schrijven staat bij de bestelling, in de mail en op de pakbon. Laat leeg om niets te vragen. Wat op maat gemaakt is, mag vaak niet terug; geef dat aan bij *Herroeping*.'
+      text_info: 'Zoals "Naam voor de gravure". Het veld staat boven "In winkelwagen", en wat ze schrijven staat bij de bestelling, in de mail en op de pakbon. Laat leeg om niets te vragen. Wat op maat gemaakt is, mag vaak niet terug; geef dat aan bij "Herroeping".'
       text_length: 'Hoeveel tekens hooguit'
       text_length_info: '50 als het leeg is.'
       text_required: 'Moet ingevuld worden'
