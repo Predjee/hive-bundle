@@ -139,6 +139,7 @@ final class InstallCommand extends Command
             'Run bin/console messenger:setup-transports, and keep bin/console messenger:consume async running',
             'Run bin/adminconsole sulu:admin:update-build; answer n when it asks to overwrite files',
             'Run bin/adminconsole yiggle:hive:grant-rights, or tick the rights of editors under Settings > User roles; without them the menus stay hidden',
+            'Give the pages of the bundle the layout of your site: link asset(\'yiggle/hive-bundle/hive.css\') in templates/base.html.twig, and set yiggle_hive.theme.page_template to base.html.twig',
             ...($plan->nextSteps ?? []),
             'Run bin/console yiggle:hive:check: every problem comes with its fix',
         ];

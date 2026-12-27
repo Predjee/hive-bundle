@@ -18,7 +18,8 @@ final class PageHouseStyleTest extends TestCase
         $pages = 0;
         foreach (new Finder()->files()->in(Packages::in('templates'))->name('*.html.twig') as $file) {
             $source = (string) file_get_contents($file->getPathname());
-            if (! str_contains($source, 'extends hive_page_template()')) {
+            self::assertSame(str_ends_with($file->getRelativePathname(), 'shared/pages/_layout.html.twig'), str_contains($source, 'extends hive_page_template()'), $file->getRelativePathname() . ' extends shared/pages/_layout.html.twig, which fits the layout of a site.');
+            if (! str_contains($source, "extends '@YiggleHive/shared/pages/_layout.html.twig'")) {
                 continue;
             }
             ++$pages;

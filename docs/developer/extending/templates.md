@@ -16,7 +16,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
                button_primary: 'btn btn-primary'
                width_6: 'md:col-span-6'      # width_1 … width_12 for the 12-column field grid
            heading_level: 2                  # step title <h2>, sub headings h3, h4
-           page_template: 'base.html.twig'   # stand-alone pages (payment retry) render in its "body" block
+           page_template: 'base.html.twig'   # the pages of the bundle render in its block "content" or "body"
    ```
 
    With Tailwind, let it scan the config file and the bundle templates, e.g. `@source "../../config/packages/yiggle_hive.yaml";` and `@source "../../vendor/yiggle/hive-bundle/templates";`.
@@ -94,6 +94,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `account/_link.html.twig` | The link to the account, for your site's header: `{{ hive_account_link() }}` |
 | `account/mail/login.html.twig`, `account/mail/login.txt.twig` | The mail with the link |
 | `catalog/_seo.html.twig` | The head of a product and a category page for search engines and social networks: description, `robots` `noindex`, canonical link (a variant's page points to its product), `hreflang` links, Open Graph and Twitter card tags, and a product's schema.org data from `hive_product_json_ld()`. `hive_catalog_head(kind, id)` gives the page's address and its address per language, `hive_category_search(id)` a category's search engine texts |
+| `shared/pages/_layout.html.twig` | What every page of the bundle extends: `theme.page_template` or the page below, whichever block that one has |
 | `shared/pages/_standalone.html.twig` | Page used when no `theme.page_template` is set, also for a step answered without Turbo; blocks `title`, `stylesheets` (the bundle's `hive.css` by default), `body` |
 | `notification/mail/form_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
 

@@ -3,7 +3,7 @@
     what the content reads is set inside `catalog_content`. A page with a product list or variants sets `catalog_live`
     to `true`: its list then follows the search field and the filters, and a choice redraws its frame, without a page
     load. -#}
-{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+{% extends '@YiggleHive/shared/pages/_layout.html.twig' %}
 
 {#- Catalogue pages are for search engines; the standalone page keeps everything else out. -#}
 {% block robots %}{% endblock %}

@@ -44,7 +44,7 @@ return static function (NodeBuilder $options): void {
         ->max(5)
         ->end()
         ->scalarNode('page_template')
-        ->info('Twig template the stand-alone pages (payment retry) extend; it must define a "body" block. Null renders a minimal page.')
+        ->info('The layout of your site, for the pages of the bundle such as the cart, a product and *Pay again*; it needs a block "body" or "content". Null renders a minimal page.')
         ->example('base.html.twig')
         ->defaultNull()
         ->end()

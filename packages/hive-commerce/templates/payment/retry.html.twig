@@ -1,5 +1,5 @@
 {#- Rendered inside yiggle_hive.theme.page_template (your site layout, with a "body" block) when set. -#}
-{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+{% extends '@YiggleHive/shared/pages/_layout.html.twig' %}
 {% trans_default_domain 'yiggle_hive' %}
 
 {% block title %}{{ hiveForm.title }}{% endblock %}

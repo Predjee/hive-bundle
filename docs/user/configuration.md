@@ -156,7 +156,7 @@ default template for the whole site, override it the standard Symfony way: copy
 |--------|---------|----------------|
 | `theme.classes.<element>` | none | You use a CSS framework. Adds classes per element, for example `button_primary: 'btn btn-primary'` or `input: 'form-control'`; `width_1` … `width_12` style the field widths. |
 | `theme.heading_level` | `2` | The page around the form already uses `h2` for something else. Sets the step title level (1–5). |
-| `theme.page_template` | `null` (minimal page) | The stand-alone pages, such as *Pay again*, should use your site layout. The template must define a `body` block, for example `base.html.twig`, and [load the stylesheet](installation.md) or bring your own. |
+| `theme.page_template` | `null` (minimal page) | The pages of the bundle, such as a product, the cart and *Pay again*, should use your site layout. The template needs a block `content` or `body`, as the `base.html.twig` of Sulu and Symfony have, and [load the stylesheet](installation.md) or bring your own. |
 | `preview.template` | `null` (default page template of the webspace) | The editor *Preview* should use another page layout than your default page template. Set a Twig template that defines a `content` block, for example `pages/preview.html.twig`; `yiggle:hive:check` reports a template that does not exist. |
 
 The editor *Preview* renders the form inside a page of the webspace that has the form's language (the first webspace

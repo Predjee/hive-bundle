@@ -191,7 +191,8 @@ jobs:
               account: { enabled: true }
               spam_protection: { min_seconds: 0, max_completions: 1000 }
           YAML
-          # The journeys also order in Dutch.
+          # The journeys also order in Dutch, each language under its own address.
+          sed -i 's|<url language="en">{host}</url>|<url>{host}/{localization}</url>|' config/webspaces/*.xml
           sed -i 's|<localization language="en" default="true"/>|&<localization language="nl"/>|' config/webspaces/*.xml
           printf 'MAILER_DSN=smtp://127.0.0.1:8025\n' >> .env.local
           # The specs set a strict CSP: the debug toolbar's scripts and the skeleton's CSS import would break it.

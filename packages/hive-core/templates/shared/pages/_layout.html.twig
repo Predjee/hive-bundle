@@ -1,0 +1,5 @@
+{#- What every page of the bundle extends: your site's layout (yiggle_hive.theme.page_template), or the bundle's own. A page fills `body`. The
+    layout of Symfony has a block by that name, that of Sulu calls it `content`: it shows in either. -#}
+{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+
+{% block content %}{{ block('body') }}{% endblock %}

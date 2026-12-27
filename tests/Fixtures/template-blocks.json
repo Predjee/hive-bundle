@@ -284,6 +284,9 @@
         "order_summary_total",
         "order_summary_tax_included"
     ],
+    "shared/pages/_layout.html.twig": [
+        "content"
+    ],
     "shared/pages/_site_page.html.twig": [
         "robots",
         "body",

@@ -222,6 +222,16 @@ your base template:
 <link rel="stylesheet" href="{{ asset('yiggle/hive-bundle/hive.css') }}">
 ```
 
+The pages of the bundle itself, such as a product, the cart and *Pay again*, show in a plain page of their own until you give them the layout of your site. It needs a
+block `content`, as Sulu's has, or `body`:
+
+```yaml
+# config/packages/yiggle_hive.yaml
+yiggle_hive:
+    theme:
+        page_template: base.html.twig
+```
+
 To use the classes of your own CSS framework instead, see [Look of the form](configuration.md#look-of-the-form).
 
 ## 5. Route the background messages
