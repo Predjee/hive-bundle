@@ -70,6 +70,7 @@ final class ContextAdminsTest extends TestCase
         foreach ([
             FormAdminKeys::EDIT_VIEW . '.steps',
             FormAdminKeys::EDIT_VIEW . '.submissions',
+            FormAdminKeys::EDIT_VIEW . '.results',
             PaymentAdminKeys::PAYMENT_VIEW,
         ] as $view) {
             self::assertContains($view, $childViews);
@@ -192,6 +193,7 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::EDIT_VIEW . '.email',
             PaymentAdminKeys::PAYMENT_VIEW,
             FormAdminKeys::EDIT_VIEW . '.submissions',
+            FormAdminKeys::EDIT_VIEW . '.results',
             FormAdminKeys::EDIT_VIEW . '.permissions',
         ], $this->tabsInSuluOrder($views, FormAdminKeys::EDIT_VIEW));
         self::assertSame('yiggle_hive.form.tabs.settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('tabTitle'));

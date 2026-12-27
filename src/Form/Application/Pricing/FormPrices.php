@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Pricing;
 
-use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\StepField;
-use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Shared\Domain\Types;
 
 /**
  * Whether a form's questions carry a price: a price field, also inside a repeating group, or a base price on
  * a question. A fixed amount and order lines are commerce settings and come on top, see `FormPaymentProfileInterface`.
+ *
+ * @phpstan-import-type Config from Types
  *
  * @internal
  */
@@ -45,18 +46,19 @@ final readonly class FormPrices
             return true;
         }
         $field = $stepField->getField();
-        $config = FieldConfig::of($field->getConfig());
 
-        return $this->priced($field->getType(), $config->get('price'))
-            || array_any($config->rowFields(), fn (array $row): bool => $this->priced(\is_string($row['type'] ?? null) ? $row['type'] : '', $row['price'] ?? null));
+        return $this->priced($field->getType(), $field->getConfig())
+            || array_any(FieldConfig::of($field->getConfig())->rowFields(), fn (array $row): bool => $this->priced(\is_string($row['type'] ?? null) ? $row['type'] : '', $row));
     }
 
     /**
-     * A calculation is there for its result, so it only counts with a price.
+     * What options from a source cost is only known when they are shown.
+     *
+     * @param Config $config
      */
-    private function priced(string $type, mixed $price): bool
+    private function priced(string $type, array $config): bool
     {
-        return $this->prices->pricesFieldType($type) && ($type !== CoreFieldType::CALCULATION || Currency::isPositive($price));
+        return $this->prices->pricesFieldType($type) && ((\is_string($config['optionSource'] ?? null) && $config['optionSource'] !== '') || $this->prices->canCost($type, $config));
     }
 
     private static function positive(?string $amount): bool

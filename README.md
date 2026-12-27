@@ -41,13 +41,14 @@ changes only come in a major release and are listed in
   problems overview before saving and a preview as visitors see it.
 - **Work on a form while it is online:** save changes for later, preview them and publish when they are ready. Every version is kept and can be put
   back.
-- **Fields:** text, choices, dates, file uploads, signatures, consent, content blocks, hidden values and repeatable groups.
+- **Fields:** text, choices, dates, file uploads, ratings, signatures, consent, content blocks, hidden values and repeatable groups.
 - **Calculations:** square metres, nights or the number of packs from earlier answers, with a price per unit.
 - **Go on later:** visitors stop halfway through a long form and go on with a link in a mail, on any device.
 - **Conditions:** show fields and steps based on earlier answers, built as a sentence, checked again on the server.
 - **Mails:** to the site and the customer, with variables, rules per receiver, branding and a test mail.
 - **By phone or on paper:** fill in a form or place an order for somebody, and mail them a link to pay.
 - **Submissions:** an inbox with search, filters and history, several handled at once, CSV/Excel export, retention per form and personal data requests.
+- **Results:** what everybody answered, added up per question, with averages for ratings and numbers.
 - **Places and dates:** a maximum number of places, and dates on which the form opens and closes by itself.
 - **On your clock, in your currency:** every date you enter or read follows the time zone of the business, whatever the server runs in. One setting says
   what you sell in, and amounts and dates read as in the language of the reader.

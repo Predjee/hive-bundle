@@ -65,6 +65,10 @@ admin_submission_remove_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/RemoveSubmissionAdminController.php
     type: attribute
 
+admin_answer_results_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/AnswerResultsController.php
+    type: attribute
+
 admin_inbox_filter_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/InboxFilterController.php
     type: attribute

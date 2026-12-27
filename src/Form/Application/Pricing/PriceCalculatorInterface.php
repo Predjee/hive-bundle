@@ -22,4 +22,11 @@ interface PriceCalculatorInterface
     public function getReceipt(FormInterface $form, array $submittedData): ReceiptInterface;
 
     public function pricesFieldType(string $fieldType): bool;
+
+    /**
+     * Whether an answer can cost anything: a choice without a single price is an ordinary question.
+     *
+     * @param Config $config
+     */
+    public function canCost(string $fieldType, array $config): bool;
 }

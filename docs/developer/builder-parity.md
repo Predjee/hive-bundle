@@ -84,6 +84,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Hidden value (`hidden`) | `value`, `prefillParam` (not lockable) | Done |
 | Text / image (`content_block`) | `content`, `image`, `imageAlt`, `showLabel`, `folded`; no required or mail flags | Done |
 | File upload (`file_upload`) | `kinds`, `maxSizeMb`, `maxFiles`, `adminMail`, `help` | Done |
+| Rating (`rating`) | `scale`, `lowLabel`, `highLabel`, `help` | Done |
 | Signature (`signature`) | `help`, `adminMail` | Done |
 | Choice with price (`choice_with_price`) | `presentation`, `multiple`, `receiptLabel`, `options` (`label`, `value`, `price`, `capacity`) | Done |
 | Choice with price from an option source | `optionSource`; options read-only, never stored | Done |

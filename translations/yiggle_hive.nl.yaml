@@ -164,6 +164,7 @@ yiggle_hive:
       'yes': Ja
       'no': Nee
   submission:
+    rating: '{value} van de {most}'
     signature:
       draw: 'Teken hier je handtekening'
       type: 'Of typ je naam'

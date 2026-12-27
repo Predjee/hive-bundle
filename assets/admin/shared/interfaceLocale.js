@@ -12,3 +12,5 @@ export function interfaceLocale() {
 export const interfaceDate = (iso) => dateText(iso, interfaceLocale());
 
 export const interfaceDateTime = (iso) => dateTimeText(iso, interfaceLocale());
+
+export const interfaceNumber = (value) => new Intl.NumberFormat(interfaceLocale()).format(value);

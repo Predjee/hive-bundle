@@ -42,9 +42,9 @@ final readonly class SubmissionRowLabel
     private const array SHORT_KINDS = [FieldValueKind::Text, FieldValueKind::Number, FieldValueKind::Date, FieldValueKind::Options];
 
     /**
-     * Text the person did not type in short: a long text, or a value the site filled in.
+     * They say nothing about who somebody is: a long text, a mark, or a value the site filled in.
      */
-    private const array LONG_OR_SET_TYPES = [CoreFieldType::TEXTAREA, CoreFieldType::HIDDEN, CoreFieldType::KNOWN_ANSWER];
+    private const array ANONYMOUS_TYPES = [CoreFieldType::RATING, CoreFieldType::TEXTAREA, CoreFieldType::HIDDEN, CoreFieldType::KNOWN_ANSWER];
 
     public function __construct(
         private ConditionEvaluatorInterface $conditions,
@@ -101,7 +101,7 @@ final readonly class SubmissionRowLabel
 
     private function isShortType(string $type): bool
     {
-        if (\in_array($type, self::LONG_OR_SET_TYPES, true) || ! $this->fieldTypes->has($type)) {
+        if (\in_array($type, self::ANONYMOUS_TYPES, true) || ! $this->fieldTypes->has($type)) {
             return false;
         }
         $handler = $this->fieldTypes->get($type);

@@ -24,4 +24,10 @@ final readonly class NullPriceCalculator implements PriceCalculatorInterface
     {
         return false;
     }
+
+    #[\Override]
+    public function canCost(string $fieldType, array $config): bool
+    {
+        return false;
+    }
 }

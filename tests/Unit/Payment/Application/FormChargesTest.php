@@ -17,6 +17,7 @@ use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Pricing\Application\FieldType\ChoicePrice;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
@@ -44,6 +45,28 @@ final class FormChargesTest extends TestCase
         ], null, false];
         yield 'a price field' => [[
             'type' => 'priced',
+        ], null, true];
+        yield 'a choice without a single price' => [[
+            'type' => 'choice_with_price',
+            'config' => [
+                'options' => [[
+                    'value' => 'sat',
+                    'label' => 'Saturday',
+                ]],
+            ],
+        ], null, false];
+        yield 'a choice with one price' => [[
+            'type' => 'choice_with_price',
+            'config' => [
+                'options' => [[
+                    'value' => 'sat',
+                    'label' => 'Saturday',
+                ], [
+                    'value' => 'sun',
+                    'label' => 'Sunday',
+                    'price' => '5.00',
+                ]],
+            ],
         ], null, true];
         yield 'a price field in a repeating group' => [[
             'type' => 'group',
@@ -107,7 +130,10 @@ final class FormChargesTest extends TestCase
     private static function fieldPrices(): FormPrices
     {
         return new FormPrices(FieldPrices::calculator([
-            'priced' => self::createStub(FieldPriceInterface::class),
+            'priced' => self::createConfiguredStub(FieldPriceInterface::class, [
+                'triggersReceiptUpdate' => true,
+            ]),
+            'choice_with_price' => new ChoicePrice(),
         ]));
     }
 

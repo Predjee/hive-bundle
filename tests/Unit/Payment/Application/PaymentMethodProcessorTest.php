@@ -11,6 +11,7 @@ use Symfony\Component\Translation\LocaleSwitcher;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
@@ -34,6 +35,7 @@ use Yiggle\Hive\Tax\Application\Regime\TaxRegimeRegistry;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Pricing\PriceCalculators;
 use Yiggle\Hive\Tests\Support\Tax\FixedSellerTaxProfile;
 
@@ -159,7 +161,10 @@ final class PaymentMethodProcessorTest extends TestCase
 
     private function choice(): PaymentMethodChoice
     {
-        return new PaymentMethodChoice($this->settings);
+        return new PaymentMethodChoice($this->settings, PaymentProfiles::charges($this->settings, self::createConfiguredStub(PriceCalculatorInterface::class, [
+            'pricesFieldType' => true,
+            'canCost' => true,
+        ])));
     }
 
     private function processor(): PaymentMethodProcessor

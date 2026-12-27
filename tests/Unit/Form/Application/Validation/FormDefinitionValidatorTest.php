@@ -354,7 +354,9 @@ final class FormDefinitionValidatorTest extends TestCase
         ]);
 
         return new FormDefinitionValidator($fieldTypes, [new PaymentDefinitionCheck($providers, $this->paymentSettings, PaymentProfiles::charges($this->paymentSettings, FieldPrices::calculator([
-            'priced' => $this->createStub(FieldPriceInterface::class),
+            'priced' => $this->createConfiguredStub(FieldPriceInterface::class, [
+                'triggersReceiptUpdate' => true,
+            ]),
         ])))]);
     }
 

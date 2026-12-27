@@ -512,6 +512,7 @@ yiggle_hive:
         hidden: 'Verborgen waarde'
         known_answer: 'Wat we al weten'
         calculation: 'Berekening'
+        rating: 'Beoordeling'
         signature: 'Handtekening'
       text:
         placeholder: Placeholder
@@ -619,6 +620,14 @@ yiggle_hive:
         add_label: "Label knop 'Toevoegen'"
         remove_label: "Label knop 'Verwijderen'"
         row_fields: 'Velden per rij'
+      rating:
+        scale: 'Schaal'
+        scale_stars: 'Vijf sterren'
+        scale_five: 'Cijfers van 1 tot 5'
+        scale_ten: 'Cijfers van 1 tot 10'
+        scale_recommend: 'Cijfers van 0 tot 10, voor "zou je ons aanraden"'
+        low: 'Tekst bij de laagste'
+        high: 'Tekst bij de hoogste'
       calculation:
         formula: Formule
         info: 'Reken met + - * / en haakjes, of gebruik up() om naar boven af te ronden, down() naar beneden, round(), min(a; b) en max(a; b). Een vinkje telt als 1, een keuze telt het getal in de waarde, twee datums van elkaar af geven dagen. Wat niet is ingevuld telt als 0.'
@@ -756,6 +765,25 @@ yiggle_hive:
     save_failed_one: 'Niet opgeslagen: dit veld klopt nog niet.'
     load_error: 'Deze instellingen konden niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
   submission:
+    results:
+      tab: 'Resultaten'
+      total: '{count, plural, =0 {Nog niets verstuurd} one {# inzending} other {# inzendingen}}'
+      period: 'Welke inzendingen meetellen'
+      period_all: 'Alles'
+      period_week: 'Laatste 7 dagen'
+      period_month: 'Laatste 30 dagen'
+      period_year: 'Laatste jaar'
+      answered: '{count, plural, =0 {Niemand gaf hier antwoord} one {# antwoord} other {# antwoorden}}'
+      share: '{count} · {percent}%'
+      average: 'Gemiddeld'
+      lowest: 'Laagste'
+      highest: 'Hoogste'
+      recommendation: 'Aanbevelingsscore (-100 tot 100)'
+      newest: 'De nieuwste antwoorden'
+      empty_title: 'Nog geen resultaten'
+      empty_text: 'Zodra mensen het formulier versturen, zie je hier wat ze antwoordden.'
+      empty_period: 'In deze periode verstuurde niemand het formulier.'
+      load_error: 'De resultaten konden niet worden geladen. Probeer het later opnieuw.'
     assisted:
       button: 'Invullen voor iemand'
       not_online: 'Dit formulier staat niet online. Zet het eerst online onder Instellingen.'
@@ -2511,6 +2539,7 @@ yiggle_hive:
       form_edit_email: 'De mails die dit formulier verstuurt: naar je organisatie, naar wie het invulde, en bij het annuleren van een inzending.'
       form_edit_payment: 'Of en hoe bezoekers betalen, aan welke klanten je verkoopt en de btw die daarbij hoort, facturen en kortingscodes.'
       form_edit_submissions: 'Iedereen die dit formulier invulde. Kies een persoon om antwoorden, betaling en mails te zien; filter om te vinden wie nog iets nodig heeft.'
+      form_edit_results: 'Wat iedereen antwoordde, opgeteld per vraag. Kies erboven de periode; geannuleerde inzendingen tellen niet mee.'
       form_edit_insights_activity: 'Wie dit formulier wijzigde en wanneer.'
       form_edit_insights_reference: 'De pagina''s waarop dit formulier staat. Een formulier dat nog op een pagina staat, kun je niet zomaar verwijderen.'
       form_edit_permissions: 'Welke rollen dit formulier mogen zien en wijzigen. Zonder instellingen hier gelden de algemene rechten van de rollen.'

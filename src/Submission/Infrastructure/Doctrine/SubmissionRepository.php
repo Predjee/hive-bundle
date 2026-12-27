@@ -11,6 +11,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAnswerSourceInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
@@ -86,6 +87,27 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
             ->toIterable([], AbstractQuery::HYDRATE_ARRAY);
 
         foreach ($rows as $row) {
+            yield $row['data'];
+        }
+    }
+
+    /**
+     * @internal port of the results in the admin, not part of the repository's public API
+     */
+    public function iterateSentAnswers(string $formUuid, ?\DateTimeImmutable $from): iterable
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->select('s.answers.data AS data')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->andWhere('s.progress.status IN (:sent)')
+            ->setParameter('formUuid', $formUuid)
+            ->setParameter('sent', [SubmissionStatus::Submitted->value, SubmissionStatus::Completed->value])
+            ->orderBy('s.createdAt', 'DESC');
+        if ($from !== null) {
+            $qb->andWhere('s.createdAt >= :from')->setParameter('from', $from);
+        }
+
+        foreach ($qb->getQuery()->toIterable([], AbstractQuery::HYDRATE_ARRAY) as $row) {
             yield $row['data'];
         }
     }

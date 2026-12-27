@@ -56,6 +56,12 @@ When nobody filled in the form yet, the inbox says so and what gets the first an
 *Put online* opens its settings; when it is online, the inbox names the pages that show it, or says that no page shows
 it yet. The discount code lists likewise offer *Add* when they are empty.
 
+## Results
+
+The *Results* tab of a form adds up what everybody answered, question by question: how often each option was chosen, the average of a number or a rating, and the
+newest answers to an open question. Choose the last week, month or year above it. What was cancelled or not paid yet does not count. A rating from 0 to 10 gets
+a *recommendation score*: the share of nines and tens minus the share of six and lower. The tab needs the right to see submissions.
+
 ## Fill in a form for somebody
 
 Somebody registers by phone or on paper? *Fill in for somebody* in the toolbar opens the form in a new tab. Fill it in as they would and send it: they get

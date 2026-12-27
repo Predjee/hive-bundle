@@ -50,6 +50,12 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
     }
 
     #[\Override]
+    public function canCost(string $fieldType, array $config): bool
+    {
+        return $this->prices->of($fieldType)?->triggersReceiptUpdate($config) ?? false;
+    }
+
+    #[\Override]
     public function getReceipt(FormInterface $form, array $submittedData): ReceiptInterface
     {
         $visibility = $this->conditionEvaluator->visibleFields($form, $submittedData);

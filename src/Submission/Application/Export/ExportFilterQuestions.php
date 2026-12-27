@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Export;
 
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\RatingScale;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
@@ -99,7 +101,7 @@ final readonly class ExportFilterQuestions
             'type' => $type,
             'operators' => $operators,
             'values' => $types[$type]['values'],
-            'options' => $locale !== null && isset($types[$type]['choices']) ? $this->conditionFields->fixedOptions($type, $locale) : self::choices($types[$type]['values'], $config),
+            'options' => $locale !== null && isset($types[$type]['choices']) ? $this->conditionFields->fixedOptions($type, $locale) : self::choices($type, $types[$type]['values'], $config),
         ];
     }
 
@@ -107,8 +109,15 @@ final readonly class ExportFilterQuestions
      * @param array<mixed> $config
      * @return list<array{value: string, label: string}>
      */
-    private static function choices(string $kind, array $config): array
+    private static function choices(string $type, string $kind, array $config): array
     {
+        if ($type === CoreFieldType::RATING) {
+            return array_map(static fn (int $value): array => [
+                'value' => (string) $value,
+                'label' => (string) $value,
+            ], RatingScale::of($config)->values());
+        }
+
         return match ($kind) {
             'yes_no' => [
                 [

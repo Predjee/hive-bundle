@@ -25,6 +25,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   later. A group can hold everybody with a tag. Notes are part of what somebody downloads or has erased.
 - **Stop halfway and go on later.** A long form can offer visitors a link by mail to what they filled in so far, for 30 days and on any device. It is sealed with the
   key in that link, so nobody else reads it, editors included.
+- **Results**, a tab on every form that adds up what everybody answered, per question and period.
+- **Rating**, a field with stars or a scale from 1 to 5, 1 to 10 or 0 to 10.
 - **A form that opens by itself.** *Open the form on a date*: until then visitors read from when they can fill it in.
 - **Sell what is sold out.** Per product or variant, with in about how many days it is delivered.
 - **A product feed.** Google Shopping, Meta and price comparison sites read what you sell from one address per website and language. A product type names the brand and barcode.
@@ -140,6 +142,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- A choice question without a single price no longer makes a form look like it costs something: no total of 0, no way of paying to choose and no price columns in the export.
 - A new code series starts with the usual code length filled in; number fields in the admin ignored the value they should start with.
 - **A page keeps its language while somebody fills it in.** On a site with more languages the receipt, the messages and the next step of a form fell back to
   the site's default language after the first change. The same for the pages behind a link in a mail: paying again, an invoice, stopping mailings.

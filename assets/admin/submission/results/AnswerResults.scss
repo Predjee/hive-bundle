@@ -1,0 +1,102 @@
+@import '../../shared/ui/tokens.scss';
+
+.head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-m;
+}
+
+.total {
+    margin: 0;
+    color: $color-ink;
+    font-size: $font-size-title;
+    font-weight: 600;
+}
+
+.step {
+    margin: $space-m 0 0;
+    color: $color-ink;
+    font-size: $font-size-title;
+}
+
+.muted {
+    margin: 0 0 $space-m;
+    color: $color-muted;
+    font-size: $font-size-small;
+}
+
+.bars,
+.texts {
+    display: flex;
+    flex-direction: column;
+    gap: $space-m;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: $color-ink;
+    font-size: $font-size-body;
+}
+
+.bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: $space-xs $space-m;
+}
+
+.label {
+    overflow-wrap: anywhere;
+}
+
+.count {
+    color: $color-muted;
+    font-variant-numeric: tabular-nums;
+}
+
+.track {
+    grid-column: 1 / -1;
+    height: 10px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: $color-sunk;
+}
+
+.fill {
+    display: block;
+    width: var(--hive-share, 0);
+    height: 100%;
+    border-radius: 5px;
+    background: $color-accent;
+}
+
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-l;
+    margin: 0 0 $space-l;
+
+    dt {
+        color: $color-muted;
+        font-size: $font-size-small;
+    }
+
+    dd {
+        margin: 0;
+        color: $color-ink;
+        font-size: 24px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.texts li {
+    padding-left: $space-m;
+    border-left: 3px solid $color-line-strong;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.error {
+    color: $color-bad;
+}

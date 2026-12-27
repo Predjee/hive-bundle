@@ -57,6 +57,7 @@ final class CalculationPriceTest extends TestCase
     {
         $prices = self::createStub(PriceCalculatorInterface::class);
         $prices->method('pricesFieldType')->willReturn(true);
+        $prices->method('canCost')->willReturnCallback(static fn (string $type, array $config): bool => new CalculationPrice()->triggersReceiptUpdate($config));
         $form = new Form();
         $step = new Step();
         $form->formSteps()->add($step);

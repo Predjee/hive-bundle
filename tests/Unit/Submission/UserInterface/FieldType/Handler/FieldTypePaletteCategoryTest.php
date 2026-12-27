@@ -20,6 +20,7 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\IntegerFieldTypeHandl
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\NumberFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\RadioWithPriceFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\RatingFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TelFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TextareaFieldTypeHandler;
@@ -42,6 +43,7 @@ final class FieldTypePaletteCategoryTest extends TestCase
         yield 'checkbox' => [CheckboxFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_CHOICE];
         yield 'consent' => [ConsentFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_CHOICE];
         yield 'choice with price' => [ChoiceWithPriceFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_CHOICE];
+        yield 'rating' => [RatingFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_CHOICE];
         yield 'radio with price' => [RadioWithPriceFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_CHOICE];
         yield 'checkbox with price' => [CheckboxWithPriceFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_PRICE];
         yield 'quantity with price' => [QuantityWithPriceFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_PRICE];

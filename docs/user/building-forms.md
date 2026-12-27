@@ -120,6 +120,7 @@ readers announce every change, for example "Field "Email" moved to position 2 of
 | Checkbox | Consent, yes/no without a price. |
 | Checkbox with price, Yes/no with price | Optional extras, for example a medal for € 3. |
 | Choice with price | One or more options as a list, radio buttons or checkboxes; every option can have a price and *Places*. |
+| Rating | Five stars or a number on a scale, with a text beside the lowest and highest. *0 to 10* suits "Would you recommend us?". Rules can ask why only when it is lower than 4. |
 | Quantity with price | Unit price × quantity, with minimum, maximum, step and default; the receipt shows "3 × € 15,00". |
 | Repeatable group | The same fields for every participant, see [Repeatable groups](#repeatable-groups). |
 | File upload | Attachments, see [File uploads](#file-uploads). |

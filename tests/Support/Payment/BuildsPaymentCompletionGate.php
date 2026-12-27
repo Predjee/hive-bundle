@@ -35,6 +35,6 @@ trait BuildsPaymentCompletionGate
             $this->createStub(MessageBusInterface::class),
             $payments,
             new PaymentMailTypes($payments),
-        ), new PaymentMethodChoice($settings), new PaymentReminders(new RecordingBus()));
+        ), new PaymentMethodChoice($settings, PaymentProfiles::charges($settings)), new PaymentReminders(new RecordingBus()));
     }
 }

@@ -95,6 +95,7 @@ use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Shared\UserInterface\Controller\Admin\HelpAdminController;
 use Yiggle\Hive\Shared\UserInterface\Controller\Admin\HouseStyleAdminController;
 use Yiggle\Hive\Shared\UserInterface\Controller\Admin\SettingsSchemaAdminController;
+use Yiggle\Hive\Submission\Application\Admin\Results\AnswerResults;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Export\ExportRows;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
@@ -104,6 +105,7 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\CapacityWarnings;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\LatestSubmissionsBlock;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\RegistrationsBlock;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Settings\FollowUpSection;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\AnswerResultsController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\AssistedEntryLinkController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\CancelSubmissionAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
@@ -371,6 +373,9 @@ return static function (ContainerConfigurator $container): void {
             ->tag('controller.service_arguments');
     }
     $services->set(CancelSubmissionAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(AnswerResults::class);
+    $services->set(AnswerResultsController::class)
         ->tag('controller.service_arguments');
     $services->set(InboxFilterController::class)
         ->tag('controller.service_arguments');

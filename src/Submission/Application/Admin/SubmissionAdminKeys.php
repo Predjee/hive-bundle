@@ -27,6 +27,8 @@ final class SubmissionAdminKeys
      */
     public const string INBOX_VIEW = FormAdminKeys::EDIT_VIEW . '.submissions';
 
+    public const string RESULTS_VIEW = FormAdminKeys::EDIT_VIEW . '.results';
+
     private function __construct()
     {
     }

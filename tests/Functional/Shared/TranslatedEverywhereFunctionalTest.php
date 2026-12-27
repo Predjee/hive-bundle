@@ -118,6 +118,7 @@ final class TranslatedEverywhereFunctionalTest extends FunctionalTestCase
             CoreFieldType::COUNTRY => [],
             CoreFieldType::CHECKBOX => [],
             CoreFieldType::CONSENT => [],
+            CoreFieldType::RATING => [],
             CoreFieldType::HIDDEN => [],
             CoreFieldType::FILE_UPLOAD => [],
             CoreFieldType::CONTENT_BLOCK => [

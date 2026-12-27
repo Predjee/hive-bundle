@@ -23,6 +23,7 @@ final readonly class PaymentMethodChoice
 
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
+        private FormCharges $charges,
         private ?AssistedEntryInterface $assisted = null,
     ) {
     }
@@ -37,7 +38,7 @@ final readonly class PaymentMethodChoice
 
     public function offersTransfer(FormInterface $form): bool
     {
-        return $this->settings->settingsFor($form)->allowsBusinessTransfer() || $this->isUpToAnEditor($form);
+        return $this->charges->costsMoney($form) && ($this->settings->settingsFor($form)->allowsBusinessTransfer() || $this->isUpToAnEditor($form));
     }
 
     /**

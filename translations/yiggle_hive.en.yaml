@@ -164,6 +164,7 @@ yiggle_hive:
       'yes': 'Yes'
       'no': 'No'
   submission:
+    rating: '{value} out of {most}'
     signature:
       draw: 'Draw your signature here'
       type: 'Or type your name'

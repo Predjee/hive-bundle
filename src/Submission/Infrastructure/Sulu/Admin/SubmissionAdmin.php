@@ -28,6 +28,8 @@ final class SubmissionAdmin extends Admin
 
     private const string INBOX_VIEW_TYPE = 'yiggle_hive.inbox';
 
+    private const string RESULTS_VIEW_TYPE = 'yiggle_hive.answer_results';
+
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
         private readonly SecurityCheckerInterface $securityChecker,
@@ -45,7 +47,9 @@ final class SubmissionAdmin extends Admin
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
         if ($navigationItemCollection->has(FormAdminKeys::NAVIGATION_FORMS)) {
-            $navigationItemCollection->get(FormAdminKeys::NAVIGATION_FORMS)->addChildView(self::VIEW);
+            $forms = $navigationItemCollection->get(FormAdminKeys::NAVIGATION_FORMS);
+            $forms->addChildView(self::VIEW);
+            $forms->addChildView(SubmissionAdminKeys::RESULTS_VIEW);
         }
     }
 
@@ -68,6 +72,13 @@ final class SubmissionAdmin extends Admin
                 ->setOption('editable', $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT))
                 ->setOption('deletable', $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::DELETE))
                 ->setOption('exportable', $this->securityChecker->hasPermission(SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT, PermissionTypes::VIEW))
+                ->setParent(FormAdminKeys::EDIT_VIEW)
+        );
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createViewBuilder(SubmissionAdminKeys::RESULTS_VIEW, '/results', self::RESULTS_VIEW_TYPE)
+                ->setOption('tabTitle', 'yiggle_hive.submission.results.tab')
+                ->setOption('tabOrder', FormAdminKeys::TAB_RESULTS)
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
     }

@@ -43,6 +43,8 @@ final class CoreFieldType
 
     public const string RADIO_WITH_PRICE = 'radio_with_price';
 
+    public const string RATING = 'rating';
+
     public const string REPEATABLE_GROUP = 'repeatable_group';
 
     public const string SIGNATURE = 'signature';

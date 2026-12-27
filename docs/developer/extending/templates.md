@@ -264,6 +264,11 @@ stay auto-escaped.
 | `choice_input` | `hive-selection-input` |
 | `choice_label` | `hive-selection-label` |
 | `output` | `hive-output` |
+| `scale` | `hive-scale` |
+| `scale_steps` | `hive-scale__steps` |
+| `scale_step` | `hive-scale__step` |
+| `scale_input` | `hive-scale__input` |
+| `scale_end` | `hive-scale__end` |
 | `signature` | `hive-signature` |
 | `signature_pad` | `hive-signature__pad` |
 | `signature_tools` | `hive-signature__tools` |

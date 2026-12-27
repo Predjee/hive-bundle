@@ -512,6 +512,7 @@ yiggle_hive:
         hidden: 'Hidden value'
         known_answer: 'What we already know'
         calculation: 'Calculation'
+        rating: 'Rating'
         signature: 'Signature'
       text:
         placeholder: Placeholder
@@ -619,6 +620,14 @@ yiggle_hive:
         add_label: "Label 'Add' button"
         remove_label: "Label 'Remove' button"
         row_fields: 'Fields per row'
+      rating:
+        scale: 'Scale'
+        scale_stars: 'Five stars'
+        scale_five: 'Numbers from 1 to 5'
+        scale_ten: 'Numbers from 1 to 10'
+        scale_recommend: 'Numbers from 0 to 10, for "would you recommend us"'
+        low: 'Text beside the lowest'
+        high: 'Text beside the highest'
       calculation:
         formula: Formula
         info: 'Add, subtract, multiply and divide with + - * / and brackets, or use up(), down(), round(), min(a; b) and max(a; b). A tick counts as 1, a choice counts the number in its value, two dates apart give days. What is not filled in counts as 0.'
@@ -756,6 +765,25 @@ yiggle_hive:
     save_failed_one: 'Not saved: this field is not right yet.'
     load_error: 'These settings could not be loaded. Reload the page to try again.'
   submission:
+    results:
+      tab: 'Results'
+      total: '{count, plural, =0 {Nothing sent yet} one {# submission} other {# submissions}}'
+      period: 'Which submissions count'
+      period_all: 'All'
+      period_week: 'Last 7 days'
+      period_month: 'Last 30 days'
+      period_year: 'Last year'
+      answered: '{count, plural, =0 {Nobody answered this} one {# answer} other {# answers}}'
+      share: '{count} · {percent}%'
+      average: 'Average'
+      lowest: 'Lowest'
+      highest: 'Highest'
+      recommendation: 'Recommendation score (-100 to 100)'
+      newest: 'The newest answers'
+      empty_title: 'No results yet'
+      empty_text: 'As soon as people send the form, you see here what they answered.'
+      empty_period: 'Nobody sent the form in this period.'
+      load_error: 'The results could not be loaded. Try again later.'
     assisted:
       button: 'Fill in for somebody'
       not_online: 'This form is not online. Set it online first under Settings.'
@@ -2511,6 +2539,7 @@ yiggle_hive:
       form_edit_email: 'The mails this form sends: to your organisation, to the person who filled it in, and when a submission is cancelled.'
       form_edit_payment: 'Whether and how visitors pay, which customers you sell to and the VAT that follows, invoices, and discount codes.'
       form_edit_submissions: 'Everyone who filled in this form. Choose a person to see their answers, payment and mails; filter to find who still needs something.'
+      form_edit_results: 'What everybody answered, added up per question. Choose the period above it; cancelled submissions do not count.'
       form_edit_insights_activity: 'Who changed this form and when.'
       form_edit_insights_reference: 'The pages that show this form. A form still on a page cannot simply be deleted.'
       form_edit_permissions: 'Which roles may see and change this form. Without settings here, the roles'' general permissions apply.'

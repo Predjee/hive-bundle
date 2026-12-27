@@ -517,6 +517,7 @@
         "choice_widget_collapsed",
         "choice_row",
         "choice_widget_expanded",
+        "hive_rating_widget",
         "checkbox_row",
         "form_help",
         "form_errors",

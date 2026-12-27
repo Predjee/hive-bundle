@@ -114,6 +114,27 @@
     </div>
 {%- endblock -%}
 
+{#- Stars or numbers in a row, with what the lowest and the highest mean beside them. -#}
+{%- block hive_rating_widget -%}
+    {%- set attr = attr|merge({ class: hive_class('scale', (attr.class|default('') ~ (as_stars ? ' is-stars'))|trim) }) -%}
+    <div {{ block('attributes') }}>
+        {%- if low_label -%}<span class="{{ hive_class('scale_end') }}">{{ low_label }}</span>{%- endif -%}
+        <div class="{{ hive_class('scale_steps') }}">
+            {%- for child in form -%}
+                <label class="{{ hive_class('scale_step') }}">
+                    {{- form_widget(child, { attr: child.vars.attr|merge({ class: hive_class('scale_input', child.vars.attr.class|default('')) }) }) -}}
+                    {%- if as_stars -%}
+                        <span aria-hidden="true">★</span><span class="hive-sr-only">{{ 'yiggle_hive.submission.rating'|trans({ '{value}': child.vars.label, '{most}': form.children|length }) }}</span>
+                    {%- else -%}
+                        <span>{{ child.vars.label }}</span>
+                    {%- endif -%}
+                </label>
+            {%- endfor -%}
+        </div>
+        {%- if high_label -%}<span class="{{ hive_class('scale_end') }}">{{ high_label }}</span>{%- endif -%}
+    </div>
+{%- endblock -%}
+
 {%- block checkbox_row -%}
     {%- set describedby = block('hive_describedby')|trim -%}
     <div class="{{ hive_class('field', block('hive_width')) }}"{{ block('hive_condition_row_attributes') }}>
