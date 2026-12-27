@@ -28,4 +28,13 @@ interface OrderHandlingInterface
      *                          message is an `admin` translation key
      */
     public function move(string $orderId, FulfilmentState $state, ?string $trackingUrl = null, bool $tellCustomer = true): bool;
+
+    /**
+     * One parcel of an order of which the rest follows; with the last units the order is sent.
+     *
+     * @param array<string, int> $units by article number
+     *
+     * @throws \DomainException when it cannot, as with `move()`, or when nothing of it still has to go
+     */
+    public function sendPart(string $orderId, array $units, ?string $trackingUrl = null, bool $tellCustomer = true): void;
 }

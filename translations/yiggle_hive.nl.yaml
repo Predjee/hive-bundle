@@ -38,6 +38,8 @@ yiggle_hive:
       empty: 'Je hebt nog niets besteld.'
       pay: 'Nu betalen'
       track: 'Pakket volgen'
+      parcels: 'Wat er verstuurd is'
+      rest_follows: 'De rest volgt later.'
       invoice: 'Factuur %number%'
       state:
         placed: 'Nog niet betaald'
@@ -638,6 +640,8 @@ yiggle_hive:
       product: 'Product'
     delivery:
       follow: 'Volg je pakket'
+      in_parcel: 'In dit pakket'
+      to_come: 'Komt nog'
       free: 'gratis'
       later: 'Exclusief bezorgkosten; die zie je voordat je bestelt.'
     checkout:

@@ -146,6 +146,14 @@ if ($orderId !== null) {
 
 `$this->orders` is an `Ordering\Application\Connection\OrdersElsewhereInterface`. A webhook that comes twice does nothing the second time.
 
+Does the warehouse send an order in parts? Then report each parcel with what is in it, by article number:
+
+```php
+$this->handling->sendPart($orderId, ['MUG-BLUE' => 2], $webhook->trackingUrl);
+```
+
+With the last units the order is sent. Your own code hears of a part with `Shop\Domain\Event\OrderParcelSentEvent`.
+
 ## On the clock and in the check
 
 - Implement `Shared\Application\Schedule\ScheduledTasksInterface` to read stock and prices every few minutes, on the schedule Hive already runs.

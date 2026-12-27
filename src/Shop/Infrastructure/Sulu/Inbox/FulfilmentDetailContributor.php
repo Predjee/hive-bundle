@@ -51,20 +51,13 @@ final readonly class FulfilmentDetailContributor implements SubmissionSectionsIn
             return [];
         }
         $notice = $this->notice->of($order, $fulfilment, $locale);
+        $parcels = $this->notice->parcels($fulfilment, $locale);
+        $sections = [...$parcels, ...$this->goods->sections($submission, $order, $locale)];
         if (! $this->access->isGranted($submission->getForm()->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)) {
-            return [$notice, ...$this->goods->sections($submission, $order, $locale)];
+            return [$notice, ...$sections];
         }
 
-        return [$notice->withActions(...array_map(fn (FulfilmentState $next): SectionAction => new SectionAction(
-            'order_' . $next->value,
-            $this->translator->trans('yiggle_hive.shop.orders.action.' . $next->value, [], 'admin', $locale),
-            self::ROUTE,
-            [
-                'uuid' => $submission->getUuid(),
-                'state' => $next->value,
-            ],
-            dialog: FulfilmentMailType::of($next) === null ? null : self::DIALOG,
-        ), $fulfilment->getState()->next($fulfilment->getWay()))), ...$this->goods->sections($submission, $order, $locale)];
+        return [$notice->withActions(...$this->actions($submission, $fulfilment, $parcels !== [], $locale)), ...$sections];
     }
 
     #[\Override]
@@ -74,6 +67,28 @@ final readonly class FulfilmentDetailContributor implements SubmissionSectionsIn
         $at = $fulfilment?->getChangedAt();
 
         return $fulfilment === null || $at === null || $fulfilment->getState() === FulfilmentState::Open ? [] : [new TimelineEvent('yiggle_hive.submission.timeline.order_' . $fulfilment->getState()->value, $at)];
+    }
+
+    /**
+     * What the editor can do next; a parcel of an order that goes in parts can be taken back.
+     *
+     * @return list<SectionAction>
+     */
+    private function actions(SubmissionInterface $submission, Fulfilment $fulfilment, bool $inParts, string $locale): array
+    {
+        $state = $fulfilment->getState();
+        $next = $inParts && $state === FulfilmentState::Open ? [...$state->next($fulfilment->getWay()), $state] : $state->next($fulfilment->getWay());
+
+        return array_map(fn (FulfilmentState $to): SectionAction => new SectionAction(
+            'order_' . $to->value,
+            $this->translator->trans('yiggle_hive.shop.orders.action.' . ($to === $state ? 'take_back' : $to->value), [], 'admin', $locale),
+            self::ROUTE,
+            [
+                'uuid' => $submission->getUuid(),
+                'state' => $to->value,
+            ],
+            dialog: FulfilmentMailType::of($to) === null ? null : self::DIALOG,
+        ), $next);
     }
 
     /**

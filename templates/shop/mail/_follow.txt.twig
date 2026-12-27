@@ -1,4 +1,11 @@
 {%- trans_default_domain 'yiggle_hive' -%}
+{%- if inParcel|default([]) is not empty %}{{ 'yiggle_hive.shop.delivery.in_parcel'|trans }}:
+{% for line in inParcel %}- {{ line }}
+{% endfor %}{% if toCome is not empty %}
+{{ 'yiggle_hive.shop.delivery.to_come'|trans }}:
+{% for line in toCome %}- {{ line }}
+{% endfor %}{% endif %}
+{% endif %}
 {%- if trackingUrl|default(null) %}{{ 'yiggle_hive.shop.delivery.follow'|trans }}: {{ trackingUrl }}
 
 {% endif %}

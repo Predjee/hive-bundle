@@ -9,6 +9,7 @@ use Yiggle\Hive\Notification\Application\Mail\Type\LifecycleMailTypeProviderInte
 use Yiggle\Hive\Shop\Domain\FulfilmentMailType;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\ParcelRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -20,6 +21,7 @@ final readonly class FulfilmentMailTypes implements LifecycleMailTypeProviderInt
 {
     public function __construct(
         private FulfilmentRepositoryInterface $fulfilments,
+        private ParcelRepositoryInterface $parcels,
     ) {
     }
 
@@ -34,6 +36,6 @@ final readonly class FulfilmentMailTypes implements LifecycleMailTypeProviderInt
     {
         $state = $this->fulfilments->ofSubmission($submission->getUuid())?->getState() ?? FulfilmentState::Open;
 
-        return FulfilmentMailType::of($state) === $type;
+        return FulfilmentMailType::of($state) === $type || ($type === FulfilmentMailType::Sent && $this->parcels->ofSubmission($submission->getUuid()) !== []);
     }
 }

@@ -5,16 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
 use Psr\Clock\ClockInterface;
-use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
-use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\Hive\Shop\Domain\Event\OrderFulfilmentChangedEvent;
-use Yiggle\Hive\Shop\Domain\FulfilmentMailType;
 use Yiggle\Hive\Shop\Domain\FulfilmentNotPossible;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
+use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
@@ -30,8 +25,8 @@ final readonly class OrderHandling implements OrderHandlingInterface
         private SubmissionRepositoryInterface $submissions,
         private OrderRepositoryInterface $orders,
         private ClockInterface $clock,
-        private MessageBusInterface $bus,
-        private EventDispatcherInterface $events,
+        private Parcels $parcels,
+        private GoodsNews $news,
     ) {
     }
 
@@ -47,34 +42,70 @@ final readonly class OrderHandling implements OrderHandlingInterface
         return true;
     }
 
+    #[\Override]
+    public function sendPart(string $orderId, array $units, ?string $trackingUrl = null, bool $tellCustomer = true): void
+    {
+        $submissionUuid = ($this->fulfilments->ofOrder($orderId) ?? throw FulfilmentNotPossible::alreadyMoved())->getSubmissionUuid();
+        [, $order] = $this->goodsOf($submissionUuid, FulfilmentState::Sent);
+        $this->sendParcel($submissionUuid, $this->parcels->perLine($order, $units), true, $trackingUrl, $tellCustomer);
+    }
+
     /**
      * @throws FulfilmentNotPossible
      */
     public function moveSubmission(string $submissionUuid, FulfilmentState $state, ?string $trackingUrl, bool $tellCustomer): void
     {
+        [$fulfilment, $order] = $this->goodsOf($submissionUuid, $state);
+        if ($state === FulfilmentState::Open && $this->parcels->takeBackLast($order) && $fulfilment->getState() === $state) {
+            return;
+        }
+        $now = $this->clock->now();
+        $fulfilment->moveTo($state, $now, $trackingUrl);
+        if ($state === FulfilmentState::Sent && $this->parcels->left($order) !== []) {
+            $this->parcels->pack($order, null, $now, $trackingUrl);
+        }
+        $this->fulfilments->save($fulfilment);
+        $this->news->moved($order, $fulfilment, $now, $tellCustomer);
+    }
+
+    /**
+     * @param array<int, int> $units       by the id of the line
+     * @param bool            $restFollows false when what is left is not sent any more, which finishes the order
+     *
+     * @throws FulfilmentNotPossible
+     */
+    public function sendParcel(string $submissionUuid, array $units, bool $restFollows, ?string $trackingUrl, bool $tellCustomer): void
+    {
+        [$fulfilment, $order] = $this->goodsOf($submissionUuid, FulfilmentState::Sent);
+        $now = $this->clock->now();
+        $this->parcels->pack($order, $units, $now, Fulfilment::checkedLink($trackingUrl));
+        if ($restFollows && $this->parcels->left($order) !== []) {
+            $this->news->partSent($order, $now, $trackingUrl, $tellCustomer);
+
+            return;
+        }
+        $fulfilment->moveTo(FulfilmentState::Sent, $now, $trackingUrl);
+        $this->fulfilments->save($fulfilment);
+        $this->news->moved($order, $fulfilment, $now, $tellCustomer);
+    }
+
+    /**
+     * @return array{Fulfilment, OrderInterface}
+     *
+     * @throws FulfilmentNotPossible
+     */
+    private function goodsOf(string $submissionUuid, FulfilmentState $state): array
+    {
         $fulfilment = $this->fulfilments->ofSubmission($submissionUuid);
-        $order = $this->orderOf($submissionUuid);
-        if ($fulfilment === null || $order === null) {
+        $submission = $this->submissions->findByUuid($submissionUuid);
+        $order = $submission === null ? null : $this->orders->findBySubmission($submission);
+        if ($fulfilment === null || $order === null || ! ($fulfilment->mayMoveTo($state) || ($state === FulfilmentState::Open && $this->parcels->of($order) !== []))) {
             throw FulfilmentNotPossible::alreadyMoved();
         }
         if ($state !== FulfilmentState::Open && OrderProgress::hasEnded($order)) {
             throw FulfilmentNotPossible::orderEnded();
         }
-        $now = $this->clock->now();
-        $fulfilment->moveTo($state, $now, $trackingUrl);
-        $this->fulfilments->save($fulfilment);
-        $this->events->dispatch(new OrderFulfilmentChangedEvent($order, $fulfilment->getWay(), $state, $now, $fulfilment->getTrackingUrl()));
-        $mail = $tellCustomer ? FulfilmentMailType::of($state) : null;
-        if ($mail !== null) {
-            // After the flush, as the mail reads the state. The moment tells a second parcel from the first.
-            $this->bus->dispatch(new SendStatusMail($submissionUuid, $mail->key(), (string) $now->getTimestamp()), [new DispatchAfterCurrentBusStamp()]);
-        }
-    }
 
-    private function orderOf(string $submissionUuid): ?OrderInterface
-    {
-        $submission = $this->submissions->findByUuid($submissionUuid);
-
-        return $submission === null ? null : $this->orders->findBySubmission($submission);
+        return [$fulfilment, $order];
     }
 }

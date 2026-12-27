@@ -2926,6 +2926,7 @@ yiggle_hive:
       show_all: 'Show all orders'
       packing_slip: 'Packing slip (to print)'
       notice:
+        parcel: 'Sent on %date%: %contents%.'
         follow: 'Follow the parcel'
         send_any: 'To send to %address%.'
         pick_up_any: 'To get ready for pick-up, for %address%.'
@@ -2936,20 +2937,27 @@ yiggle_hive:
         picked_up: 'Picked up on %date%.'
         unpaid: 'It is not paid yet.'
       action:
+        take_back: 'Take back the last parcel'
         open: 'Not sent after all'
         sent: 'Mark as sent…'
         ready: 'Ready for pick-up…'
         picked_up: 'Picked up'
       moved:
+        part: 'This part is marked as sent. The rest stays to do.'
         open: 'The order is open again.'
         sent: 'The order is marked as sent.'
         ready: 'The order is ready for pick-up.'
         picked_up: 'The order is picked up.'
       error:
+        empty_parcel: 'Choose at least one product that goes in this parcel.'
         already_moved: 'This order was changed meanwhile. Load it again.'
         order_ended: 'This order was cancelled or paid back, so nothing has to be sent.'
         no_link: 'Enter the whole link, starting with https://.'
       dialog:
+        outcome_part: 'The order stays to do until the rest is sent.'
+        goods: 'What goes in this parcel?'
+        of: 'of {units}'
+        rest_follows: 'The rest follows later'
         title_sent: 'Mark as sent'
         title_ready: 'Ready for pick-up'
         outcome_sent: 'The order moves to Done.'

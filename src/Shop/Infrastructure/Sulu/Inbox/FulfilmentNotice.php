@@ -11,6 +11,7 @@ use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shop\Application\Fulfilment\AddressLines;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
+use Yiggle\Hive\Shop\Domain\Repository\ParcelRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 
@@ -26,6 +27,8 @@ final readonly class FulfilmentNotice
     public function __construct(
         private TranslatorInterface $translator,
         private SiteClock $clock,
+        private ParcelRepositoryInterface $parcels,
+        private ParcelNotices $parcelNotices,
     ) {
     }
 
@@ -62,5 +65,17 @@ final readonly class FulfilmentNotice
     private function trans(string $key, array $parameters, string $locale): string
     {
         return $this->translator->trans(self::LABEL . $key, $parameters, 'admin', $locale);
+    }
+
+    /**
+     * What went out in parts, for below the notice; nothing for an order that goes in one parcel.
+     *
+     * @return list<SubmissionDetailSection>
+     */
+    public function parcels(Fulfilment $fulfilment, string $locale): array
+    {
+        $parcels = $this->parcels->ofSubmission($fulfilment->getSubmissionUuid());
+
+        return \count($parcels) > 1 || $fulfilment->getState() === FulfilmentState::Open ? $this->parcelNotices->of($parcels, $locale) : [];
     }
 }

@@ -2926,6 +2926,7 @@ yiggle_hive:
       show_all: 'Alle bestellingen tonen'
       packing_slip: 'Pakbon (om te printen)'
       notice:
+        parcel: 'Verstuurd op %date%: %contents%.'
         follow: 'Pakket volgen'
         send_any: 'Te versturen naar %address%.'
         pick_up_any: 'Klaar te zetten om af te halen, voor %address%.'
@@ -2936,20 +2937,27 @@ yiggle_hive:
         picked_up: 'Afgehaald op %date%.'
         unpaid: 'De bestelling is nog niet betaald.'
       action:
+        take_back: 'Laatste pakket terugdraaien'
         open: 'Toch niet verstuurd'
         sent: 'Verstuurd…'
         ready: 'Klaar om af te halen…'
         picked_up: 'Afgehaald'
       moved:
+        part: 'Dit deel staat als verstuurd. De rest blijft bij Te doen.'
         open: 'De bestelling staat weer open.'
         sent: 'De bestelling is verstuurd.'
         ready: 'De bestelling ligt klaar.'
         picked_up: 'De bestelling is afgehaald.'
       error:
+        empty_parcel: 'Kies ten minste één product dat in dit pakket gaat.'
         already_moved: 'Deze bestelling is intussen gewijzigd. Laad hem opnieuw.'
         order_ended: 'Deze bestelling is geannuleerd of terugbetaald, dus er hoeft niets verstuurd te worden.'
         no_link: 'Vul de hele link in, te beginnen met https://.'
       dialog:
+        outcome_part: 'De bestelling blijft bij Te doen tot de rest verstuurd is.'
+        goods: 'Wat gaat er in dit pakket?'
+        of: 'van {units}'
+        rest_follows: 'De rest volgt later'
         title_sent: 'Als verstuurd markeren'
         title_ready: 'Klaar om af te halen'
         outcome_sent: 'De bestelling gaat naar Klaar.'

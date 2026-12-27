@@ -19,8 +19,7 @@ use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 use Yiggle\Hive\Shop\Application\Fulfilment\AddressLines;
-use Yiggle\Hive\Shop\Application\Fulfilment\OrderedGoods;
-use Yiggle\Hive\Shop\Application\Fulfilment\PackedItem;
+use Yiggle\Hive\Shop\Application\Fulfilment\Parcels;
 use Yiggle\Hive\Submission\Application\Admin\GrantedSubmissions;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
@@ -39,7 +38,7 @@ final readonly class PackingSlipAdminController
     public function __construct(
         private GrantedSubmissions $submissions,
         private OrderRepositoryInterface $orders,
-        private OrderedGoods $goods,
+        private Parcels $parcels,
         private FormLocaleInterface $locale,
         private Environment $twig,
         private SiteClock $clock,
@@ -88,7 +87,7 @@ final readonly class PackingSlipAdminController
             'reference' => $submission->getReference(),
             'date' => $this->clock->dateText($order->getPlacedAt(), $locale),
             'address' => AddressLines::of($order, $locale),
-            'lines' => PackedItem::of($this->goods->linesOf($order)),
+            'lines' => $this->parcels->toPack($order),
         ];
     }
 }

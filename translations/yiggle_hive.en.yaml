@@ -38,6 +38,8 @@ yiggle_hive:
       empty: 'You have not ordered anything yet.'
       pay: 'Pay now'
       track: 'Follow the parcel'
+      parcels: 'What was sent'
+      rest_follows: 'The rest follows later.'
       invoice: 'Invoice %number%'
       state:
         placed: 'Not paid yet'
@@ -638,6 +640,8 @@ yiggle_hive:
       product: 'Product'
     delivery:
       follow: 'Follow your parcel'
+      in_parcel: 'In this parcel'
+      to_come: 'Still to come'
       free: 'free'
       later: 'Without delivery costs; you see them before you order.'
     checkout:

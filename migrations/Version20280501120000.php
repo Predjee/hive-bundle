@@ -487,6 +487,37 @@ final class Version20280501120000 extends AbstractMigration
                 'hive_shop_wishes_once' => ['owner', 'product_id', 'item_id'],
             ],
         ],
+        'hive_shop_parcels' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'submission_uuid' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'order_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'contents' => [Types::JSON, []],
+                'sent_at' => [Types::DATETIME_IMMUTABLE, []],
+                'tracking_url' => [
+                    Types::STRING, [
+                        'length' => 2000,
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'indexes' => [
+                'hive_shop_parcels_submission' => ['submission_uuid', 'sent_at'],
+                'idx_9491d4618d9f6d38' => ['order_id'],
+            ],
+            'foreignKeys' => [
+                'fk_9491d4618d9f6d38' => ['order_id', 'hive_orders', 'id', 'CASCADE'],
+            ],
+        ],
         'hive_catalog_set_parts' => [
             'columns' => [
                 'set_id' => [

@@ -7,7 +7,9 @@ namespace Yiggle\Hive\Shop\Application\Fulfilment;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadContributorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\DeliveryAddress;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Model\Parcel;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\ParcelRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -20,6 +22,7 @@ final readonly class DeliveryWebhookSection implements WebhookPayloadContributor
     public function __construct(
         private FulfilmentRepositoryInterface $fulfilments,
         private OrderRepositoryInterface $orders,
+        private ParcelRepositoryInterface $parcels,
     ) {
     }
 
@@ -48,6 +51,7 @@ final readonly class DeliveryWebhookSection implements WebhookPayloadContributor
                 'method' => $fulfilment->getMethod(),
                 'state' => $fulfilment->getState()->value,
                 'trackingUrl' => $fulfilment->getTrackingUrl(),
+                'parcels' => $this->parcels($submission->getUuid()),
                 'name' => $address->name ?? $billing->name,
                 'street' => $address->street,
                 'postalCode' => $address->postalCode,
@@ -55,5 +59,17 @@ final readonly class DeliveryWebhookSection implements WebhookPayloadContributor
                 'country' => $address->country,
             ],
         ];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function parcels(string $submissionUuid): array
+    {
+        return array_map(static fn (Parcel $parcel): array => [
+            'sentAt' => $parcel->getSentAt()->format(\DATE_ATOM),
+            'trackingUrl' => $parcel->getTrackingUrl(),
+            'contents' => $parcel->lines(),
+        ], $this->parcels->ofSubmission($submissionUuid));
     }
 }

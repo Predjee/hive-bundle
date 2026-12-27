@@ -27,6 +27,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   key in that link, so nobody else reads it, editors included.
 - **Often bought together.** Product pages and the cart offer what customers buy in the same order. Replace it with recommendations of your own through
   `BoughtTogetherInterface`.
+- **Send an order in parts.** Choose what goes in a parcel. Each has its own tracking link and mail, and the order stays to do with what is left.
 - **Product sets.** Sell a gift box or a kit as one product. Its stock follows from its parts, also with a stock elsewhere, and the packing slip says what is in it.
 - **The customer's own text.** Ask for a name to engrave or a message for a card at *Add to cart*; it goes along to the order, the mails and the packing slip.
 - **What people wait for.** *Sales > Waiting for stock* shows how many people wait for what is sold out.

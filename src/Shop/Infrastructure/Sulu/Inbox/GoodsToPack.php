@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
-use Yiggle\Hive\Shop\Application\Fulfilment\OrderedGoods;
 use Yiggle\Hive\Shop\Application\Fulfilment\PackedItem;
+use Yiggle\Hive\Shop\Application\Fulfilment\Parcels;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -22,7 +22,7 @@ final readonly class GoodsToPack
     private const string ROUTE = 'hive_shop_packing_slip';
 
     public function __construct(
-        private OrderedGoods $goods,
+        private Parcels $parcels,
         private TranslatorInterface $translator,
         private UrlGeneratorInterface $urls,
     ) {
@@ -39,7 +39,7 @@ final readonly class GoodsToPack
             'number' => $item->articleNumber,
             'text' => $item->customerText,
             'contents' => $item->contents,
-        ], PackedItem::of($this->goods->linesOf($order)))), SubmissionDetailSection::documents([[
+        ], $this->parcels->toPack($order))), SubmissionDetailSection::documents([[
             'label' => $this->translator->trans('yiggle_hive.shop.orders.packing_slip', [], 'admin', $locale),
             'href' => $this->urls->generate(self::ROUTE, [
                 'uuid' => $submission->getUuid(),

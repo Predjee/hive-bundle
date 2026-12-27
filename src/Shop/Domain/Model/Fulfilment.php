@@ -110,17 +110,28 @@ final class Fulfilment
         $this->reviewAskedAt = $at;
     }
 
+    public function mayMoveTo(FulfilmentState $state): bool
+    {
+        return \in_array($state, $this->state->next($this->way), true);
+    }
+
+    /**
+     * @throws FulfilmentNotPossible
+     */
+    public static function checkedLink(?string $trackingUrl): ?string
+    {
+        return $trackingUrl === null || (\strlen($trackingUrl) <= self::MAX_LINK_LENGTH && preg_match('~^https?://[^\s/]+~i', $trackingUrl) === 1) ? $trackingUrl : throw FulfilmentNotPossible::noLink();
+    }
+
     /**
      * @throws FulfilmentNotPossible
      */
     public function moveTo(FulfilmentState $state, \DateTimeImmutable $at, ?string $trackingUrl = null): void
     {
-        if (! \in_array($state, $this->state->next($this->way), true)) {
+        if (! $this->mayMoveTo($state)) {
             throw FulfilmentNotPossible::alreadyMoved();
         }
-        if ($trackingUrl !== null && (\strlen($trackingUrl) > self::MAX_LINK_LENGTH || preg_match('~^https?://[^\s/]+~i', $trackingUrl) !== 1)) {
-            throw FulfilmentNotPossible::noLink();
-        }
+        self::checkedLink($trackingUrl);
         $this->state = $state;
         $this->trackingUrl = $state === FulfilmentState::Sent ? $trackingUrl : null;
         $this->changedAt = $at;

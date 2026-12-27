@@ -29,10 +29,21 @@ final readonly class PackedItem
      */
     public static function of(array $lines): array
     {
+        return self::left(array_map(static fn (OrderLineInterface $line): GoodsLeft => new GoodsLeft($line, $line->getQuantity()), $lines));
+    }
+
+    /**
+     * @param list<GoodsLeft> $goods
+     *
+     * @return list<self>
+     */
+    public static function left(array $goods): array
+    {
         $packed = [];
-        foreach ($lines as $line) {
+        foreach ($goods as $left) {
+            $line = $left->line;
             $key = $line->getItemReference() . '|' . $line->getLabel();
-            $packed[$key] = new self(($packed[$key]->quantity ?? 0) + $line->getQuantity(), $line->getLabel(), $line->getArticleNumber(), implode("\n", array_filter([$packed[$key]->customerText ?? null, $line->getCustomerText()])) ?: null, $line->getContents());
+            $packed[$key] = new self(($packed[$key]->quantity ?? 0) + $left->units, $line->getLabel(), $line->getArticleNumber(), implode("\n", array_filter([$packed[$key]->customerText ?? null, $line->getCustomerText()])) ?: null, $line->getContents());
         }
 
         return array_values($packed);

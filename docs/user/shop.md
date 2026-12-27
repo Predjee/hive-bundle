@@ -339,6 +339,9 @@ For the parcels of a whole day, choose **Select** and tick the orders:
 
 - *Mark as sent…* moves the order to *Done*. Add the link to follow the parcel, and leave *Tell the customer by email* on
   to mail it.
+- Does it go in parts, as something is still to come? Lower the numbers in *Mark as sent…* to what goes in this parcel. The customer reads what is in it and
+  what follows, and the order stays *To do* with what is left. Every parcel has its own link. Is the rest not sent at all? Then turn *The rest follows later*
+  off, and the order is done. *Take back the last parcel* corrects a mistake.
 - *Ready for pick-up…* tells the customer the order can be collected. *Picked up* moves it to *Done*.
 - *Not sent after all* puts it back.
 

@@ -1,3 +1,7 @@
+{% if inParcel|default([]) is not empty %}
+    <p style="{{ s.text }}"><strong>{{ 'yiggle_hive.shop.delivery.in_parcel'|trans({}, 'yiggle_hive') }}</strong>{% for line in inParcel %}<br>{{ line }}{% endfor %}</p>
+    {% if toCome is not empty %}<p style="{{ s.text }}"><strong>{{ 'yiggle_hive.shop.delivery.to_come'|trans({}, 'yiggle_hive') }}</strong>{% for line in toCome %}<br>{{ line }}{% endfor %}</p>{% endif %}
+{% endif %}
 {% if trackingUrl|default(null) %}
     <p style="{{ s.button_wrap }}"><a href="{{ trackingUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.shop.delivery.follow'|trans({}, 'yiggle_hive') }}</a></p>
 {% endif %}

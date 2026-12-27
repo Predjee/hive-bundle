@@ -33,8 +33,15 @@ export function dialogKind(endpoint) {
   return ACTION.exec(endpoint ?? '')?.[1] ?? 'sent';
 }
 
-export function deliveryRequest(kind, { link, tell }) {
+/** What goes in the parcel is only sent along when it is not everything; `chosen` holds the units by line. */
+export function parcelRequest(goods, chosen, restFollows) {
+  const units = Object.fromEntries(goods.map((line) => [line.id, Math.max(0, Math.min(line.units, Math.round(Number(chosen[line.id] ?? line.units)) || 0))]));
+
+  return goods.every((line) => units[line.id] === line.units) ? {} : { units, restFollows };
+}
+
+export function deliveryRequest(kind, { link, tell, parcel = {} }) {
   const trackingUrl = kind === 'sent' ? link.trim() : '';
 
-  return { tellCustomer: tell, ...(trackingUrl === '' ? {} : { trackingUrl }) };
+  return { tellCustomer: tell, ...(trackingUrl === '' ? {} : { trackingUrl }), ...(kind === 'sent' ? parcel : {}) };
 }

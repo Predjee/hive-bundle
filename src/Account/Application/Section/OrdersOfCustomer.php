@@ -89,6 +89,7 @@ final readonly class OrdersOfCustomer
             'payUrl' => $this->payLink->of($order),
             'delivery' => $delivery?->state->value,
             'trackingUrl' => $delivery?->trackingUrl,
+            'parcels' => $delivery->parcels ?? [],
             'invoices' => $invoices,
         ];
     }

@@ -13,9 +13,13 @@ use Yiggle\Hive\Shop\Domain\FulfilmentState;
  */
 final readonly class Delivery
 {
+    /**
+     * @param list<SentParcel> $parcels that went out, the first one first
+     */
     public function __construct(
         public FulfilmentState $state,
         public ?string $trackingUrl = null,
+        public array $parcels = [],
     ) {
     }
 }

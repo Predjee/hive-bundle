@@ -22,6 +22,7 @@ use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\FulfilmentDetailContributor;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\FulfilmentNotice;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\GoodsToPack;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\ParcelNotices;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\WithdrawalDetailContributor;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Settings\FulfilmentMailsSection;
 use Yiggle\Hive\Submission\Application\Summary\AnswerSummaryBuilder;
@@ -71,6 +72,7 @@ class ShopTestKernel extends CatalogSearchTestKernel
         // Sulu's admin classes stay out of the test kernels; these need none of Sulu.
         $container->register(FulfilmentMailsSection::class)->setAutowired(true)->addTag(FormSettingsSectionInterface::class);
         $container->register(FulfilmentNotice::class)->setAutowired(true);
+        $container->register(ParcelNotices::class)->setAutowired(true);
         $container->register(GoodsToPack::class)->setAutowired(true);
         $container->register(FulfilmentDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
         $container->register(WithdrawalDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);

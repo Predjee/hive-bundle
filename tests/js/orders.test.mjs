@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { deliveryRequest, dialogKind, rowBadge, rowSummary } from '../../assets/admin/shop/orders/orderListState.js';
+import { deliveryRequest, dialogKind, parcelRequest, rowBadge, rowSummary } from '../../assets/admin/shop/orders/orderListState.js';
 
 test('an order shows its payment until it is paid, then where the goods are', () => {
   assert.deepEqual(rowBadge({ stateKey: 'paid', fulfilmentKey: 'send_sent', notPassedOn: true }), { kind: 'delivery', status: 'not_passed_on' });
@@ -22,4 +22,12 @@ test('only a parcel takes a link, and an empty one is left out', () => {
   assert.deepEqual(deliveryRequest('sent', { link: ' https://t.test/1 ', tell: true }), { tellCustomer: true, trackingUrl: 'https://t.test/1' });
   assert.deepEqual(deliveryRequest('sent', { link: ' ', tell: false }), { tellCustomer: false });
   assert.deepEqual(deliveryRequest('ready', { link: 'https://t.test/1', tell: true }), { tellCustomer: true });
+});
+
+test('a parcel is only told apart when something stays behind', () => {
+  const goods = [{ id: 1, units: 2 }, { id: 2, units: 1 }];
+  assert.deepEqual(parcelRequest(goods, {}, true), {});
+  assert.deepEqual(parcelRequest(goods, { 1: '2', 2: '1' }, true), {});
+  assert.deepEqual(parcelRequest(goods, { 1: '1', 2: '9' }, false), { units: { 1: 1, 2: 1 }, restFollows: false });
+  assert.deepEqual(deliveryRequest('sent', { link: '', tell: true, parcel: parcelRequest(goods, { 2: '' }, true) }), { tellCustomer: true, units: { 1: 2, 2: 0 }, restFollows: true });
 });
