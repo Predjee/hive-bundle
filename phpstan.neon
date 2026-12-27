@@ -68,3 +68,9 @@ includes:
 rules:
     # ADR 006 enforcement: query text is a literal string, values are parameters.
     - Yiggle\Hive\Tests\Support\PHPStan\SqlLiteralStringRule
+
+services:
+    -
+        class: Yiggle\Hive\Tests\Support\PHPStan\SliceBoundary
+        tags:
+            - phpstan.restrictedMethodUsageExtension

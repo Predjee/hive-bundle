@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Summary;
 
 /**
- * @internal
+ * @api
  */
 final readonly class AnsweredStep
 {

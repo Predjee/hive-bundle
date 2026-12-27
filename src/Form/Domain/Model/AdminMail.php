@@ -11,7 +11,7 @@ use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
  * The mail to the organisation: who gets it, how often, and what it says and carries.
  *
  * @phpstan-type Receiver array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}
- * @internal
+ * @api
  */
 #[ORM\Embeddable]
 final class AdminMail

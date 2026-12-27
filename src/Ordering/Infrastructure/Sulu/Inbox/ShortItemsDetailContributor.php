@@ -10,7 +10,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
-use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionHoldsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -21,7 +21,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 final readonly class ShortItemsDetailContributor implements SubmissionSectionsInterface
 {
     public function __construct(
-        private SubmissionReservations $reservations,
+        private SubmissionHoldsInterface $reservations,
         private OrderRepositoryInterface $orders,
         private TranslatorInterface $translator,
     ) {

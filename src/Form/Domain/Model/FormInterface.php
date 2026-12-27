@@ -56,14 +56,8 @@ interface FormInterface
      */
     public function unpublish(): void;
 
-    /**
-     * @internal
-     */
     public function getMailSettings(): MailSettings;
 
-    /**
-     * @internal
-     */
     public function changeMailSettings(MailSettings $mailSettings): self;
 
     /**
@@ -76,31 +70,20 @@ interface FormInterface
      */
     public function changeAvailability(AvailabilitySettings $availabilitySettings): self;
 
-    /**
-     * @internal
-     */
     public function getCompletionMessages(): CompletionMessages;
 
-    /**
-     * @internal
-     */
     public function changeCompletionMessages(CompletionMessages $completionMessages): self;
 
     /**
-     * @internal
-     *
      * @return iterable<int, Step>
      */
     public function getSteps(): iterable;
 
+    public function formSteps(): FormSteps;
+
     /**
      * `form` for the bundle's own forms.
      */
-    /**
-     * @internal
-     */
-    public function formSteps(): FormSteps;
-
     public function getKind(): string;
 
     public function getRenderVariant(): RenderVariant;

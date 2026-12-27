@@ -9,7 +9,9 @@ use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * @internal Filters of the submissions list in the Sulu admin.
+ * Filters of the submissions list in the Sulu admin.
+ *
+ * @api
  */
 final readonly class SubmissionListFilter
 {
@@ -115,6 +117,7 @@ final readonly class SubmissionListFilter
      * Sulu sends `filter[status]=a,b`, `filter[createdAt][from|to]=Y-m-d` and `filter[handled]=true|false`; only a form
      * that follows up its submissions knows the handled filter.
      *
+     * @internal
      * @param array<string, mixed> $filter
      * @throws FollowUpIsOff
      */

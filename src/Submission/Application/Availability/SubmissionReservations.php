@@ -22,7 +22,7 @@ use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
  *
  * @internal
  */
-final readonly class SubmissionReservations
+final readonly class SubmissionReservations implements SubmissionHoldsInterface
 {
     /**
      * @param iterable<AvailabilityInterface> $availabilities
@@ -60,6 +60,7 @@ final readonly class SubmissionReservations
      * @param array<string, mixed> $answers
      * @throws CapacityExceeded
      */
+    #[\Override]
     public function hold(FormInterface $form, SubmissionInterface $submission, array $answers): void
     {
         $until = \DateTimeImmutable::createFromInterface($this->clock->now())
@@ -74,6 +75,7 @@ final readonly class SubmissionReservations
         }
     }
 
+    #[\Override]
     public function confirm(SubmissionInterface $submission): void
     {
         foreach ($this->availabilities as $availability) {
@@ -81,6 +83,7 @@ final readonly class SubmissionReservations
         }
     }
 
+    #[\Override]
     public function release(SubmissionInterface $submission): void
     {
         foreach ($this->availabilities as $availability) {
@@ -94,6 +97,7 @@ final readonly class SubmissionReservations
      *
      * @param array<string, positive-int> $units by item reference
      */
+    #[\Override]
     public function releaseUnits(SubmissionInterface $submission, array $units): void
     {
         foreach ($this->availabilities as $availability) {
@@ -114,6 +118,7 @@ final readonly class SubmissionReservations
      * The largest quantity of one of its items, so a registration with a place on the form and on an option counts
      * once.
      */
+    #[\Override]
     public function heldPlaces(SubmissionInterface $submission): int
     {
         $now = \DateTimeImmutable::createFromInterface($this->clock->now());
@@ -130,6 +135,7 @@ final readonly class SubmissionReservations
     /**
      * It reserved items of another availability only, such as products of a shop, and no places of a form.
      */
+    #[\Override]
     public function isOrderOfItems(SubmissionInterface $submission): bool
     {
         $reservations = $this->reservations->forSubmission($submission->getUuid());
@@ -150,6 +156,7 @@ final readonly class SubmissionReservations
      *
      * @return array<string, int> how many too many, by item reference
      */
+    #[\Override]
     public function itemsOverLimit(SubmissionInterface $submission): array
     {
         return array_filter($this->overLimit($submission), static fn (string $item): bool => new ItemReference($item)->formUuid() === null, \ARRAY_FILTER_USE_KEY);

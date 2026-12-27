@@ -10,11 +10,12 @@ use Doctrine\Common\Collections\Collection;
  * The steps of one form: a step added belongs to the form, and readers walk them by position, also before they are
  * saved.
  *
- * @internal
+ * @api
  */
 final readonly class FormSteps
 {
     /**
+     * @internal
      * @param Collection<int, Step> $steps the form's own collection, which Doctrine persists
      */
     public function __construct(
@@ -23,6 +24,9 @@ final readonly class FormSteps
     ) {
     }
 
+    /**
+     * @internal
+     */
     public function add(Step $step): void
     {
         if (! $this->steps->contains($step)) {
@@ -31,6 +35,9 @@ final readonly class FormSteps
         }
     }
 
+    /**
+     * @internal
+     */
     public function remove(Step $step): void
     {
         $this->steps->removeElement($step);

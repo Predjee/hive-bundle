@@ -16,7 +16,7 @@ use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeSeriesRepositoryInterface
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeUsage;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Submission\UserInterface\Http\ExportDownload;
+use Yiggle\Hive\Submission\UserInterface\Http\ExportDownloadInterface;
 
 /**
  * The codes of a series as a file, for whoever hands them out.
@@ -29,7 +29,7 @@ final class DiscountCodeSeriesDownloadController extends AbstractController
         private readonly DiscountCodeSeriesRepositoryInterface $series,
         private readonly DiscountCodeRepositoryInterface $codes,
         private readonly DiscountCodeUsage $usage,
-        private readonly ExportDownload $download,
+        private readonly ExportDownloadInterface $download,
         private readonly TranslatorInterface $translator,
         private readonly DiscountFormAccess $formAccess,
     ) {

@@ -23,7 +23,7 @@ use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
  *
  * @internal
  */
-final readonly class ExportDownload
+final readonly class ExportDownload implements ExportDownloadInterface
 {
     public function __construct(
         private SpreadsheetExportWriterInterface $spreadsheets,
@@ -40,6 +40,7 @@ final readonly class ExportDownload
      * @param list<string> $headers
      * @param iterable<list<string|int|float|\DateTimeInterface|ExportAmount|null>> $rows
      */
+    #[\Override]
     public function send(string $prefix, string $title, string $fallback, array $headers, iterable $rows, bool $spreadsheet = true): Response
     {
         if ($spreadsheet && $this->spreadsheets->isSupported()) {

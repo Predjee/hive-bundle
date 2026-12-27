@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadContributorInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxBreakdownRow;
-use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
+use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceiptsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -19,7 +19,7 @@ final readonly class PriceWebhookContributor implements WebhookPayloadContributo
 {
     public function __construct(
         private ConditionEvaluatorInterface $conditions,
-        private SubmissionReceipts $receipts,
+        private SubmissionReceiptsInterface $receipts,
     ) {
     }
 

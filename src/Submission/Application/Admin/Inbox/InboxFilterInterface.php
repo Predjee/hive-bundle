@@ -11,7 +11,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 /**
  * Order the chips with `#[AsTaggedItem(priority: ...)]`, highest first.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag]
 interface InboxFilterInterface

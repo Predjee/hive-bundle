@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Application;
 
-use Yiggle\Hive\Form\Application\Pricing\FormPrices;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;

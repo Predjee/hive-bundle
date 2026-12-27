@@ -21,7 +21,7 @@ use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionHoldsInterface;
 
 /**
  * @internal The refund itself, as a message over `sulu_message_bus`. The amount is always worked out from the selected
@@ -35,7 +35,7 @@ final readonly class RefundAdminController
         private RefundableLines $lines,
         private AdminAnswers $answers,
         private AdminCommands $commands,
-        private ?SubmissionReservations $reservations = null,
+        private ?SubmissionHoldsInterface $reservations = null,
     ) {
     }
 

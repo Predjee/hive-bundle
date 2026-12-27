@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\Mail;
 
 /**
- * @internal
+ * @api
  */
 final readonly class StatusMail
 {

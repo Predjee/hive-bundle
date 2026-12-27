@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Completion;
 
 /**
- * @internal
+ * @api
  */
 final class CompletionStartFailed extends \RuntimeException
 {

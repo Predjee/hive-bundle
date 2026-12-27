@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Domain\Receipt;
 /**
  * What whoever packs a line has to know.
  *
- * @internal
+ * @api
  */
 final readonly class ReceiptLineGoods
 {

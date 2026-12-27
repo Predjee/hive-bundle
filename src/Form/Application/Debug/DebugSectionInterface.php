@@ -10,7 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 /**
  * Such as payment providers.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag]
 interface DebugSectionInterface

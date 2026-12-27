@@ -9,7 +9,7 @@ use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
-use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionHoldsInterface;
 
 /**
  * Runs once the provider confirms the refund, not when it is asked.
@@ -19,7 +19,7 @@ use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 final readonly class RefundPlacesReleaser
 {
     public function __construct(
-        private SubmissionReservations $reservations,
+        private SubmissionHoldsInterface $reservations,
     ) {
     }
 

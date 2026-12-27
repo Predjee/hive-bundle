@@ -9,7 +9,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 /**
  * One by one, so each can be logged on its own.
  *
- * @internal
+ * @api
+ * @use-only
  */
 interface ConfirmationMailerInterface
 {

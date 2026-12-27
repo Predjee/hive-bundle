@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\Application;
 
-use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
+use Yiggle\Hive\Form\Application\OptionSource\OptionSourcesInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
@@ -18,7 +18,7 @@ final readonly class SaleSources
 {
     public function __construct(
         private OrderLineSourceRegistry $lines = new OrderLineSourceRegistry(),
-        private OptionSourceRegistry $options = new OptionSourceRegistry(),
+        private ?OptionSourcesInterface $options = null,
     ) {
     }
 
@@ -38,6 +38,6 @@ final readonly class SaleSources
      */
     public function answering(array $answers, \Closure $read): void
     {
-        $this->options->answering($answers, $read);
+        $this->options === null ? $read() : $this->options->answering($answers, $read);
     }
 }

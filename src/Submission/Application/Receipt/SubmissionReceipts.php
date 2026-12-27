@@ -15,7 +15,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  * @internal
  * @phpstan-import-type SubmittedData from Types
  */
-final readonly class SubmissionReceipts
+final readonly class SubmissionReceipts implements SubmissionReceiptsInterface
 {
     public function __construct(
         private PriceCalculatorInterface $prices,
@@ -28,6 +28,7 @@ final readonly class SubmissionReceipts
      * @param array<string, ReceiptInterface>|null $storedBatch the result of `storedOf()` for a batch that
      *     holds this submission; null looks the stored receipt up on its own
      */
+    #[\Override]
     public function of(SubmissionInterface $submission, array $visibleData, ?array $storedBatch = null): ReceiptInterface
     {
         $stored = $storedBatch === null ? $this->stored->find($submission) : $storedBatch[$submission->getUuid()] ?? null;

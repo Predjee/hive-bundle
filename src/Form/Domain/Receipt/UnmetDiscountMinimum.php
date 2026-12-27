@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Domain\Receipt;
 /**
  * A discount code that works, but not yet for so little.
  *
- * @internal
+ * @api
  */
 final readonly class UnmetDiscountMinimum
 {

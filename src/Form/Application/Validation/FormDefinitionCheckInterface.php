@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 /**
  * Such as the payment setup.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag]
 interface FormDefinitionCheckInterface

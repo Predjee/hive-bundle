@@ -58,6 +58,11 @@ interface SubmissionInterface
     public function getInternalNote(): ?string;
 
     /**
+     * The user id of the editor who filled it in for somebody else.
+     */
+    public function getEnteredBy(): ?int;
+
+    /**
      * Also after the form changed.
      */
     public function getDefinition(): FormDefinition;
@@ -67,9 +72,6 @@ interface SubmissionInterface
      */
     public function isDefinitionReconstructed(): bool;
 
-    /**
-     * @internal
-     */
     public function answeredForm(?FormInterface $live = null): FormInterface;
 
     /**
@@ -89,15 +91,10 @@ interface SubmissionInterface
      */
     public function returnTo(?string $returnUrl): void;
 
-    /**
-     * @internal
-     */
     public function awaitPayment(): void;
 
     /**
      * Stamps `completedAt` the first time.
-     *
-     * @internal
      */
     public function complete(): void;
 
@@ -110,8 +107,6 @@ interface SubmissionInterface
 
     /**
      * Such as when a new payment attempt starts.
-     *
-     * @internal
      */
     public function startHold(\DateTimeImmutable $at): void;
 
@@ -123,8 +118,6 @@ interface SubmissionInterface
     public function markHandled(\DateTimeImmutable $at): void;
 
     /**
-     * @internal
-     *
      * @throws FollowUpIsOff
      */
     public function markUnhandled(): void;

@@ -17,7 +17,7 @@ interface ShopFormsInterface
     public function idFor(string $kind, string $locale): ?string;
 
     /**
-     * @return array<string, array{title: string, locale: ?string, currency: ?string}> by form id, oldest first
+     * @return array<string, array{title: string, locale: ?string}> by form id, oldest first
      */
     public function online(string $kind): array;
 }

@@ -9,7 +9,7 @@ use Yiggle\Hive\Shared\Domain\Money\Currency;
 /**
  * So writers can store it as a number instead of text.
  *
- * @internal
+ * @api
  */
 final readonly class ExportAmount
 {

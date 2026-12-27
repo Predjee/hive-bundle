@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * @internal
+ * @api
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_fields')]
@@ -40,6 +40,9 @@ final class Field
      */
     private ?\Closure $sourced = null;
 
+    /**
+     * @internal
+     */
     public function __construct(?string $uuid = null)
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
@@ -55,6 +58,9 @@ final class Field
         return $this->name;
     }
 
+    /**
+     * @internal
+     */
     public function rename(string $name): static
     {
         $name = trim($name);
@@ -72,6 +78,9 @@ final class Field
         return $this->label;
     }
 
+    /**
+     * @internal
+     */
     public function relabel(?string $label): static
     {
         $label = $label === null ? null : trim($label);
@@ -90,6 +99,9 @@ final class Field
         return $this->type;
     }
 
+    /**
+     * @internal
+     */
     public function changeType(string $type): static
     {
         $this->type = $type;
@@ -126,6 +138,7 @@ final class Field
     /**
      * Options from a source are never stored, so the source stays the only place they change.
      *
+     * @internal
      * @param array<string, mixed> $config
      */
     public function configure(array $config): static
@@ -150,6 +163,7 @@ final class Field
     }
 
     /**
+     * @internal
      * @param \Closure(): array<string, mixed> $config its `options`, and other settings the source decides
      */
     public function useSourcedOptions(\Closure $config): void

@@ -13,7 +13,7 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Report\SalesRows;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\UserInterface\Http\ExportDownload;
+use Yiggle\Hive\Submission\UserInterface\Http\ExportDownloadInterface;
 
 /**
  * Every order and refund behind the report, as a file for the books.
@@ -28,7 +28,7 @@ final readonly class SalesReportExportController
     public function __construct(
         private SalesRows $rows,
         private SalesQuestions $questions,
-        private ExportDownload $download,
+        private ExportDownloadInterface $download,
     ) {
     }
 

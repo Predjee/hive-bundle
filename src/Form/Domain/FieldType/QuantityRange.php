@@ -9,7 +9,7 @@ use Yiggle\Hive\Shared\Domain\Types;
 
 /**
  * @phpstan-import-type Config from Types
- * @internal
+ * @api
  */
 final readonly class QuantityRange
 {

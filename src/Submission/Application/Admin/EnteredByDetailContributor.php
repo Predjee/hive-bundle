@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Submission\Application\Admin;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\EditorsInterface;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -25,7 +24,7 @@ final readonly class EnteredByDetailContributor implements SubmissionSectionsInt
     #[\Override]
     public function sections(SubmissionInterface $submission, string $locale): array
     {
-        $editor = Submission::of($submission)->getEnteredBy();
+        $editor = $submission->getEnteredBy();
         if ($editor === null) {
             return [];
         }

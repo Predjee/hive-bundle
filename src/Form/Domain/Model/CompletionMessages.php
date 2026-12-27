@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 /**
  * What the visitor reads after sending; every text left empty falls back to the bundle's own.
  *
- * @internal
+ * @api
  */
 #[ORM\Embeddable]
 final class CompletionMessages

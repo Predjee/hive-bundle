@@ -7,7 +7,8 @@ namespace Yiggle\Hive\Notification\Application\Mail\Port;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * @internal
+ * @api
+ * @use-only
  */
 interface CustomerMailerInterface
 {

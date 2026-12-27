@@ -16,7 +16,7 @@ use Yiggle\Hive\Form\Domain\Repository\FormVersionRepositoryInterface;
  *
  * @internal
  */
-final readonly class LiveForm
+final readonly class LiveForm implements LiveFormsInterface
 {
     public function __construct(
         private FormRepositoryInterface $forms,
@@ -28,6 +28,7 @@ final readonly class LiveForm
     /**
      * Null when visitors do not get the form.
      */
+    #[\Override]
     public function find(string $uuid): ?FormInterface
     {
         $form = $this->forms->findByUuid($uuid);

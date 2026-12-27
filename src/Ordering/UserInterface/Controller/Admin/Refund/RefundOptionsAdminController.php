@@ -17,7 +17,7 @@ use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionHoldsInterface;
 
 /**
  * @internal What the refund dialog of the inbox can refund, and what a refund leads to.
@@ -29,7 +29,7 @@ final readonly class RefundOptionsAdminController
         private GrantedOrders $orders,
         private RefundableLines $lines,
         private AdminAnswers $answers,
-        private ?SubmissionReservations $reservations = null,
+        private ?SubmissionHoldsInterface $reservations = null,
         private ?OrderDocumentsInterface $documents = null,
     ) {
     }

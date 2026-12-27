@@ -20,10 +20,13 @@ use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
 /**
  * @extends AbstractType<mixed>
  *
- * @internal
+ * @api
  */
 final class RepeatableRowType extends AbstractType
 {
+    /**
+     * @internal
+     */
     public function __construct(
         private readonly WebsiteFieldOptions $websiteFields,
         private readonly ConditionEvaluatorInterface $evaluator,

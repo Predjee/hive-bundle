@@ -11,7 +11,7 @@ use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Application\Prepaid\HeldMoney;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionHoldsInterface;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -28,7 +28,7 @@ final readonly class PaymentOutcomes
         private MessageBusInterface $bus,
         private PaymentMailTypes $mailTypes,
         private HeldMoney $money = new HeldMoney(),
-        private ?SubmissionReservations $reservations = null,
+        private ?SubmissionHoldsInterface $reservations = null,
     ) {
     }
 

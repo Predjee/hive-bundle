@@ -12,7 +12,7 @@ use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 /**
  * The sender, the admin and customer mail, the mails at later steps of a submission and their look.
  *
- * @internal
+ * @api
  */
 #[ORM\Embeddable]
 final class MailSettings

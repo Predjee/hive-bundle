@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 /**
  * Where an editor starts who fills in a form that does not begin with its first question, such as a checkout.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag]
 interface AssistedStartInterface

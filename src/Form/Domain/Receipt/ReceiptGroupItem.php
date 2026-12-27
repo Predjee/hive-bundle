@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\Receipt;
 
 /**
- * @internal
+ * @api
  */
 final readonly class ReceiptGroupItem
 {

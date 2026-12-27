@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Submission\Application\Availability;
+
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+
+/**
+ * What a submission keeps for somebody: places of a form, products of a shop.
+ *
+ * @api
+ * @use-only
+ */
+interface SubmissionHoldsInterface
+{
+    /**
+     * For the reservation period.
+     *
+     * @param array<string, mixed> $answers
+     *
+     * @throws CapacityExceeded
+     */
+    public function hold(FormInterface $form, SubmissionInterface $submission, array $answers): void;
+
+    public function confirm(SubmissionInterface $submission): void;
+
+    public function release(SubmissionInterface $submission): void;
+
+    /**
+     * Gives back these units where the availability keeps count of them, and everything the submission holds where it
+     * does not.
+     *
+     * @param array<string, positive-int> $units by item reference
+     */
+    public function releaseUnits(SubmissionInterface $submission, array $units): void;
+
+    /**
+     * The largest quantity of one of its items, so a registration with a place on the form and on an option counts
+     * once.
+     */
+    public function heldPlaces(SubmissionInterface $submission): int;
+
+    /**
+     * It reserved items of another availability only, such as products of a shop, and no places of a form.
+     */
+    public function isOrderOfItems(SubmissionInterface $submission): bool;
+
+    /**
+     * Items that were sold out by the time its payment completed.
+     *
+     * @return array<string, int> how many too many, by item reference
+     */
+    public function itemsOverLimit(SubmissionInterface $submission): array;
+}

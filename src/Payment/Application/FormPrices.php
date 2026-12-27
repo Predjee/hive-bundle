@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Form\Application\Pricing;
+namespace Yiggle\Hive\Payment\Application;
 
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\StepField;

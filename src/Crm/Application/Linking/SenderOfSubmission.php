@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Crm\Application\Linking;
 use Yiggle\Hive\Crm\Application\People\NewPerson;
 use Yiggle\Hive\Crm\Domain\Repository\FormsWithoutContactsInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
-use Yiggle\Hive\Notification\Application\Mail\Admin\ConfirmationSubmissionListColumn;
-use Yiggle\Hive\Submission\Application\Admin\PersonNameSubmissionListColumn;
+use Yiggle\Hive\Notification\Application\Mail\Port\SubmissionSenderInterface;
 use Yiggle\Hive\Submission\Application\Answers\AnswersByRoleInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -23,9 +22,8 @@ final readonly class SenderOfSubmission
     private const int MAX_NAME_LENGTH = 255;
 
     public function __construct(
-        private ConfirmationSubmissionListColumn $addresses,
+        private SubmissionSenderInterface $sender,
         private AnswersByRoleInterface $answers,
-        private PersonNameSubmissionListColumn $names,
         private FormsWithoutContactsInterface $without,
     ) {
     }
@@ -38,11 +36,11 @@ final readonly class SenderOfSubmission
         if ($this->without->contains($submission->getForm())) {
             return null;
         }
-        $email = $this->addresses->columns([$submission], 'en')[$submission->getUuid()]['email'] ?? null;
-        if (! \is_string($email)) {
+        $email = $this->sender->emailOf($submission);
+        if ($email === null) {
             return null;
         }
-        [$first, $last] = $this->byRole($submission) ?? self::split($this->names->columns([$submission], 'en')[$submission->getUuid()]['name'] ?? '');
+        [$first, $last] = $this->byRole($submission) ?? self::split((string) $this->sender->nameOf($submission));
 
         return new NewPerson($email, $first, $last);
     }
@@ -62,9 +60,9 @@ final readonly class SenderOfSubmission
     /**
      * @return array{string, string} a full name up to its first space, and the rest
      */
-    private static function split(string|int|float|bool|null $name): array
+    private static function split(string $name): array
     {
-        $parts = explode(' ', trim((string) $name), 2);
+        $parts = explode(' ', trim($name), 2);
 
         return [$parts[0], $parts[1] ?? ''];
     }

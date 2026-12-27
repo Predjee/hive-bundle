@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Domain\Model;
 
 /**
- * @internal
+ * @api
  */
 enum ReservationState: string
 {

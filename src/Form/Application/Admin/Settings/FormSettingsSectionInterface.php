@@ -16,6 +16,11 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 interface FormSettingsSectionInterface
 {
     /**
+     * In the document of a tab: what each closed section says about itself.
+     */
+    public const string SUMMARIES_KEY = '_summaries';
+
+    /**
      * Prefixed by its owner (`form.privacy`, `app.cost_center`); the part after the first dot names it on its tab.
      * Static, so duplicates are found when the container is compiled.
      */

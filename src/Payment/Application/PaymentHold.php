@@ -12,9 +12,9 @@ use Yiggle\Hive\Payment\Application\Prepaid\PrepaidProvider;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
-use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionHoldsInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
-use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityGuardInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
@@ -28,9 +28,9 @@ final readonly class PaymentHold
     public function __construct(
         private SubmissionRepositoryInterface $submissions,
         private SubmissionPaymentStoreInterface $payments,
-        private ?CapacityService $capacity = null,
+        private ?CapacityGuardInterface $capacity = null,
         private HeldMoney $money = new HeldMoney(),
-        private ?SubmissionReservations $reservations = null,
+        private ?SubmissionHoldsInterface $reservations = null,
         private ClockInterface $clock = new NativeClock(),
     ) {
     }

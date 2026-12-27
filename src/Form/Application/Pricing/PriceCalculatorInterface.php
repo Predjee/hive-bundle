@@ -12,7 +12,8 @@ use Yiggle\Hive\Shared\Domain\Types;
  * @phpstan-import-type SubmittedData from Types
  * @phpstan-import-type Config from Types
  *
- * @internal
+ * @api
+ * @use-only
  */
 interface PriceCalculatorInterface
 {

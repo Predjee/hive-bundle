@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Summary;
 /**
  * Display text only, so it can live in the visitor's session and does not change when the form does.
  *
- * @internal
+ * @api
  */
 final readonly class AnswerSummary
 {

@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Domain\Mail;
 /**
  * Null means "use the bundle configuration".
  *
- * @internal
+ * @api
  */
 final readonly class MailBranding
 {

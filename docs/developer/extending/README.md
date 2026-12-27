@@ -51,6 +51,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Let rules of a form look at what you know of the visitor | [Option sources](option-sources.md#what-the-site-knows-by-itself) | `KnownChoicesInterface` |
 | Offer an example an editor can start a form with | [Form examples](form-examples.md) | `FormTemplateInterface` |
 | Show something of your own with a submission or order in the admin, with buttons, or add to its history | [Beside a submission](submission-sections.md) | `SubmissionSectionsInterface`, `SubmissionTimelineInterface` |
+| Check a form before it is saved or goes online, show something beside it, add a chip to its inbox or a line to its daily summary | [Around a form](around-a-form.md) | Autoconfigured interfaces |
 | Fill in answers a visitor can still change | [Beside a submission](submission-sections.md#answers-filled-in-already) | `SuggestedAnswersInterface` |
 | Say something under *Needs your attention* on a form | Implement `Form\Application\Admin\Overview\FormOverviewWarningsInterface` | Autoconfigured interface |
 | Show a figure of your own on *Settings > Processing*, or name what a failed message was about | [Processing](processing.md) | `ProcessingSignalProviderInterface`, `ThroughputInterface`, `MessageSubjectsInterface` |

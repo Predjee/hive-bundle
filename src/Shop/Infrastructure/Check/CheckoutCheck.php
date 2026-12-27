@@ -6,6 +6,8 @@ namespace Yiggle\Hive\Shop\Infrastructure\Check;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
+use Yiggle\Hive\Form\Application\Publishing\LiveFormsInterface;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
@@ -23,6 +25,8 @@ final readonly class CheckoutCheck implements SetupCheckInterface
     public function __construct(
         private ShopFormsInterface $forms,
         private ContentLocalesInterface $locales,
+        private LiveFormsInterface $live,
+        private FormPaymentProfileInterface $payment,
         #[Autowire(param: 'yiggle_hive.currency')]
         private string $currency,
         #[Autowire(param: 'kernel.default_locale')]
@@ -39,11 +43,12 @@ final readonly class CheckoutCheck implements SetupCheckInterface
         }
         $results = [];
         $perLocale = [];
-        foreach ($forms as $form) {
+        foreach ($forms as $id => $form) {
             $locale = $form['locale'] ?? $this->defaultLocale;
             $perLocale[$locale][] = $form['title'];
-            if (($form['currency'] ?? $this->currency) !== $this->currency) {
-                $results[] = CheckResult::error(self::LABEL, \sprintf('The checkout "%s" is in %s, but the shop sells in %s: every order is refused. Change the currency on its Payment tab.', $form['title'], $form['currency'] ?? $this->currency, $this->currency));
+            $currency = $this->currencyOf($id);
+            if ($currency !== $this->currency) {
+                $results[] = CheckResult::error(self::LABEL, \sprintf('The checkout "%s" is in %s, but the shop sells in %s: every order is refused. Change the currency on its Payment tab.', $form['title'], $currency, $this->currency));
             }
         }
         foreach (array_filter($perLocale, static fn (array $titles): bool => \count($titles) > 1) as $locale => $titles) {
@@ -55,5 +60,12 @@ final readonly class CheckoutCheck implements SetupCheckInterface
         }
 
         return $results === [] ? [CheckResult::ok(self::LABEL, 'A checkout is online.')] : $results;
+    }
+
+    private function currencyOf(string $formId): string
+    {
+        $form = $this->live->find($formId);
+
+        return $form === null ? $this->currency : $this->payment->currency($form);
     }
 }

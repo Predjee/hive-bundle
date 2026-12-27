@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tax\Application;
 
-use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
+use Yiggle\Hive\Form\Application\OptionSource\OptionSourcesInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
@@ -20,7 +20,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 final readonly class FormTaxCategories
 {
     public function __construct(
-        private OptionSourceRegistry $optionSources,
+        private OptionSourcesInterface $optionSources,
         private OrderLineSourceRegistry $lineSources,
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
     ) {

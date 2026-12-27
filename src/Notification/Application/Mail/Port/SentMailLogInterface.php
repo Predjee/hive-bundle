@@ -10,7 +10,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  * Claimed before sending and marked sent after; a claim never marked sent (the worker died) can be claimed again after
  * {@see self::STALE_CLAIM_MINUTES}.
  *
- * @internal
+ * @api
+ * @use-only
  */
 interface SentMailLogInterface
 {

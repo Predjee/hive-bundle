@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Shared\Domain\Tax;
 /**
  * In minor units; a discount row is negative.
  *
- * @internal
+ * @api
  */
 final readonly class TaxRowAmounts
 {

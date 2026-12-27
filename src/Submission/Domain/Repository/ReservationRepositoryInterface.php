@@ -8,7 +8,8 @@ use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
 
 /**
- * @internal
+ * @api
+ * @use-only
  */
 interface ReservationRepositoryInterface
 {

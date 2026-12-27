@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResender;
+use Yiggle\Hive\Notification\Application\Mail\Port\ConfirmationResenderInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Input\ReceiveOfflinePaymentInput;
 use Yiggle\Hive\Ordering\Application\Admin\Message\ReceiveOfflinePaymentMessage;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
@@ -32,7 +32,7 @@ final readonly class ReceiveOfflinePaymentAdminController
         private GrantedOrders $orders,
         private AdminAnswers $answers,
         private InvoiceOnPayment $invoices,
-        private ConfirmationResender $confirmations,
+        private ConfirmationResenderInterface $confirmations,
         private AdminCommands $commands,
     ) {
     }

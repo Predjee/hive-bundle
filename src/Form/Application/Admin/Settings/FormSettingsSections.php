@@ -20,8 +20,6 @@ final readonly class FormSettingsSections
 {
     public const string STEPS = 'steps';
 
-    public const string SUMMARIES_KEY = '_summaries';
-
     /**
      * @param iterable<FormSettingsSectionInterface> $sections
      * @param iterable<PublishBlockerInterface> $publishBlockers

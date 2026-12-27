@@ -9,7 +9,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 /**
  * Fills parts of a form's pages with templates of the slice that implements it.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag]
 interface FlowPartsInterface

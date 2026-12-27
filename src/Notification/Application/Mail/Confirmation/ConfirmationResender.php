@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Notification\Application\Mail\Confirmation;
 
+use Yiggle\Hive\Notification\Application\Mail\Port\ConfirmationResenderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -14,7 +15,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
  *
  * @internal
  */
-final readonly class ConfirmationResender
+final readonly class ConfirmationResender implements ConfirmationResenderInterface
 {
     public function __construct(
         private ConfirmationDelivery $delivery,
@@ -22,6 +23,7 @@ final readonly class ConfirmationResender
     ) {
     }
 
+    #[\Override]
     public function resend(SubmissionInterface $submission): ConfirmationResult
     {
         if ($submission->getStatus() !== SubmissionStatus::Completed) {

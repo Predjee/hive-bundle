@@ -9,7 +9,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 /**
  * An editor fills in a form for somebody else, such as a customer on the phone.
  *
- * @internal
+ * @api
+ * @use-only
  */
 interface AssistedEntryInterface
 {

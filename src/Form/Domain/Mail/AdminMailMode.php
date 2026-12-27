@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Domain\Mail;
 /**
  * How the organisation hears about new submissions of a form.
  *
- * @internal
+ * @api
  */
 enum AdminMailMode: string
 {

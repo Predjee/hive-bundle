@@ -10,7 +10,6 @@ use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -32,7 +31,7 @@ final readonly class AskedPaymentDetailContributor implements SubmissionSections
     #[\Override]
     public function sections(SubmissionInterface $submission, string $locale): array
     {
-        $isAsked = Submission::of($submission)->getEnteredBy() !== null && $this->payments->latestOf($submission) === null;
+        $isAsked = $submission->getEnteredBy() !== null && $this->payments->latestOf($submission) === null;
         $url = $isAsked ? $this->payLinks->urlFor($submission) : null;
         if ($url === null) {
             return [];

@@ -22,7 +22,7 @@ use Yiggle\Hive\Crm\Domain\Repository\ContactGroupRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
-use Yiggle\Hive\Submission\UserInterface\Http\ExportDownload;
+use Yiggle\Hive\Submission\UserInterface\Http\ExportDownloadInterface;
 
 /**
  * Who is in a group now, on the screen and as a file.
@@ -40,7 +40,7 @@ final readonly class ContactGroupPeopleAdminController
         private GroupMembers $members,
         private PeopleInterface $people,
         private MailConsents $consents,
-        private ExportDownload $download,
+        private ExportDownloadInterface $download,
         private TranslatorInterface $translator,
     ) {
     }

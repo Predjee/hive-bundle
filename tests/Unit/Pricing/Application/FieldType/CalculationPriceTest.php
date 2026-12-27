@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Pricing\Application\FieldType;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\Hive\Form\Application\Pricing\FormPrices;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Payment\Application\FormPrices;
 use Yiggle\Hive\Pricing\Application\FieldType\CalculationPrice;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 

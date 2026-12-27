@@ -6,38 +6,21 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
+use Yiggle\Hive\Tests\Support\PHPStan\Slices;
 
 /**
- * Slices are to be packages of their own, and those know only the `@api` types of the others. What they still use of
- * each other's insides may only become less.
+ * Slices are to be packages of their own, and those know only the `@api` types of the others.
  */
 final class BlockBoundariesTest extends TestCase
 {
     private const string ROOT = __DIR__ . '/../../..';
 
-    private const string FIXTURE = self::ROOT . '/tests/Fixtures/block-boundaries.json';
-
     /**
-     * Shared, on which every slice builds, is in none.
+     * What a method or a constructor of another slice may do, PHPStan checks with `SliceBoundary`.
      */
-    private const array SLICES = [
-        'Forms' => ['Form', 'Submission', 'Upload', 'Notification', 'Processing'],
-        'Commerce' => ['Pricing', 'Discount', 'Tax', 'Payment', 'Ordering', 'Invoicing'],
-        'Catalog' => ['Catalog'],
-        'Shop' => ['Shop'],
-        'Picking' => ['Picking'],
-        'Crm' => ['Crm'],
-        'Account' => ['Account'],
-    ];
-
-    public function testASliceUsesNoMoreInternalsOfTheOthers(): void
+    public function testASliceUsesNoInternalsOfTheOthers(): void
     {
-        $used = array_map(self::internalsUsedBy(...), self::SLICES);
-        if (getenv('UPDATE_SNAPSHOTS') === '1') {
-            file_put_contents(self::FIXTURE, json_encode($used, \JSON_PRETTY_PRINT | \JSON_THROW_ON_ERROR) . "\n");
-        }
-
-        self::assertSame(json_decode((string) file_get_contents(self::FIXTURE), true, flags: \JSON_THROW_ON_ERROR), $used, 'Use an @api type, or give the other slice a port. One less? Run with UPDATE_SNAPSHOTS=1.');
+        self::assertSame([], array_filter(array_map(self::internalsUsedBy(...), Slices::CONTEXTS)), 'Use an @api type, or give the other slice a port.');
     }
 
     /**

@@ -9,7 +9,7 @@ use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 
 /**
- * @internal
+ * @api
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_step_fields')]
@@ -49,6 +49,9 @@ final class StepField
     #[ORM\Column(name: 'conditions', type: 'json', nullable: true)]
     private ?array $conditions = null;
 
+    /**
+     * @internal
+     */
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Step::class, inversedBy: 'stepFields')]
         #[ORM\JoinColumn(name: 'step_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
@@ -66,6 +69,9 @@ final class StepField
         return $this->conditions !== null ? ConditionSet::fromArray($this->conditions) : null;
     }
 
+    /**
+     * @internal
+     */
     public function showWhen(?ConditionSet $conditions): self
     {
         $this->conditions = $conditions?->toArray();
@@ -85,6 +91,8 @@ final class StepField
 
     /**
      * Keeps its uuid and settings; the caller sets the new position.
+     *
+     * @internal
      */
     public function moveTo(Step $step): self
     {
@@ -109,6 +117,9 @@ final class StepField
         return $this->position;
     }
 
+    /**
+     * @internal
+     */
     public function placeAt(int $position): self
     {
         $this->position = $position;
@@ -121,6 +132,9 @@ final class StepField
         return $this->required;
     }
 
+    /**
+     * @internal
+     */
     public function makeRequired(bool $required): self
     {
         $this->required = $required;
@@ -141,6 +155,9 @@ final class StepField
         return $this->includeInAdminMail;
     }
 
+    /**
+     * @internal
+     */
     public function includeInAdminMail(bool $includeInAdminMail): self
     {
         $this->includeInAdminMail = $includeInAdminMail;
@@ -152,6 +169,9 @@ final class StepField
         return $this->includeInCustomerMail;
     }
 
+    /**
+     * @internal
+     */
     public function includeInCustomerMail(bool $includeInCustomerMail): self
     {
         $this->includeInCustomerMail = $includeInCustomerMail;
@@ -163,6 +183,9 @@ final class StepField
         return $this->width;
     }
 
+    /**
+     * @internal
+     */
     public function resize(int $width): self
     {
         if ($width < 1 || $width > 100) {
@@ -177,6 +200,9 @@ final class StepField
         return $this->basePrice;
     }
 
+    /**
+     * @internal
+     */
     public function chargeBasePrice(?string $basePrice): self
     {
         $this->basePrice = $basePrice;

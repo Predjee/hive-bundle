@@ -10,7 +10,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 /**
  * Such as the lines of its order.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag]
 interface SubmissionItemsInterface

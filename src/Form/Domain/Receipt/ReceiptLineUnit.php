@@ -8,7 +8,7 @@ namespace Yiggle\Hive\Form\Domain\Receipt;
  * How many of what price as entered, with or without VAT; without a price the line is a single item at its amount.
  * `lineInsteadMinor` is what the whole line costs without what makes it cheaper, as the customer reads amounts.
  *
- * @internal
+ * @api
  */
 final readonly class ReceiptLineUnit
 {

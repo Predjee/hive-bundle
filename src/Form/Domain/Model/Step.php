@@ -11,7 +11,7 @@ use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 
 /**
- * @internal
+ * @api
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_steps')]
@@ -50,6 +50,7 @@ final class Step
     private ?array $conditions = null;
 
     /**
+     * @internal
      * @param string|null $kindStep the step a form kind requires, which editors cannot remove
      */
     public function __construct(
@@ -66,6 +67,9 @@ final class Step
         return $this->conditions !== null ? ConditionSet::fromArray($this->conditions) : null;
     }
 
+    /**
+     * @internal
+     */
     public function showWhen(?ConditionSet $conditions): self
     {
         $this->conditions = $conditions?->toArray();
@@ -88,6 +92,9 @@ final class Step
         return $this->form;
     }
 
+    /**
+     * @internal
+     */
     public function attachTo(Form $form): self
     {
         $this->form = $form;
@@ -100,6 +107,9 @@ final class Step
         return $this->title;
     }
 
+    /**
+     * @internal
+     */
     public function retitle(string $title): self
     {
         $this->title = $title;
@@ -122,6 +132,9 @@ final class Step
         return $positions === [] || $this->position >= max($positions);
     }
 
+    /**
+     * @internal
+     */
     public function placeAt(int $position): self
     {
         $this->position = $position;
@@ -144,6 +157,9 @@ final class Step
         return $stepFields;
     }
 
+    /**
+     * @internal
+     */
     public function addStepField(StepField $stepField): self
     {
         if (! $this->stepFields->contains($stepField)) {
@@ -153,6 +169,9 @@ final class Step
         return $this;
     }
 
+    /**
+     * @internal
+     */
     public function removeStepField(StepField $stepField): self
     {
         $this->stepFields->removeElement($stepField);
@@ -165,6 +184,9 @@ final class Step
         return $this->stepInstruction;
     }
 
+    /**
+     * @internal
+     */
     public function instruct(string $instruction): self
     {
         $this->stepInstruction = $instruction;

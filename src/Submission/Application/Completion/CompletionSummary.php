@@ -10,7 +10,7 @@ use Yiggle\Hive\Submission\Application\Summary\AnswerSummary;
 /**
  * For a form that costs money, also the receipt. The reference is the number editors know it by; a preview has none.
  *
- * @internal
+ * @api
  */
 final readonly class CompletionSummary
 {

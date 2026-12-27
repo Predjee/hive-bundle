@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Support\Payment;
 
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
-use Yiggle\Hive\Form\Application\Pricing\FormPrices;
 use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Application\FormPaymentProfile;
+use Yiggle\Hive\Payment\Application\FormPrices;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Tax\Application\DefaultSellerTaxProfile;
 use Yiggle\Hive\Tax\Application\FormSales;

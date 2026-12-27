@@ -7,7 +7,8 @@ namespace Yiggle\Hive\Form\Domain\Receipt;
 use Yiggle\Hive\Shared\Domain\Tax\TaxBreakdownRow;
 
 /**
- * @internal
+ * @api
+ * @use-only
  */
 interface ReceiptInterface
 {

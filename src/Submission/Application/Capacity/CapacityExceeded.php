@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Capacity;
 /**
  * `stepUuid` names the step of a chosen option that is full.
  *
- * @internal
+ * @api
  */
 final class CapacityExceeded extends \RuntimeException
 {

@@ -10,7 +10,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 /**
  * So what the customer paid never changes with the form. Core stores nothing; Commerce stores an order.
  *
- * @internal
+ * @api
+ * @use-only
  */
 interface StoredReceiptsInterface
 {

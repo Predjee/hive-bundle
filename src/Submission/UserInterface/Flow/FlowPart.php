@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\UserInterface\Flow;
 /**
  * Where another slice shows something of its own on the pages of a form; nothing shows where nobody does.
  *
- * @internal
+ * @api
  */
 enum FlowPart: string
 {

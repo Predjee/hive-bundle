@@ -8,7 +8,7 @@ namespace Yiggle\Hive\Form\Domain\Receipt;
  * Where a price came from: the answer or the line source, a discount code, the item it reserves, and whether it comes
  * on top of what is bought.
  *
- * @internal
+ * @api
  */
 final readonly class ReceiptLineOrigin
 {

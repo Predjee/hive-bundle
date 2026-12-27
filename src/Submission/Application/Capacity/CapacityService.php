@@ -18,7 +18,7 @@ use Yiggle\Hive\Submission\Domain\Model\SourcedOptionItems;
  *
  * @internal
  */
-final readonly class CapacityService
+final readonly class CapacityService implements CapacityGuardInterface
 {
     public const string NOT_OPEN = 'not_open';
 
@@ -204,6 +204,7 @@ final readonly class CapacityService
      * @return T
      * @throws CapacityExceeded
      */
+    #[\Override]
     public function guard(FormInterface $form, array $answers, callable $operation, ?string $excludeSubmission = null): mixed
     {
         if (! $this->hasLimits($form)) {

@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Completion;
 
 /**
- * @internal
+ * @api
+ * @use-only
  */
 interface CompletionStateInterface extends FormEndedInterface
 {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class SettingsSummariesFunctionalTest extends FunctionalTestCase
@@ -18,7 +18,7 @@ final class SettingsSummariesFunctionalTest extends FunctionalTestCase
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
 
-        $summaries = $this->json()[FormSettingsSections::SUMMARIES_KEY];
+        $summaries = $this->json()[FormSettingsSectionInterface::SUMMARIES_KEY];
         self::assertIsArray($summaries);
         self::assertSame([
             'key' => 'yiggle_hive.form.settings.privacy.summary',

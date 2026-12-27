@@ -13,7 +13,7 @@ use Symfony\Component\Uid\Uuid;
  * self::MAX_HOLD}. A payment that completes after its hold lapsed still takes its places; those beyond the limit are
  * kept as over the limit.
  *
- * @internal
+ * @api
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_reservations')]

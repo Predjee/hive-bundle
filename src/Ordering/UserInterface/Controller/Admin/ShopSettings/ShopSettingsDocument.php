@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ShopSettings;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
-use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
@@ -59,7 +59,7 @@ final readonly class ShopSettingsDocument
             'id' => OrderingActivity::SHOP_SETTINGS_ID,
             ...$this->mapper->read($settings),
             ...$this->facts->toArray(),
-            FormSettingsSections::SUMMARIES_KEY => array_map(
+            FormSettingsSectionInterface::SUMMARIES_KEY => array_map(
                 static fn (SettingsSummary $summary): array => [
                     'key' => $summary->key,
                     'parameters' => (object) $summary->parameters,

@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Shared\Domain\Tax;
 /**
  * Categories with the same rate share a row, as on the invoice.
  *
- * @internal
+ * @api
  */
 final readonly class TaxBreakdownRow
 {

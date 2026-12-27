@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Domain\Receipt;
 /**
  * A consumer sees the prices they pay and the tax they contain, a business the subtotal and the tax per rate.
  *
- * @internal
+ * @api
  */
 enum BuyerKind: string
 {

@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Summary;
 /**
  * A repeatable group carries one list of questions per entry instead of an answer.
  *
- * @internal
+ * @api
  */
 final readonly class AnsweredQuestion
 {

@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 /**
  * The events a context can send besides those of a submission itself, for editors to choose from.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag]
 interface OfferedWebhookEventsInterface

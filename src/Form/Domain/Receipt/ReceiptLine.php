@@ -11,7 +11,7 @@ use Yiggle\Hive\Form\Domain\Vat\VatPart;
  * Besides what the customer sees, it carries what an order line stores: the unit price as entered (with or without
  * VAT), where the price came from, and the item it reserves.
  *
- * @internal
+ * @api
  */
 final readonly class ReceiptLine
 {

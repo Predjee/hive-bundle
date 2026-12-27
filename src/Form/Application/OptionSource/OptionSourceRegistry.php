@@ -20,7 +20,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
  *
  * @internal
  */
-final class OptionSourceRegistry implements ResetInterface
+final class OptionSourceRegistry implements ResetInterface, OptionSourcesInterface
 {
     private const string LIST_SEPARATOR = ':';
 
@@ -102,6 +102,7 @@ final class OptionSourceRegistry implements ResetInterface
      *
      * @return list<SourceOption>
      */
+    #[\Override]
     public function options(string $key, ?OptionRequest $request = null): array
     {
         $for = $request === null ? array_key_first($this->options[$key] ?? []) ?? '' : $request->locale . '|' . $request->form?->getUuid() . '|' . ($request->answers === null ? '' : hash('xxh128', serialize($request->answers)));
@@ -138,6 +139,7 @@ final class OptionSourceRegistry implements ResetInterface
      *
      * @return T
      */
+    #[\Override]
     public function answering(array $answers, \Closure $read): mixed
     {
         $before = $this->answers;

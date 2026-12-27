@@ -75,6 +75,24 @@
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Application\\Provider\\FormProviderInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Domain\\Model\\SubmissionInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Domain\\Repository\\SubmissionRepositoryInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Application\\Pricing\\PriceCalculatorInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Domain\\Receipt\\ReceiptInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Notification\\Application\\Mail\\Port\\ConfirmationMailerInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Notification\\Application\\Mail\\Port\\CustomerMailerInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Notification\\Application\\Mail\\Port\\SentMailLogInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Application\\Assisted\\AssistedEntryInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Application\\Completion\\CompletionStateInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Application\\Receipt\\StoredReceiptsInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Domain\\Repository\\ReservationRepositoryInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Application\\OptionSource\\OptionSourcesInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Application\\Publishing\\LiveFormsInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Application\\Availability\\SubmissionHoldsInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Application\\Capacity\\CapacityGuardInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Application\\Receipt\\SubmissionReceiptsInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\UserInterface\\Http\\ExportDownloadInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\UserInterface\\Flow\\FormInProgressInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Notification\\Application\\Mail\\Port\\ConfirmationResenderInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Notification\\Application\\Mail\\Port\\SubmissionSenderInterface$#</ignored-regex>
         <!-- UPGRADE.md "0.5 to 1.0: PHP API": steps, fields and form settings are admin-only and became @internal. -->
         <ignored-regex>#^\[BC\] CHANGED: Yiggle\\FormWizardBundle\\Form\\Domain\\(Model\\(WizardStep|WizardStepField|WizardField|MailSettings|AvailabilitySettings|CompletionMessages)|Mail\\(StatusMail|MailBranding)) was marked "@internal"$#</ignored-regex>
         <ignored-regex>#^\[BC\] (REMOVED: Method |CHANGED: )Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\(WizardFormInterface|BaseWizardForm)\#(get|set)(MailSettings|AvailabilitySettings|CompletionMessages)\(\) was (removed|marked "@internal")$#</ignored-regex>

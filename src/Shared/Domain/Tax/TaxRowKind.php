@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Tax;
 
 /**
- * @internal
+ * @api
  */
 enum TaxRowKind: string
 {

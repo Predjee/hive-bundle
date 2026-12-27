@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Domain\Vat;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 
 /**
- * @internal
+ * @api
  */
 final readonly class VatPart
 {

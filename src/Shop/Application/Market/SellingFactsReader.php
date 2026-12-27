@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Market;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Intl\Countries;
-use Yiggle\Hive\Form\Application\Publishing\LiveForm;
+use Yiggle\Hive\Form\Application\Publishing\LiveFormsInterface;
 use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
@@ -29,7 +29,7 @@ final readonly class SellingFactsReader
         private BusinessProfileInterface $business,
         private DeliveryMethodRepositoryInterface $delivery,
         private ShopFormsInterface $shopForms,
-        private LiveForm $forms,
+        private LiveFormsInterface $forms,
         private WithdrawalCountries $withdrawal,
         #[Autowire(param: 'yiggle_hive.shop.lowest_price_days')]
         private int $lowestPriceDays,

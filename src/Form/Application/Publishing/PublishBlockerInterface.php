@@ -11,7 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 /**
  * Such as a form paid online without a payment provider that is ready. Asked after a settings save, on the saved state.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag]
 interface PublishBlockerInterface

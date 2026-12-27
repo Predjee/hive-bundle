@@ -12,7 +12,6 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface
 use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStartFailed;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -41,7 +40,7 @@ final readonly class PaymentCompletionGate implements CompletionGateInterface
      */
     public function start(FormInterface $form, SubmissionInterface $submission): ?string
     {
-        if (Submission::of($submission)->getEnteredBy() !== null) {
+        if ($submission->getEnteredBy() !== null) {
             $this->mails->ask($form, $submission);
 
             return null;

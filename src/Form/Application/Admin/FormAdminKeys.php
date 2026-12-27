@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Application\Admin;
 /**
  * Other contexts hang their tabs and navigation entries onto these.
  *
- * @internal
+ * @api
  */
 final class FormAdminKeys
 {

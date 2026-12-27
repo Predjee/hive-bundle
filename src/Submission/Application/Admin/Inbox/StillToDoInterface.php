@@ -9,7 +9,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 /**
  * Such a submission stays under *To do* until that work is done, even when it is marked as handled.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag]
 interface StillToDoInterface

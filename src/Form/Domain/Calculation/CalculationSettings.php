@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 /**
  * What an editor set on a calculation.
  *
- * @internal
+ * @api
  */
 final readonly class CalculationSettings
 {
@@ -18,6 +18,9 @@ final readonly class CalculationSettings
     private const int DECIMALS = 2;
 
     private function __construct(
+        /**
+         * @internal
+         */
         public ?Formula $formula,
         public int $decimals,
         public string $unit,

@@ -11,7 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 /**
  * Adds a line about work left on the form to its daily summary; a summary is only mailed for new submissions.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag]
 interface AdminDigestNoteInterface

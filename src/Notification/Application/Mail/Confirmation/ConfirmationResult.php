@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Application\Mail\Confirmation;
 
 /**
- * @internal
+ * @api
  */
 enum ConfirmationResult: string
 {

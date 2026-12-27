@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 /**
  * In proportion to each decision's share of the total; the last rate takes the rounding rest.
  *
- * @internal
+ * @api
  */
 final class DiscountVat
 {

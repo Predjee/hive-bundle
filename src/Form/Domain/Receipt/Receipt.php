@@ -10,7 +10,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxRowKind;
 
 /**
- * @internal
+ * @api
  */
 final readonly class Receipt implements ReceiptInterface
 {

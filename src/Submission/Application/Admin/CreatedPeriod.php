@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin;
 
 /**
- * @internal When submissions were made: from the start of `from` up to, not including, `until`. Either end may be open.
+ * When submissions were made: from the start of `from` up to, not including, `until`. Either end may be open.
+ *
+ * @api
  */
 final readonly class CreatedPeriod
 {

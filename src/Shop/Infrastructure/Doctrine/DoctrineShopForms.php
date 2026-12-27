@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Shop\Infrastructure\Doctrine;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 
 /**
@@ -34,11 +33,10 @@ final readonly class DoctrineShopForms implements ShopFormsInterface
     #[\Override]
     public function online(string $kind): array
     {
-        /** @var list<array{id: string, title: string, locale: ?string, currency: ?string}> $rows */
+        /** @var list<array{id: string, title: string, locale: ?string}> $rows */
         $rows = $this->em->createQueryBuilder()
-            ->select('form.uuid AS id', 'form.title AS title', 'form.submissionSettings.locale AS locale', 'payment.settings.currency AS currency')
+            ->select('form.uuid AS id', 'form.title AS title', 'form.submissionSettings.locale AS locale')
             ->from(FormInterface::class, 'form')
-            ->leftJoin(FormPaymentSettings::class, 'payment', 'WITH', 'payment.form = form')
             ->where('form.kind = :kind')
             ->andWhere('form.published = true')
             ->andWhere('form.trashedAt IS NULL')
@@ -47,11 +45,10 @@ final readonly class DoctrineShopForms implements ShopFormsInterface
             ->getQuery()
             ->getArrayResult();
         $forms = [];
-        foreach ($rows as ['id' => $id, 'title' => $title, 'locale' => $locale, 'currency' => $currency]) {
+        foreach ($rows as ['id' => $id, 'title' => $title, 'locale' => $locale]) {
             $forms[$id] = [
                 'title' => $title,
                 'locale' => $locale,
-                'currency' => $currency,
             ];
         }
 
