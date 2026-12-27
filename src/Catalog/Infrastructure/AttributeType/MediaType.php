@@ -57,10 +57,8 @@ final class MediaType extends AbstractAttributeType
     public function denormalise(mixed $input, AttributeSettings $settings): AttributeValue
     {
         $ids = \is_array($input) && \array_key_exists('ids', $input) ? $input['ids'] : $input;
-        foreach (\is_array($ids) ? $ids : [] as $id) {
-            if (! \is_int($id) && ! ctype_digit((string) $id)) {
-                throw InvalidAttributeInput::because('yiggle_hive.catalog.error.invalid_reference');
-            }
+        if (\is_array($ids) && ! array_all($ids, self::isId(...))) {
+            throw InvalidAttributeInput::because('yiggle_hive.catalog.error.invalid_reference');
         }
 
         return AttributeValue::list(array_map(
@@ -119,5 +117,10 @@ final class MediaType extends AbstractAttributeType
         }
 
         return new PresentedValue(implode(', ', array_map($context->referenceLabel(...), $value->all())), $ids);
+    }
+
+    private static function isId(mixed $id): bool
+    {
+        return \is_int($id) || (\is_string($id) && ctype_digit($id));
     }
 }

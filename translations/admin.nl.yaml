@@ -2297,6 +2297,7 @@ yiggle_hive:
       invalid_prefix: 'Het begin van de codes kan hoogstens 20 letters, cijfers of streepjes hebben.'
       invalid_length: 'Kies 9 tot 20 tekens na het begin.'
   validation:
+    moment: 'Vul een datum in die bestaat, zoals 31 december 2026.'
     invalid: "Deze waarde is niet geldig."
     day: "Kies een dag."
     amount: "Vul een bedrag in."
@@ -3077,6 +3078,7 @@ yiggle_hive:
       row_percent: '{percent}% korting'
       row_from: 'vanaf {from}: {value}'
       error:
+        group_gone: 'Deze groep bestaat niet meer. Kies een andere.'
         name_required: 'Geef een naam op.'
         collections_required: 'Kies minstens één categorie of soort.'
         products_required: 'Kies minstens één product.'

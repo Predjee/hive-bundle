@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shared\Application\Time;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
+use Yiggle\Hive\Shared\Domain\Refusal\UnreadableMoment;
 
 /**
  * Every date and time between a person and the database goes through here. A *moment* is an instant, stored in the time
@@ -104,13 +105,13 @@ final readonly class SiteClock
         if ($entered === null || (\is_string($entered) && trim($entered) === '')) {
             return null;
         }
-        if (! \is_string($entered) || preg_match('/^\d{4}-\d{2}-\d{2}/', $entered) !== 1) {
-            throw new \InvalidArgumentException('A date and time reads as 2026-12-31T18:00:00.');
+        if (! \is_string($entered) || preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $entered, $day) !== 1 || ! checkdate((int) $day[2], (int) $day[3], (int) $day[1])) {
+            throw new UnreadableMoment();
         }
         try {
             return self::stored(new \DateTimeImmutable($entered, $this->site->timeZone()));
         } catch (\DateMalformedStringException $exception) {
-            throw new \InvalidArgumentException($exception->getMessage(), $exception->getCode(), $exception);
+            throw new UnreadableMoment($exception);
         }
     }
 
@@ -154,7 +155,7 @@ final readonly class SiteClock
         $read = \DateTimeImmutable::createFromFormat('!' . self::DAY, $day, $this->site->timeZone());
 
         // It rolls 2027-02-30 over to March; only a day that reads back the same is one.
-        return $read !== false && $read->format(self::DAY) === $day ? $read : throw new \InvalidArgumentException('A day reads as 2026-12-31.');
+        return $read !== false && $read->format(self::DAY) === $day ? $read : throw new UnreadableMoment();
     }
 
     private static function stored(\DateTimeImmutable $moment): \DateTimeImmutable

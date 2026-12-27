@@ -168,6 +168,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - All mails go through `mail.transport` and are counted, also those of the shop and the account. A mail server that is away for a moment no longer gives an error page:
   the mail goes out later, through the queue. Run `yiggle:hive:install` again to route its message.
 - A mail from the queue with a link to a product, such as *back in stock*, was never sent on a Sulu website.
+- Nonsense in an address or a request no longer ends in an error page: a page number that is none, a language or a date that does not exist, a group that was removed.
 - The setup check names brand colours that are hard to read.
 - On a phone, the parts of an order stay inside the page, and a dialog stays open while the order refreshes.
 - A customer who closed the tab after paying and ordered again saw the thanks for the first order instead of the checkout.

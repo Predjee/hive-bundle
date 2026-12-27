@@ -23,6 +23,7 @@ use Yiggle\Hive\Invoicing\UserInterface\Http\InvoiceResponse;
 use Yiggle\Hive\Invoicing\UserInterface\Http\NoInvoiceToPreviewResponse;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
 
 /**
  * Read-only: a saved version is history that issued invoices point to.
@@ -59,7 +60,7 @@ final class InvoiceLayoutVersionsAdminController extends AbstractController
     public function preview(string $id, Request $request): Response
     {
         $version = $this->version($id);
-        $locale = $request->query->getString('locale') ?: $request->getLocale();
+        $locale = ContentLocale::of($request);
         $source = InvoicePreviewSource::tryFrom($request->query->getString('source')) ?? InvoicePreviewSource::Sample;
         InvoicePreviewAccess::check($this->securityChecker, $source);
         try {

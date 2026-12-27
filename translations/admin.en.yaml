@@ -2297,6 +2297,7 @@ yiggle_hive:
       invalid_prefix: 'The start of the codes can have at most 20 letters, digits or dashes.'
       invalid_length: 'Choose 9 to 20 characters after the start.'
   validation:
+    moment: 'Fill in a date that exists, such as 31 December 2026.'
     invalid: "This value is not valid."
     day: "Choose a day."
     amount: "Enter an amount."
@@ -3077,6 +3078,7 @@ yiggle_hive:
       row_percent: '{percent}% off'
       row_from: 'from {from}: {value}'
       error:
+        group_gone: 'This group does not exist any more. Choose another one.'
         name_required: 'Give it a name.'
         collections_required: 'Choose at least one category or kind.'
         products_required: 'Choose at least one product.'

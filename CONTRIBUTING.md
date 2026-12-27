@@ -120,6 +120,9 @@ from the constant, enum or function that gives the value.
 `tests/Unit/Shared/DocNamesTest.php` fails when README or a page under `docs/user/` or `docs/developer/` names a
 bundle type or method that does not exist, so the docs follow the code ([ADR 038](docs/adr/038-release-based-contracts.md)).
 
+`EverythingWrongFunctionalTest` asks every address of the bundle with ids that do not exist, broken JSON, lists that are no lists and documents with one
+field wrong, and fails on an error page or a logged error. A new controller comes along by itself.
+
 ### On MySQL or MariaDB
 
 SQLite does not honour row locks, so the tests that need a real database run only when `HIVE_TEST_MYSQL_URL` names one
@@ -176,6 +179,8 @@ screen or has a serious accessibility problem:
 - `orders.spec.mjs` orders and pays on a computer in English and on a phone in Dutch, sends with a label, follows the parcel in the account, collects at
   a pick-up point, picks two orders in one round, sends in parts and refunds the rest.
 - `customers.spec.mjs` waits for a product that is sold out, keeps a wish list and withdraws from a purchase.
+- `mistakes.spec.mjs` does it all wrong: clicks twice, goes back after paying, empties the cart in another tab, types nonsense, and presses buttons at
+  random on every screen of the admin. `HIVE_BROWSER_SEED=2` presses others, `HIVE_BROWSER_CLICKS=40` more.
 - `screens.spec.mjs` opens every screen of the admin and every page of the website once; a new screen comes along by itself.
 
 They need a webspace in `en` and `nl`, the shop, order picking, contacts and the account switched on, `commerce.payment.fake.enabled`, `shop.practice_carrier`, a queue that is

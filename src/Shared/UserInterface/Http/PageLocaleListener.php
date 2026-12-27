@@ -7,8 +7,10 @@ namespace Yiggle\Hive\Shared\UserInterface\Http;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Translation\LocaleSwitcher;
+use Yiggle\Hive\Shared\Application\Locale\KnownLocale;
 
 /**
  * The bundle's own pages have no Sulu page behind them, so Sulu translates them in the webspace's default language. An
@@ -21,8 +23,6 @@ use Symfony\Component\Translation\LocaleSwitcher;
 final readonly class PageLocaleListener
 {
     private const string PREFIX = '/_hive/';
-
-    private const string LOCALE = '/^[a-z]{2,3}(?:_[A-Za-z0-9]{2,8})*$/D';
 
     public function __construct(
         private LocaleSwitcher $locales,
@@ -38,6 +38,7 @@ final readonly class PageLocaleListener
 
         $locale = $request->attributes->get('_locale') ?? $this->asked($request);
         if (\is_string($locale)) {
+            KnownLocale::is($locale) || throw new NotFoundHttpException(\sprintf('There is no language "%s".', $locale));
             $request->setLocale($locale);
             $this->locales->setLocale($locale);
         }
@@ -47,6 +48,6 @@ final readonly class PageLocaleListener
     {
         $locale = $request->query->all()['_locale'] ?? null;
 
-        return \is_string($locale) && preg_match(self::LOCALE, $locale) === 1 ? $locale : null;
+        return \is_string($locale) && KnownLocale::is($locale) ? $locale : null;
     }
 }

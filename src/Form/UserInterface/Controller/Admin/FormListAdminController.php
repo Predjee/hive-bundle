@@ -45,6 +45,8 @@ final class FormListAdminController extends AbstractController
         }
 
         $editable = $request->query->getBoolean('editable');
+        // The screen filters with `chip`; Sulu's list builder stumbles over a filter it has no field for.
+        $request->query->remove('filter');
 
         return $this->json([
             ...$this->list->page($kind, $editable, FormListView::fromQuery($request->query->getString('chip'))),
