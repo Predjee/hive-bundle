@@ -20,7 +20,7 @@ final readonly class OwnChoice implements InstallChoiceInterface
 
     public const string WITH_ACCOUNT = 'account';
 
-    public const string WITH_PICKING = 'picking';
+    public const string PICKING = 'picking';
 
     /**
      * @param array<string, mixed> $configuration
@@ -53,6 +53,7 @@ final readonly class OwnChoice implements InstallChoiceInterface
                 'Set up product types and properties under Catalogue > Setup',
             ]),
             ...self::selling($on),
+            ...self::warehouse($on),
             ...self::contacts($on),
         ];
     }
@@ -72,12 +73,22 @@ final readonly class OwnChoice implements InstallChoiceInterface
                 'Put {{ hive_cart_link() }} in the header of your site and {{ hive_withdrawal_link() }} in its footer',
                 'Add a checkout under Sales > Checkout and a delivery method under Sales > Delivery',
             ]),
-            new self(InstallBlock::Shop, self::WITH_PICKING, 'With the bundle\'s shop, and rounds past the shelves for who picks the orders', [
-                'shop' => $on,
+        ];
+    }
+
+    /**
+     * @param array{enabled: true} $on
+     *
+     * @return list<self>
+     */
+    private static function warehouse(array $on): array
+    {
+        return [
+            new self(InstallBlock::Warehouse, self::NONE, 'No'),
+            new self(InstallBlock::Warehouse, self::PICKING, 'Yes, several orders in one round, in the order of the shelves', [
                 'picking' => $on,
             ], [
-                'Put {{ hive_cart_link() }} in the header of your site and {{ hive_withdrawal_link() }} in its footer',
-                'Add a checkout under Sales > Checkout and a delivery method under Sales > Delivery',
+                'Orders come from the shop of this site, or from another one: connect it with yiggle/hive-woocommerce, or your own OrdersToPickInterface',
                 'Say where each product lies with Place on the shelf, one by one or with an import file',
             ]),
         ];

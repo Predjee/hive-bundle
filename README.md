@@ -21,7 +21,7 @@ webhooks are handled in the background, so the bundle runs on shared hosting.
 | **Money** | `commerce.enabled` | Prices, Mollie or payment afterwards, VAT, discount codes, invoices, refunds |
 | **Catalogue** | `catalog.enabled` | Products with variants, categories, stock, search and filters |
 | **Shop** | `shop.enabled`, with the two above | Prices per product, a cart, a checkout, delivery, orders and withdrawals |
-| **Order picking** | `picking.enabled` | Rounds past the shelves for several orders at once |
+| **Order picking** | `picking.enabled` | Rounds past the shelves for several orders at once, of this shop or another |
 | **Contacts** | `crm.enabled` | Who sent and bought what, on Sulu's own contacts |
 | **Account** | `account.enabled`, with contacts | Customers log in with a link, see their orders, and get content by what they bought |
 
@@ -76,7 +76,8 @@ changes only come in a major release and are listed in
   a packing slip and tracking link, shipping labels, *delivered* and pick-up points through a shipping service, products that go with what is in the cart, files to download after paying, gift cards, often bought together, engraving and other texts of the customer, product sets, orders sent in parts, products with pictures in any form, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, selling on when it is out with the delivery time beside it, a wish list, *mail me when it is back*, a cart by mail for another device, reviews of customers who bought it, a feed for Google Shopping, and withdrawal by the customer.
   Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).
 - **Order picking (optional):** the goods of several orders in one round, in the order of your shelves and with a numbered box per order, on a phone, with a barcode
-  scanner or on paper. What is missing waits for the next round by itself. Off unless `picking.enabled` is set. See
+  scanner or on paper. What is missing waits for the next round by itself. It works on the orders of the shop, and without it on those of WooCommerce or your own
+  system. Off unless `picking.enabled` is set. See
   [Picking orders](https://github.com/Predjee/hive-bundle/blob/main/docs/user/picking.md).
 - **By the rules, per country (optional):** a setup check for what the law asks where you sell (the EU built in, others with one class), texts and
   files per country and language, prices per kilo or litre and withdrawing online. No legal advice. See

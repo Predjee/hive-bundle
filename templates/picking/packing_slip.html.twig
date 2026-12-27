@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ orders|map(order => order.reference)|join(', ') }}</title>
+    {% block hive_picking_slip_styles %}
+        <style>{{ include('@YiggleHive/picking/paper.css.twig') }}</style>
+    {% endblock %}
+</head>
+<body>
+    {# The blocks are drawn for every order. #}
+    {% for order in orders %}
+        {% with {order} %}
+            <section lang="{{ order.locale }}">
+                {% block hive_picking_slip_head %}{% endblock %}
+                <h1>{{ 'yiggle_hive.picking.slip.title'|trans({}, 'yiggle_hive', order.locale) }}</h1>
+                <p>{{ [order.reference, clock.dateText(order.placedAt, order.locale), order.to.method]|filter(part => part)|join(' · ') }}</p>
+                <address>{% for line in order.to.address %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</address>
+                <table>
+                    <thead><tr><th scope="col">{{ 'yiggle_hive.picking.slip.number'|trans({}, 'yiggle_hive', order.locale) }}</th><th scope="col">{{ 'yiggle_hive.picking.slip.product'|trans({}, 'yiggle_hive', order.locale) }}</th></tr></thead>
+                    <tbody>
+                        {% for goods in order.goods %}<tr><td>{{ goods.units }}</td><td>{{ goods.label }}{% if goods.clues.articleNumber %}<br><small>{{ goods.clues.articleNumber }}</small>{% endif %}{% if goods.customerText %}<br><strong>{{ goods.customerText|nl2br }}</strong>{% endif %}</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+                {% block hive_picking_slip_foot %}{% endblock %}
+            </section>
+        {% endwith %}
+    {% endfor %}
+</body>
+</html>

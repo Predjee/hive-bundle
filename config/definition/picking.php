@@ -13,7 +13,7 @@ return static function (NodeBuilder $options): void {
         ->addDefaultsIfNotSet()
         ->children()
         ->booleanNode('enabled')
-        ->info('True adds Sales > Order picking and a place on the shelf for each product. It needs shop.enabled.')
+        ->info('True adds Sales > Order picking. It works on the orders of our shop, and on those of another through a package or your own OrdersToPickInterface.')
         ->defaultFalse()
         ->end()
         ->integerNode('orders_per_round')

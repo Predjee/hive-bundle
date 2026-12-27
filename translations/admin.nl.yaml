@@ -3226,6 +3226,9 @@ yiggle_hive:
       no_price: 'Er is geen prijs om te wijzigen.'
   picking:
     navigation: 'Order picking'
+    no_source: 'Er komen nog nergens bestellingen vandaan'
+    no_source_text: 'Orderpicken werkt met de bestellingen van de webshop, of van een andere zoals WooCommerce. Een ontwikkelaar koppelt die.'
+    silent: '{name} geeft geen antwoord, dus die bestellingen staan er nu niet bij. Probeer het zo nog eens.'
     refresh: 'Vernieuwen'
     rounds: 'Wordt nu gepickt'
     somebody: 'Iemand'
@@ -3315,6 +3318,7 @@ yiggle_hive:
       place: 'Plek op de plank'
       place_info: 'Zoals A-03-2. Order picking loopt de plekken in deze volgorde af. Een variant zonder plek ligt bij het product; een set met een plek pak je in zijn geheel.'
     error:
+      out_of_reach: '{name} geeft geen antwoord. Probeer het zo nog eens; de bestelling blijft in de ronde.'
       nothing_to_pick: 'Bij deze bestellingen valt niets meer te picken. Vernieuw de lijst.'
       taken: 'Iemand anders is net met een van deze bestellingen begonnen. Vernieuw de lijst en kies opnieuw.'
       not_in_round: 'Deze bestelling zit niet meer in de ronde.'

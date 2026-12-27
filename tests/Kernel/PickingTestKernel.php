@@ -12,7 +12,7 @@ use Yiggle\Hive\Shop\Application\Shipping\ShippingCheck;
 /**
  * A shop with a warehouse.
  */
-final class PickingTestKernel extends ShopTestKernel
+class PickingTestKernel extends ShopTestKernel
 {
     #[\Override]
     public function getCacheDir(): string

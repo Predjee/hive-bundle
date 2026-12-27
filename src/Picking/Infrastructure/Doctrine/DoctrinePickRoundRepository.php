@@ -58,7 +58,7 @@ final class DoctrinePickRoundRepository extends ServiceEntityRepository implemen
             return [];
         }
         /** @var list<string> $short */
-        $short = $this->getEntityManager()->createQuery('SELECT DISTINCT IDENTITY(picked.order) FROM ' . PickGoods::class . ' goods JOIN goods.order picked WHERE goods.short = true AND picked.openOrderId IS NULL AND picked.order IN (:orders)')
+        $short = $this->getEntityManager()->createQuery('SELECT DISTINCT picked.orderId FROM ' . PickGoods::class . ' goods JOIN goods.order picked WHERE goods.short = true AND picked.openOrderId IS NULL AND picked.orderId IN (:orders)')
             ->setParameter('orders', $orderIds)
             ->getSingleColumnResult();
 

@@ -48,14 +48,14 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
 
         $overview = $this->get('');
         self::assertSame(10, $overview['perRound']);
-        self::assertSame([$orders[0]->getId(), $orders[1]->getId()], array_column($overview['waiting'], 'id'));
+        self::assertSame(array_map(self::id(...), $orders), array_column($overview['waiting'], 'id'));
         self::assertSame(['2 × Classic · S'], $overview['waiting'][0]['goods']);
 
         $id = $this->start($orders);
         self::assertSame([], $this->get('')['waiting']);
         self::assertSame([[2, 3, 0]], array_map(static fn (array $round): array => [$round['orders'], $round['units'], $round['picked']], $this->get('')['rounds']));
         $this->client->jsonRequest('POST', self::URL, [
-            'orders' => [$orders[0]->getId()],
+            'orders' => [self::id($orders[0])],
         ]);
         self::assertResponseStatusCodeSame(422);
 
@@ -78,7 +78,7 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
 
         $this->pack($id, $orders[1]);
         self::assertResponseStatusCodeSame(422);
-        $round = $this->json('DELETE', '/' . $id . '/orders/' . $orders[1]->getId());
+        $round = $this->json('DELETE', '/' . $id . '/orders/' . self::id($orders[1]));
         self::assertTrue($round['finished']);
         self::assertSame([true], array_column($this->get('')['waiting'], 'short'));
         self::assertSame([], $this->get('')['rounds']);
@@ -166,7 +166,7 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
         ]);
         self::assertTrue($round['finished']);
         self::assertSame(FulfilmentState::Open, $this->state($order));
-        $this->client->request('GET', self::URL . '/' . $id . '/labels/' . $order->getId());
+        $this->client->request('GET', self::URL . '/' . $id . '/labels/' . self::id($order));
         self::assertSelectorExists('img[src^="data:image/svg+xml"]');
         $this->expectLoggedErrors('/NotFoundHttpException/');
         $this->client->request('GET', self::URL . '/' . $id . '/labels/other');
@@ -194,7 +194,7 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
 
         $this->client->request('GET', self::URL . '/' . $id . '/list');
         self::assertSelectorTextContains('tbody', 'Box 1: 2');
-        $this->client->request('GET', self::URL . '/' . $id . '/packing-slips?order=' . $order->getId());
+        $this->client->request('GET', self::URL . '/' . $id . '/packing-slips?order=' . self::id($order));
         self::assertSelectorTextContains('address', 'Damrak 1');
         $this->client->request('GET', self::URL . '/' . $id . '/packing-slips?order=other');
         self::assertResponseStatusCodeSame(404);
@@ -207,7 +207,7 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
         $this->checkout();
         $order = $this->paidOrder(1);
         $id = $this->start([$order]);
-        $this->json('DELETE', '/' . $id . '/orders/' . $order->getId());
+        $this->json('DELETE', '/' . $id . '/orders/' . self::id($order));
         $this->em->persist(new ShelfPlace('gone', 'gone', 'A-01'));
         $this->em->persist(new ShelfPlace($this->small, $this->shirt->getId(), 'B-02'));
         $this->em->flush();
@@ -255,7 +255,7 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
     private function start(array $orders): string
     {
         $id = $this->json('POST', '', [
-            'orders' => array_map(static fn (Order $order): string => $order->getId(), $orders),
+            'orders' => array_map(self::id(...), $orders),
         ])['id'];
         self::assertResponseStatusCodeSame(201);
 
@@ -289,7 +289,15 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
      */
     private function pack(string $id, Order $order, array $data = []): array
     {
-        return $this->json('POST', '/' . $id . '/orders/' . $order->getId() . '/packed', $data);
+        return $this->json('POST', '/' . $id . '/orders/' . self::id($order) . '/packed', $data);
+    }
+
+    /**
+     * As picking knows an order of our shop.
+     */
+    private static function id(Order $order): string
+    {
+        return 'shop:' . $order->getId();
     }
 
     /**

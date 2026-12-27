@@ -28,10 +28,4 @@ final class PickingSlice extends Slice
     {
         return ['picking'];
     }
-
-    #[\Override]
-    public function needs(): array
-    {
-        return [ShopSlice::key()];
-    }
 }

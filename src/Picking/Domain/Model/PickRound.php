@@ -8,7 +8,6 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
-use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Picking\Domain\PickingRefused;
 
 /**
@@ -70,9 +69,9 @@ final class PickRound
         return $this->finishedAt !== null;
     }
 
-    public function add(OrderInterface $order): PickOrder
+    public function add(string $orderId, string $reference): PickOrder
     {
-        $added = new PickOrder($this, $order, $this->orders->count() + 1);
+        $added = new PickOrder($this, $orderId, mb_substr($reference, 0, 60), $this->orders->count() + 1);
         $this->orders->add($added);
 
         return $added;

@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
-use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\SalesNavigation;
 
 /**
  * Only registered with commerce enabled.

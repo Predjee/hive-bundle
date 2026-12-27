@@ -47,4 +47,12 @@ final class PickingRefused extends \DomainException implements RefusedChangeInte
     {
         return new self(self::REASON . 'not_complete');
     }
+
+    /**
+     * @param string $reason a sentence, or an `admin` translation key
+     */
+    public static function because(string $reason, ?\Throwable $previous = null): self
+    {
+        return new self($reason, previous: $previous);
+    }
 }

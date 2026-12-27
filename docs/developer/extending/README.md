@@ -38,6 +38,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Make labels and offer pick-up points with a carrier | [Shipping services](shipping-services.md) | Implement `ShippingServiceInterface` |
 | Report an order as sent from a warehouse or carrier | [Orders, stock and prices of another system](orders-elsewhere.md#sent) | Call `OrderHandlingInterface` |
 | Check what the law asks in the countries you sell to, or refuse an order | [Rules of a market](market-rules.md) | `MarketRulesInterface`, `SubmittedDataProcessorInterface` |
+| Pick the orders of another shop, a marketplace or an ERP | [Orders to pick](orders-to-pick.md) | `OrdersToPickInterface` |
 | Move a running site to another PIM or shop, or back | [Moving to another PIM or shop](switching.md) | `shop.selling`, `ProductSyncInterface` |
 | Keep contacts in another CRM than Sulu | [Contacts in another CRM](people-elsewhere.md) | Alias of `PeopleInterface` |
 | Add to the customer account, or use your own login | [The customer account](account.md) | `AccountSectionInterface`, alias of `CurrentCustomerInterface` |

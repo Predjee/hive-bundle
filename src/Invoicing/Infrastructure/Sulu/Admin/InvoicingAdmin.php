@@ -15,8 +15,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
-use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\SalesNavigation;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**

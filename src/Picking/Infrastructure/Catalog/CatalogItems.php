@@ -2,33 +2,33 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Picking\Application\Round;
+namespace Yiggle\Hive\Picking\Infrastructure\Catalog;
 
 use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
+use Yiggle\Hive\Catalog\Application\Set\SetPartsInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
+use Yiggle\Hive\Picking\Application\Items\Item;
+use Yiggle\Hive\Picking\Application\Items\ItemsInterface;
 
 /**
- * How products look, for somebody who has to find them.
+ * How the products of the catalogue look, and what is in a set.
  *
  * @internal
  */
-final readonly class ProductCards
+final readonly class CatalogItems implements ItemsInterface
 {
     public function __construct(
         private ProductDirectoryInterface $directory,
         private ProductViewsInterface $products,
         private CatalogImagesInterface $images,
+        private SetPartsInterface $sets,
     ) {
     }
 
-    /**
-     * @param list<string> $itemIds
-     *
-     * @return array<string, ProductCard> by item; one that is gone from the catalogue is left out
-     */
+    #[\Override]
     public function of(array $itemIds, string $locale): array
     {
         $productIds = array_filter(array_combine($itemIds, array_map($this->directory->productIdOf(...), $itemIds)));
@@ -45,11 +45,29 @@ final readonly class ProductCards
         return $cards;
     }
 
-    private function card(ProductView $product, ProductView $item, string $locale): ProductCard
+    #[\Override]
+    public function partsOf(array $itemIds): array
+    {
+        return $itemIds === [] ? [] : $this->sets->of($itemIds);
+    }
+
+    #[\Override]
+    public function gone(array $productIds): array
+    {
+        return $this->directory->goneForGood($productIds);
+    }
+
+    #[\Override]
+    public function withNumbers(array $articleNumbers): array
+    {
+        return $this->directory->itemsWith($articleNumbers);
+    }
+
+    private function card(ProductView $product, ProductView $item, string $locale): Item
     {
         $picture = $item->imageIds()[0] ?? $product->imageIds()[0] ?? null;
 
-        return new ProductCard(
+        return new Item(
             $product->id(),
             implode(' · ', array_unique(array_filter([$product->name(), $item->isVariant() ? $item->variantLabel() : null]))),
             $item->sku(),

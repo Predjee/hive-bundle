@@ -34,9 +34,9 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **Shipping labels.** *Mark as sent* makes the label with your shipping service, opens it to print and mails the customer the tracking link; the parcels of a whole day go in one
   go. The order and the account say when it is delivered, and customers can choose a pick-up point near them in the checkout. Sendcloud is a package of its own,
   `yiggle/hive-sendcloud`; connect another carrier with `ShippingServiceInterface`. `shop.practice_carrier` lets you try it without a contract.
-- **Order picking**, a part of its own on top of the shop. *Sales > Order picking* makes one list of the goods of several orders, in the order of your shelves, with a
-  numbered box per order; tick off, scan or print. What is not there waits for the next round. Whoever picks needs one permission and sees no amounts. For a warehouse
-  system of your own there is `OrdersToSendInterface`. Off unless `picking.enabled` is set.
+- **Order picking**, a part of its own. *Sales > Order picking* makes one list of the goods of several orders, in the order of your shelves, with a
+  numbered box per order; tick off, scan or print. What is not there waits for the next round. Whoever picks needs one permission and sees no amounts. It takes the orders
+  of the shop, and just as well only those of WooCommerce, or of your own system with `OrdersToPickInterface`. Off unless `picking.enabled` is set.
 - **Send an order in parts.** Choose what goes in a parcel. Each has its own tracking link and mail, and the order stays to do with what is left.
 - **Product sets.** Sell a gift box or a kit as one product. Its stock follows from its parts, also with a stock elsewhere, and the packing slip says what is in it.
 - **The customer's own text.** Ask for a name to engrave or a message for a card at *Add to cart*; it goes along to the order, the mails and the packing slip.

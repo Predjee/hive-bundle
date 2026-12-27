@@ -37,6 +37,7 @@ reopen settled questions without new arguments.
 | [082](082-picking-is-a-slice-on-the-shop.md) | Order picking is a slice on the shop | Accepted | Picking, Shop |
 | [083](083-a-shipping-service-makes-the-label.md) | A shipping service makes the label, Hive does the rest | Accepted | Shop, Picking |
 | [084](084-a-site-has-the-tables-it-uses.md) | A site has the tables it uses | Accepted | All |
+| [085](085-order-picking-asks-for-its-orders.md) | Order picking asks for its orders | Accepted | Picking, Shop, Catalog |
 | [069](069-an-extension-point-answers-one-question.md) | An extension point answers one question and is tagged with its own name | Accepted | `Form`, `Submission`, `Notification`, `Catalog`, `Shared` |
 | [066](066-the-crm-uses-sulus-contacts.md) | The CRM uses Sulu's contacts | Accepted | `Crm`, `Submission` |
 | [067](067-a-customer-proves-an-address.md) | A customer proves an address, and Sulu shows content by who that is | Accepted | `Account`, `Crm` |

@@ -76,7 +76,7 @@ final class MySqlMigrationTest extends TestCase
             $this->connection->executeStatement($sql);
         }
         $made = MigrationDatabase::bundleTables($this->connection);
-        MigrationDatabase::upgrade($this->connection);
+        MigrationDatabase::upgrade($this->connection, last: false);
         MigrationDatabase::install($this->connection, ['core', 'forms', 'catalog']);
 
         self::assertSame($made, MigrationDatabase::bundleTables($this->connection));

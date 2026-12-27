@@ -1,7 +1,7 @@
 {
     "name": "yiggle/hive-woocommerce",
     "type": "symfony-bundle",
-    "description": "Sell with Yiggle Hive while WooCommerce keeps the orders, the stock and the prices.",
+    "description": "Sell with Yiggle Hive while WooCommerce keeps the orders, the stock and the prices, or pick the orders of WooCommerce in Hive.",
     "license": "MIT",
     "keywords": [
         "sulu",

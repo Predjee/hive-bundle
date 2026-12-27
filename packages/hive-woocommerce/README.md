@@ -12,6 +12,23 @@ site: cart, checkout, payment, mails and invoice are Hive's.
 
 Products belong together by their SKU: the article number in Hive.
 
+**Only want to pick?** Customers can also keep ordering in WooCommerce while your warehouse uses Hive's
+[order picking](https://github.com/Predjee/hive-bundle/blob/main/docs/user/picking.md), without a shop in Hive:
+
+```yaml
+# config/packages/hive_woocommerce.yaml
+hive_woocommerce:
+    url: '%env(WOOCOMMERCE_URL)%'
+    key: '%env(WOOCOMMERCE_KEY)%'
+    secret: '%env(WOOCOMMERCE_SECRET)%'
+    orders: false
+    stock: false
+    picking: true
+```
+
+Orders on *Processing* are what waits. Once its box is packed an order is *Completed*, so WooCommerce mails the customer; a tracking link goes along as a
+note. It takes no part of an order. This way needs no webhooks, routes or messenger.
+
 ## Install
 
 ```bash

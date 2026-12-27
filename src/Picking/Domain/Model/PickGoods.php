@@ -36,6 +36,15 @@ final class PickGoods
     #[ORM\Column(name: 'article_number', length: 100, nullable: true)]
     private ?string $articleNumber;
 
+    #[ORM\Column(name: 'barcode', length: 100, nullable: true)]
+    private ?string $barcode;
+
+    #[ORM\Column(name: 'picture', length: 500, nullable: true)]
+    private ?string $picture;
+
+    #[ORM\Column(name: 'place', length: 100, nullable: true)]
+    private ?string $place;
+
     #[ORM\Column(name: 'picked', type: 'integer')]
     private int $picked = 0;
 
@@ -49,8 +58,8 @@ final class PickGoods
         #[ORM\ManyToOne(targetEntity: PickOrder::class, inversedBy: 'goods')]
         #[ORM\JoinColumn(name: 'pick_order_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
         private PickOrder $order,
-        #[ORM\Column(name: 'line_id', type: 'integer')]
-        private int $lineId,
+        #[ORM\Column(name: 'line_id', length: 64)]
+        private string $lineId,
         PickedProduct $product,
         #[ORM\Column(name: 'units', type: 'integer')]
         private int $units,
@@ -64,7 +73,10 @@ final class PickGoods
         $this->product = $product->key();
         $this->itemId = $product->itemId;
         $this->label = mb_substr($product->label, 0, 255);
-        $this->articleNumber = $product->articleNumber === null ? null : mb_substr($product->articleNumber, 0, 100);
+        $this->articleNumber = self::short($product->articleNumber);
+        $this->barcode = self::short($product->barcode);
+        $this->picture = \strlen((string) $product->picture) > 500 ? null : $product->picture;
+        $this->place = self::short($product->place);
     }
 
     public function getId(): string
@@ -82,7 +94,7 @@ final class PickGoods
         return $this->position;
     }
 
-    public function getLineId(): int
+    public function getLineId(): string
     {
         return $this->lineId;
     }
@@ -108,6 +120,24 @@ final class PickGoods
     public function getArticleNumber(): ?string
     {
         return $this->articleNumber;
+    }
+
+    /**
+     * This and the next two as the order said, for goods the catalogue does not have.
+     */
+    public function getBarcode(): ?string
+    {
+        return $this->barcode;
+    }
+
+    public function getPicture(): ?string
+    {
+        return $this->picture;
+    }
+
+    public function getPlace(): ?string
+    {
+        return $this->place;
     }
 
     public function getCustomerText(): ?string
@@ -157,5 +187,10 @@ final class PickGoods
     public function wholeUnits(): int
     {
         return intdiv($this->picked, $this->perUnit);
+    }
+
+    private static function short(?string $text): ?string
+    {
+        return $text === null ? null : mb_substr($text, 0, 100);
     }
 }

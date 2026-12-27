@@ -94,10 +94,11 @@ class PickingView extends React.Component {
     }
 
     return h(ListFrame, null, h('div', { className: styles.stack },
+      data.silent.map((name) => h(Note, { key: name, tone: 'attention' }, t('silent', { name }))),
       data.rounds.length > 0 && h(Card, null, h(SectionHeader, { title: t('rounds') }), h('ul', { className: styles.list }, data.rounds.map(this.renderRound))),
       data.waiting.length > 0
         ? this.renderWaiting(data)
-        : h(EmptyState, { allClear: true, title: t('nothing'), text: t('nothing_text') })));
+        : h(EmptyState, data.hasSources ? { allClear: true, title: t('nothing'), text: t('nothing_text') } : { title: t('no_source'), text: t('no_source_text') })));
   }
 }
 

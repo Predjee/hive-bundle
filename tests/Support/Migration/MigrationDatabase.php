@@ -99,8 +99,16 @@ final class MigrationDatabase
     {
         // Doctrine runs each once; those from before 1.0 ran when the site was new.
         if (self::bundleTables($connection) === []) {
-            self::upgrade($connection);
+            self::upgrade($connection, last: false);
         }
+        self::slices($connection, $slices);
+    }
+
+    /**
+     * @param list<string>|null $slices
+     */
+    public static function slices(Connection $connection, ?array $slices = null): void
+    {
         foreach (Slices::installed() as $key => $slice) {
             foreach ($slices === null || \in_array($key, $slices, true) ? $slice->migrations() : [] as $namespace => $directory) {
                 foreach (glob($directory . '/Version*.php') ?: [] as $file) {
@@ -118,8 +126,9 @@ final class MigrationDatabase
      *
      * @param class-string<AbstractMigration>|null $until stops before this migration
      * @param class-string<AbstractMigration>|null $from  starts with this migration
+     * @param bool                                 $last  also those of the slices, which come after
      */
-    public static function upgrade(Connection $connection, ?string $until = null, ?string $from = null): void
+    public static function upgrade(Connection $connection, ?string $until = null, ?string $from = null, bool $last = true): void
     {
         $started = $from === null;
         foreach (self::upgrades() as $migration) {
@@ -130,6 +139,9 @@ final class MigrationDatabase
             if ($started) {
                 self::execute($connection, new $migration($connection, new NullLogger()));
             }
+        }
+        if ($last) {
+            self::slices($connection);
         }
     }
 

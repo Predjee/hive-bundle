@@ -35,4 +35,19 @@ final readonly class ProductDirectory implements ProductDirectoryInterface
     {
         return $productIds === [] ? [] : array_values(array_diff($productIds, $this->products->ids(), $this->trash->productIds()));
     }
+
+    #[\Override]
+    public function itemsWith(array $articleNumbers): array
+    {
+        $known = $articleNumbers === [] ? [] : $this->products->itemsBySku($articleNumbers);
+        $items = [];
+        foreach ($articleNumbers as $number) {
+            $itemId = $known[mb_strtolower($number)]['itemId'] ?? null;
+            if ($itemId !== null) {
+                $items[$number] = $itemId;
+            }
+        }
+
+        return $items;
+    }
 }

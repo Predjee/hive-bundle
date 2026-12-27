@@ -16,7 +16,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\FormKindScreens;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
-use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\SalesNavigation;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;

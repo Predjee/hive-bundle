@@ -18,6 +18,9 @@ final readonly class PickedProduct
         public ?string $itemId,
         public string $label,
         public ?string $articleNumber = null,
+        public ?string $barcode = null,
+        public ?string $picture = null,
+        public ?string $place = null,
     ) {
     }
 

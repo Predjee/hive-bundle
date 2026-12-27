@@ -47,13 +47,14 @@ final readonly class InstallQuestions
     {
         $io->section('What will this site use?');
         $io->text('Each part can be switched on or off later too.');
-        $pim = $this->choose($io, InstallBlock::Pim);
-        $chosen = [$pim];
-        if ($pim->key() !== OwnChoice::NONE) {
+        $chosen = [$this->choose($io, InstallBlock::Pim)];
+        if ($chosen[0]->key() !== OwnChoice::NONE) {
             $chosen[] = $this->choose($io, InstallBlock::Shop);
         }
-        $ownShop = isset(end($chosen)->configuration()['shop']) && end($chosen)->key() === OwnChoice::OWN;
-        if ($pim->key() !== OwnChoice::NONE && ! $ownShop && ! $io->confirm('Will the site have forms, such as a contact form?')) {
+        $ownShop = isset(end($chosen)->configuration()['shop']);
+        $chosen[] = $this->choose($io, InstallBlock::Warehouse);
+        $hasMore = array_any($chosen, static fn (InstallChoiceInterface $choice): bool => $choice->key() !== OwnChoice::NONE);
+        if ($hasMore && ! $ownShop && ! $io->confirm('Will the site have forms, such as a contact form?')) {
             return InstallPlan::of(false, $chosen, false);
         }
         $payments = $ownShop || $io->confirm('Do forms take payments, such as for a course or a ticket?', false);

@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Picking\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\Hive\Picking\Application\Shelf\ShelfPlacesInterface;
 use Yiggle\Hive\Picking\Domain\Model\ShelfPlace;
 use Yiggle\Hive\Picking\Domain\Repository\ShelfPlaceRepositoryInterface;
 
@@ -14,7 +15,7 @@ use Yiggle\Hive\Picking\Domain\Repository\ShelfPlaceRepositoryInterface;
  *
  * @internal
  */
-final class DoctrineShelfPlaceRepository extends ServiceEntityRepository implements ShelfPlaceRepositoryInterface
+final class DoctrineShelfPlaceRepository extends ServiceEntityRepository implements ShelfPlaceRepositoryInterface, ShelfPlacesInterface
 {
     public function __construct(ManagerRegistry $registry)
     {

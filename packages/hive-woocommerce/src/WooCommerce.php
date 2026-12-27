@@ -14,6 +14,11 @@ final class WooCommerce
      */
     public const string NAME = 'WooCommerce';
 
+    /**
+     * A custom field of an order that comes from Hive, so it is found again when an answer got lost.
+     */
+    public const string ORDER_FIELD = 'hive_order';
+
     private function __construct()
     {
     }

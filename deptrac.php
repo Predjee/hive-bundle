@@ -94,19 +94,16 @@ return static function (DeptracConfig $config): void {
             'Infrastructure' => [['Payment', 'Infrastructure']],
         ],
         'Shop' => [
-            'Infrastructure' => [['Payment', 'Infrastructure'], ['Form', 'Infrastructure'], ['Shared', 'Infrastructure']],
-        ],
-        'Picking' => [
-            'Infrastructure' => [['Payment', 'Infrastructure'], ['Shared', 'Infrastructure']],
+            'Infrastructure' => [['Payment', 'Infrastructure'], ['Form', 'Infrastructure']],
         ],
         // The document view of an admin record, and the file an editor downloads.
         'Crm' => [
-            'Infrastructure' => [['Shared', 'Infrastructure']],
+            'Infrastructure' => [],
             'UserInterface' => [['Submission', 'UserInterface']],
         ],
         // The document view of an admin record.
         'Catalog' => [
-            'Infrastructure' => [['Shared', 'Infrastructure']],
+            'Infrastructure' => [],
         ],
     ];
 
@@ -114,6 +111,8 @@ return static function (DeptracConfig $config): void {
     foreach (array_keys($contextRules) as $context) {
         if ($context !== 'Shared') {
             $extraAccesses[$context]['UserInterface'][] = ['Shared', 'UserInterface'];
+            // The *Sales* menu, the document view of a record, Doctrine and mail as every slice uses them.
+            $extraAccesses[$context]['Infrastructure'][] = ['Shared', 'Infrastructure'];
         }
     }
 

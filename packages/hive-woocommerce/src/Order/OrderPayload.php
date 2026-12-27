@@ -11,6 +11,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\HiveWooCommerce\Client\WooCommerceRefusal;
+use Yiggle\HiveWooCommerce\WooCommerce;
 
 /**
  * An order as WooCommerce wants it. WooCommerce works out VAT itself when its taxes are on, so it then gets amounts without; with taxes off
@@ -20,11 +21,6 @@ use Yiggle\HiveWooCommerce\Client\WooCommerceRefusal;
  */
 final readonly class OrderPayload
 {
-    /**
-     * A custom field of the order, so it is found again when an answer got lost.
-     */
-    public const string ID_FIELD = 'hive_order';
-
     public function __construct(
         private Articles $articles,
     ) {
@@ -70,7 +66,7 @@ final readonly class OrderPayload
             'line_items' => $goods,
             'fee_lines' => $rest,
             'meta_data' => [[
-                'key' => self::ID_FIELD,
+                'key' => WooCommerce::ORDER_FIELD,
                 'value' => $order->id(),
             ], [
                 'key' => 'hive_number',

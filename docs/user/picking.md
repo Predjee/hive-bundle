@@ -3,16 +3,17 @@
 > **Who is this for:** who gets the goods off the shelves, and the developer who switches it on.
 > **What you will know:** how to pick several orders in one round, on a phone, with a scanner or on paper, and how they go out.
 
-Order picking is a part of its own on top of the [shop](shop.md). A developer switches it on with `picking.enabled: true`, see
-[Configuration](configuration.md), and gives your role the right with `bin/adminconsole yiggle:hive:grant-rights`. Without it, orders are sent from
-*Sales > Orders* as before.
+Order picking is a part of its own. It works with the orders of the [shop](shop.md), and also without it: with those of WooCommerce, or of
+[another system](../developer/extending/orders-to-pick.md). Orders of several shops stand in one list. A developer switches it on with
+`picking.enabled: true`, see [Configuration](configuration.md), and gives your role the right with `bin/adminconsole yiggle:hive:grant-rights`.
+Without it, orders are sent from *Sales > Orders* as before.
 
 Whoever only picks needs just the permission *picking* (`yiggle.hive.picking`): they see names, products and places, and no amounts, addresses or
 answers. The packing slip has the address.
 
 ## Say where everything lies
 
-Every product has a field *Place on the shelf*, such as `A-03-2`. The list follows the places in this order, so name them in the order you walk:
+Every product in the catalogue has a field *Place on the shelf*, such as `A-03-2`. The list follows the places in this order, so name them in the order you walk:
 `A-2` comes before `A-10`.
 
 - A variant without a place of its own lies where the product lies.
@@ -48,5 +49,8 @@ Once everything of an order is in its box, it says *Can go*:
 - *Not needed any more*: the order was cancelled, paid back or sent from another screen in the meantime. Put the goods back on the shelf.
 
 A number that is wrong on the shelf is also wrong in the catalogue: correct the stock on the product, so nobody orders what is not there.
+
+Does another shop give no answer for a moment? The screen says so, and a round you are in goes on. WooCommerce takes an order in one go, so there what is
+incomplete goes back.
 
 A round that is done is kept for 90 days (`picking.keep_days`).

@@ -42,9 +42,11 @@ flowchart LR
     Commerce --> Forms
     Shop --> Commerce
     Shop --> Catalog
-    Picking --> Shop
+    Picking --> Core
     Crm --> Forms
     Account --> Crm
+    Picking -.-> Catalog
+    Picking -.-> Shop
     Crm -.-> Commerce
     Crm -.-> Shop
     Account -.-> Commerce

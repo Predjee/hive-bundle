@@ -15,6 +15,8 @@ enum InstallBlock: string
 
     case Shop = 'shop';
 
+    case Warehouse = 'warehouse';
+
     case Crm = 'crm';
 
     public function question(): string
@@ -22,6 +24,7 @@ enum InstallBlock: string
         return match ($this) {
             self::Pim => 'Where do you keep your products?',
             self::Shop => 'What do you sell them with?',
+            self::Warehouse => 'Do you get orders off the shelves here?',
             self::Crm => 'Do you want to see who sent what?',
         };
     }

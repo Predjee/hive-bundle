@@ -259,6 +259,11 @@
         "body",
         "payment_retry_title"
     ],
+    "picking/packing_slip.html.twig": [
+        "hive_picking_slip_styles",
+        "hive_picking_slip_head",
+        "hive_picking_slip_foot"
+    ],
     "picking/pick_list.html.twig": [
         "hive_pick_list_styles",
         "hive_pick_list_head",

@@ -11,9 +11,9 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
-use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
 use Yiggle\Hive\Picking\Application\Admin\PickingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\SalesNavigation;
 
 /**
  * *Sales > Order picking*. Its own permission, so whoever picks needs no other: they see what lies where and for whom, and no amounts.

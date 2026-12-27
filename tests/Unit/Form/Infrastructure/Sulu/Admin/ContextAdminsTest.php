@@ -52,10 +52,10 @@ final class ContextAdminsTest extends TestCase
 
         self::assertSame(FormAdminKeys::LIST_VIEW, $menu->get(FormAdminKeys::NAVIGATION_FORMS)->getView());
         self::assertSame([], $menu->get(FormAdminKeys::NAVIGATION_FORMS)->getChildren());
-        self::assertNull($menu->get(PaymentAdminKeys::NAVIGATION_SALES)->getView());
+        self::assertNull($menu->get(HiveAdminKeys::NAVIGATION_SALES)->getView());
         self::assertSame(
             [InvoicingAdminKeys::LIST_VIEW, DiscountAdminKeys::DISCOUNT_LIST_VIEW, OrderingAdminKeys::SALES_REPORT_VIEW],
-            $this->childViews($menu, PaymentAdminKeys::NAVIGATION_SALES),
+            $this->childViews($menu, HiveAdminKeys::NAVIGATION_SALES),
         );
         self::assertSame(
             [OrderingAdminKeys::SHOP_SETTINGS_VIEW, BrandAdminKeys::VIEW, InvoicingAdminKeys::LAYOUT_VIEW],
@@ -80,7 +80,7 @@ final class ContextAdminsTest extends TestCase
 
     public function testDiscountCodesAreAMenuItemThatStaysActiveOnCodesAndSeries(): void
     {
-        $codes = $this->navigation(new TestSecurityChecker())->get(PaymentAdminKeys::NAVIGATION_SALES)->getChildren()[0];
+        $codes = $this->navigation(new TestSecurityChecker())->get(HiveAdminKeys::NAVIGATION_SALES)->getChildren()[0];
         self::assertSame(DiscountAdminKeys::NAVIGATION_DISCOUNT_CODES, $codes->getName());
         self::assertSame(DiscountAdminKeys::DISCOUNT_LIST_VIEW, $codes->getView());
         foreach ([DiscountAdminKeys::DISCOUNT_EDIT_VIEW . '.details', DiscountAdminKeys::SERIES_EDIT_VIEW . '.codes'] as $view) {
@@ -96,11 +96,11 @@ final class ContextAdminsTest extends TestCase
     {
         self::assertSame(
             [InvoicingAdminKeys::LIST_VIEW, OrderingAdminKeys::SALES_REPORT_VIEW],
-            $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), PaymentAdminKeys::NAVIGATION_SALES),
+            $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), HiveAdminKeys::NAVIGATION_SALES),
         );
         self::assertSame(
             [OrderingAdminKeys::SALES_REPORT_VIEW],
-            $this->childViews($this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT)), PaymentAdminKeys::NAVIGATION_SALES),
+            $this->childViews($this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT)), HiveAdminKeys::NAVIGATION_SALES),
             'A bookkeeper needs no forms.',
         );
     }
@@ -141,7 +141,7 @@ final class ContextAdminsTest extends TestCase
     {
         $denied = $this->denying(InvoicingAdminKeys::SECURITY_CONTEXT);
 
-        self::assertNotContains(InvoicingAdminKeys::LIST_VIEW, $this->childViews($this->navigation($denied), PaymentAdminKeys::NAVIGATION_SALES));
+        self::assertNotContains(InvoicingAdminKeys::LIST_VIEW, $this->childViews($this->navigation($denied), HiveAdminKeys::NAVIGATION_SALES));
         self::assertArrayNotHasKey(InvoicingAdminKeys::LIST_VIEW, $this->views($denied));
         self::assertSame(InvoicingAdminKeys::LIST_VIEW_TYPE, $this->views()[InvoicingAdminKeys::LIST_VIEW]->getType());
         self::assertSame(SubmissionAdminKeys::INBOX_VIEW, $this->views()[InvoicingAdminKeys::LIST_VIEW]->getOption('inboxView'));

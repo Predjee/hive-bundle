@@ -3226,6 +3226,9 @@ yiggle_hive:
       no_price: 'It has no price to change.'
   picking:
     navigation: 'Order picking'
+    no_source: 'Nowhere to get orders from yet'
+    no_source_text: 'Order picking works on the orders of the shop, or of another one such as WooCommerce. A developer connects it.'
+    silent: '{name} gives no answer, so its orders are not here now. Try again in a moment.'
     refresh: 'Refresh'
     rounds: 'Being picked now'
     somebody: 'Somebody'
@@ -3315,6 +3318,7 @@ yiggle_hive:
       place: 'Place on the shelf'
       place_info: 'Such as A-03-2. Order picking follows the places in this order. A variant without one lies where the product lies; a set with one is taken as a whole.'
     error:
+      out_of_reach: '{name} gives no answer. Try again in a moment; the order stays in the round.'
       nothing_to_pick: 'These orders have nothing to pick any more. Refresh the list.'
       taken: 'Somebody else just started on one of these orders. Refresh the list and choose again.'
       not_in_round: 'This order is not in the round any more.'

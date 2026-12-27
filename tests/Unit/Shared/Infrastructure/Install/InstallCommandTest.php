@@ -72,17 +72,43 @@ final class InstallCommandTest extends TestCase
     public function testASiteWithFormsOnlyNeedsNoFile(): void
     {
         $command = $this->command();
-        $command->setInputs(['none', 'no']);
+        $command->setInputs(['none', 'none', 'no']);
         self::assertSame(Command::SUCCESS, $command->execute([]));
 
         self::assertStringNotContainsString('What do you sell them with?', $command->getDisplay());
         self::assertFileDoesNotExist($this->project . '/' . HostConfiguration::FILE);
     }
 
+    public function testAWarehouseForAnotherShopNeedsNothingElse(): void
+    {
+        $command = $this->command();
+        $command->setInputs(['none', 'picking', 'no']);
+        self::assertSame(Command::SUCCESS, $command->execute([]));
+
+        self::assertSame([
+            'forms' => [
+                'enabled' => false,
+            ],
+            'picking' => [
+                'enabled' => true,
+            ],
+        ], $this->written());
+        self::assertStringContainsString('yiggle/hive-woocommerce', $command->getDisplay());
+    }
+
+    public function testAShopWithAWarehouseTakesPayments(): void
+    {
+        $command = $this->command();
+        $command->setInputs(['own', 'own', 'picking']);
+        self::assertSame(Command::SUCCESS, $command->execute([]));
+
+        self::assertSame(['commerce', 'catalog', 'shop', 'picking'], array_keys($this->written()));
+    }
+
     public function testASiteThatOnlyShowsItsCatalogueHasNoForms(): void
     {
         $command = $this->command();
-        $command->setInputs(['own', 'none', 'no']);
+        $command->setInputs(['own', 'none', 'none', 'no']);
         self::assertSame(Command::SUCCESS, $command->execute([]));
 
         self::assertSame([
@@ -129,7 +155,7 @@ final class InstallCommandTest extends TestCase
             ], 'leave out --no-forms'],
             [[
                 '--shop' => 'sylius',
-            ], '--shop takes none, own, picking, outside, not "sylius"'],
+            ], '--shop takes none, own, outside, not "sylius"'],
         ] as [$options, $message]) {
             $command = $this->command();
             self::assertSame(Command::INVALID, $command->execute($options));

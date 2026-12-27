@@ -8,8 +8,6 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
-use Yiggle\HiveWooCommerce\Feed\WooCommerceTasks;
-use Yiggle\HiveWooCommerce\Order\WooCommerceOrders;
 
 /**
  * @api registered by the host in config/bundles.php
@@ -30,11 +28,12 @@ final class HiveWooCommerceBundle extends AbstractBundle
             ->booleanNode('orders')->info('Whether WooCommerce gets the orders.')->defaultTrue()->end()
             ->booleanNode('stock')->info('Whether WooCommerce counts the stock.')->defaultTrue()->end()
             ->booleanNode('prices')->info('Whether WooCommerce sets the prices.')->defaultFalse()->end()
+            ->booleanNode('picking')->info('Whether orders customers place in WooCommerce are picked in Hive.')->defaultFalse()->end()
             ->end();
     }
 
     /**
-     * @param array{url: string, key: string, secret: string, webhook_secret: ?string, orders: bool, stock: bool, prices: bool} $config
+     * @param array{url: string, key: string, secret: string, webhook_secret: ?string, orders: bool, stock: bool, prices: bool, picking: bool} $config
      */
     #[\Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
@@ -50,12 +49,16 @@ final class HiveWooCommerceBundle extends AbstractBundle
             ->bind('bool $readsStock', $config['stock'])
             ->bind('bool $readsPrices', $config['prices']);
         $services->load('Yiggle\\HiveWooCommerce\\', '../src/')
-            ->exclude(['../src/HiveWooCommerceBundle.php', '../src/Client/WooCommerceRefusal.php', '../src/Feed/ReadWooCommerce.php']);
-        if (! $config['orders']) {
-            $services->remove(WooCommerceOrders::class);
-        }
-        if (! $config['stock'] && ! $config['prices']) {
-            $services->remove(WooCommerceTasks::class);
-        }
+            // Each needs the part of Hive it works with, and a site need not have all of them.
+            ->exclude(array_keys(array_filter([
+                '../src/HiveWooCommerceBundle.php' => true,
+                '../src/Client/WooCommerceRefusal.php' => true,
+                '../src/Feed/ReadWooCommerce.php' => true,
+                '../src/Order/' => ! $config['orders'],
+                '../src/Feed/WooCommerceTasks.php' => ! $config['stock'] && ! $config['prices'],
+                '../src/Feed/' => ! $config['orders'] && ! $config['stock'] && ! $config['prices'],
+                '../src/Webhook/' => ! $config['orders'] && ! $config['stock'] && ! $config['prices'],
+                '../src/Picking/' => ! $config['picking'],
+            ])));
     }
 }

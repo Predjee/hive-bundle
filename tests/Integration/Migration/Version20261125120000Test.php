@@ -28,6 +28,7 @@ use Yiggle\Hive\Migrations\Version20280501120000;
 use Yiggle\Hive\Slice\Slices;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
 use Yiggle\Hive\Tests\Kernel\SliceTestKernel;
+use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 use Yiggle\Hive\Tests\Support\Migration\SchemaOf042;
 
 require_once __DIR__ . '/../../../migrations/Version20261125120000.php';
@@ -209,6 +210,7 @@ final class Version20261125120000Test extends TestCase
         $this->execute(new Version20280201120000($this->connection, new NullLogger()));
         $this->execute(new Version20280301120000($this->connection, new NullLogger()));
         $this->execute(new Version20280501120000($this->connection, new NullLogger()));
+        MigrationDatabase::slices($this->connection);
 
         return $this->databaseColumns();
     }

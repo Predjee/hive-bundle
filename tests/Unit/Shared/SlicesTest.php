@@ -21,6 +21,7 @@ final class SlicesTest extends TestCase
      * What a slice shows more of when the other is there; every use of it has to survive without.
      */
     private const array SUGGESTED = [
+        'picking' => ['catalog', 'shop'],
         'crm' => ['commerce', 'shop'],
         'account' => ['commerce', 'shop'],
     ];
@@ -39,6 +40,8 @@ final class SlicesTest extends TestCase
         yield 'forms and an account' => [['forms', 'crm', 'account'], ['shared', 'submission', 'notification', 'crm', 'account']];
         yield 'a shop' => [['forms', 'commerce', 'catalog', 'shop'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop']];
         yield 'a shop with a warehouse' => [['forms', 'commerce', 'catalog', 'shop', 'picking'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'picking']];
+        yield 'order picking for another shop' => [['picking'], ['shared', 'picking']];
+        yield 'order picking with our catalogue' => [['catalog', 'picking'], ['shared', 'catalog', 'picking']];
         yield 'a shop with contacts' => [['forms', 'commerce', 'catalog', 'shop', 'crm'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'crm']];
         yield 'everything' => [['forms', 'commerce', 'catalog', 'shop', 'picking', 'crm', 'account'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'picking', 'crm', 'account']];
     }

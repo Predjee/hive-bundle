@@ -64,6 +64,7 @@ Coming from an earlier version, do the steps of every version in between.
 10. **Your own code.**
    - Your own templates of an account page or `notification/mail/admin_digest` show dates with `|hive_date` and `|hive_datetime` now; `|date` still works
      and shows the clock of the server.
+   - `SalesNavigation` moved to `Shared\Infrastructure\Sulu\Admin`, as order picking uses it without payments.
    - `AttributeRole` has the cases `GoesWith` and `Content`: a `match` on every role needs them too. `FilterKind` has a case `Fit`.
    - Labels of a filter on text are now as typed instead of in small letters, and so are their values in the address.
    - The constant `TAG` is gone from every autoconfigured interface. Implementing the interface is enough. Where you wrote or asked for such a tag, such

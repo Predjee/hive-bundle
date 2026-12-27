@@ -692,3 +692,8 @@ yiggle_hive:
         delivery_country: 'Land'
         remarks: 'Opmerkingen'
         terms: 'Ik ga akkoord met de algemene voorwaarden'
+  picking:
+    slip:
+      title: 'Pakbon'
+      number: 'Aantal'
+      product: 'Product'

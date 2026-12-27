@@ -36,4 +36,13 @@ interface ProductDirectoryInterface
      * @return list<string>
      */
     public function goneForGood(array $productIds): array;
+
+    /**
+     * What another system knows by its article number.
+     *
+     * @param list<string> $articleNumbers
+     *
+     * @return array<string, string> item id by article number, without those the catalogue does not have
+     */
+    public function itemsWith(array $articleNumbers): array;
 }

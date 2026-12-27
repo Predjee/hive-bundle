@@ -692,3 +692,8 @@ yiggle_hive:
         delivery_country: 'Country'
         remarks: 'Remarks'
         terms: 'I agree to the terms and conditions'
+  picking:
+    slip:
+      title: 'Packing slip'
+      number: 'Number'
+      product: 'Product'

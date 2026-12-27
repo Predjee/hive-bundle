@@ -8,7 +8,6 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
-use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Picking\Domain\PickedProduct;
 
 /**
@@ -19,6 +18,7 @@ use Yiggle\Hive\Picking\Domain\PickedProduct;
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_picking_orders')]
 #[ORM\UniqueConstraint(name: 'hive_picking_orders_open', columns: ['open_order_id'])]
+#[ORM\Index(name: 'hive_picking_orders_order', columns: ['order_id'])]
 final class PickOrder
 {
     #[ORM\Id]
@@ -28,7 +28,7 @@ final class PickOrder
     /**
      * The order while it is open and null afterwards, so the database refuses a second round for it.
      */
-    #[ORM\Column(name: 'open_order_id', length: 36, nullable: true)]
+    #[ORM\Column(name: 'open_order_id', length: 100, nullable: true)]
     private ?string $openOrderId;
 
     /**
@@ -44,14 +44,15 @@ final class PickOrder
         #[ORM\ManyToOne(targetEntity: PickRound::class, inversedBy: 'orders')]
         #[ORM\JoinColumn(name: 'round_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
         private PickRound $round,
-        #[ORM\ManyToOne(targetEntity: OrderInterface::class)]
-        #[ORM\JoinColumn(name: 'order_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
-        private OrderInterface $order,
+        #[ORM\Column(name: 'order_id', length: 100)]
+        private string $orderId,
+        #[ORM\Column(name: 'reference', length: 60)]
+        private string $reference,
         #[ORM\Column(name: 'box', type: 'smallint')]
         private int $box,
     ) {
         $this->id = Uuid::v7()->toRfc4122();
-        $this->openOrderId = $order->getId();
+        $this->openOrderId = $orderId;
         $this->goods = new ArrayCollection();
     }
 
@@ -65,14 +66,17 @@ final class PickOrder
         return $this->round;
     }
 
-    public function getOrder(): OrderInterface
-    {
-        return $this->order;
-    }
-
+    /**
+     * With its source, as `AllOrders` knows it.
+     */
     public function getOrderId(): string
     {
-        return $this->order->getId();
+        return $this->orderId;
+    }
+
+    public function getReference(): string
+    {
+        return $this->reference;
     }
 
     public function getBox(): int
@@ -90,7 +94,7 @@ final class PickOrder
         $this->openOrderId = null;
     }
 
-    public function add(int $lineId, PickedProduct $product, int $units, int $perUnit = 1, ?string $customerText = null): void
+    public function add(string $lineId, PickedProduct $product, int $units, int $perUnit = 1, ?string $customerText = null): void
     {
         $this->goods->add(new PickGoods($this, $lineId, $product, $units, $perUnit, $customerText));
     }
@@ -119,12 +123,13 @@ final class PickOrder
     /**
      * What can go out: of a set as many as all its parts are there for.
      *
-     * @return array<int, int> units by the id of the order line, without those of which there is nothing
+     * @return array<string, int> units by the id of the order line, without those of which there is nothing
      */
     public function sendable(): array
     {
         $units = [];
         foreach ($this->goods() as $goods) {
+            // PHP makes a number of a key that looks like one.
             $units[$goods->getLineId()] = min($units[$goods->getLineId()] ?? \PHP_INT_MAX, $goods->wholeUnits());
         }
 

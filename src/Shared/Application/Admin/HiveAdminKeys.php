@@ -21,6 +21,8 @@ final class HiveAdminKeys
      */
     public const string NAVIGATION_SETTINGS = 'yiggle_hive.navigation.settings';
 
+    public const string NAVIGATION_SALES = 'yiggle_hive.commerce.navigation.sales';
+
     /**
      * Every view Yiggle Hive registers is named with it.
      */

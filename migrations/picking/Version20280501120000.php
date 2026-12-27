@@ -44,9 +44,27 @@ final class Version20280501120000 extends TablesOfASlice
                             'length' => 100,
                             'notnull' => false,
                         ]],
+                    'barcode' => [
+                        Types::STRING, [
+                            'length' => 100,
+                            'notnull' => false,
+                        ]],
+                    'picture' => [
+                        Types::STRING, [
+                            'length' => 500,
+                            'notnull' => false,
+                        ]],
+                    'place' => [
+                        Types::STRING, [
+                            'length' => 100,
+                            'notnull' => false,
+                        ]],
                     'picked' => [Types::INTEGER, []],
                     'short' => [Types::BOOLEAN, []],
-                    'line_id' => [Types::INTEGER, []],
+                    'line_id' => [
+                        Types::STRING, [
+                            'length' => 64,
+                        ]],
                     'units' => [Types::INTEGER, []],
                     'per_unit' => [Types::INTEGER, []],
                     'customer_text' => [
@@ -74,7 +92,7 @@ final class Version20280501120000 extends TablesOfASlice
                         ]],
                     'open_order_id' => [
                         Types::STRING, [
-                            'length' => 36,
+                            'length' => 100,
                             'notnull' => false,
                         ]],
                     'box' => [Types::SMALLINT, []],
@@ -84,7 +102,11 @@ final class Version20280501120000 extends TablesOfASlice
                         ]],
                     'order_id' => [
                         Types::STRING, [
-                            'length' => 36,
+                            'length' => 100,
+                        ]],
+                    'reference' => [
+                        Types::STRING, [
+                            'length' => 60,
                         ]],
                 ],
                 'primary' => ['id'],
@@ -93,11 +115,10 @@ final class Version20280501120000 extends TablesOfASlice
                 ],
                 'indexes' => [
                     'idx_50594564a6005ca0' => ['round_id'],
-                    'idx_505945648d9f6d38' => ['order_id'],
+                    'hive_picking_orders_order' => ['order_id'],
                 ],
                 'foreignKeys' => [
                     'fk_50594564a6005ca0' => ['round_id', 'hive_picking_rounds', 'id', 'CASCADE'],
-                    'fk_505945648d9f6d38' => ['order_id', 'hive_orders', 'id', 'CASCADE'],
                 ],
             ],
             'hive_picking_rounds' => [
