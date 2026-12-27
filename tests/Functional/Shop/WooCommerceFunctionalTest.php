@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Functional\Shop;
 
 use PHPUnit\Framework\Attributes\Before;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\HttpClient;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
@@ -19,6 +20,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\Hive\Picking\Application\Orders\PackedBox;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shop\Domain\DeliveryRate;
 use Yiggle\Hive\Shop\Domain\DeliveryWay;
@@ -29,6 +31,8 @@ use Yiggle\Hive\Tests\Kernel\WooCommerceTestKernel;
 use Yiggle\HiveWooCommerce\Client\WooCommerceClient;
 use Yiggle\HiveWooCommerce\Feed\WooCommerceFeed;
 use Yiggle\HiveWooCommerce\Order\WooCommerceOrders;
+use Yiggle\HiveWooCommerce\Picking\ReadOrder;
+use Yiggle\HiveWooCommerce\Picking\WooCommerceOrdersToPick;
 use Yiggle\HiveWooCommerce\WooCommerceCheck;
 
 /**
@@ -285,6 +289,47 @@ final class WooCommerceFunctionalTest extends ShopFunctionalTestCase
     /**
      * A T-shirt in two sizes, new for each test.
      */
+    public function testItsOwnOrdersArePickedHereAndCompletedThere(): void
+    {
+        $order = fn (string $status): array => $this->woo->post('orders', [
+            'status' => $status,
+            'billing' => [
+                'first_name' => 'Ann',
+                'last_name' => 'Bee',
+                'email' => 'ann@example.test',
+                'address_1' => 'Main Street 1',
+                'city' => 'London',
+                'postcode' => 'SW1',
+                'country' => 'GB',
+            ],
+            'line_items' => [[
+                'product_id' => $this->ids['TS'],
+                'variation_id' => $this->ids['TS-0'],
+                'quantity' => 2,
+            ]],
+            'shipping_lines' => [[
+                'method_id' => 'flat_rate',
+                'method_title' => 'By bike',
+                'total' => '5.00',
+            ]],
+        ]);
+        $order('pending');
+        $paid = (string) $order('processing')['id'];
+        $source = new WooCommerceOrdersToPick($this->woo, new ReadOrder($this->woo), new ArrayAdapter());
+
+        $waiting = array_column($source->waiting(100), null, 'id');
+        self::assertArrayHasKey($paid, $waiting);
+        self::assertNotContains('pending', array_map(fn (string $id): string => $this->woo->get('orders/' . $id)['status'], array_map(strval(...), array_keys($waiting))), 'What is not paid does not go out.');
+        self::assertSame(['Ann Bee', 'By bike', ['TS-0', 2]], [$waiting[$paid]->to->customer, $waiting[$paid]->to->method, [$waiting[$paid]->goods[0]->clues->articleNumber, $waiting[$paid]->goods[0]->units]]);
+
+        $source->send($paid, new PackedBox([
+            $waiting[$paid]->goods[0]->lineId => 2,
+        ], true, 'https://post.example.test/1'));
+        self::assertSame('completed', $this->woo->get('orders/' . $paid)['status']);
+        self::assertContains('https://post.example.test/1', array_column($this->woo->get('orders/' . $paid . '/notes'), 'note'));
+        self::assertArrayNotHasKey($paid, array_column($source->waiting(100), null, 'id'));
+    }
+
     private function stockTheShelves(): void
     {
         foreach ($this->woo->all('products') as $old) {
