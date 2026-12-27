@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\UserInterface\Controller\Admin;
 
 use Symfony\Component\HttpFoundation\InputBag;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 
 /**
  * What an editor puts in a parcel: `units`, by the id of the order line.
@@ -29,7 +30,7 @@ final class ParcelUnits
         }
         $units = [];
         foreach ($data->all('units') as $lineId => $number) {
-            $units[(int) $lineId] = is_numeric($number) ? (int) $number : 0;
+            $units[(int) $lineId] = WholeNumber::of($number) ?? 0;
         }
 
         return $units;

@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Submission\Domain\Model;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 
 /**
  * The fields of a form whose options have places, read from their settings: a whole, non-negative capacity per
@@ -63,8 +64,9 @@ final class CapacityFields
     {
         $places = [];
         foreach (\is_array($config['options'] ?? null) ? $config['options'] : [] as $option) {
-            if (\is_array($option) && \is_scalar($option['value'] ?? null) && is_numeric($option['capacity'] ?? null) && (int) $option['capacity'] >= 0) {
-                $places[(string) $option['value']] = (int) $option['capacity'];
+            $capacity = \is_array($option) ? WholeNumber::of($option['capacity'] ?? null) : null;
+            if ($capacity !== null && $capacity >= 0 && \is_scalar($option['value'] ?? null)) {
+                $places[(string) $option['value']] = $capacity;
             }
         }
 

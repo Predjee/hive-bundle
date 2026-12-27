@@ -38,7 +38,7 @@ final readonly class SettingsInput
         if ($value === null || $value === '') {
             return $default;
         }
-        if (! is_numeric($value) || (int) $value !== $value || (int) $value < $min || (int) $value > $max) {
+        if (! \is_int($value) || $value < $min || $value > $max) {
             throw InvalidAttributeInput::because('yiggle_hive.catalog.error.setting_out_of_range', [
                 '{setting}' => $key,
                 '{min}' => $min,
@@ -46,7 +46,7 @@ final readonly class SettingsInput
             ]);
         }
 
-        return (int) $value;
+        return $value;
     }
 
     public function bool(string $key): bool

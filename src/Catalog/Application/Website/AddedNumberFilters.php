@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogQuery;
 use Yiggle\Hive\Catalog\Application\Search\CatalogResult;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSort;
 use Yiggle\Hive\Catalog\Application\Search\SearchNumbers;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 
 /**
  * The filters and orders of the numbers other slices add, such as a price. Visitors enter and read them with their
@@ -144,7 +145,7 @@ final readonly class AddedNumberFilters
 
     private static function stored(CatalogNumberInterface $number, mixed $entered): ?int
     {
-        return is_numeric($entered) && abs((float) $entered) < \PHP_INT_MAX / 10 ** ($number->decimals() + 1) ? (int) round((float) $entered * 10 ** $number->decimals()) : null;
+        return is_numeric($entered) ? WholeNumber::rounded((float) $entered * 10 ** $number->decimals()) : null;
     }
 
     private static function entered(CatalogNumberInterface $number, ?int $stored): ?string

@@ -29,7 +29,7 @@ final class GiftCardUse
         private string $submissionUuid,
         #[ORM\Column(name: 'move', length: 20, enumType: GiftCardMove::class)]
         private GiftCardMove $move,
-        #[ORM\Column(name: 'amount_cents', type: Types::INTEGER)]
+        #[ORM\Column(name: 'amount_cents', type: Types::BIGINT)]
         private int $amountMinor,
         #[ORM\Column(name: 'moved_at', type: Types::DATETIME_IMMUTABLE)]
         private \DateTimeImmutable $movedAt,

@@ -28,7 +28,7 @@ final class ReceivedPayment
         private Order $order,
         #[ORM\Column(name: 'kind', length: 20, enumType: ReceivedPaymentKind::class)]
         private ReceivedPaymentKind $kind,
-        #[ORM\Column(name: 'amount_cents', type: 'integer')]
+        #[ORM\Column(name: 'amount_cents', type: 'bigint')]
         private int $amountMinor,
         #[ORM\Column(name: 'received_on', type: 'date_immutable')]
         private \DateTimeImmutable $receivedOn,

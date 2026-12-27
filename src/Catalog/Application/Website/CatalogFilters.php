@@ -13,6 +13,7 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogResult;
 use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 
 /**
  * Reads a visitor's filters from a request (`filter[colour][]=red`, `range[paper][min]=200`) into a query, and turns
@@ -61,8 +62,8 @@ final readonly class CatalogFilters
         $range = \is_array($range) ? $range : [];
 
         return [
-            'min' => is_numeric($range['min'] ?? null) ? (int) $range['min'] : null,
-            'max' => is_numeric($range['max'] ?? null) ? (int) $range['max'] : null,
+            'min' => WholeNumber::of($range['min'] ?? null),
+            'max' => WholeNumber::of($range['max'] ?? null),
         ];
     }
 

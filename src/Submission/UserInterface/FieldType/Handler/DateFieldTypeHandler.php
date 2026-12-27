@@ -16,6 +16,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 use Yiggle\Hive\Submission\Application\FieldValue\DateAnswer;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
@@ -152,6 +153,8 @@ final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements Web
 
     private function years(mixed $value): ?int
     {
-        return is_numeric($value) && (int) $value >= 0 && (int) $value <= 150 ? (int) $value : null;
+        $years = WholeNumber::of($value);
+
+        return $years !== null && $years >= 0 && $years <= 150 ? $years : null;
     }
 }

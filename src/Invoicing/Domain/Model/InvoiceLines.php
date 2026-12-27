@@ -28,10 +28,10 @@ final class InvoiceLines
      */
     public const string UNIT_CODE = 'C62';
 
-    #[ORM\Column(name: 'net_cents', type: 'integer')]
+    #[ORM\Column(name: 'net_cents', type: 'bigint')]
     private int $netMinor;
 
-    #[ORM\Column(name: 'tax_cents', type: 'integer')]
+    #[ORM\Column(name: 'tax_cents', type: 'bigint')]
     private int $taxMinor;
 
     /**
@@ -48,7 +48,7 @@ final class InvoiceLines
         private string $currency,
         #[ORM\Column(name: 'line_items', type: 'json')]
         private array $lines,
-        #[ORM\Column(name: 'total_cents', type: 'integer')]
+        #[ORM\Column(name: 'total_cents', type: 'bigint')]
         private int $totalMinor,
     ) {
         $this->netMinor = array_sum(array_column($lines, 'netMinor'));

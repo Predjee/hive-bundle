@@ -6,7 +6,7 @@ Coming from an earlier version, do the steps of every version in between.
 
 ### Steps
 
-1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds twenty-six columns and twenty-two tables,
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds twenty-six columns and twenty-two tables, makes the columns with amounts wider,
    and moves the forms a discount code counts in from a list in a column to a table. A code whose forms were all deleted keeps counting nowhere.
    You keep the tables of parts you do not use. They are no longer mapped, so your own code cannot query the entities of a part that is off.
 2. **Run `bin/console yiggle:hive:install` again.** It keeps what you have. It routes messages you did not route yet in

@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Catalog\Application\Fit;
 use Yiggle\Hive\Catalog\Application\Website\FilterChoices;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 
 /**
  * Asks a visitor which one they have, a question at a time. A question offers only answers that still lead to something, and
@@ -103,7 +104,7 @@ final readonly class Finder
         if (! $question->spans) {
             return $this->subjects->values($search, $question);
         }
-        $allowed = static fn (string $end): ?int => is_numeric($number = $property->getSettings()->string($end)) ? (int) $number : null;
+        $allowed = static fn (string $end): ?int => WholeNumber::of($property->getSettings()->string($end));
 
         return NumberSpan::numbers($this->subjects->spans($search, $question), new NumberSpan($allowed('min'), $allowed('max')));
     }

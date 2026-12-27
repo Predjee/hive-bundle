@@ -33,7 +33,7 @@ final class CartLine
     #[ORM\Column(name: 'units', type: Types::INTEGER)]
     private int $units = 0;
 
-    #[ORM\Column(name: 'seen_cents', type: Types::INTEGER)]
+    #[ORM\Column(name: 'seen_cents', type: Types::BIGINT)]
     private int $seenMinor = 0;
 
     #[ORM\Column(name: 'seen_currency', length: 3)]

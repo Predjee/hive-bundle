@@ -71,7 +71,7 @@ final class Refund implements RefundInterface
         #[ORM\Column(name: 'sequence', type: 'integer')]
         private int $sequence,
         RefundRequest $request,
-        #[ORM\Column(name: 'amount_cents', type: 'integer')]
+        #[ORM\Column(name: 'amount_cents', type: 'bigint')]
         private int $amountMinor,
         #[ORM\Column(name: 'line_items', type: 'json')]
         private array $lines,

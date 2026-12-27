@@ -10,6 +10,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
 
 /**
@@ -74,7 +75,7 @@ final class PurgeSubmissionsCommand extends Command
     {
         return match (true) {
             $olderThan === null && $form !== null => '--form needs --older-than=<months>.',
-            $olderThan !== null && (! is_numeric($olderThan) || (int) $olderThan < 1) => '--older-than must be a number of months of at least 1.',
+            $olderThan !== null && (WholeNumber::of($olderThan) ?? 0) < 1 => '--older-than must be a number of months of at least 1.',
             default => null,
         };
     }

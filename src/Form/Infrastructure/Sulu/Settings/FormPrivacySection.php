@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 
 /**
  * @internal
@@ -116,7 +117,7 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
         return match (true) {
             $choice === null => $current,
             $choice === self::DEFAULT_RETENTION => null,
-            is_numeric($choice) && \in_array((int) $choice, FormInterface::RETENTION_CHOICES, true) => (int) $choice,
+            \in_array(WholeNumber::of($choice), FormInterface::RETENTION_CHOICES, true) => WholeNumber::of($choice),
             default => $current,
         };
     }

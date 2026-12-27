@@ -19,7 +19,7 @@ final readonly class SaleValue
     private function __construct(
         #[ORM\Column(name: 'percent', type: Types::SMALLINT, nullable: true)]
         public ?int $percent,
-        #[ORM\Column(name: 'amount_cents', type: Types::INTEGER, nullable: true)]
+        #[ORM\Column(name: 'amount_cents', type: Types::BIGINT, nullable: true)]
         public ?int $amountMinor,
     ) {
     }

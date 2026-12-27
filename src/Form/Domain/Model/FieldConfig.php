@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Domain\Model;
 
+use Yiggle\Hive\Shared\Domain\WholeNumber;
+
 /**
  * Every getter tolerates missing keys and wrong types, as the JSON is edited by people.
  *
@@ -56,14 +58,14 @@ final readonly class FieldConfig
     {
         $value = $this->values[$key] ?? null;
 
-        return is_numeric($value) ? (int) $value : $default;
+        return WholeNumber::of($value) ?? $default;
     }
 
     public function nullableInt(string $key): ?int
     {
         $value = $this->values[$key] ?? null;
 
-        return is_numeric($value) ? (int) $value : null;
+        return WholeNumber::of($value);
     }
 
     public function float(string $key, float $default = 0.0): float

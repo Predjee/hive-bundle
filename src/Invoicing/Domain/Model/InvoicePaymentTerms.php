@@ -30,7 +30,7 @@ final class InvoicePaymentTerms
         // Empty on invoices issued before 0.8, whose date is the day they were issued.
         #[ORM\Column(name: 'issue_date', type: 'date_immutable', nullable: true)]
         private ?\DateTimeImmutable $issueDate,
-        #[ORM\Column(name: 'amount_due_cents', type: 'integer', options: [
+        #[ORM\Column(name: 'amount_due_cents', type: 'bigint', options: [
             'default' => 0,
         ])]
         private int $amountDueMinor = 0,

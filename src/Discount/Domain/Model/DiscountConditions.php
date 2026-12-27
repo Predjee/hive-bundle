@@ -18,7 +18,7 @@ final readonly class DiscountConditions
      * @param int $minimumMinor 0 for no minimum
      */
     public function __construct(
-        #[ORM\Column(name: 'minimum_minor', type: 'integer', options: [
+        #[ORM\Column(name: 'minimum_minor', type: 'bigint', options: [
             'default' => 0,
         ])]
         public int $minimumMinor = 0,

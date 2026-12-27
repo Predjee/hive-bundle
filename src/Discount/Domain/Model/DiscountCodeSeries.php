@@ -42,7 +42,7 @@ final class DiscountCodeSeries
     /**
      * Percentage (1–100) or a fixed amount in minor units.
      */
-    #[ORM\Column(name: 'value', type: 'integer')]
+    #[ORM\Column(name: 'value', type: 'bigint')]
     private int $value = 0;
 
     #[ORM\Column(name: 'valid_from', type: 'datetime_immutable', nullable: true)]

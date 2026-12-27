@@ -12,7 +12,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class SettlePaymentDifferenceInput
 {
     public function __construct(
-        #[Assert\NotBlank(message: 'yiggle_hive.validation.day')]
+        #[Assert\NotBlank(message: 'yiggle_hive.validation.day', normalizer: 'trim')]
         #[Assert\Date(message: 'yiggle_hive.validation.day')]
         public string $settledOn = '',
         #[Assert\Length(max: 255, maxMessage: 'yiggle_hive.validation.too_long')]

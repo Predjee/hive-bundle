@@ -32,7 +32,7 @@ final class Price
         private string $itemId,
         #[ORM\Column(name: 'currency', length: 3)]
         private string $currency,
-        #[ORM\Column(name: 'amount_cents', type: Types::INTEGER, nullable: true)]
+        #[ORM\Column(name: 'amount_cents', type: Types::BIGINT, nullable: true)]
         private ?int $amountMinor,
         #[ORM\Column(name: 'starts_at', type: Types::DATETIME_IMMUTABLE)]
         private \DateTimeImmutable $startsAt,

@@ -44,7 +44,7 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     #[ORM\Column(name: 'refunded_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $refundedAt = null;
 
-    #[ORM\Column(name: 'charged_back_cents', type: 'integer', options: [
+    #[ORM\Column(name: 'charged_back_cents', type: 'bigint', options: [
         'default' => 0,
     ])]
     private int $chargedBackMinor = 0;
@@ -56,7 +56,7 @@ final class SubmissionPayment implements SubmissionPaymentInterface
         #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
         private SubmissionInterface $submission,
-        #[ORM\Column(name: 'amount_cents', type: 'integer')]
+        #[ORM\Column(name: 'amount_cents', type: 'bigint')]
         private int $amountMinor,
         string $currency,
         #[ORM\Column(name: 'provider', type: 'string', length: 50)]

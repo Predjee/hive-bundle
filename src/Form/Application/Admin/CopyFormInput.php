@@ -12,7 +12,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class CopyFormInput
 {
     public function __construct(
-        #[Assert\NotBlank(message: 'yiggle_hive.validation.form_title')]
+        #[Assert\NotBlank(message: 'yiggle_hive.validation.form_title', normalizer: 'trim')]
         public string $title = '',
     ) {
     }

@@ -541,7 +541,7 @@ final class Version20280501120000 extends TablesOfASlice
                             'notnull' => false,
                         ]],
                     'total_amount_cents' => [
-                        Types::INTEGER, [
+                        Types::BIGINT, [
                             'notnull' => false,
                         ]],
                     'currency' => [

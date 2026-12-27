@@ -14,7 +14,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class ReceiveOfflinePaymentInput
 {
     public function __construct(
-        #[Assert\NotBlank(message: 'yiggle_hive.validation.day')]
+        #[Assert\NotBlank(message: 'yiggle_hive.validation.day', normalizer: 'trim')]
         #[Assert\Date(message: 'yiggle_hive.validation.day')]
         public string $receivedOn = '',
         public ?int $amount = null,

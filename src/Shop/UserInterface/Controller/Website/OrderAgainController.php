@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shop\Application\Cart\AddedToCart;
 use Yiggle\Hive\Shop\Application\Cart\CartEditor;
@@ -53,7 +54,7 @@ final readonly class OrderAgainController
         $token = $this->cookie->token($request) ?? CartCookie::newToken();
         $isComplete = true;
         foreach (\array_slice($request->request->all('units'), 0, Cart::MAX_LINES, true) as $itemId => $units) {
-            $isComplete = $this->add($token, (string) $itemId, is_numeric($units) ? (int) $units : 1, $locale) && $isComplete;
+            $isComplete = $this->add($token, (string) $itemId, WholeNumber::of($units) ?? 1, $locale) && $isComplete;
         }
         $response = $this->toCart($locale, $isComplete ? self::ALL : self::SOME);
         $this->cookie->keep($request, $response, $token);

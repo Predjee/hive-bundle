@@ -17,15 +17,15 @@ final readonly class OrderLineAmounts
     public function __construct(
         #[ORM\Column(name: 'quantity', type: 'integer')]
         public int $quantity,
-        #[ORM\Column(name: 'unit_price_cents', type: 'integer')]
+        #[ORM\Column(name: 'unit_price_cents', type: 'bigint')]
         public int $unitPriceMinor,
         #[ORM\Column(name: 'unit_price_includes_tax', type: 'boolean')]
         public bool $unitPriceIncludesTax,
-        #[ORM\Column(name: 'net_cents', type: 'integer')]
+        #[ORM\Column(name: 'net_cents', type: 'bigint')]
         public int $netMinor,
-        #[ORM\Column(name: 'tax_cents', type: 'integer')]
+        #[ORM\Column(name: 'tax_cents', type: 'bigint')]
         public int $taxMinor,
-        #[ORM\Column(name: 'gross_cents', type: 'integer')]
+        #[ORM\Column(name: 'gross_cents', type: 'bigint')]
         public int $grossMinor,
     ) {
         if ($netMinor + $taxMinor !== $grossMinor) {

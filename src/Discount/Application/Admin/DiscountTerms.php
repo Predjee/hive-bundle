@@ -9,6 +9,7 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountConditions;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 
 /**
  * @internal
@@ -51,7 +52,7 @@ final readonly class DiscountTerms
      */
     private static function value(DiscountType $type, mixed $entered, Currency $currency): int
     {
-        $value = $type === DiscountType::Percentage ? (int) round(is_numeric($entered) ? (float) $entered : 0.0) : $currency->toMinor($entered);
+        $value = $type === DiscountType::Percentage ? (WholeNumber::rounded(is_numeric($entered) ? (float) $entered : 0.0) ?? 0) : $currency->toMinor($entered);
         if ($value <= 0 || ($type === DiscountType::Percentage && $value > 100)) {
             throw InvalidDiscountCode::at('value', 'yiggle_hive.commerce.discount_codes.invalid_value');
         }

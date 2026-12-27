@@ -68,7 +68,7 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::STRING, [
                             'length' => 20,
                         ]],
-                    'value' => [Types::INTEGER, []],
+                    'value' => [Types::BIGINT, []],
                     'valid_from' => [
                         Types::DATETIME_IMMUTABLE, [
                             'notnull' => false,
@@ -96,7 +96,7 @@ final class Version20280501120000 extends TablesOfASlice
                             'default' => false,
                         ]],
                     'minimum_minor' => [
-                        Types::INTEGER, [
+                        Types::BIGINT, [
                             'default' => 0,
                         ]],
                     'covers_surcharges' => [
@@ -141,7 +141,7 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::STRING, [
                             'length' => 20,
                         ]],
-                    'value' => [Types::INTEGER, []],
+                    'value' => [Types::BIGINT, []],
                     'valid_from' => [
                         Types::DATETIME_IMMUTABLE, [
                             'notnull' => false,
@@ -160,7 +160,7 @@ final class Version20280501120000 extends TablesOfASlice
                             'default' => false,
                         ]],
                     'minimum_minor' => [
-                        Types::INTEGER, [
+                        Types::BIGINT, [
                             'default' => 0,
                         ]],
                     'covers_surcharges' => [
@@ -339,7 +339,7 @@ final class Version20280501120000 extends TablesOfASlice
                             'default' => false,
                         ]],
                     'transfer_up_to_minor' => [
-                        Types::INTEGER, [
+                        Types::BIGINT, [
                             'notnull' => false,
                         ]],
                     'form_uuid' => [
@@ -458,15 +458,15 @@ final class Version20280501120000 extends TablesOfASlice
                         ]],
                     'seller' => [Types::JSON, []],
                     'customer' => [Types::JSON, []],
-                    'net_cents' => [Types::INTEGER, []],
-                    'tax_cents' => [Types::INTEGER, []],
+                    'net_cents' => [Types::BIGINT, []],
+                    'tax_cents' => [Types::BIGINT, []],
                     'vat_breakdown' => [Types::JSON, []],
                     'currency' => [
                         Types::STRING, [
                             'length' => 3,
                         ]],
                     'line_items' => [Types::JSON, []],
-                    'total_cents' => [Types::INTEGER, []],
+                    'total_cents' => [Types::BIGINT, []],
                     'overdue_noticed_at' => [
                         Types::DATETIME_IMMUTABLE, [
                             'notnull' => false,
@@ -480,7 +480,7 @@ final class Version20280501120000 extends TablesOfASlice
                             'notnull' => false,
                         ]],
                     'amount_due_cents' => [
-                        Types::INTEGER, [
+                        Types::BIGINT, [
                             'default' => 0,
                         ]],
                     'due_date' => [
@@ -581,7 +581,7 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::INTEGER, [
                             'autoincrement' => true,
                         ]],
-                    'discount_share_cents' => [Types::INTEGER, []],
+                    'discount_share_cents' => [Types::BIGINT, []],
                     'tax_category' => [
                         Types::STRING, [
                             'length' => 20,
@@ -641,11 +641,11 @@ final class Version20280501120000 extends TablesOfASlice
                             'notnull' => false,
                         ]],
                     'quantity' => [Types::INTEGER, []],
-                    'unit_price_cents' => [Types::INTEGER, []],
+                    'unit_price_cents' => [Types::BIGINT, []],
                     'unit_price_includes_tax' => [Types::BOOLEAN, []],
-                    'net_cents' => [Types::INTEGER, []],
-                    'tax_cents' => [Types::INTEGER, []],
-                    'gross_cents' => [Types::INTEGER, []],
+                    'net_cents' => [Types::BIGINT, []],
+                    'tax_cents' => [Types::BIGINT, []],
+                    'gross_cents' => [Types::BIGINT, []],
                     'source_field' => [
                         Types::STRING, [
                             'length' => 36,
@@ -698,7 +698,7 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::STRING, [
                             'length' => 20,
                         ]],
-                    'amount_cents' => [Types::INTEGER, []],
+                    'amount_cents' => [Types::BIGINT, []],
                     'received_on' => [Types::DATE_IMMUTABLE, []],
                     'recorded_at' => [Types::DATETIME_IMMUTABLE, []],
                     'reason' => [
@@ -729,7 +729,7 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::STRING, [
                             'length' => 3,
                         ]],
-                    'total_cents' => [Types::INTEGER, []],
+                    'total_cents' => [Types::BIGINT, []],
                     'payment_method' => [
                         Types::STRING, [
                             'length' => 20,
@@ -900,7 +900,7 @@ final class Version20280501120000 extends TablesOfASlice
                             'notnull' => false,
                         ]],
                     'sequence' => [Types::INTEGER, []],
-                    'amount_cents' => [Types::INTEGER, []],
+                    'amount_cents' => [Types::BIGINT, []],
                     'line_items' => [Types::JSON, []],
                     'order_id' => [
                         Types::STRING, [
@@ -1079,14 +1079,14 @@ final class Version20280501120000 extends TablesOfASlice
                             'notnull' => false,
                         ]],
                     'charged_back_cents' => [
-                        Types::INTEGER, [
+                        Types::BIGINT, [
                             'default' => 0,
                         ]],
                     'charged_back_at' => [
                         Types::DATETIME_IMMUTABLE, [
                             'notnull' => false,
                         ]],
-                    'amount_cents' => [Types::INTEGER, []],
+                    'amount_cents' => [Types::BIGINT, []],
                     'provider' => [
                         Types::STRING, [
                             'length' => 50,

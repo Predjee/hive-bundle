@@ -33,7 +33,7 @@ final class GiftCard
     #[ORM\Column(name: 'code', length: 24)]
     private string $code;
 
-    #[ORM\Column(name: 'amount_cents', type: Types::INTEGER)]
+    #[ORM\Column(name: 'amount_cents', type: Types::BIGINT)]
     private int $amountMinor;
 
     #[ORM\Column(name: 'currency', length: 3)]

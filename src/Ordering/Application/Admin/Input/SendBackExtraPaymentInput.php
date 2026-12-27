@@ -14,7 +14,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class SendBackExtraPaymentInput
 {
     public function __construct(
-        #[Assert\NotBlank(message: 'yiggle_hive.validation.idempotency_key')]
+        #[Assert\NotBlank(message: 'yiggle_hive.validation.idempotency_key', normalizer: 'trim')]
         #[Assert\Regex(pattern: IdempotencyKey::PATTERN, message: 'yiggle_hive.validation.idempotency_key')]
         public string $idempotencyKey = '',
     ) {

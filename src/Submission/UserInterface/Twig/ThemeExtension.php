@@ -10,6 +10,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 use Yiggle\Hive\Submission\UserInterface\Preview\ShownForm;
 
 /**
@@ -83,7 +84,7 @@ final class ThemeExtension extends AbstractExtension
      */
     public function widthClass(mixed $width): string
     {
-        $columns = is_numeric($width) ? max(1, min(12, (int) $width)) : 12;
+        $columns = max(1, min(12, WholeNumber::of($width) ?? 12));
 
         return trim('hive-col-' . $columns . ' ' . ($this->classes['width_' . $columns] ?? ''));
     }

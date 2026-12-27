@@ -30,7 +30,7 @@ final class Order implements OrderInterface
     #[ORM\Column(name: 'currency', type: 'string', length: 3)]
     private string $currency;
 
-    #[ORM\Column(name: 'total_cents', type: 'integer')]
+    #[ORM\Column(name: 'total_cents', type: 'bigint')]
     private int $totalMinor = 0;
 
     #[ORM\Embedded(class: OrderLifecycle::class, columnPrefix: false)]

@@ -33,6 +33,25 @@ final class Version20280501120000 extends AbstractMigration
         'hive_discount_code_series' => ['hive_discount_code_series_forms', 'series_uuid', 'f503e1ad3438d164', 'f503e1ad455e54b1'],
     ];
 
+    /**
+     * An integer ends at 21 million, which is little for an order in rupiah or Colombian pesos.
+     */
+    private const array AMOUNTS = [
+        'hive_discount_codes' => ['minimum_minor', 'value'],
+        'hive_discount_code_series' => ['minimum_minor', 'value'],
+        'hive_form_payment_settings' => ['transfer_up_to_minor'],
+        'hive_invoices' => ['amount_due_cents', 'net_cents', 'tax_cents', 'total_cents'],
+        'hive_order_lines' => ['discount_share_cents', 'gross_cents', 'net_cents', 'tax_cents', 'unit_price_cents'],
+        'hive_order_received_payments' => ['amount_cents'],
+        'hive_orders' => ['total_cents'],
+        'hive_refunds' => ['amount_cents'],
+        'hive_shop_cart_lines' => ['seen_cents'],
+        'hive_shop_prices' => ['amount_cents'],
+        'hive_shop_sales' => ['amount_cents'],
+        'hive_submission' => ['total_amount_cents'],
+        'hive_submission_payment' => ['amount_cents', 'charged_back_cents'],
+    ];
+
     private const array CART_BUYER = [
         'buyer_id' => [
             Types::STRING, [
@@ -231,6 +250,10 @@ final class Version20280501120000 extends AbstractMigration
             if (! $schema->hasTable(self::DISCOUNTS[$table][0])) {
                 $to = $this->withForms($to, $table, $this->tableOptions($schema->getTable($table)));
             }
+        }
+        foreach (self::AMOUNTS as $table => $columns) {
+            $known = $schema->hasTable($table) ? array_values(array_filter($columns, $schema->getTable($table)->hasColumn(...))) : [];
+            $to = $known === [] ? $to : MigrationSchema::withType($to, $table, $known, Types::BIGINT);
         }
         $this->change($schema, $to);
 

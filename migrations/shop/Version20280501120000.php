@@ -30,7 +30,7 @@ final class Version20280501120000 extends TablesOfASlice
                             'length' => 255,
                         ]],
                     'units' => [Types::INTEGER, []],
-                    'seen_cents' => [Types::INTEGER, []],
+                    'seen_cents' => [Types::BIGINT, []],
                     'seen_currency' => [
                         Types::STRING, [
                             'length' => 3,
@@ -231,7 +231,7 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::STRING, [
                             'length' => 20,
                         ]],
-                    'amount_cents' => [Types::INTEGER, []],
+                    'amount_cents' => [Types::BIGINT, []],
                     'moved_at' => [Types::DATETIME_IMMUTABLE, []],
                     'refund_id' => [
                         Types::STRING, [
@@ -262,7 +262,7 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::STRING, [
                             'length' => 24,
                         ]],
-                    'amount_cents' => [Types::INTEGER, []],
+                    'amount_cents' => [Types::BIGINT, []],
                     'currency' => [
                         Types::STRING, [
                             'length' => 3,
@@ -421,7 +421,7 @@ final class Version20280501120000 extends TablesOfASlice
                             'length' => 3,
                         ]],
                     'amount_cents' => [
-                        Types::INTEGER, [
+                        Types::BIGINT, [
                             'notnull' => false,
                         ]],
                     'starts_at' => [Types::DATETIME_IMMUTABLE, []],
@@ -545,7 +545,7 @@ final class Version20280501120000 extends TablesOfASlice
                             'notnull' => false,
                         ]],
                     'amount_cents' => [
-                        Types::INTEGER, [
+                        Types::BIGINT, [
                             'notnull' => false,
                         ]],
                 ],

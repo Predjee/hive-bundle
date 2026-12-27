@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Admin\Agreement;
 
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Sale\Sales;
 use Yiggle\Hive\Shop\Domain\AgreedStep;
@@ -68,7 +69,7 @@ final readonly class PriceAgreementMapper
     {
         $steps = [];
         foreach ($entered as $row) {
-            $from = max(1, (int) (is_numeric($row['from'] ?? null) ? $row['from'] : 1));
+            $from = max(1, WholeNumber::of($row['from'] ?? null) ?? 1);
             $text = \is_scalar($row['value'] ?? null) ? trim((string) $row['value']) : '';
             if (isset($steps[$from])) {
                 throw CatalogRuleViolation::at('steps', self::ERROR . 'from_twice', [

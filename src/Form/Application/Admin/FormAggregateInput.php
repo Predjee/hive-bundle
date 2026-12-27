@@ -18,7 +18,7 @@ final readonly class FormAggregateInput
      */
     public function __construct(
         public ?string $id = null,
-        #[Assert\NotBlank(message: 'yiggle_hive.validation.form_title')]
+        #[Assert\NotBlank(message: 'yiggle_hive.validation.form_title', normalizer: 'trim')]
         public string $title = '',
         #[Assert\Valid]
         public ?array $steps = null,

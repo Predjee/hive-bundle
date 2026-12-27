@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Shop\Application\Admin\Delivery;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Shipping\ShippingServices;
 use Yiggle\Hive\Shop\Domain\DeliveryRate;
@@ -122,7 +123,9 @@ final readonly class DeliveryMethodMapper
         }
         $number = str_replace(',', '.', trim((string) $kilos));
 
-        return is_numeric($number) && (float) $number > 0 ? (int) round((float) $number * 1000) : throw CatalogRuleViolation::at('rates', self::ERROR . 'no_weight', [
+        $grams = is_numeric($number) && (float) $number > 0 ? WholeNumber::rounded((float) $number * 1000) : null;
+
+        return $grams ?? throw CatalogRuleViolation::at('rates', self::ERROR . 'no_weight', [
             '{weight}' => (string) $kilos,
         ]);
     }

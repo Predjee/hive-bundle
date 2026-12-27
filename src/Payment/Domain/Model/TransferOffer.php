@@ -28,7 +28,7 @@ final readonly class TransferOffer
             'default' => false,
         ])]
         public bool $toEveryone = false,
-        #[ORM\Column(name: 'transfer_up_to_minor', type: 'integer', nullable: true)]
+        #[ORM\Column(name: 'transfer_up_to_minor', type: 'bigint', nullable: true)]
         public ?int $upToMinor = null,
     ) {
         if ($upToMinor !== null && $upToMinor <= 0) {

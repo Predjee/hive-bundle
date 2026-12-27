@@ -13,6 +13,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactTracesInterface;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 
 /**
  * Submissions go after their retention; this takes the contacts that were only there because of them. One an editor added stays.
@@ -44,13 +45,13 @@ final class ForgetContactsCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $months = $input->getOption('months');
-        if (! is_numeric($months) || (int) $months < 1) {
+        $months = WholeNumber::of($input->getOption('months')) ?? 0;
+        if ($months < 1) {
             $io->error('Pass a number of months of 1 or more.');
 
             return Command::INVALID;
         }
-        $leftOver = $this->traces->leftOver($this->clock->now()->modify(\sprintf('-%d months', (int) $months)));
+        $leftOver = $this->traces->leftOver($this->clock->now()->modify(\sprintf('-%d months', $months)));
         if ($input->getOption('dry-run') === true) {
             $io->success(\sprintf('%d contact(s) would be removed.', \count($leftOver)));
 

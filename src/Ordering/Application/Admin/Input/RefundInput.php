@@ -18,7 +18,7 @@ final readonly class RefundInput
      * @param array<array-key, mixed>|null $quantities quantity per row position; null for everything that is left
      */
     public function __construct(
-        #[Assert\NotBlank(message: 'yiggle_hive.validation.idempotency_key')]
+        #[Assert\NotBlank(message: 'yiggle_hive.validation.idempotency_key', normalizer: 'trim')]
         #[Assert\Regex(pattern: IdempotencyKey::PATTERN, message: 'yiggle_hive.validation.idempotency_key')]
         public string $idempotencyKey = '',
         public ?array $quantities = null,

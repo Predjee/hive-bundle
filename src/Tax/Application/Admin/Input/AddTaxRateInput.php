@@ -20,11 +20,11 @@ final readonly class AddTaxRateInput
     private const string ERROR = 'yiggle_hive.commerce.shop_settings.errors.';
 
     public function __construct(
-        #[Assert\NotBlank(message: self::ERROR . 'tax_category')]
+        #[Assert\NotBlank(message: self::ERROR . 'tax_category', normalizer: 'trim')]
         #[Assert\Choice(callback: [self::class, 'categories'], message: self::ERROR . 'tax_category')]
         public string $category = '',
         public int|string $rate = '',
-        #[Assert\NotBlank(message: self::ERROR . 'tax_rate_date')]
+        #[Assert\NotBlank(message: self::ERROR . 'tax_rate_date', normalizer: 'trim')]
         #[Assert\Date(message: self::ERROR . 'tax_rate_date')]
         public string $validFrom = '',
         public ?string $country = null,

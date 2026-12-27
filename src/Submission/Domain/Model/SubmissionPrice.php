@@ -16,7 +16,7 @@ use Yiggle\Hive\Shared\Domain\Money\Currency;
 final class SubmissionPrice
 {
     public function __construct(
-        #[ORM\Column(name: 'total_amount_cents', type: 'integer', nullable: true)]
+        #[ORM\Column(name: 'total_amount_cents', type: 'bigint', nullable: true)]
         private ?int $totalMinor = null,
         #[ORM\Column(name: 'currency', type: 'string', length: 3, options: [
             'default' => 'EUR',

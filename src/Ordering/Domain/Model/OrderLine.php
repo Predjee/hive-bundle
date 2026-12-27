@@ -33,7 +33,7 @@ final class OrderLine implements OrderLineInterface
     #[ORM\JoinColumn(name: 'order_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private Order $order;
 
-    #[ORM\Column(name: 'discount_share_cents', type: 'integer')]
+    #[ORM\Column(name: 'discount_share_cents', type: 'bigint')]
     private int $discountShareMinor = 0;
 
     #[ORM\Column(name: 'tax_category', type: 'string', length: 20, nullable: true, enumType: TaxCategory::class)]

@@ -28,9 +28,9 @@ final readonly class Prices
     public const string FIELD = 'shopPrice';
 
     /**
-     * What a database integer holds in cents.
+     * Enough for a machine in rupiah; more is a typing error.
      */
-    private const int MAX_WHOLE_DIGITS = 7;
+    private const int MAX_WHOLE_DIGITS = 11;
 
     public Currency $currency;
 

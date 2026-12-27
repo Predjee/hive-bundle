@@ -12,7 +12,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class PayBackOverpaymentInput
 {
     public function __construct(
-        #[Assert\NotBlank(message: 'yiggle_hive.validation.day')]
+        #[Assert\NotBlank(message: 'yiggle_hive.validation.day', normalizer: 'trim')]
         #[Assert\Date(message: 'yiggle_hive.validation.day')]
         public string $paidBackOn = '',
         #[Assert\NotNull(message: 'yiggle_hive.validation.amount')]

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Crm\Application\Groups;
 
 use Psr\Clock\ClockInterface;
+use Yiggle\Hive\Shared\Domain\WholeNumber;
 
 /**
  * Reads what a form sent for a condition.
@@ -32,7 +33,7 @@ final class GroupValues
      */
     public static function since(mixed $months, ClockInterface $clock): ?\DateTimeImmutable
     {
-        $months = is_numeric($months) ? min(self::MOST_MONTHS, (int) $months) : 0;
+        $months = min(self::MOST_MONTHS, WholeNumber::of($months) ?? 0);
 
         return $months < 1 ? null : $clock->now()->modify(\sprintf('-%d months', $months));
     }

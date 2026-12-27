@@ -12,6 +12,11 @@ namespace Yiggle\Hive\Shared\Domain\Money;
 final readonly class Currency
 {
     /**
+     * In minor units. JavaScript and a database still count exactly with it.
+     */
+    private const int MOST = 1_000_000_000_000_000;
+
+    /**
      * Currencies whose minor unit is not two decimals, as CLDR (and so Symfony Intl) counts them.
      */
     private const array FRACTION_DIGITS = [
@@ -90,7 +95,7 @@ final readonly class Currency
 
     /**
      * An amount as people type it ("12.50", "12,5", "€ 1000", 12) in whole minor units, rounded half away from zero
-     * beyond the currency's decimals; anything else is zero.
+     * beyond the currency's decimals; anything else is zero, also a number no amount has.
      */
     public function toMinor(mixed $decimal): int
     {
@@ -123,6 +128,9 @@ final readonly class Currency
         }
         $fraction = $parts[3] ?? '';
         $minor = (int) (($parts[2] === '' ? '0' : $parts[2]) . str_pad(substr($fraction, 0, $digits), $digits, '0'));
+        if ($minor > self::MOST) {
+            return 0;
+        }
         // Rounded half up on the first digit beyond the currency's.
         $minor += ((int) ($fraction[$digits] ?? '0')) >= 5 ? 1 : 0;
 

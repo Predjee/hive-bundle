@@ -84,6 +84,22 @@ final class MigrationSchema
     }
 
     /**
+     * @param non-empty-string       $table
+     * @param list<non-empty-string> $columns
+     * @param non-empty-string       $type    one of `Types`
+     */
+    public static function withType(Schema $schema, string $table, array $columns, string $type): Schema
+    {
+        return self::modify($schema, $table, static function (TableEditor $editor) use ($columns, $type): void {
+            foreach ($columns as $name) {
+                $editor->modifyColumnByUnquotedName($name, static function (ColumnEditor $column) use ($type): void {
+                    $column->setTypeName($type);
+                });
+            }
+        });
+    }
+
+    /**
      * @param non-empty-string                             $table
      * @param array<non-empty-string, non-empty-string>    $renames old name => new name
      */
