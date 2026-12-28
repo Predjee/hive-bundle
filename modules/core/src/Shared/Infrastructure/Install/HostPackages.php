@@ -23,6 +23,8 @@ final readonly class HostPackages
 
     private const string HEADER = "# Added by bin/console yiggle:hive:install.\n";
 
+    private const string BUNDLE = 'yiggle/hive-bundle';
+
     /**
      * @param list<string>|null $composer the command, null to look for it
      */
@@ -48,7 +50,7 @@ final readonly class HostPackages
         }
         // First, as Composer clears the cache afterwards, and the new bundle does not start without them.
         $written = $this->writeFiles($service);
-        $require = [...$this->composer(), 'require', $service->package(), '--no-interaction'];
+        $require = [...$this->composer(), 'require', $service->requirement(self::version()), '--no-interaction'];
         $result = new SetupStep($service->label(), $this->projectDir, [$require])->run();
         if (! $this->isThere($service)) {
             new Filesystem()->remove($written);
@@ -132,6 +134,11 @@ final readonly class HostPackages
     private function composer(): array
     {
         return $this->composer ?? (is_file($this->path('composer.phar')) ? [\PHP_BINARY, 'composer.phar'] : [new ExecutableFinder()->find('composer', 'composer') ?? 'composer']);
+    }
+
+    private static function version(): ?string
+    {
+        return InstalledVersions::isInstalled(self::BUNDLE) ? InstalledVersions::getPrettyVersion(self::BUNDLE) : null;
     }
 
     private function path(string $file): string

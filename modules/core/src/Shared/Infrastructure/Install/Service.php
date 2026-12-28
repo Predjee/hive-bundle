@@ -82,6 +82,21 @@ enum Service: string
     }
 
     /**
+     * What to ask Composer for. Our own packages come with the same tag as the bundle, and a site takes a release candidate only when it is asked for.
+     *
+     * @param string|null $version of the bundle
+     */
+    public function requirement(?string $version): string
+    {
+        if (! str_starts_with($this->package(), 'yiggle/') || preg_match('/(alpha|beta|RC|dev)/i', (string) $version, $stability) !== 1) {
+            return $this->package();
+        }
+        $from = preg_match('/^v?(\d+\.\d+)\./', (string) $version, $number) === 1 ? '^' . $number[1] : '';
+
+        return \sprintf('%s:%s@%s', $this->package(), $from, $stability[1]);
+    }
+
+    /**
      * Null when the bundle itself works with the package.
      */
     public function bundle(): ?string

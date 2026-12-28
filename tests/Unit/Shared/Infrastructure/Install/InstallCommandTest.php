@@ -171,7 +171,7 @@ final class InstallCommandTest extends TestCase
 
     public function testAServiceComesWithItsPackageConfigurationAndRoutes(): void
     {
-        $this->composerThat('mkdir(__DIR__ . "/vendor/" . $argv[2], 0o777, true);');
+        $this->composerThat('mkdir(__DIR__ . "/vendor/" . strtok($argv[2], ":"), 0o777, true);');
         new Filesystem()->dumpFile($this->project . '/config/bundles.php', "<?php\n\nreturn [\n];\n");
         $command = $this->command();
         $command->setInputs(['4', '', '1', '', '', '', '']);
@@ -189,7 +189,7 @@ final class InstallCommandTest extends TestCase
 
     public function testAServiceBringsWhatItWorksFor(): void
     {
-        $this->composerThat('mkdir(__DIR__ . "/vendor/" . $argv[2], 0o777, true);');
+        $this->composerThat('mkdir(__DIR__ . "/vendor/" . strtok($argv[2], ":"), 0o777, true);');
         $command = $this->command();
         self::assertSame(Command::SUCCESS, $command->execute([
             '--services' => 'stripe',
