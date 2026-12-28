@@ -113,6 +113,7 @@ Who takes your payments?
 Who makes your shipping labels?
 
  › ○ Sendcloud: PostNL, DHL, DPD, UPS and more
+   ○ DHL Paket, for a shop in Germany
 ```
 
 It gets the package of each with Composer, writes its configuration and routes, and puts the names of the keys it needs in `.env`. The keys themselves go in `.env.local`. Choose none

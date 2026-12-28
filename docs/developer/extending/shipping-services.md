@@ -4,7 +4,8 @@
 > **What you will know:** how Hive asks for a label, how customers choose a pick-up point, and how you tell what happens to a parcel.
 
 Hive decides when a parcel goes and what is in it, keeps the label and the tracking link with it, and mails the customer. The service makes the label. Sendcloud is done for
-you by [`yiggle/hive-sendcloud`](../../../packages/hive-sendcloud/README.md), which is also the example to copy.
+you by [`yiggle/hive-sendcloud`](../../../packages/hive-sendcloud/README.md), which is also the example to copy for a service with many carriers.
+[`yiggle/hive-dhl`](../../../packages/hive-dhl/README.md) is the one for a carrier itself.
 
 | `@api` type in `Shop\Application\Shipping` | Role |
 |-------------|------|

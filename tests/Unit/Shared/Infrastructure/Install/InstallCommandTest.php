@@ -244,7 +244,7 @@ final class InstallCommandTest extends TestCase
             ], 'account, outside, not "sylius"'],
             [[
                 '--services' => 'pigeons',
-            ], '--services takes mollie, stripe, sendcloud, not "pigeons"'],
+            ], '--services takes mollie, stripe, sendcloud, dhl, not "pigeons"'],
             [[
                 '--modules' => '',
             ], 'Choose at least one module'],

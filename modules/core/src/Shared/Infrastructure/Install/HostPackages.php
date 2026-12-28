@@ -81,11 +81,13 @@ final readonly class HostPackages
             $this->path('config/packages/' . $key . '.yaml') => [
                 $key => array_map(static fn (string $variable): string => '%env(' . $variable . ')%', array_flip($service->environment())),
             ],
-            $this->path('config/routes/' . $key . '.yaml') => [
-                $key => [
-                    'resource' => '@' . $name . '/config/routes.php',
+            ...$service->hasRoutes() ? [
+                $this->path('config/routes/' . $key . '.yaml') => [
+                    $key => [
+                        'resource' => '@' . $name . '/config/routes.php',
+                    ],
                 ],
-            ],
+            ] : [],
         ];
         $new = array_filter($files, static fn (string $file): bool => ! is_file($file), \ARRAY_FILTER_USE_KEY);
         foreach ($new as $file => $contents) {

@@ -12,6 +12,10 @@ source=$(git rev-parse --short HEAD)
 for package in packages/*; do
     repository=$(basename "$package")
     clone="$clones/$repository"
+    if [ -n "${PACKAGES_KEYS:-}" ] && [ ! -f "$PACKAGES_KEYS/$repository" ]; then
+        echo "::warning::$repository has no repository yet: make it and run tools/packages/keys.sh, see CONTRIBUTING.md."
+        continue
+    fi
     if [ -n "${PACKAGES_KEYS:-}" ]; then
         export GIT_SSH_COMMAND="ssh -i $PACKAGES_KEYS/$repository -o IdentitiesOnly=yes"
     fi

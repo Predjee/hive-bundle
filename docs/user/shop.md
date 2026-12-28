@@ -356,7 +356,8 @@ does not ask for delivery.
 Connect a shipping service and sending an order makes its label, gives the customer the link to follow the parcel, and tells you when it is delivered.
 
 1. A developer installs one. Sendcloud is ready-made, for PostNL, DHL, DPD, UPS and many more: see
-   [its README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-sendcloud/README.md). For another, see
+   [its README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-sendcloud/README.md). A shop in Germany with its own contract can take
+   [DHL Paket](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-dhl/README.md). For another, see
    [Shipping services](../developer/extending/shipping-services.md). To look around first, switch on `shop.practice_carrier`: its labels say that they are for practice.
 2. Fill in the address of your business under *Hive settings > Business settings*. It is the sender on the label.
 3. Under *Shop > Delivery*, choose at *Label and tracking* how each method is sent.

@@ -1,0 +1,33 @@
+name: Carriers
+
+# Tries the packages against the services themselves. By hand only, and only where a test costs nothing: the sandbox of DHL.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dhl:
+    name: DHL sandbox
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, zip, pdo_mysql, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+
+      - run: composer install --no-interaction --no-progress --no-scripts
+
+      - name: Labels, returns and refusals
+        env:
+          DHL_API_KEY: ${{ secrets.DHL_API_KEY }}
+        run: |
+          test -n "$DHL_API_KEY" || { echo '::error::Set the secret DHL_API_KEY.'; exit 1; }
+          vendor/bin/phpunit --testdox tests/Live/DhlLiveTest.php
