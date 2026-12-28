@@ -15,6 +15,7 @@ return ECSConfig::configure()
     ->withPaths([
         __DIR__ . '/tests',
         __DIR__ . '/modules',
+        __DIR__ . '/mate',
         __DIR__ . '/packages',
     ])
     ->withSets([

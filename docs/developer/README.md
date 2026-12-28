@@ -14,6 +14,7 @@ Start with [Getting started](getting-started.md): one extension built, named, tr
 | [What happens when](flows.md) | An order, a payment, a parcel, a refund, a login: which classes, events and messages take part |
 | [Data model](data-model.md) | Every table and how they hang together |
 | [Reference](reference.md) | Events, messages, services, tags, Twig functions, console commands, translation domains, routes |
+| [Working with a coding agent](coding-agents.md) | Tools and skills with which Claude Code, Codex or another agent knows your version of Hive |
 | [Testing your extension](testing.md) | Unit tests for field types, listeners and payment providers, and checking the wiring |
 
 Build only on types marked `@api`. Prices, payments, discount codes, VAT and orders are optional; their extension

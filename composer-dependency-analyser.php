@@ -17,6 +17,7 @@ return $config
         'bacon/bacon-qr-code',
         'dompdf/dompdf',
         'mollie/mollie-api-php',
+        'symfony/ai-mate',
         'symfony/maker-bundle',
         'symfony/scheduler',
         'symfony/ux-twig-component',

@@ -81,6 +81,9 @@ All code, issues and documentation are in this repository, the bundle in [`modul
   fields, pages or services, and the others work without it.
 - **Extensible:** own field types, payment providers, form examples, sections beside a submission, mail variables and
   attachments, completion gates and event listeners, each with a documented [extension point](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/README.md).
+- **Known to your coding agent:** with Symfony AI Mate, Claude Code, Codex and others search the guides of your version, read the
+  types they may build on and see what your project has on
+  ([Working with a coding agent](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/coding-agents.md)).
 - **Your own markup:** `bin/console yiggle:hive:template` starts an override with only the block you want to change, and
   the setup check tells you when an update changed its original
   ([Templates](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/templates.md)).

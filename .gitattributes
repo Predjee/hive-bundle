@@ -7,7 +7,13 @@
 /.phpunit.result.cache export-ignore
 /.DS_Store export-ignore
 /__MACOSX export-ignore
-/docs export-ignore
+# The pages for users and developers come along: `mate/` searches those of the installed version.
+/docs/adr export-ignore
+/docs/brand export-ignore
+/docs/images export-ignore
+/docs/CONVENTIONS.md export-ignore
+/docs/README.md export-ignore
+/docs/codex-handoff-design-system.md export-ignore
 /tests export-ignore
 /packages export-ignore
 /.github export-ignore

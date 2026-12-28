@@ -96,6 +96,7 @@ final class HiveCommandsFunctionalTest extends FunctionalTestCase
             ],
             'webhooks' => [
                 'secret' => 'signing-secret',
+                'webhook_secret' => 'signing-secret',
             ],
             'empty' => [
                 'secret' => '',
@@ -106,7 +107,7 @@ final class HiveCommandsFunctionalTest extends FunctionalTestCase
         $display = $tester->getDisplay();
         self::assertStringNotContainsString('live_very_secret', $display);
         self::assertStringNotContainsString('signing-secret', $display);
-        self::assertSame(2, substr_count($display, '******'));
+        self::assertSame(3, substr_count($display, '******'));
     }
 
     private function tester(string $name): CommandTester

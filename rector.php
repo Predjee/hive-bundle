@@ -9,6 +9,7 @@ use Rector\Set\ValueObject\SetList;
 return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->paths([
         __DIR__ . '/modules',
+        __DIR__ . '/mate',
         __DIR__ . '/packages',
         __DIR__ . '/tests',
     ]);

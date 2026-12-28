@@ -29,6 +29,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   [Returns](docs/user/returns.md).
 - **Addresses that fit your site.** The cart at `/winkelwagen`, the checkout at `/afrekenen`, the account at `/mijn-account`: per language, and per webspace when they differ. Names of routes, old links and links
   in mails keep working. See [Your own addresses](docs/developer/extending/addresses.md).
+- **Your coding agent knows Hive.** With Symfony AI Mate in your project, Claude Code, Codex or another agent searches the guides of your version, reads the types you may build
+  on, and sees what your project has on and what its setup misses. See [Working with a coding agent](docs/developer/coding-agents.md).
 - **A new price starts with tax on it.** A gift wrap or another extra in the checkout begins at the standard rate, as long as you charge tax. It began without.
 - **Documentation with the whole picture.** [How it all fits together](docs/user/how-it-works.md) and [Your order flow](docs/user/order-flow.md) for who runs the site,
   [What happens when](docs/developer/flows.md) and the [data model](docs/developer/data-model.md) for developers, and a diagram on every page that explains a process.
@@ -211,6 +213,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **Money that came in is never half done.** What was interrupted after a payment or refund, by a listener of your own or a server that stopped, is finished by the next webhook or by the worker, once.
   Before, an order could stay without its invoice, mails and webhooks. The worker also asks the provider about payments and refunds that stay open. See
   [ADR 092](docs/adr/092-stored-first-told-second.md).
+- `debug:hive` masks every key, secret, token and password in the configuration. It showed those of the captcha and of the Peppol access point when they were not in the environment.
 - A double click on *Pay*, or coming back within five minutes, goes on with the same checkout instead of making a second one. Two refunds of one order that were settled at the same
   moment left it *partly refunded*.
 - A payment that the provider reports with a lower amount or another currency than was asked completes nothing.
