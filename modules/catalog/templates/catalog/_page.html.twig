@@ -16,10 +16,12 @@
 <div class="{{ hive_class('shell') }}" data-hive-brand="{{ brand.scope }}">
 {% set live = block('catalog_live') is defined and block('catalog_live')|trim == 'true' %}
 {% set controller = 'yiggle--hive-bundle--catalog-search' %}
-<main class="{{ hive_class('page', hive_class(block('catalog_element'))) }}"
+{# The layout of your site has a main of its own. #}
+{% set page_element = hive_page_template() ? 'div' : 'main' %}
+<{{ page_element }} class="{{ hive_class('page', hive_class(block('catalog_element'))) }}"
     {%- if live %} data-controller="{{ controller }}" data-action="input->{{ controller }}#change change->{{ controller }}#change click->{{ controller }}#follow turbo:frame-render->{{ controller }}#render"{% endif %}>
     {% block catalog_content %}{% endblock %}
     {% if live %}<p class="hive-sr-only" aria-live="polite" data-{{ controller }}-target="status"></p>{% endif %}
-</main>
+</{{ page_element }}>
 </div>
 {% endblock %}

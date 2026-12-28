@@ -41,7 +41,7 @@ final class InvoicingAdmin extends Admin
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
-        if ($this->canForm() && $this->can(InvoicingAdminKeys::SECURITY_CONTEXT)) {
+        if ($this->canSeeInvoices()) {
             $invoices = new NavigationItem(InvoicingAdminKeys::NAVIGATION_INVOICES);
             $invoices->setPosition(self::POSITION_INVOICES);
             $invoices->setView(InvoicingAdminKeys::LIST_VIEW);
@@ -60,11 +60,12 @@ final class InvoicingAdmin extends Admin
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
-        if ($this->canForm() && $this->can(InvoicingAdminKeys::SECURITY_CONTEXT)) {
+        if ($this->canSeeInvoices()) {
             $viewCollection->add(
                 $this->viewBuilderFactory
                     ->createViewBuilder(InvoicingAdminKeys::LIST_VIEW, '/invoices', InvoicingAdminKeys::LIST_VIEW_TYPE)
-                    ->setOption('inboxView', SubmissionAdminKeys::INBOX_VIEW)
+                    // Without the forms there is no inbox to open one in.
+                    ->setOption('inboxView', $this->can(FormAdminPermissions::SECURITY_CONTEXT) ? SubmissionAdminKeys::INBOX_VIEW : null)
             );
         }
         if (! $this->canView()) {
@@ -91,12 +92,12 @@ final class InvoicingAdmin extends Admin
 
     private function canView(): bool
     {
-        return $this->canForm() && $this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT);
+        return $this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT);
     }
 
-    private function canForm(): bool
+    private function canSeeInvoices(): bool
     {
-        return $this->can(FormAdminPermissions::SECURITY_CONTEXT);
+        return $this->can(InvoicingAdminKeys::SECURITY_CONTEXT) && $this->can(SubmissionAdminKeys::SECURITY_CONTEXT);
     }
 
     private function can(string $context): bool

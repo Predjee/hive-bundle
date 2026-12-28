@@ -58,7 +58,7 @@ class PickingView extends React.Component {
       h('strong', null, round.picker ?? t('somebody')),
       h('span', { className: styles.sub }, [shortMoment(round.startedAt, interfaceLocale()), t('orders', { count: round.orders }), t('progress', { picked: round.picked, units: round.units })].join(' · ')),
       h('progress', { className: styles.progress, max: 100, value: percentOf(round), 'aria-label': t('progress', { picked: round.picked, units: round.units }) })),
-    h(Button, { variant: 'primary', onClick: () => this.open(round.id) }, t('go_on')));
+    h(Button, { variant: 'primary', onClick: () => this.open(round.id) }, t(this.isEditable ? 'go_on' : 'look')));
 
   renderOrder = (order) => h('li', { key: order.id },
     h('label', { className: styles.order },

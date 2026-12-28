@@ -17,6 +17,7 @@ use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
 use Yiggle\Hive\Shop\UserInterface\Website\CartUrls;
+use Yiggle\Hive\Shop\UserInterface\Website\LastOrderPage;
 use Yiggle\Hive\Submission\Application\Completion\FormEndedInterface;
 
 /**
@@ -38,6 +39,7 @@ final class CheckoutPageController extends AbstractController
         private readonly FormEndedInterface $completion,
         private readonly CartCookie $cookie,
         private readonly CartUrls $urls,
+        private readonly LastOrderPage $lastOrder,
     ) {
     }
 
@@ -50,17 +52,19 @@ final class CheckoutPageController extends AbstractController
         $formId = $this->forms->idFor(CheckoutFormKind::KEY, $request->getLocale());
         $cart = $this->carts->of($token, $request->getLocale());
         if ($formId !== null && $cart->isReady()) {
-            $this->completion->leaveSettled($formId);
+            $this->lastOrder->leave($request, $formId);
         }
         if ($formId === null || (! $cart->isReady() && ! $this->completion->hasEnded($formId))) {
             return new RedirectResponse((string) $this->urls->to($request->getLocale()), Response::HTTP_SEE_OTHER);
         }
         $hasEnded = $this->completion->hasEnded($formId);
         $request->attributes->set(SubmissionFlowSession::PERSONAL_PAGE, true);
-        $response = $this->render(self::TEMPLATE, [
+        $isOrdered = $hasEnded && ! $cart->isReady();
+        $show = fn (): Response => $this->render(self::TEMPLATE, [
             'formId' => $formId,
-            'ordered' => $hasEnded && ! $cart->isReady(),
+            'ordered' => $isOrdered,
         ]);
+        $response = $isOrdered ? $this->lastOrder->shown($request, $formId, $show) : $show();
         if ($token !== null) {
             $this->cookie->count($request, $response, $cart->units());
             $this->cookie->shopIn($request, $response, $request->getLocale());

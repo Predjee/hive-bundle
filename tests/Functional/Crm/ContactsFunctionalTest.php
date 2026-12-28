@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Crm;
 
+use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\Console\Tester\CommandTester;
+use Yiggle\Hive\Crm\Application\Admin\CrmAdminKeys;
 use Yiggle\Hive\Crm\Application\People\NewPerson;
 use Yiggle\Hive\Crm\Domain\Model\ContactLink;
 use Yiggle\Hive\Crm\Infrastructure\Console\LinkContactsCommand;
 use Yiggle\Hive\Crm\Infrastructure\Sulu\Settings\ContactsSection;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Shared\FixedEditors;
 
 /**
@@ -196,6 +199,21 @@ final class ContactsFunctionalTest extends CrmFunctionalTestCase
         ]);
         self::assertResponseStatusCodeSame(404);
         $this->expectLoggedErrors('/NotFoundHttpException/');
+    }
+
+    public function testWhoMayNotSeeContactsGetsNoButtonToThem(): void
+    {
+        $this->checkout();
+        $this->place();
+        $this->pay('Paid');
+        $uuid = $this->onlyOrder()->getSubmission()->getUuid();
+        $checker = self::getContainer()->get(TestSecurityChecker::class);
+        self::assertInstanceOf(TestSecurityChecker::class, $checker);
+        $checker->deny(CrmAdminKeys::CONTACTS_SECURITY_CONTEXT, PermissionTypes::VIEW);
+
+        $sections = $this->json('/admin/api/hive/submissions/' . $uuid)['sections'];
+        self::assertNotContains('choose_contact', array_column(array_merge(...array_column($sections, 'actions')), 'dialog'));
+        self::assertStringNotContainsString('#/contacts/', json_encode($sections, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES));
     }
 
     public function testAFormCanLeaveItsSendersOut(): void

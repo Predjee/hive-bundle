@@ -25,6 +25,7 @@ final readonly class FlowFinisher
         private FlowPrefill $prefill,
         private FlowReturnUrl $returnUrl,
         private FlowOutcomes $outcomes,
+        private AnswersUntilPaid $answers,
     ) {
     }
 
@@ -49,11 +50,12 @@ final readonly class FlowFinisher
             return $this->outcomes->refused($hiveForm, $flow, $receipt, $outcome);
         }
 
-        $flow->getConfig()->getDataStorage()->clear();
         if ($outcome->type === CompletionOutcomeType::Unavailable) {
+            $flow->getConfig()->getDataStorage()->clear();
+
             return $this->outcomes->unavailable($hiveForm, $outcome);
         }
-        $this->prefill->forget($request, $hiveForm);
+        $outcome->sent === null ? $this->answers->forget($request, $hiveForm) : $this->answers->keep($request, $hiveForm, $outcome->sent->submissionId);
 
         return $this->outcomes->finished($request, $hiveForm, $outcome);
     }

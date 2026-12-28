@@ -11,6 +11,7 @@ use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\View;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactory;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
+use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Admin\DiscountAdmin;
@@ -26,6 +27,7 @@ use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Admin\ShopAdmin;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
 /**
@@ -47,6 +49,17 @@ final class ShopMenusTest extends TestCase
         $shop = $this->screens($menu, HiveAdminKeys::NAVIGATION_SHOP);
         self::assertSame(FormKindScreens::listView(CheckoutFormKind::KEY), $shop[0]);
         self::assertContains(DiscountAdminKeys::DISCOUNT_LIST_VIEW, $shop);
+    }
+
+    public function testWhoSendsOrdersNeedsNoRightOnForms(): void
+    {
+        $menu = new NavigationItemCollection();
+        $security = $this->createStub(SecurityCheckerInterface::class);
+        $security->method('hasPermission')->willReturnCallback(static fn (mixed $subject): bool => $subject === SubmissionAdminKeys::SECURITY_CONTEXT);
+        new ShopAdmin($security, [], new ViewBuilderFactory())->configureNavigationItems($menu);
+
+        self::assertSame([ShopAdminKeys::ORDERS_VIEW], $this->screens($menu, HiveAdminKeys::NAVIGATION_SALES));
+        self::assertFalse($menu->has(HiveAdminKeys::NAVIGATION_SHOP));
     }
 
     public function testTheCheckoutHasAScreenOfItsOwn(): void

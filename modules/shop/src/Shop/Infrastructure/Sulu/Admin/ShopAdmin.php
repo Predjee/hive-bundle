@@ -137,9 +137,12 @@ final class ShopAdmin extends Admin
         }
     }
 
+    /**
+     * Whoever sends orders need not know the forms.
+     */
     private function canSeeOrders(): bool
     {
-        return $this->can(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) && $this->can(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+        return $this->can(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
     }
 
     private function can(string $context, string $permission): bool

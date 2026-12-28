@@ -33,6 +33,11 @@ final readonly class ProductPublishing
         return ! $this->needsApproval || $this->security->hasPermission(CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, PermissionTypes::LIVE);
     }
 
+    public function mayEdit(): bool
+    {
+        return $this->security->hasPermission(CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, PermissionTypes::EDIT);
+    }
+
     #[AsEventListener]
     public function onController(ControllerEvent $event): void
     {

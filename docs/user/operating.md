@@ -197,7 +197,9 @@ your hosting setup. Go through this list before you go live.
    | `yiggle.hive.submissions_export` | Exporting submissions, which takes personal data out of the admin in bulk. |
    | `yiggle.hive.processing` | The processing dashboard. |
 
-   Integrations and payment also need view on forms. With view but not edit, a tab opens read-only: fields are
+   Orders, returns and invoices need no right on forms: a colleague who sends orders gets `yiggle.hive.submissions`, and `yiggle.hive.picking` for
+   picking. Integrations and payment do need view on forms. Who works on products also needs view on Sulu's *Media*, for the pictures, and who may open
+   the contact of an order needs view on *People*. With view but not edit, a tab opens read-only: fields are
    greyed out and there is no *Save*. Without view on integrations, *Connections* is left out of *Settings* and webhook secrets never reach the browser.
 
    To limit a single form to the roles of one team, see [Permissions per form](form-permissions.md).

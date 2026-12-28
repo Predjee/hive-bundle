@@ -13,7 +13,6 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
-use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Returns\Application\Admin\ReturnsAdminKeys;
 use Yiggle\Hive\Returns\Domain\Model\ReturnSettings;
@@ -106,7 +105,7 @@ final class ReturnsAdmin extends Admin
 
     private function canSeeOrders(): bool
     {
-        return $this->can(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) && $this->can(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+        return $this->can(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
     }
 
     private function can(string $context, string $permission): bool

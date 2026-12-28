@@ -17,7 +17,7 @@
         </div>{% endif %}{% endblock %}
         {% block order_button %}<button class="{{ hive_class('catalog_button', hive_class('catalog_order_button')) }}" type="submit">{{ 'yiggle_hive.shop.add'|trans({}, 'yiggle_hive') }}</button>{% endblock %}
     </form>
-    <turbo-frame id="hive-cart-added" class="{{ hive_class('shop_added') }}" role="status"></turbo-frame>
+    <turbo-frame id="hive-cart-added" class="{{ hive_class('shop_added') }}" role="status" autoscroll data-autoscroll-block="nearest" data-autoscroll-behavior="smooth"></turbo-frame>
 {% else %}
     {% block order_hint %}<p class="{{ hive_class('catalog_order_hint') }}">{{ 'yiggle_hive.catalog.choose_first'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
 {% endif %}

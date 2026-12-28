@@ -39,7 +39,12 @@ class InvoicesView extends React.Component {
     return this.store.rows.find((row) => row.id === this.selection.selectedId) ?? null;
   }
 
-  openSubmission = (target) => this.props.router.navigate(this.props.router.route.options.inboxView, target);
+  get openSubmission() {
+    const { router } = this.props;
+    const { inboxView } = router.route.options;
+
+    return inboxView ? (target) => router.navigate(inboxView, target) : null;
+  }
 
   renderRows(hasPane) {
     const { locale } = this;

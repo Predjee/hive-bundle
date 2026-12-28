@@ -11,6 +11,12 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Back from the payment page, and everything is still there.** Who goes back, or whose payment fails, can change the order without typing it all again; the answers go once it is paid. After paying,
+  loading the page again shows the order for half an hour instead of an empty cart.
+- **A field filled in right no longer looks wrong.** It took the main colour of the site, which reads as an error when that is red. Your own CSS can still colour `hive-field--valid`.
+- On a phone the page scrolls to *is in your cart*. Pages in the layout of your site no longer put a second `<main>` in it.
+- **Every role sees what it needs, and no more.** Who sends orders no longer needs a right on forms to see orders, returns and invoices. Who may only look gets no buttons to change the checkout or a
+  form, nor a button to contacts they may not see. The preview beside a product works for editors without pages too.
 - **A second step at login, explained.** Sulu has it; the list *Before you go live* now says how to switch it on for everybody, with an app and backup codes, and what to do when a phone is lost.
 - **The pages say how to get this version.** Until 1.0 is out a plain `composer require` brings 0.8, so they ask for `:^1.0@dev`. The installer asks for the packages beside it with a number too, and
   the setup check says that Sendcloud has no keys instead of that it refuses them.

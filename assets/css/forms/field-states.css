@@ -30,11 +30,6 @@
     background: var(--hive-danger-bg);
 }
 
-.hive-shell .hive-field.hive-field--valid .hive-input {
-    border-color: var(--hive-primary);
-    box-shadow: 0 0 0 4px var(--hive-primary-soft);
-}
-
 .hive-shell .hive-field.hive-field--valid .hive-selection-card:has(.hive-selection-input:checked) {
     border-color: var(--hive-primary);
     background: var(--hive-primary-soft);

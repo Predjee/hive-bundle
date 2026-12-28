@@ -67,7 +67,7 @@ class StepsBuilder extends React.Component {
 
     return h('div', { className: classes.builder, 'data-hive-screen': 'builder', ref: (root) => { this.root = root; } },
       h(VisuallyHidden, { as: 'div', role: 'status' }, announcement ? h('span', { key: announcement.id }, announcement.text) : null),
-      h(OwnScreenWarnings, { formInspector: this.props.formInspector, router: this.props.router }),
+      store.readOnly ? null : h(OwnScreenWarnings, { formInspector: this.props.formInspector, router: this.props.router }),
       h(ChangesWaitingNotice, { store }),
       h(ProblemList, { store, builder, problems }),
       h('div', { className: classes.card },

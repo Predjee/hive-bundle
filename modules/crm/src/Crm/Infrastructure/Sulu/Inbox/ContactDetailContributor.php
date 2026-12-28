@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Crm\Infrastructure\Sulu\Inbox;
 
 use Psr\Log\LoggerInterface;
-use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Crm\Application\Admin\CrmAdminKeys;
@@ -13,10 +12,8 @@ use Yiggle\Hive\Crm\Application\Merging\MergedContacts;
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Crm\Application\People\Person;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
-use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SectionAction;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -33,7 +30,7 @@ final readonly class ContactDetailContributor implements SubmissionSectionsInter
         private ContactLinkRepositoryInterface $links,
         private PeopleInterface $people,
         private MergedContacts $merged,
-        private FormAccessInterface $access,
+        private ContactOfSubmissionAccess $access,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
     ) {
@@ -45,7 +42,7 @@ final readonly class ContactDetailContributor implements SubmissionSectionsInter
         $link = $this->links->ofSubmission($submission->getUuid());
         $person = $link === null ? null : $this->find($this->merged->headOf($link->getContactId()));
         if ($person === null) {
-            return $this->mayChoose($submission) ? [SubmissionDetailSection::notice(NoticeTone::Info, $this->translator->trans('yiggle_hive.crm.contact.none', [], 'admin', $locale))->withActions($this->choose($submission, 'choose', $locale))] : [];
+            return $this->access->mayChoose($submission) ? [SubmissionDetailSection::notice(NoticeTone::Info, $this->translator->trans('yiggle_hive.crm.contact.none', [], 'admin', $locale))->withActions($this->choose($submission, 'choose', $locale))] : [];
         }
         $notice = SubmissionDetailSection::notice(NoticeTone::Info, $this->translator->trans(match ($before = $this->links->countOf($this->merged->allOf($person->id), false, []) - 1) {
             0 => 'yiggle_hive.crm.contact.first',
@@ -56,17 +53,9 @@ final readonly class ContactDetailContributor implements SubmissionSectionsInter
             '{count}' => $before,
         ], 'admin', $locale));
 
-        $notice = $person->url === null ? $notice : $notice->withLink($person->url, $this->translator->trans('yiggle_hive.crm.contact.open', [], 'admin', $locale));
+        $notice = $person->url === null || ! $this->access->mayOpen($person) ? $notice : $notice->withLink($person->url, $this->translator->trans('yiggle_hive.crm.contact.open', [], 'admin', $locale));
 
-        return [$this->mayChoose($submission) ? $notice->withActions($this->choose($submission, 'choose_other', $locale)) : $notice];
-    }
-
-    /**
-     * An editor of the form's submissions; whether they may see contacts is checked by the dialog's own request.
-     */
-    private function mayChoose(SubmissionInterface $submission): bool
-    {
-        return $submission->getData() !== [] && $this->access->isGranted($submission->getForm()->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT);
+        return [$this->access->mayChoose($submission) ? $notice->withActions($this->choose($submission, 'choose_other', $locale)) : $notice];
     }
 
     private function choose(SubmissionInterface $submission, string $label, string $locale): SectionAction

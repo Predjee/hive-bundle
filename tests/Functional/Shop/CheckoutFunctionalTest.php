@@ -205,7 +205,6 @@ final class CheckoutFunctionalTest extends ShopFunctionalTestCase
         $this->order();
 
         $this->client->request('GET', '/_hive/en/checkout');
-        $this->customer();
         $this->order();
 
         self::assertResponseRedirects();

@@ -8,8 +8,10 @@
 {% set brand = hive_site_brand() %}
 {% if brand.url %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
 <div class="{{ hive_class('shell') }}" data-hive-brand="{{ brand.scope }}">
-<main class="{{ hive_class('page') }}">
+{# The layout of your site has a main of its own. #}
+{% set page_element = hive_page_template() ? 'div' : 'main' %}
+<{{ page_element }} class="{{ hive_class('page') }}">
     {% block page_content %}{% endblock %}
-</main>
+</{{ page_element }}>
 </div>
 {% endblock %}

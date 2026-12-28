@@ -65,7 +65,7 @@ final readonly class FlowOutcomes
 
         return match ($outcome->type) {
             CompletionOutcomeType::Held => $this->endStates->held($request, $hiveForm) ?? SubmissionFlowResult::notFound(),
-            CompletionOutcomeType::Redirect => SubmissionFlowResult::redirectOutOfFrame($request, $hiveForm, (string) $outcome->redirectUrl),
+            CompletionOutcomeType::Redirect => SubmissionFlowResult::redirectOutOfFrame($request, $hiveForm, (string) $outcome->sent?->redirectUrl),
             default => SubmissionFlowResult::redirect($this->returnUrl->afterFinishing($request, $hiveForm->getUuid())),
         };
     }

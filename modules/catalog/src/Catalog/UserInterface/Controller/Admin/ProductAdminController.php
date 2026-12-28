@@ -29,6 +29,7 @@ use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\UserInterface\Admin\ChangesLiveProducts;
 use Yiggle\Hive\Catalog\UserInterface\Admin\ProductPublishing;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
@@ -160,6 +161,8 @@ final class ProductAdminController extends AbstractController
     {
         return new JsonResponse($this->drafts->form($product, $locale) + [
             'mayPublish' => $this->publishing->isAllowed(),
-        ], $status);
+        ] + ($this->publishing->mayEdit() ? [] : [
+            SettingsConditions::READ_ONLY_KEY => [CatalogAdminKeys::RESOURCE_KEY_PRODUCTS],
+        ]), $status);
     }
 }

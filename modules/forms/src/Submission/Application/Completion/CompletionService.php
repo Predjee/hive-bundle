@@ -83,7 +83,7 @@ final readonly class CompletionService
         }
 
         if ($result->requiresRedirect()) {
-            return CompletionOutcome::redirect((string) $result->redirectUrl);
+            return CompletionOutcome::redirect($result);
         }
 
         $this->completionState->markCompleted($id);
@@ -107,7 +107,7 @@ final readonly class CompletionService
         } catch (CompletionStartFailed $exception) {
             $this->completionState->markHeldResult($form->getUuid(), $exception->submissionUuid, CompletionStatus::Failed);
 
-            return CompletionOutcome::held();
+            return CompletionOutcome::held($exception->submissionUuid);
         }
     }
 

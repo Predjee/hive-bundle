@@ -7,7 +7,9 @@
 {% block body %}
 {% set brand = hive_brand(hiveForm) %}
 {% if brand %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
-<main class="{{ hive_class('page') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% endif %}>
+{# The layout of your site has a main of its own. #}
+{% set page_element = hive_page_template() ? 'div' : 'main' %}
+<{{ page_element }} class="{{ hive_class('page') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% endif %}>
     {% include '@YiggleHive/submission/pages/_preview.html.twig' %}
-</main>
+</{{ page_element }}>
 {% endblock %}

@@ -12,6 +12,7 @@ yiggle_hive:
     rounds: 'Being picked now'
     somebody: 'Somebody'
     go_on: 'Go on'
+    look: 'View'
     orders: '{count, plural, one {# order} other {# orders}}'
     progress: '{picked} of {units} products picked'
     waiting: '{count, plural, one {# order waits} other {# orders wait}}'

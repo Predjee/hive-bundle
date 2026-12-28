@@ -387,11 +387,6 @@
     box-shadow: 0 0 0 4px var(--hive-primary-soft);
 }
 
-.hive-shell .hive-input--valid {
-    border-color: var(--hive-primary);
-    box-shadow: 0 0 0 4px var(--hive-primary-soft);
-}
-
 .hive-shell textarea.hive-input {
     height: auto;
     min-height: 120px;
@@ -765,11 +760,6 @@
 .hive-shell .hive-field.hive-field--invalid .hive-selection-card {
     border-color: var(--hive-danger);
     background: var(--hive-danger-bg);
-}
-
-.hive-shell .hive-field.hive-field--valid .hive-input {
-    border-color: var(--hive-primary);
-    box-shadow: 0 0 0 4px var(--hive-primary-soft);
 }
 
 .hive-shell .hive-field.hive-field--valid .hive-selection-card:has(.hive-selection-input:checked) {

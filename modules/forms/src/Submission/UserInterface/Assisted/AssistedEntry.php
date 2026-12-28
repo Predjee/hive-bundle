@@ -78,6 +78,8 @@ final readonly class AssistedEntry implements AssistedEntryInterface
         if (! \is_string($submission)) {
             return null;
         }
+        // The next one the editor fills in is for somebody else.
+        $request->getSession()->remove(SubmissionFlowSession::answersKey($formUuid));
         $this->completion->clear($formUuid);
 
         return $submission;

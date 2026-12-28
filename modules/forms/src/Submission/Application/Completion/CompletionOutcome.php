@@ -18,7 +18,7 @@ final readonly class CompletionOutcome
      */
     private function __construct(
         public CompletionOutcomeType $type,
-        public ?string $redirectUrl = null,
+        public ?CompletionResult $sent = null,
         public ?string $unavailableReason = null,
         public ?string $rejectionMessage = null,
         public ?string $stepUuid = null,
@@ -34,17 +34,17 @@ final readonly class CompletionOutcome
     /**
      * Usually at a payment provider.
      */
-    public static function redirect(string $url): self
+    public static function redirect(CompletionResult $sent): self
     {
-        return new self(CompletionOutcomeType::Redirect, redirectUrl: $url);
+        return new self(CompletionOutcomeType::Redirect, sent: $sent);
     }
 
     /**
      * The submission is held and its result page takes over.
      */
-    public static function held(): self
+    public static function held(string $submissionUuid): self
     {
-        return new self(CompletionOutcomeType::Held);
+        return new self(CompletionOutcomeType::Held, sent: new CompletionResult($submissionUuid, null));
     }
 
     /**

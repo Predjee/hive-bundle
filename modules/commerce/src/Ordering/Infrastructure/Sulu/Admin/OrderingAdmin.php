@@ -14,7 +14,6 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
@@ -59,7 +58,7 @@ final class OrderingAdmin extends Admin
             $report->setView(OrderingAdminKeys::SALES_REPORT_VIEW);
             SalesNavigation::in($navigationItemCollection)->addChild($report);
         }
-        if (! $this->canForm(PermissionTypes::VIEW) || ! $this->canShopSettings(PermissionTypes::VIEW)) {
+        if (! $this->canShopSettings(PermissionTypes::VIEW)) {
             return;
         }
 
@@ -75,7 +74,7 @@ final class OrderingAdmin extends Admin
         if ($this->canReport()) {
             $viewCollection->add($this->viewBuilderFactory->createViewBuilder(OrderingAdminKeys::SALES_REPORT_VIEW, '/sales-report', OrderingAdminKeys::SALES_REPORT_VIEW));
         }
-        if ($this->canForm(PermissionTypes::VIEW) && $this->canShopSettings(PermissionTypes::VIEW)) {
+        if ($this->canShopSettings(PermissionTypes::VIEW)) {
             $this->configureShopSettings($viewCollection, $this->canShopSettings(PermissionTypes::EDIT));
         }
     }
@@ -129,11 +128,6 @@ final class OrderingAdmin extends Admin
     {
         return $this->securityChecker->hasPermission(OrderingAdminKeys::SALES_REPORT_SECURITY_CONTEXT, PermissionTypes::VIEW)
             && $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
-    }
-
-    private function canForm(string $permission): bool
-    {
-        return $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, $permission);
     }
 
     private function canShopSettings(string $permission): bool

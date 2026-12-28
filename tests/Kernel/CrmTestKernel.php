@@ -14,6 +14,7 @@ use Yiggle\Hive\Crm\Application\People\PersonDetailsInterface;
 use Yiggle\Hive\Crm\Infrastructure\Console\ForgetContactsCommand;
 use Yiggle\Hive\Crm\Infrastructure\Console\LinkContactsCommand;
 use Yiggle\Hive\Crm\Infrastructure\Sulu\Inbox\ContactDetailContributor;
+use Yiggle\Hive\Crm\Infrastructure\Sulu\Inbox\ContactOfSubmissionAccess;
 use Yiggle\Hive\Crm\Infrastructure\Sulu\Settings\ContactsSection;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Tests\Support\Crm\InMemoryOrganisations;
@@ -49,6 +50,7 @@ class CrmTestKernel extends ShopTestKernel
         $container->register(InMemoryOrganisations::class)->setPublic(true);
         $container->setAlias(OrganisationsInterface::class, InMemoryOrganisations::class);
         $container->setAlias('test.mail_consents', MailConsentsInterface::class)->setPublic(true);
+        $container->register(ContactOfSubmissionAccess::class)->setAutowired(true);
         $container->register(ContactDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
         $container->setAlias('test.contacts_section', ContactsSection::class)->setPublic(true);
         $container->register(ContactsSection::class)->setAutowired(true)->addTag(FormSettingsSectionInterface::class);

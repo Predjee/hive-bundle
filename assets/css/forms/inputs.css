@@ -30,11 +30,6 @@
     box-shadow: 0 0 0 4px var(--hive-primary-soft);
 }
 
-.hive-shell .hive-input--valid {
-    border-color: var(--hive-primary);
-    box-shadow: 0 0 0 4px var(--hive-primary-soft);
-}
-
 .hive-shell textarea.hive-input {
     height: auto;
     min-height: 120px;

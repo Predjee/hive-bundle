@@ -98,11 +98,14 @@ final class ContextAdminsTest extends TestCase
             [InvoicingAdminKeys::LIST_VIEW, OrderingAdminKeys::SALES_REPORT_VIEW],
             $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), HiveAdminKeys::NAVIGATION_SALES),
         );
+        $withoutForms = $this->denying(FormAdminPermissions::SECURITY_CONTEXT);
         self::assertSame(
-            [OrderingAdminKeys::SALES_REPORT_VIEW],
-            $this->childViews($this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT)), HiveAdminKeys::NAVIGATION_SALES),
+            [InvoicingAdminKeys::LIST_VIEW, OrderingAdminKeys::SALES_REPORT_VIEW],
+            $this->childViews($this->navigation($withoutForms), HiveAdminKeys::NAVIGATION_SALES),
             'A bookkeeper needs no forms.',
         );
+        self::assertNull($this->views($withoutForms)[InvoicingAdminKeys::LIST_VIEW]->getOption('inboxView'), 'And gets no button to an inbox that is not there.');
+        self::assertContains(OrderingAdminKeys::SHOP_SETTINGS_VIEW, $this->childViews($this->navigation($withoutForms), HiveAdminKeys::NAVIGATION_SETTINGS));
     }
 
     public function testProcessingIsHiddenWithoutItsPermission(): void

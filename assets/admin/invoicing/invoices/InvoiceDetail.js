@@ -50,7 +50,7 @@ class InvoiceDetail extends React.Component {
     return [
       h(Button, { key: 'download', small: true, icon: 'download', href: downloadUrl(summary.id), download: '' }, t('download')),
       hasEInvoice(summary) ? h(Button, { key: 'e-invoice', small: true, icon: 'download', href: eInvoiceUrl(summary.id), download: '' }, t('download_e_invoice')) : null,
-      target ? h(Button, { key: 'submission', variant: 'ghost', small: true, icon: 'inbox', onClick: () => this.props.onOpenSubmission(target) }, t('open_submission')) : null,
+      target && this.props.onOpenSubmission ? h(Button, { key: 'submission', variant: 'ghost', small: true, icon: 'inbox', onClick: () => this.props.onOpenSubmission(target) }, t('open_submission')) : null,
     ];
   }
 

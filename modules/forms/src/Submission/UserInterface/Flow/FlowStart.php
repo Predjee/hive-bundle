@@ -23,6 +23,7 @@ final readonly class FlowStart
         private FlowPrefill $prefill,
         private FlowEndStates $endStates,
         private LiveForm $live,
+        private AnswersUntilPaid $answers,
     ) {
     }
 
@@ -40,6 +41,7 @@ final readonly class FlowStart
 
         if (! $preview) {
             $this->returnUrl->remember($request, $id);
+            $this->answers->forgetWhenPaid($request, $hiveForm);
         }
         $this->prefill->capture($request, $hiveForm);
 
