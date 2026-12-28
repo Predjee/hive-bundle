@@ -98,11 +98,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     {
         $request = array_shift($requests);
         try {
-            $client = $this->client();
-            // The next request says less, so it is another one to Mollie.
-            $client->setIdempotencyKey($payment->getId() . '-' . \count($requests));
-
-            return $client->send($request);
+            return $this->client()->send($request);
         } catch (ApiException|LogicException|MollieException $exception) {
             $context = [
                 'submission' => $payment->getSubmission()->getUuid(),

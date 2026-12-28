@@ -43,7 +43,14 @@ hive_stripe:
 ## Try it without an account
 
 The Stripe CLI makes a test environment for seven days: `stripe sandbox create --email you@example.com`. Send its events to your own machine with
-`stripe listen --forward-to localhost:8000/_hive/stripe`. The card `4242 4242 4242 4242` always pays.
+the command below; it prints the `webhook_secret`. The card `4242 4242 4242 4242` always pays.
+
+```bash
+stripe listen --forward-to localhost:8000/_hive/stripe \\
+    --events checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,charge.refunded,refund.updated,charge.dispute.created,charge.dispute.closed
+```
+
+The key of a test environment you have not claimed cannot read disputes, and `yiggle:hive:check` says so. Everything else works with it.
 
 ## Good to know
 

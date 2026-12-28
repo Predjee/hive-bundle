@@ -36,6 +36,16 @@ final class StripeFunctionalTest extends ShopFunctionalTestCase
     private array $asked = [];
 
     /**
+     * @var list<string> paths the key has no right to
+     */
+    private array $refused = [];
+
+    /**
+     * @var array<string, array<mixed>> the fields each idempotency key came with
+     */
+    private array $keys = [];
+
+    /**
      * What Stripe has of the payment.
      *
      * @var array<string, mixed>
@@ -54,6 +64,7 @@ final class StripeFunctionalTest extends ShopFunctionalTestCase
         self::assertSame('https://checkout.stripe.com/c/pay/' . self::SESSION, $this->payUrl);
         [$method, $path, $fields] = $this->asked[0];
         self::assertSame(['POST', '/v1/checkout/sessions'], [$method, $path]);
+        self::assertSame('jan@example.test', $fields['customer_email']);
         self::assertSame(['eur', '2000', 'en', 'payment'], [$fields['line_items'][0]['price_data']['currency'], $fields['line_items'][0]['price_data']['unit_amount'], $fields['locale'], $fields['mode']]);
 
         $this->client->request('GET', $fields['success_url']);
@@ -158,6 +169,32 @@ final class StripeFunctionalTest extends ShopFunctionalTestCase
         self::assertCount($asked, $this->asked);
     }
 
+    /**
+     * The address to return to is signed anew each time, and Stripe refuses a known key with other fields.
+     */
+    public function testAPaymentThatStoppedHalfwayStartsAgain(): void
+    {
+        $this->orderWithStripe();
+
+        self::assertNotNull($this->stripe()->startPayment($this->payment()));
+    }
+
+    public function testMoneyIsKnownWhenTheKeyMayNotReadDisputes(): void
+    {
+        $this->expectLoggedErrors('/does not tell about a disputed payment/');
+        $this->orderWithStripe();
+        $this->stripeHas('complete', 'paid', 'succeeded', [
+            'disputed' => true,
+        ]);
+        $this->refused[] = '/v1/disputes';
+        $this->event('checkout.session.completed', [
+            'object' => 'checkout.session',
+            'id' => self::SESSION,
+        ]);
+
+        self::assertSame(PaymentStatus::Completed, $this->paymentStatus());
+    }
+
     public function testTheCheckSaysWhatIsWrong(): void
     {
         $check = self::getContainer()->get('test.stripe_check');
@@ -231,7 +268,15 @@ final class StripeFunctionalTest extends ShopFunctionalTestCase
                 'key' => substr($key, 17),
             ])];
 
-            return new JsonMockResponse($this->answer($method, $path, $fields));
+            $isAnother = $key !== null && ($this->keys[$key] ??= $fields) !== $fields;
+
+            return $isAnother || \in_array($path, $this->refused, true) ? new JsonMockResponse([
+                'error' => [
+                    'message' => 'Refused',
+                ],
+            ], [
+                'http_code' => $isAnother ? 400 : 403,
+            ]) : new JsonMockResponse($this->answer($method, $path, $fields));
         });
     }
 

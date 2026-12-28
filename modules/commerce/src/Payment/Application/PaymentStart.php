@@ -38,7 +38,7 @@ final readonly class PaymentStart
             return false;
         }
         $provider = $payment->getProvider();
-        // A request that stopped halfway may have made it: providers with an idempotency key answer with the same one.
+        // A request that stopped halfway may have made a checkout already. Nobody ever saw its address, so nobody pays there.
         $checkout = $this->providers->get($provider)->startPayment($payment) ?? throw new \RuntimeException(\sprintf('Payment provider "%s" did not start the payment.', $provider));
 
         return $this->hold->started($payment, $checkout);

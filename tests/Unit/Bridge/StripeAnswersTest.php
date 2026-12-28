@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Bridge;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -82,7 +83,7 @@ final class StripeAnswersTest extends TestCase
             'amount' => 500,
         ], 'a-key')['object']);
         self::assertSame('refund', $this->stripe->get('refunds/re_1')['object']);
-        self::assertGreaterThanOrEqual(0, new Chargebacks($this->stripe)->of('ch_1', 'USD'));
+        self::assertGreaterThanOrEqual(0, new Chargebacks($this->stripe, new NullLogger())->of('ch_1', 'USD'));
         self::assertIsString(new Sessions($this->stripe)->in([
             'data' => [
                 'object' => [

@@ -78,8 +78,8 @@ Coming from an earlier version, do the steps of every version in between.
      `#[AutowireIterator(FormSettingsSectionInterface::class)]`. Attributes such as `#[AsFieldType]` keep their tags.
    - `ProductDisplayInterface` has no `offer()` any more. Move it to `ProductOfferInterface`, which the same class can implement; drop it when it
      returned nothing.
-   - A payment provider of yours passes what the customer paid as the last argument of `ProviderPayment`, a `Money`, and `$payment->getId()` as the idempotency key when it starts a payment. Without
-     them it works as before, without that check.
+   - A payment provider of yours passes what the customer paid as the last argument of `ProviderPayment`, a `Money`. Without
+     it, it works as before, without that check.
    - `SubmissionPaymentRepositoryInterface::findByProviderReference()` takes the provider first: `findByProviderReference('mollie', $reference)`.
    - Your listeners to `OrderPaidEvent`, `SubmissionCompletedEvent`, `OrderRefundedEvent` and `PaymentChargedBackEvent` run in one database transaction with those of Hive. One that throws no longer
      loses the others: all are told again. Dispatch a message for a call to another system, or it can be made twice.

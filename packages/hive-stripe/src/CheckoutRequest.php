@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\HiveStripe;
 
 use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\SubmissionSenderInterface;
 use Yiggle\Hive\Payment\Application\PaymentDescription;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 
@@ -23,6 +24,7 @@ final readonly class CheckoutRequest
     public function __construct(
         private PaymentDescription $description,
         private FormLocaleInterface $locale,
+        private SubmissionSenderInterface $sender,
     ) {
     }
 
@@ -35,8 +37,14 @@ final readonly class CheckoutRequest
         $description = $this->description->for($submission);
         $language = substr((string) $this->locale->of($submission->getForm()), 0, 2);
 
+        $email = filter_var($this->sender->emailOf($submission), \FILTER_VALIDATE_EMAIL);
+
         return [
             'mode' => 'payment',
+            // Stripe refuses the whole payment for an address it does not take.
+            ...$email === false ? [] : [
+                'customer_email' => $email,
+            ],
             'success_url' => $returnUrl,
             'cancel_url' => $cancelUrl,
             'client_reference_id' => $submission->getUuid(),

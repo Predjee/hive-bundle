@@ -20,7 +20,7 @@ the log were three separate writes.
 3. **Three things finish it**: the request itself, the next webhook or return, and `FollowOpenPayments` every ten minutes. That task also asks the provider about payments and refunds that stay open, after
    twice as long each time, so a webhook that never came is no loss.
 4. **One attempt per intention.** The same amount with the same provider within five minutes goes on with the open attempt. A second click waits for the checkout of the first; a request that stopped
-   halfway is taken over, with the id of the attempt as the idempotency key at the provider.
+   halfway is taken over; a checkout it may have left at the provider has an address nobody saw, so nobody pays there.
 5. **A provider says what was paid.** `ProviderPayment::$paid` is compared with what was asked. Less, or another currency, completes nothing: it is logged and stays open.
 6. **Shelf, stock and log are one transaction**, under the lock of the place.
 7. **A transaction of several parts reads what is there now**: `OneTransaction` asks MySQL and MariaDB for `READ COMMITTED`, as a part that waited for a lock must see what the other stored.

@@ -213,6 +213,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **Money that came in is never half done.** What was interrupted after a payment or refund, by a listener of your own or a server that stopped, is finished by the next webhook or by the worker, once.
   Before, an order could stay without its invoice, mails and webhooks. The worker also asks the provider about payments and refunds that stay open. See
   [ADR 092](docs/adr/092-stored-first-told-second.md).
+- **Stripe, tried against Stripe itself.** The customer's email address is filled in on the payment page. A payment that was disputed at once reaches the order also when the key may not
+  read disputes, and the setup check says that it may not.
 - `debug:hive` masks every key, secret, token and password in the configuration. It showed those of the captcha and of the Peppol access point when they were not in the environment.
 - A double click on *Pay*, or coming back within five minutes, goes on with the same checkout instead of making a second one. Two refunds of one order that were settled at the same
   moment left it *partly refunded*.

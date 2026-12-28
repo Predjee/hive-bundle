@@ -29,9 +29,12 @@ final readonly class StripeCheck implements SetupCheckInterface
             return [CheckResult::error(Stripe::NAME, 'There is no key, so nobody can pay with Stripe. Set hive_stripe.key.')];
         }
         try {
-            $this->stripe->get('checkout/sessions', [
-                'limit' => 1,
-            ]);
+            // What a restricted key can lack without anybody noticing before the first dispute.
+            foreach (['checkout/sessions', 'disputes'] as $list) {
+                $this->stripe->get($list, [
+                    'limit' => 1,
+                ]);
+            }
         } catch (\RuntimeException $exception) {
             return [CheckResult::error(Stripe::NAME, 'Stripe: ' . $exception->getMessage())];
         }

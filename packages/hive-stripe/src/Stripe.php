@@ -58,7 +58,7 @@ final readonly class Stripe implements PaymentProviderInterface, RefundingPaymen
         $returnUrl = $this->returnUrls->buildSignedFinalUrl($page, $submission->getUuid(), $submission->getForm()->getUuid());
         $ticket = bin2hex(random_bytes(16));
         try {
-            $session = $this->stripe->post('checkout/sessions', $this->checkout->for($payment, $returnUrl, $this->cancelling->url($ticket, $returnUrl)), $payment->getId());
+            $session = $this->stripe->post('checkout/sessions', $this->checkout->for($payment, $returnUrl, $this->cancelling->url($ticket, $returnUrl)));
         } catch (StripeRefusal $refusal) {
             $this->logger->error('Stripe refused to start a payment.', [
                 'submission' => $submission->getUuid(),

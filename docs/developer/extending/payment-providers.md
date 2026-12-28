@@ -90,7 +90,7 @@ final readonly class AcmePayProvider implements PaymentProviderInterface
             return null;
         }
 
-        $response = $this->acmeClient->request('POST', '/payments', ['headers' => ['Idempotency-Key' => $payment->getId()], 'json' => [
+        $response = $this->acmeClient->request('POST', '/payments', ['json' => [
             'amount' => $payment->getAmountMinor(),
             'currency' => $payment->getCurrency(),
             'description' => $submission->getForm()->getTitle(),
@@ -136,8 +136,8 @@ key; `isEnabled()` may return `false` when the key is missing, which hides the p
   and the checkout URL. The bundle stores the id, by which the webhook and the return page find the attempt, and
   sends the customer to the URL. Return null when the payment cannot be paid with your provider, or throw when the
   provider refuses; either way the bundle marks the attempt `failed`, dispatches `PaymentFailedEvent` and shows the failure page
-  with a retry. Pass `$payment->getId()` on as the idempotency key when your provider has one: Hive asks again with the same payment when
-  a request stopped halfway, and should get the same checkout.
+  with a retry. Hive asks again with the same payment when a request stopped halfway, so make a new checkout then. Send no
+  fixed idempotency key with it: the return address is signed anew each time, and providers refuse a known key with other fields.
 - **`fetchPayment()`** returns a `ProviderPayment`: the provider's current status and, in minor units, how much of
   the payment was refunded and charged back in total. A partially refunded payment stays `Completed`; report
   `Refunded` only when all of it went back. A chargeback is an amount, never a status: the bundle marks the payment
