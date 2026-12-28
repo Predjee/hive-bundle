@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Infrastructure\Doctrine;
 
-use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
@@ -12,6 +11,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
+use Yiggle\Hive\Shared\Infrastructure\Doctrine\RowLock;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -60,19 +60,16 @@ final readonly class RefundRepository implements RefundRepositoryInterface
     #[\Override]
     public function reserve(OrderInterface $order, string $idempotencyKey, \Closure $create): RefundInterface
     {
-        return $this->em->wrapInTransaction(function () use ($order, $idempotencyKey, $create): RefundInterface {
-            // A second request waits until the first has stored its refund.
-            $this->em->lock($order, LockMode::PESSIMISTIC_WRITE);
+        // A second request waits until the first has stored its refund.
+        return RowLock::change($this->em, $order, function () use ($order, $idempotencyKey, $create): RefundInterface {
             $earlier = $this->forOrder($order);
             foreach ($earlier as $refund) {
                 if ($refund->getIdempotencyKey() === $idempotencyKey) {
                     return $refund;
                 }
             }
-
             $refund = $create($earlier);
             $this->em->persist($refund);
-            $this->em->flush();
 
             return $refund;
         });

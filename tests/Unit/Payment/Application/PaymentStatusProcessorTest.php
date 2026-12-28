@@ -23,7 +23,6 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineText;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
-use Yiggle\Hive\Payment\Application\PaymentProviderMismatch;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
 use Yiggle\Hive\Payment\Domain\Event\PaymentChargedBackEvent;
@@ -31,6 +30,7 @@ use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
@@ -85,7 +85,7 @@ final class PaymentStatusProcessorTest extends TestCase
         self::assertSame($expected === PaymentStatus::Completed || \in_array($from, [PaymentStatus::Completed, PaymentStatus::Refunded, PaymentStatus::ChargedBack], true) ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment, $submission->getStatus());
     }
 
-    public function testProviderMismatchDoesNotContactProviderOrChangeSubmission(): void
+    public function testAReferenceOfAnotherProviderIsUnknown(): void
     {
         $this->payment(PaymentStatus::Completed);
         $repo = $this->createMock(SubmissionRepositoryInterface::class);
@@ -94,8 +94,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $registry->expects(self::never())->method('get');
         $processor = PaymentStatusProcessors::build($repo, $registry, $this->createStub(EventDispatcherInterface::class), $this->createStub(MessageBusInterface::class), $this->payments, new PaymentMailTypes($this->payments));
 
-        $this->expectException(PaymentProviderMismatch::class);
-        $processor->processByTransactionId('other', 'tr_123');
+        self::assertNull($processor->processByTransactionId('other', 'tr_123'));
     }
 
     public function testProviderFailurePreservesStatusAndPropagatesException(): void
@@ -140,7 +139,7 @@ final class PaymentStatusProcessorTest extends TestCase
     public function testConcurrentRequestThatLosesTheClaimLeavesFollowUpsToTheWinner(): void
     {
         $payment = $this->payment(PaymentStatus::Pending);
-        $this->payments->claimedElsewhere[] = $payment;
+        $this->payments->meanwhile = static fn (): bool => $payment->transitionTo(PaymentStatus::Completed);
         $repo = $this->createMock(SubmissionRepositoryInterface::class);
         $repo->expects(self::never())->method('save');
         $provider = new TestPaymentProvider();
@@ -154,7 +153,31 @@ final class PaymentStatusProcessorTest extends TestCase
         $processor = PaymentStatusProcessors::build($repo, $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments));
 
         self::assertSame(PaymentStatus::Completed, $processor->processByTransactionId('test', 'tr_123'));
-        self::assertSame(PaymentStatus::Pending, $payment->getStatus());
+    }
+
+    public function testAnotherAmountOrCurrencyThanWasAskedCompletesNothing(): void
+    {
+        foreach ([new Money(999, 'EUR'), new Money(1000, 'USD')] as $paid) {
+            $this->payments = new InMemorySubmissionPayments();
+            $payment = $this->payment(PaymentStatus::Open);
+            $order = $this->orderOf($payment);
+            [$processor, $announced] = $this->processorAnnouncing($order, $paid);
+
+            self::assertSame(PaymentStatus::Open, $processor->processByTransactionId('test', 'tr_123'));
+            self::assertSame(SubmissionStatus::AwaitingPayment, $payment->getSubmission()->getStatus());
+            self::assertSame([], $announced->getArrayCopy());
+        }
+    }
+
+    public function testTheAmountAskedOrMoreCompletesTheOrder(): void
+    {
+        foreach ([new Money(1000, 'EUR'), new Money(1100, 'EUR')] as $paid) {
+            $this->payments = new InMemorySubmissionPayments();
+            [$processor, $announced] = $this->processorAnnouncing($this->orderOf($this->payment(PaymentStatus::Open)), $paid);
+
+            self::assertSame(PaymentStatus::Completed, $processor->processByTransactionId('test', 'tr_123'));
+            self::assertCount(1, $announced);
+        }
     }
 
     #[DataProvider('failedTransitions')]
@@ -313,12 +336,13 @@ final class PaymentStatusProcessorTest extends TestCase
     /**
      * @return array{PaymentStatusProcessor, \ArrayObject<int, Order>, \ArrayObject<int, SubmissionPaymentInterface>}
      */
-    private function processorAnnouncing(Order $order): array
+    private function processorAnnouncing(Order $order, ?Money $paidAtProvider = null): array
     {
         $orders = new InMemoryOrders();
         $orders->add($order);
         $provider = new TestPaymentProvider();
         $provider->status = PaymentStatus::Completed;
+        $provider->paid = $paidAtProvider;
         $registry = $this->createStub(PaymentProviderRegistryInterface::class);
         $registry->method('get')->willReturn($provider);
         /** @var \ArrayObject<int, Order> $paid */

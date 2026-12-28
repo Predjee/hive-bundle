@@ -83,7 +83,7 @@ sequenceDiagram
 
 ## The payment comes in
 
-The webhook and the customer coming back often arrive together. Both end in `PaymentStatusProcessor`, and only one of them wins the claim.
+The webhook and the customer coming back often arrive together. Both end in `PaymentStatusProcessor`, and the second waits for the first.
 
 ```mermaid
 sequenceDiagram
@@ -91,21 +91,27 @@ sequenceDiagram
     participant Hook as PaymentWebhookController
     participant Status as PaymentStatusProcessor
     participant Change as PaymentStatusChange
+    participant Tell as PaymentFollowUps
     participant Queue
     Provider->>Hook: POST /_hive/webhook/{provider}
     Hook->>Status: processByTransactionId()
     Status->>Provider: fetchPayment()
-    Provider-->>Status: the status, from the provider itself
+    Provider-->>Status: the status and what was paid
+    Status->>Change: follow(), under the lock of the submission
     alt nothing new, or another request was first
-        Status-->>Hook: done
+        Change-->>Status: no
     else a new status
-        Status->>Change: apply()
-        Change->>Change: submission, payment and order in one flush
-        Change->>Change: OrderPaidEvent, SubmissionCompletedEvent
-        Change->>Queue: ProcessSubmission, SendWebhook
+        Change->>Change: payment, submission, order, places and stock,<br/>and what has to be told, in one transaction
+        Status->>Tell: finish()
+        Tell->>Tell: OrderPaidEvent, SubmissionCompletedEvent
+        Tell->>Queue: ProcessSubmission, SendWebhook
+        Tell->>Tell: it is told, in the same transaction
     end
     Hook-->>Provider: 200, or 500 so it tries again
 ```
+
+When a listener fails, the payment is known all the same and the telling is done again: by the next webhook, or by the worker, which looks every ten minutes. It also asks the provider
+about payments and refunds that stay open.
 
 What is in the call is never believed: only its transaction id is used, to ask the provider. A payment that comes in twice or after cancelling dispatches
 `ExtraPaymentReceivedEvent`.

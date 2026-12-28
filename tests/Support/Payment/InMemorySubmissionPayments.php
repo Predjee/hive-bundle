@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Support\Payment;
 
 use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
+use Yiggle\Hive\Payment\Domain\Model\PaymentLeftOpen;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
@@ -14,11 +15,14 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 final class InMemorySubmissionPayments implements SubmissionPaymentStoreInterface, LatestPaymentStatusesInterface
 {
     /**
-     * As if a concurrent request changed their status first.
-     *
-     * @var list<SubmissionPaymentInterface>
+     * What another request does just before this one gets the lock.
      */
-    public array $claimedElsewhere = [];
+    public ?\Closure $meanwhile = null;
+
+    /**
+     * @var list<string>
+     */
+    public array $checked = [];
 
     /**
      * @var list<SubmissionPaymentInterface>
@@ -41,6 +45,11 @@ final class InMemorySubmissionPayments implements SubmissionPaymentStoreInterfac
         if (! \in_array($payment, $this->payments, true)) {
             $this->payments[] = $payment;
         }
+    }
+
+    #[\Override]
+    public function save(SubmissionPayment $payment): void
+    {
     }
 
     #[\Override]
@@ -72,15 +81,46 @@ final class InMemorySubmissionPayments implements SubmissionPaymentStoreInterfac
     }
 
     #[\Override]
-    public function findByProviderReference(string $providerReference): ?SubmissionPaymentInterface
+    public function findByProviderReference(string $provider, string $providerReference): ?SubmissionPaymentInterface
     {
-        return array_find($this->payments, static fn (SubmissionPaymentInterface $payment): bool => $payment->getProviderReference() === $providerReference);
+        return array_find($this->payments, static fn (SubmissionPaymentInterface $payment): bool => $payment->getProvider() === $provider && $payment->getProviderReference() === $providerReference);
     }
 
     #[\Override]
-    public function claimTransition(SubmissionPayment $payment, PaymentStatus $from, PaymentStatus $to): bool
+    public function exclusively(SubmissionInterface $submission, \Closure $do): mixed
     {
-        return $payment->getStatus() === $from && ! \in_array($payment, $this->claimedElsewhere, true);
+        $meanwhile = $this->meanwhile;
+        $this->meanwhile = null;
+        if ($meanwhile !== null) {
+            $meanwhile();
+        }
+
+        return $do();
+    }
+
+    #[\Override]
+    public function leftOpen(\DateTimeImmutable $createdAfter, \DateTimeImmutable $createdBefore): array
+    {
+        return array_map(static fn (SubmissionPaymentInterface $payment): PaymentLeftOpen => new PaymentLeftOpen($payment->getId(), $payment->getCreatedAt(), null), $this->payments);
+    }
+
+    #[\Override]
+    public function checked(array $ids, \DateTimeImmutable $at): void
+    {
+        $this->checked = $ids;
+    }
+
+    #[\Override]
+    public function get(string $id): ?SubmissionPayment
+    {
+        $found = array_find($this->payments, static fn (SubmissionPaymentInterface $payment): bool => $payment->getId() === $id);
+
+        return $found === null ? null : SubmissionPayment::of($found);
+    }
+
+    #[\Override]
+    public function reread(SubmissionPayment $payment): void
+    {
     }
 
     #[\Override]

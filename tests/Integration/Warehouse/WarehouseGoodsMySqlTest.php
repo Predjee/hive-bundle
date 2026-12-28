@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Integration\Warehouse;
 
+use Doctrine\DBAL\DriverManager;
+use Doctrine\ORM\EntityManager;
 use Yiggle\Hive\Tests\Kernel\MySqlWarehouseTestKernel;
 use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 use Yiggle\Hive\Warehouse\Domain\Model\Place;
+use Yiggle\Hive\Warehouse\Infrastructure\Doctrine\DoctrineGoodsRepository;
 
 /**
  * Two people at one shelf.
@@ -45,6 +48,20 @@ final class WarehouseGoodsMySqlTest extends MySqlConcurrencyTestCase
 
         self::assertSame(['done', 'short'], $this->together(-2, -2));
         self::assertSame(1, $this->units());
+    }
+
+    /**
+     * On a connection as most sites have it: MySQL then counts the rows it changed, not the rows it found.
+     */
+    public function testChangingNothingIsNoFirstOne(): void
+    {
+        $parameters = $this->connection->getParams();
+        $parameters['driverOptions'] = [];
+        $goods = new DoctrineGoodsRepository(new EntityManager(DriverManager::getConnection($parameters), $this->em->getConfiguration()));
+
+        self::assertTrue($goods->change($this->place, self::BEANS, 3));
+        self::assertTrue($goods->change($this->place, self::BEANS, 0));
+        self::assertSame(3, $this->units());
     }
 
     #[\Override]

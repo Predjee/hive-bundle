@@ -27,13 +27,13 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         self::assertSame('', $this->client->getResponse()->getContent());
     }
 
-    public function testProviderMismatchReturnsNotFoundWithoutUpdatingSubmission(): void
+    public function testAReferenceOfAnotherProviderChangesNothing(): void
     {
         $submission = $this->createSubmission();
         $this->client->request('POST', '/_hive/webhook/other', [
             'id' => 'tr_123',
         ]);
-        self::assertResponseStatusCodeSame(404);
+        self::assertResponseIsSuccessful();
         self::assertSame('', $this->client->getResponse()->getContent());
         self::assertSame(PaymentStatus::Completed, $this->payment($submission)->getStatus());
         self::assertSame(SubmissionStatus::Completed, $submission->getStatus());

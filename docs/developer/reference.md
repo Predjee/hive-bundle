@@ -65,6 +65,7 @@ internal ([ADR 010](../adr/010-asynchronous-submission-processing.md)).
 | `Notification\Application\Mail\Message\SendAdminDigest` | Async | The daily summary of one form for your organisation. |
 | `Invoicing\Application\EInvoice\Delivery\Message\SendEInvoice` | Async, with invoices | One e-invoice, to its access point. |
 | `Invoicing\Application\EInvoice\Delivery\Message\ReconcileEInvoiceDeliveries` | Async, with invoices | Asks access points what became of e-invoices on their way. |
+| `Payment\Application\Message\FollowPayment` | Async, with payments | One payment that stayed open or was interrupted: asks the provider and finishes it. |
 | `Ordering\Application\Handover\Message\TellOtherSystems` | Async, with a connected system | One order, to the systems that want every order. |
 | `Catalog\Application\Job\Message\RunCatalogJob` | Async, with the catalogue | An import, or *Change products*. |
 | `Catalog\Application\Product\Message\RefreshCompleteness` | Async, with the catalogue | What products miss, after their type changed. |

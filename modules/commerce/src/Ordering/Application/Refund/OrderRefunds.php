@@ -20,7 +20,7 @@ use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
-use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
@@ -38,13 +38,13 @@ final readonly class OrderRefunds
 
     public function __construct(
         private RefundRepositoryInterface $refunds,
-        private SubmissionPaymentRepositoryInterface $payments,
+        private SubmissionPaymentStoreInterface $payments,
         private PaymentProviderRegistryInterface $providers,
         EventDispatcherInterface $events,
         private ClockInterface $clock,
         private LoggerInterface $logger = new NullLogger(),
     ) {
-        $this->settlement = new RefundSettlement($refunds, $events, $clock, $logger);
+        $this->settlement = new RefundSettlement($refunds, $payments, $events, $clock, $logger);
     }
 
     /**
@@ -132,11 +132,12 @@ final readonly class OrderRefunds
     }
 
     /**
-     * Sends again the ones the provider never received.
+     * Sends again the ones the provider never received, and finishes the ones an interruption left half done.
      */
     public function sync(OrderInterface $order): void
     {
         foreach ($this->refunds->forOrder($order) as $refund) {
+            $this->settlement->tell($refund);
             $provider = $refund->getStatus()->isFinal() ? null : $this->refundingProvider($refund->getPayment());
             if ($provider === null) {
                 continue;

@@ -57,6 +57,12 @@ final class Refund implements RefundInterface
     private ?\DateTimeImmutable $settledAt = null;
 
     /**
+     * When the rest of Hive heard of it. Stored with what that did, so an interruption is made up for once.
+     */
+    #[ORM\Column(name: 'told_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $toldAt = null;
+
+    /**
      * @param list<RefundLine> $lines
      *
      * @internal refunds are made by the bundle's refund service
@@ -217,6 +223,22 @@ final class Refund implements RefundInterface
     public function getSettledAt(): ?\DateTimeImmutable
     {
         return $this->settledAt;
+    }
+
+    /**
+     * @internal driven by the bundle's refund service
+     */
+    public function isToBeTold(): bool
+    {
+        return $this->status === RefundStatus::Refunded && $this->toldAt === null;
+    }
+
+    /**
+     * @internal driven by the bundle's refund service
+     */
+    public function told(\DateTimeImmutable $at): void
+    {
+        $this->toldAt = $at;
     }
 
     /**

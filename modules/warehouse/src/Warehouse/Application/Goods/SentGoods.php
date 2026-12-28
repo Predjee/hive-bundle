@@ -52,15 +52,23 @@ final readonly class SentGoods
      */
     public function cameBack(string $orderId, string $reference, array $units): void
     {
-        foreach ($this->goods->sentFor($orderId) as $move) {
-            $itemId = $move->getItemId();
-            $back = min($units[$itemId] ?? 0, $move->getUnits());
-            $place = $back > 0 ? $this->places->withCode((string) $move->getFrom()) : null;
-            if ($place !== null) {
-                $units[$itemId] -= $back;
-                $this->goods->exclusively([$place], fn (): bool => $this->goods->change($place, $itemId, $back));
-                $this->goods->log(new GoodsMove(MoveKind::Returned, $itemId, $back, to: $place->getCode())->by(null, $this->clock->now())->forOrder($orderId, $reference));
-            }
+        $sent = $this->goods->sentFor($orderId);
+        $places = [];
+        foreach ($sent as $move) {
+            $places[(string) $move->getFrom()] ??= $this->places->withCode((string) $move->getFrom());
         }
+        $places = array_filter($places);
+        $this->goods->exclusively(array_values($places), function () use ($sent, $places, $units, $orderId, $reference): void {
+            foreach ($sent as $move) {
+                $itemId = $move->getItemId();
+                $back = min($units[$itemId] ?? 0, $move->getUnits());
+                $place = $places[(string) $move->getFrom()] ?? null;
+                if ($back > 0 && $place !== null) {
+                    $units[$itemId] -= $back;
+                    $this->goods->change($place, $itemId, $back);
+                    $this->goods->log(new GoodsMove(MoveKind::Returned, $itemId, $back, to: $place->getCode())->by(null, $this->clock->now())->forOrder($orderId, $reference));
+                }
+            }
+        });
     }
 }

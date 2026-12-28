@@ -62,6 +62,7 @@ use Yiggle\Hive\Payment\Application\ProviderCheckout;
 use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 
 #[AsPaymentProvider(self::ALIAS)]
@@ -89,7 +90,7 @@ final readonly class AcmePayProvider implements PaymentProviderInterface
             return null;
         }
 
-        $response = $this->acmeClient->request('POST', '/payments', ['json' => [
+        $response = $this->acmeClient->request('POST', '/payments', ['headers' => ['Idempotency-Key' => $payment->getId()], 'json' => [
             'amount' => $payment->getAmountMinor(),
             'currency' => $payment->getCurrency(),
             'description' => $submission->getForm()->getTitle(),
@@ -114,7 +115,12 @@ final readonly class AcmePayProvider implements PaymentProviderInterface
             default => PaymentStatus::Open,
         };
 
-        return new ProviderPayment($status, (int) ($payment['amount_refunded'] ?? 0), (int) ($payment['amount_charged_back'] ?? 0));
+        return new ProviderPayment(
+            $status,
+            (int) ($payment['amount_refunded'] ?? 0),
+            (int) ($payment['amount_charged_back'] ?? 0),
+            new Money((int) $payment['amount'], (string) $payment['currency']),
+        );
     }
 }
 ```
@@ -130,11 +136,13 @@ key; `isEnabled()` may return `false` when the key is missing, which hides the p
   and the checkout URL. The bundle stores the id, by which the webhook and the return page find the attempt, and
   sends the customer to the URL. Return null when the payment cannot be paid with your provider, or throw when the
   provider refuses; either way the bundle marks the attempt `failed`, dispatches `PaymentFailedEvent` and shows the failure page
-  with a retry.
+  with a retry. Pass `$payment->getId()` on as the idempotency key when your provider has one: Hive asks again with the same payment when
+  a request stopped halfway, and should get the same checkout.
 - **`fetchPayment()`** returns a `ProviderPayment`: the provider's current status and, in minor units, how much of
   the payment was refunded and charged back in total. A partially refunded payment stays `Completed`; report
   `Refunded` only when all of it went back. A chargeback is an amount, never a status: the bundle marks the payment
-  and the order *charged back* itself. Report 0 for what your provider does not tell. Throw on API errors instead of
+  and the order *charged back* itself. Report 0 for what your provider does not tell. The last argument is what the customer paid, in the currency they
+  paid in: Hive completes nothing when that is less than was asked. Leave it out only when your provider does not say. Throw on API errors instead of
   guessing: the webhook then answers 500 and the provider retries, rather than a paid submission being marked
   failed.
 - **Webhook.** The provider posts to `hive_payment_webhook` (`/_hive/webhook/{provider}`) with the transaction
@@ -180,11 +188,13 @@ public function fetchRefundStatus(SubmissionPaymentInterface $payment, string $r
 
 ## What the bundle guarantees
 
-- Every attempt is a new payment attempt; a retry never overwrites an earlier one.
+- A retry is a new attempt and never overwrites an earlier one. Who clicks twice, or comes back within five minutes to pay the same, goes on with
+  the same checkout.
 - Status changes follow `PaymentStatus::canTransitionTo()`: a completed attempt only moves to refunded, a refunded
   one never moves. Repeated webhooks and returns complete a submission once and send its mails once.
-- A webhook for another provider's attempt answers 404 before any API call; an unknown reference answers 200 and is
-  logged.
+- An unknown reference, also one of another provider, answers 200 before any API call and is logged.
+- What was interrupted after the payment came in is finished by the next webhook or by the worker, once. The worker also asks your provider about
+  payments and refunds that stay open, so a webhook that never came is no loss.
 
 The lifecycle around the attempt is in [Architecture](../architecture.md#payment-lifecycle). Try the flow locally
 with the fake provider, see [Configuration](../../user/configuration.md#testing-payments-locally).

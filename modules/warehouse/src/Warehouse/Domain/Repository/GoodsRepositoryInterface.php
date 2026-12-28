@@ -16,7 +16,8 @@ interface GoodsRepositoryInterface
     public function unitsAt(Place $place, string $itemId): int;
 
     /**
-     * Holds the places while it runs, so two people at one shelf wait for each other.
+     * Holds the places while it runs, so two people at one shelf wait for each other. What it changes and logs, here and in
+     * the stock, is stored together or not at all.
      *
      * @template T
      *

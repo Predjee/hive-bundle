@@ -13,6 +13,7 @@ use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Application\OrderPayments;
+use Yiggle\Hive\Payment\Application\PaymentFollowUps;
 use Yiggle\Hive\Payment\Application\PaymentOutcomes;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\PaymentStatusChange;
@@ -47,9 +48,9 @@ final class PaymentStatusProcessors
             $submissions,
             $registry,
             $payments,
-            new PaymentStatusChange($submissions, $payments, $orderPayments, $outcomes, $events, $clock),
+            new PaymentStatusChange($submissions, $payments, $orderPayments, $outcomes, $clock),
+            new PaymentFollowUps($payments, $orderPayments, $outcomes, $events),
             $orderPayments,
-            $clock,
         );
     }
 }

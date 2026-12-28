@@ -14,6 +14,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Model\PaymentFollowUp;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 
@@ -48,21 +49,41 @@ final readonly class OrderPayments
     }
 
     /**
-     * After the save.
+     * After the change is stored.
      */
-    public function announce(?OrderInterface $order, SubmissionPayment $payment, PaymentStatus $newStatus, bool $orderPaid): void
+    public function announce(SubmissionPayment $payment, PaymentFollowUp $change): void
     {
+        $order = $this->orderOf($payment);
         if ($order === null) {
             return;
         }
-        if ($orderPaid) {
+        if ($change->paysOrder) {
             $this->events->dispatch(new OrderPaidEvent($order));
         }
-        if ($newStatus === PaymentStatus::Completed && ! $order->keeps($payment)) {
+        if ($change->to === PaymentStatus::Completed && ! $order->keeps($payment)) {
             $this->events->dispatch(new ExtraPaymentReceivedEvent($order, $payment));
         }
-        if ($newStatus === PaymentStatus::Refunded) {
+    }
+
+    /**
+     * All of it went back at the provider.
+     */
+    public function recordRefund(SubmissionPayment $payment): void
+    {
+        $order = $this->orderOf($payment);
+        if ($order !== null) {
             $this->refunds?->recordProviderRefund($order, $payment);
+        }
+    }
+
+    /**
+     * Refunds the provider has not confirmed yet, or that Hive did not finish.
+     */
+    public function finishRefunds(SubmissionPayment $payment): void
+    {
+        $order = $this->orderOf($payment);
+        if ($order !== null) {
+            $this->refunds?->sync($order);
         }
     }
 

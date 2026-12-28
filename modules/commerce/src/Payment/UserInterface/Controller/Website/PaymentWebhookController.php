@@ -9,7 +9,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\Hive\Payment\Application\PaymentProviderMismatch;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
 
 /**
@@ -53,10 +52,6 @@ final readonly class PaymentWebhookController
     {
         try {
             $status = $this->processor->processByTransactionId($provider, $transactionId);
-        } catch (PaymentProviderMismatch) {
-            $this->logger->warning('Payment webhook: Provider mismatch', $context);
-
-            return new Response('', Response::HTTP_NOT_FOUND);
         } catch (\Throwable $exception) {
             // The provider retries on an error status, so a passing failure heals itself.
             $this->logger->error('Payment webhook: Processing failed', [

@@ -6,7 +6,7 @@ Coming from an earlier version, do the steps of every version in between.
 
 ### Steps
 
-1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds twenty-six columns and twenty-two tables, makes the columns with amounts wider,
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds thirty columns and twenty-two tables, makes the columns with amounts wider,
    and moves the forms a discount code counts in from a list in a column to a table. A code whose forms were all deleted keeps counting nowhere.
    You keep the tables of parts you do not use. They are no longer mapped, so your own code cannot query the entities of a part that is off.
 2. **Run `bin/console yiggle:hive:install` again.** It adds the new Stimulus controllers to `assets/controllers.json`; run `npm install` in `assets/admin`
@@ -78,6 +78,11 @@ Coming from an earlier version, do the steps of every version in between.
      `#[AutowireIterator(FormSettingsSectionInterface::class)]`. Attributes such as `#[AsFieldType]` keep their tags.
    - `ProductDisplayInterface` has no `offer()` any more. Move it to `ProductOfferInterface`, which the same class can implement; drop it when it
      returned nothing.
+   - A payment provider of yours passes what the customer paid as the last argument of `ProviderPayment`, a `Money`, and `$payment->getId()` as the idempotency key when it starts a payment. Without
+     them it works as before, without that check.
+   - `SubmissionPaymentRepositoryInterface::findByProviderReference()` takes the provider first: `findByProviderReference('mollie', $reference)`.
+   - Your listeners to `OrderPaidEvent`, `SubmissionCompletedEvent`, `OrderRefundedEvent` and `PaymentChargedBackEvent` run in one database transaction with those of Hive. One that throws no longer
+     loses the others: all are told again. Dispatch a message for a call to another system, or it can be made twice.
    - `SentParcel` has a `state`, last in its constructor: where the parcel is, when a shipping service made its label.
    - The cart makes its own lines: the constructor of `CartLineView` is internal and takes other arguments. Reading a line, as a template does, stays the same.
 

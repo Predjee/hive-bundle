@@ -53,6 +53,10 @@ final readonly class DoctrineGoodsRepository implements GoodsRepositoryInterface
     #[\Override]
     public function change(Place $place, string $itemId, int $units): bool
     {
+        if ($units === 0) {
+            // MySQL reports a row that stays the same as a row that is not there.
+            return true;
+        }
         $connection = $this->em->getConnection();
         if ($connection->executeStatement('UPDATE hive_warehouse_goods SET units = units + ? WHERE place_id = ? AND item_id = ? AND units + ? >= 0', [$units, $place->getId(), $itemId, $units]) > 0) {
             return true;

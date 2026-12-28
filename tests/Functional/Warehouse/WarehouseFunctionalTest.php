@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Functional\Warehouse;
 
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
+use Yiggle\Hive\Catalog\Domain\Event\StockChangedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 use Yiggle\Hive\Picking\Application\Shelf\ShelfPlacesInterface;
 use Yiggle\Hive\Picking\Domain\Event\BoxSentEvent;
@@ -14,6 +15,8 @@ use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Tests\Functional\Shop\OrdersThroughTheCheckout;
 use Yiggle\Hive\Tests\Functional\Shop\ShopFunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\WarehouseTestKernel;
+use Yiggle\Hive\Warehouse\Application\Goods\Shelves;
+use Yiggle\Hive\Warehouse\Domain\Model\Place;
 
 final class WarehouseFunctionalTest extends ShopFunctionalTestCase
 {
@@ -80,6 +83,55 @@ final class WarehouseFunctionalTest extends ShopFunctionalTestCase
         self::assertSame($stock - 2, $this->forSale(), 'Two are gone, so two fewer can be sold.');
         $moves = $this->ask('GET', '/products/' . $this->small)['moves'];
         self::assertEqualsCanonicalizing([['counted', -2, null, 'A2'], ['moved', 3, 'A1', 'A2'], ['received', 5, null, 'A1']], array_map(static fn (array $move): array => [$move['kind'], $move['units'], $move['from'], $move['to']], $moves));
+    }
+
+    public function testShelfStockAndLogChangeTogetherOrNotAtAll(): void
+    {
+        $this->stock(10);
+        $this->places('A1', '');
+        $this->putIn('A1', 5);
+        $stock = $this->forSale();
+        $this->client->disableReboot();
+        $events = self::getContainer()->get(EventDispatcherInterface::class);
+        self::assertInstanceOf(EventDispatcherInterface::class, $events);
+        $events->addListener(StockChangedEvent::class, static fn (): never => throw new \RuntimeException('Interrupted.'));
+        $shelves = self::getContainer()->get(Shelves::class);
+        $place = $this->em->getRepository(Place::class)->findOneBy([
+            'code' => 'A1',
+        ]);
+        self::assertInstanceOf(Shelves::class, $shelves);
+        self::assertInstanceOf(Place::class, $place);
+
+        try {
+            $shelves->count($place, $this->small, 2);
+            self::fail('It should be interrupted.');
+        } catch (\RuntimeException $interruption) {
+            self::assertSame('Interrupted.', $interruption->getMessage());
+        }
+
+        $connection = $this->em->getConnection();
+        self::assertSame([5, $stock, 1], [
+            (int) $connection->fetchOne('SELECT units FROM hive_warehouse_goods'),
+            (int) $connection->fetchOne('SELECT on_hand FROM hive_catalog_stock WHERE item_id = ?', [$this->small]),
+            (int) $connection->fetchOne('SELECT COUNT(*) FROM hive_warehouse_moves'),
+        ]);
+    }
+
+    public function testCountingTheSameNumberChangesNothing(): void
+    {
+        $this->stock(10);
+        $this->places('A1', '');
+        $this->putIn('A1', 5);
+        $stock = $this->forSale();
+
+        $this->ask('POST', '/goods/count', [
+            'place' => 'A1',
+            'item' => $this->small,
+            'units' => 5,
+        ]);
+
+        self::assertSame($stock, $this->forSale());
+        self::assertSame(['received'], array_column($this->ask('GET', '/products/' . $this->small)['moves'], 'kind'));
     }
 
     public function testWhatIsSentLeavesThePlacesForPickingFirstAndComesBackWhenItIsUndone(): void

@@ -222,6 +222,9 @@ final class MySqlMigrationTest extends TestCase
             'hive_submission_payment' => [
                 'charged_back_cents' => 0,
                 'charged_back_at' => null,
+                'checkout_url' => null,
+                'follow_up' => null,
+                'checked_at' => null,
             ],
         ]));
 

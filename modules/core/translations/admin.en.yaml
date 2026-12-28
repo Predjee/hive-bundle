@@ -202,6 +202,7 @@ yiggle_hive:
       missed_invoices: 'Issue missed invoices'
       e_invoice: 'Send an e-invoice'
       e_invoice_status: 'Check whether e-invoices arrived'
+      payment: 'Finish or check a payment'
       handover: 'Tell another system about an order'
       completeness: 'Work out which products are complete'
       search_index: 'Update products in the search'

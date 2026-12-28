@@ -65,7 +65,7 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
         self::assertSame('fake-wizard', $query['hive_form_id'] ?? null);
         self::assertTrue($this->signer()->check($location));
         $this->em->clear();
-        self::assertSame($expected, $this->payments()->findByProviderReference(self::REFERENCE)?->getStatus());
+        self::assertSame($expected, $this->payments()->findByProviderReference(FakePaymentProvider::ALIAS, self::REFERENCE)?->getStatus());
     }
 
     /**

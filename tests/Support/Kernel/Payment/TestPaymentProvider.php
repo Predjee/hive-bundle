@@ -9,6 +9,7 @@ use Yiggle\Hive\Payment\Application\ProviderCheckout;
 use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 
 final class TestPaymentProvider implements PaymentProviderInterface
 {
@@ -17,6 +18,8 @@ final class TestPaymentProvider implements PaymentProviderInterface
     public int $refundedMinor = 0;
 
     public int $chargedBackMinor = 0;
+
+    public ?Money $paid = null;
 
     public bool $failStart = false;
 
@@ -55,6 +58,6 @@ final class TestPaymentProvider implements PaymentProviderInterface
             return new ProviderPayment(PaymentStatus::Completed, $this->refundedMinor, max($this->chargedBackMinor, 1));
         }
 
-        return new ProviderPayment($this->status, $this->refundedMinor, $this->chargedBackMinor);
+        return new ProviderPayment($this->status, $this->refundedMinor, $this->chargedBackMinor, $this->paid);
     }
 }

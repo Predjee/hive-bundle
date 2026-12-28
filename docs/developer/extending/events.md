@@ -61,4 +61,7 @@ final readonly class PushToCrm
 Listeners run inside the request (or the payment webhook): an exception breaks it. Dispatch a Messenger message for
 anything slow or failure-prone, as above. Do not change and save the submission from a listener.
 
+The events about money, `OrderPaidEvent`, `SubmissionCompletedEvent` after a payment, `OrderRefundedEvent` and `PaymentChargedBackEvent`, come after the change is stored, and all their
+listeners share one transaction. When one throws, what they stored is undone and all of them are told again, by the next webhook or the worker. The payment itself stays.
+
 The full list, with whether a listener can stop the flow, is in [Reference](../reference.md#events).

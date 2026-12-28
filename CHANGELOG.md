@@ -206,6 +206,13 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- **Money that came in is never half done.** What was interrupted after a payment or refund, by a listener of your own or a server that stopped, is finished by the next webhook or by the worker, once.
+  Before, an order could stay without its invoice, mails and webhooks. The worker also asks the provider about payments and refunds that stay open. See
+  [ADR 092](docs/adr/092-stored-first-told-second.md).
+- A double click on *Pay*, or coming back within five minutes, goes on with the same checkout instead of making a second one. Two refunds of one order that were settled at the same
+  moment left it *partly refunded*.
+- A payment that the provider reports with a lower amount or another currency than was asked completes nothing.
+- What lies on a shelf, the stock for sale and the log of the warehouse change together or not at all. Counting a shelf and finding what was there already gave an error page on MySQL.
 - The mails about an order say what they are about, *Your order AB12-CD34* and *New order AB12-CD34 · €32.95*, instead of the name of the checkout form. A new
   checkout mails a customer when money comes back. Forms of a kind of your own get such words with `FormKindMailsInterface`.
 - What you refund before it is sent goes off the list of what to send, the packing slip and the pick list, and an order with nothing left to send is done.

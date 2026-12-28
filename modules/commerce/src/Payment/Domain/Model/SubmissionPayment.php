@@ -16,7 +16,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_submission_payment')]
-#[ORM\Index(name: 'hive_submission_payment_reference_idx', columns: ['provider_reference'])]
+#[ORM\UniqueConstraint(name: 'hive_submission_payment_reference', columns: ['provider', 'provider_reference'])]
 final class SubmissionPayment implements SubmissionPaymentInterface
 {
     #[ORM\Id]
@@ -51,6 +51,21 @@ final class SubmissionPayment implements SubmissionPaymentInterface
 
     #[ORM\Column(name: 'charged_back_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $chargedBackAt = null;
+
+    #[ORM\Column(name: 'checkout_url', type: 'text', nullable: true)]
+    private ?string $checkoutUrl = null;
+
+    /**
+     * @var array<string, mixed>|null
+     */
+    #[ORM\Column(name: 'follow_up', type: 'json', nullable: true)]
+    private ?array $followUp = null;
+
+    /**
+     * When Hive last came back to it by itself.
+     */
+    #[ORM\Column(name: 'checked_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $checkedAt = null;
 
     public function __construct(
         #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
@@ -111,11 +126,36 @@ final class SubmissionPayment implements SubmissionPaymentInterface
         return $this->providerReference;
     }
 
-    public function recordCheckout(string $providerReference): static
+    public function recordCheckout(string $providerReference, ?string $checkoutUrl = null): static
     {
         $this->providerReference = $providerReference;
+        $this->checkoutUrl = $checkoutUrl;
 
         return $this;
+    }
+
+    public function getCheckoutUrl(): ?string
+    {
+        return $this->checkoutUrl;
+    }
+
+    /**
+     * The same customer who pays the same with the same provider goes on with this attempt.
+     */
+    public function isUnderway(Money $due, string $provider, \DateTimeImmutable $since): bool
+    {
+        return $this->status === PaymentStatus::Open && $this->provider === $provider
+            && $this->getAmount()->equals($due) && $this->startedAt !== null && $this->startedAt >= $since;
+    }
+
+    public function getFollowUp(): ?PaymentFollowUp
+    {
+        return $this->followUp === null ? null : PaymentFollowUp::fromArray($this->followUp);
+    }
+
+    public function followUpWith(?PaymentFollowUp $followUp): void
+    {
+        $this->followUp = $followUp?->toArray();
     }
 
     public function getStatus(): PaymentStatus

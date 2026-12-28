@@ -81,11 +81,11 @@ erDiagram
 | Table | One row says |
 |-------|--------------|
 | `hive_form_payment_settings`, `hive_form_invoice_settings` | How one form is paid; whether it sends invoices, with which term and reminders |
-| `hive_submission_payment` | One attempt to pay. A retry is a new row |
+| `hive_submission_payment` | One attempt to pay. A retry is a new row. `follow_up` holds what still has to be told about its last change |
 | `hive_orders` | What was sold to whom: state, currency, total, the tax profile and the addresses of the customer. Never calculated again |
 | `hive_order_lines` | A line as the customer saw it, with its tax decision and where its price came from. Lines with the same position are one line on the receipt |
 | `hive_order_received_payments` | Money an editor recorded by hand |
-| `hive_refunds` | Money that goes back, for which lines; the idempotency key makes clicking twice harmless |
+| `hive_refunds` | Money that goes back, for which lines; the idempotency key makes clicking twice harmless, and `told_at` says that invoices, mails and stock heard of it |
 | `hive_order_handovers` | What another system knows about an order, and when it is told again |
 | `hive_invoices` | An invoice or credit note: a snapshot that never changes |
 | `hive_invoice_sequences` | The last number of a series and year, raised in the transaction that stores the invoice |

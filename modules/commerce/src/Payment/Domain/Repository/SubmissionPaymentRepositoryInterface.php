@@ -22,5 +22,5 @@ interface SubmissionPaymentRepositoryInterface
 
     public function latestOf(SubmissionInterface $submission): ?SubmissionPaymentInterface;
 
-    public function findByProviderReference(string $providerReference): ?SubmissionPaymentInterface;
+    public function findByProviderReference(string $provider, string $providerReference): ?SubmissionPaymentInterface;
 }

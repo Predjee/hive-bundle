@@ -62,8 +62,8 @@ final class FakePaymentController extends AbstractController
      */
     private function payment(Request $request, string $reference): SubmissionPaymentInterface
     {
-        $payment = $this->uriSigner->checkRequest($request) ? $this->payments->findByProviderReference($reference) : null;
-        if ($payment === null || $payment->getProvider() !== FakePaymentProvider::ALIAS) {
+        $payment = $this->uriSigner->checkRequest($request) ? $this->payments->findByProviderReference(FakePaymentProvider::ALIAS, $reference) : null;
+        if ($payment === null) {
             throw new NotFoundHttpException();
         }
 

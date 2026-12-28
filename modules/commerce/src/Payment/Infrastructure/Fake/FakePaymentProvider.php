@@ -77,6 +77,7 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
             PaymentStatus::tryFrom($stored['status']) ?? PaymentStatus::Open,
             \is_int($stored['refunded'] ?? null) ? $stored['refunded'] : 0,
             \is_int($stored['chargedBack'] ?? null) ? $stored['chargedBack'] : 0,
+            \is_int($stored['paid'] ?? null) && \is_string($stored['currency'] ?? null) ? new Money($stored['paid'], $stored['currency']) : null,
         );
     }
 
@@ -114,6 +115,8 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
             'status' => $payment->status->value,
             'refunded' => $payment->refundedMinor,
             'chargedBack' => $payment->chargedBackMinor,
+            'paid' => $payment->paid?->minor,
+            'currency' => $payment->paid?->currency,
         ]);
         $item->expiresAfter(86_400);
         $this->statuses->save($item);

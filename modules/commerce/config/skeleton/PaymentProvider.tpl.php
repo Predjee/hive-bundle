@@ -34,11 +34,11 @@ final class <?= $class_name ?> implements PaymentProviderInterface
 
     /**
      * Fetch the payment from the provider: its status, and in minor units how much of it was refunded and charged
-     * back in total. Throw on API errors: the webhook then answers 500 and the provider retries, instead of a paid
+     * back in total, and what the customer paid, so Hive never delivers for less than it asked. Throw on API errors: the webhook then answers 500 and the provider retries, instead of a paid
      * submission being marked as failed.
      */
     public function fetchPayment(string $transactionId): ProviderPayment
     {
-        throw new \LogicException(sprintf('Fetch payment "%s" and return a ProviderPayment with its PaymentStatus and the refunded and charged-back minor amounts.', $transactionId));
+        throw new \LogicException(sprintf('Fetch payment "%s" and return a ProviderPayment with its PaymentStatus the refunded and charged-back minor amounts and the Money that was paid.', $transactionId));
     }
 }

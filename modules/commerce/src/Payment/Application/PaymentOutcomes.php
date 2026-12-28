@@ -32,22 +32,32 @@ final readonly class PaymentOutcomes
     ) {
     }
 
-    public function paid(SubmissionInterface $submission): void
+    /**
+     * What it held is the customer's.
+     */
+    public function keep(SubmissionInterface $submission): void
     {
         $this->money->settle($submission);
         $this->reservations?->confirm($submission);
-        $this->events->dispatch(new SubmissionCompletedEvent($submission->getForm(), $submission));
-        $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
     }
 
     /**
      * The customer may retry, so only the latest attempt gives back what the submission held.
      */
-    public function unpaid(SubmissionInterface $submission, PaymentStatus $oldStatus): void
+    public function giveBack(SubmissionInterface $submission): void
     {
         $this->money->release($submission);
         $this->reservations?->release($submission);
+    }
 
+    public function paid(SubmissionInterface $submission): void
+    {
+        $this->events->dispatch(new SubmissionCompletedEvent($submission->getForm(), $submission));
+        $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
+    }
+
+    public function unpaid(SubmissionInterface $submission, PaymentStatus $oldStatus): void
+    {
         $failed = StatusMailType::PaymentFailed;
         if (! $failed->appliesTo($oldStatus) && $this->mailTypes->appliesToSubmission($failed, $submission)
             && $submission->getForm()->getMailSettings()->getStatusMail($failed)->enabled) {

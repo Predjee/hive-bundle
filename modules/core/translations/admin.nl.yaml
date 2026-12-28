@@ -202,6 +202,7 @@ yiggle_hive:
       missed_invoices: 'Gemiste facturen maken'
       e_invoice: 'E-factuur versturen'
       e_invoice_status: 'Nagaan of e-facturen zijn aangekomen'
+      payment: 'Betaling afronden of nakijken'
       handover: 'Bestelling doorgeven aan een ander systeem'
       completeness: 'Bepalen welke producten compleet zijn'
       search_index: 'Producten bijwerken in de zoekfunctie'

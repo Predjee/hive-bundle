@@ -28,8 +28,5 @@ interface RefundRepositoryInterface
      */
     public function reserve(OrderInterface $order, string $idempotencyKey, \Closure $create): RefundInterface;
 
-    /**
-     * Together with the order's state.
-     */
     public function save(RefundInterface $refund): void;
 }

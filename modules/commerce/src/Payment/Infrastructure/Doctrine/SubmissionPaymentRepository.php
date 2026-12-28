@@ -5,14 +5,21 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\Query;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Ordering\Application\Admin\Inbox\RefundedSubmissionsInterface;
+use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Application\Admin\Inbox\ChargedBackSubmissionsInterface;
 use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
+use Yiggle\Hive\Payment\Domain\Model\PaymentLeftOpen;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
+use Yiggle\Hive\Shared\Infrastructure\Doctrine\OneTransaction;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -31,6 +38,13 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     public function add(SubmissionPayment $payment): void
     {
         $this->getEntityManager()->persist($payment);
+    }
+
+    #[\Override]
+    public function save(SubmissionPayment $payment): void
+    {
+        $this->add($payment);
+        $this->getEntityManager()->flush();
     }
 
     #[\Override]
@@ -98,6 +112,28 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     }
 
     /**
+     * @param literal-string       $where
+     * @param array<string, mixed> $parameters
+     *
+     * @return array<string, array{id: string, createdAt: \DateTimeImmutable, checkedAt: \DateTimeImmutable|null}>
+     */
+    private function left(string $where, array $parameters): array
+    {
+        $query = $this->createQueryBuilder('p')
+            ->select('p.id, p.createdAt, p.checkedAt')
+            ->andWhere($where)
+            ->andWhere('p.createdAt < :before')
+            ->orderBy('p.createdAt');
+        foreach ($parameters as $name => $value) {
+            $query->setParameter($name, $value);
+        }
+        /** @var list<array{id: string, createdAt: \DateTimeImmutable, checkedAt: \DateTimeImmutable|null}> $rows */
+        $rows = $query->getQuery()->getArrayResult();
+
+        return array_column($rows, null, 'id');
+    }
+
+    /**
      * @return list<string>
      */
     private function submissionsWithStatus(string $formUuid, PaymentStatus $status): array
@@ -116,28 +152,73 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     }
 
     #[\Override]
-    public function findByProviderReference(string $providerReference): ?SubmissionPaymentInterface
+    public function findByProviderReference(string $provider, string $providerReference): ?SubmissionPaymentInterface
     {
         return $this->findOneBy([
+            'provider' => $provider,
             'providerReference' => $providerReference,
         ]);
     }
 
     #[\Override]
-    public function claimTransition(SubmissionPayment $payment, PaymentStatus $from, PaymentStatus $to): bool
+    public function exclusively(SubmissionInterface $submission, \Closure $do): mixed
     {
-        $changed = $this->createQueryBuilder('p')
-            ->update()
-            ->set('p.status', ':to')
-            ->andWhere('p.id = :id')
-            ->andWhere('p.status = :from')
-            ->setParameter('to', $to->value)
-            ->setParameter('id', $payment->getId())
-            ->setParameter('from', $from->value)
+        $em = $this->getEntityManager();
+
+        return OneTransaction::run($em, function () use ($em, $submission, $do): mixed {
+            $em->refresh($submission, LockMode::PESSIMISTIC_WRITE);
+            foreach ([SubmissionPayment::class, Order::class] as $class) {
+                $em->createQuery('SELECT record FROM ' . $class . ' record WHERE record.submission = :submission')
+                    ->setParameter('submission', $submission->getUuid())
+                    ->setHint(Query::HINT_REFRESH, true)
+                    ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+                    ->getResult();
+            }
+
+            return $do();
+        });
+    }
+
+    #[\Override]
+    public function leftOpen(\DateTimeImmutable $createdAfter, \DateTimeImmutable $createdBefore): array
+    {
+        $unfinished = $this->left('p.followUp IS NOT NULL OR EXISTS (SELECT refund.id FROM ' . Refund::class . ' refund WHERE refund.payment = p AND refund.toldAt IS NULL AND refund.status <> :failed AND refund.requestedAt >= :after)', [
+            'failed' => RefundStatus::Failed->value,
+            'after' => $createdAfter,
+            'before' => $createdBefore,
+        ]);
+        $open = $this->left('p.status IN (:open) AND p.providerReference IS NOT NULL AND p.createdAt >= :after', [
+            'open' => [PaymentStatus::Open->value, PaymentStatus::Pending->value],
+            'after' => $createdAfter,
+            'before' => $createdBefore,
+        ]);
+
+        return array_values([
+            ...array_map(static fn (array $row): PaymentLeftOpen => new PaymentLeftOpen($row['id'], $row['createdAt'], $row['checkedAt']), $open),
+            ...array_map(static fn (array $row): PaymentLeftOpen => new PaymentLeftOpen($row['id'], null, $row['checkedAt']), $unfinished),
+        ]);
+    }
+
+    #[\Override]
+    public function checked(array $ids, \DateTimeImmutable $at): void
+    {
+        $this->createQueryBuilder('p')->update()->set('p.checkedAt', ':at')->andWhere('p.id IN (:ids)')
+            ->setParameter('at', $at)
+            ->setParameter('ids', $ids)
             ->getQuery()
             ->execute();
+    }
 
-        return $changed === 1;
+    #[\Override]
+    public function get(string $id): ?SubmissionPayment
+    {
+        return $this->find($id);
+    }
+
+    #[\Override]
+    public function reread(SubmissionPayment $payment): void
+    {
+        $this->getEntityManager()->refresh($payment);
     }
 
     #[\Override]

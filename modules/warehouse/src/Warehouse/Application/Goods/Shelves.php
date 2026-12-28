@@ -37,11 +37,13 @@ final readonly class Shelves
     public function putIn(Place $to, string $itemId, int $units, bool $isNew): void
     {
         $this->require($itemId, $units);
-        $this->goods->exclusively([$to], fn (): bool => $this->goods->change($to, $itemId, $units));
-        if ($isNew) {
-            $this->stock->change($itemId, $units);
-        }
-        $this->log(new GoodsMove($isNew ? MoveKind::Received : MoveKind::PutAway, $itemId, $units, to: $to->getCode()));
+        $this->goods->exclusively([$to], function () use ($to, $itemId, $units, $isNew): void {
+            $this->goods->change($to, $itemId, $units);
+            if ($isNew) {
+                $this->stock->change($itemId, $units);
+            }
+            $this->log(new GoodsMove($isNew ? MoveKind::Received : MoveKind::PutAway, $itemId, $units, to: $to->getCode()));
+        });
     }
 
     /**
@@ -58,6 +60,7 @@ final readonly class Shelves
             if ($there >= $units) {
                 $this->goods->change($from, $itemId, -$units);
                 $this->goods->change($to, $itemId, $units);
+                $this->log(new GoodsMove(MoveKind::Moved, $itemId, $units, $from->getCode(), $to->getCode()));
             }
 
             return $there;
@@ -65,7 +68,6 @@ final readonly class Shelves
         if ($there < $units) {
             throw WarehouseRefused::notSoMany($from->getCode(), $there);
         }
-        $this->log(new GoodsMove(MoveKind::Moved, $itemId, $units, $from->getCode(), $to->getCode()));
     }
 
     /**
@@ -76,16 +78,14 @@ final readonly class Shelves
     public function count(Place $at, string $itemId, int $units): void
     {
         $this->require($itemId, $units, 0);
-        $difference = $this->goods->exclusively([$at], function () use ($at, $itemId, $units): int {
+        $this->goods->exclusively([$at], function () use ($at, $itemId, $units): void {
             $difference = $units - $this->goods->unitsAt($at, $itemId);
-            $this->goods->change($at, $itemId, $difference);
-
-            return $difference;
+            if ($difference !== 0) {
+                $this->goods->change($at, $itemId, $difference);
+                $this->stock->change($itemId, $difference);
+                $this->log(new GoodsMove(MoveKind::Counted, $itemId, $difference, to: $at->getCode()));
+            }
         });
-        if ($difference !== 0) {
-            $this->stock->change($itemId, $difference);
-            $this->log(new GoodsMove(MoveKind::Counted, $itemId, $difference, to: $at->getCode()));
-        }
     }
 
     /**

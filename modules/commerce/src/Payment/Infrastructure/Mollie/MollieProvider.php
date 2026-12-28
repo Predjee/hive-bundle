@@ -27,7 +27,6 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal Built-in Mollie payment provider implementation.
@@ -74,7 +73,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
             return null;
         }
 
-        $molliePayment = $this->send($submission, $this->requests->for($payment, $redirectUrl, $webhookUrl));
+        $molliePayment = $this->send($payment, $this->requests->for($payment, $redirectUrl, $webhookUrl));
         if ($molliePayment === null) {
             return null;
         }
@@ -95,20 +94,24 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
      *
      * @param non-empty-list<CreatePaymentRequest> $requests
      */
-    private function send(SubmissionInterface $submission, array $requests): ?Payment
+    private function send(SubmissionPaymentInterface $payment, array $requests): ?Payment
     {
         $request = array_shift($requests);
         try {
-            return $this->client()->send($request);
+            $client = $this->client();
+            // The next request says less, so it is another one to Mollie.
+            $client->setIdempotencyKey($payment->getId() . '-' . \count($requests));
+
+            return $client->send($request);
         } catch (ApiException|LogicException|MollieException $exception) {
             $context = [
-                'submission' => $submission->getUuid(),
+                'submission' => $payment->getSubmission()->getUuid(),
                 'exception' => $exception,
             ];
             if ($requests !== []) {
                 $this->logger->warning('Mollie refused the details of an order, so this payment cannot be paid later.', $context);
 
-                return $this->send($submission, $requests);
+                return $this->send($payment, $requests);
             }
             $this->logger->error('Mollie refused to start a payment.', $context);
 
@@ -133,6 +136,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
                 $this->status($payment, $refunded > 0 && $refunded >= $this->toMinor($payment->amount->value, $currency)),
                 $refunded,
                 $this->minorOf($payment->amountChargedBack, $currency),
+                new Amount($this->toMinor($payment->amount->value, $currency), $currency->code),
             );
         } catch (ApiException $exception) {
             throw new \RuntimeException('Could not refresh payment status.', 0, $exception);
