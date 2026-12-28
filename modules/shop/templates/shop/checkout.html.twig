@@ -7,11 +7,13 @@
 
 {% block catalog_element 'checkout' %}
 
-{% block title %}{{ 'yiggle_hive.shop.checkout.title'|trans({}, 'yiggle_hive') }}{% endblock %}
+{% set checkout_heading = (ordered|default(false) ? 'yiggle_hive.shop.checkout.ordered_title' : 'yiggle_hive.shop.checkout.title')|trans({}, 'yiggle_hive') %}
+
+{% block title %}{{ checkout_heading }}{% endblock %}
 
 {% block catalog_content %}
     {% block back %}{% set label = (ordered|default(false) ? 'yiggle_hive.shop.all_products' : 'yiggle_hive.shop.checkout.back')|trans({}, 'yiggle_hive') %}
         <nav class="{{ hive_class('catalog_back') }}" aria-label="{{ label }}"><a href="{{ ordered|default(false) ? path('hive_catalog_search_in', { _locale: app.locale }) : hive_cart_url() }}">{{ label }}</a></nav>{% endblock %}
-    {% block checkout_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.shop.checkout.title'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
+    {% block checkout_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ checkout_heading }}</h1>{% endblock %}
     {% block form %}{{ hive_form(formId) }}{% endblock %}
 {% endblock %}

@@ -160,6 +160,7 @@ function SectionActions({ section, post, onDone }) {
       h(Button, {
         key: action.key,
         small: true,
+        variant: action.tone === 'primary' ? 'primary' : undefined,
         'aria-busy': state.running === action.key ? 'true' : undefined,
         disabled: state.running !== null || dialog !== null,
         onClick: () => (action.dialog ? setDialog(action) : runner.run(action).then((done) => done && onDone?.())),

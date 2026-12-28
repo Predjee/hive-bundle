@@ -304,6 +304,7 @@ yiggle_hive:
       badge_sold_out: 'Sold out'
       badge_low: 'Low: {left} left'
       variant_count: '{count, plural, one {# variant} other {# variants}}'
+      in_stock: '{count} in stock'
       no_name: 'No name in this language'
     setup:
       page: 'On the product page'

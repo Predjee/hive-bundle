@@ -136,6 +136,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(['Classic T-shirt'], array_column($this->send('GET', '', null, 'de')['_embedded'][CatalogAdminKeys::RESOURCE_KEY_PRODUCTS] ?? [], 'name'), 'Not named in German yet, still recognised.');
         $list = $this->send('GET', '?search=classic', null, 'en');
         self::assertSame([[
+            'price' => null,
             'productType' => 'T-shirt',
             'completeness' => '1/1',
             'image' => null,

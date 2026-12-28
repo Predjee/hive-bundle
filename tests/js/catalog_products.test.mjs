@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  NO_FILTERS, filterParameters, filterTokens, isFiltering, rowBadges, rowSummary, scopeOf, toggleOption, withinGroups, withoutToken,
+  NO_FILTERS, filterParameters, filterTokens, isFiltering, rowBadges, rowSummary, scopeOf, stockText, toggleOption, withinGroups, withoutToken,
 } from '../../assets/admin/catalog/products/productListState.js';
 
 const GROUPS = [
@@ -66,4 +66,13 @@ test('a row reads as article number, type and variants, leaving out what is miss
   assert.equal(rowSummary({ sku: 'P-1', productType: 'Poster', variants: 3 }, variants), 'P-1 · Poster · 3 variants');
   assert.equal(rowSummary({ sku: null, productType: 'Mug', variants: 0 }, variants), 'Mug');
   assert.equal(rowSummary({}, variants), null);
+});
+
+test('a row says how many are left, unless nobody counts or its flag says it already', () => {
+  const inStock = (count) => `${count} in stock`;
+
+  assert.equal(stockText({ onHand: 12, stock: null }, inStock), '12 in stock');
+  assert.equal(stockText({ onHand: null, stock: null }, inStock), null);
+  assert.equal(stockText({ onHand: 0, stock: 'sold_out' }, inStock), null);
+  assert.equal(stockText({ onHand: 2, stock: 'low', lowLeft: 2 }, inStock), null);
 });

@@ -304,6 +304,7 @@ yiggle_hive:
       badge_sold_out: 'Uitverkocht'
       badge_low: 'Bijna op: nog {left}'
       variant_count: '{count, plural, one {# variant} other {# varianten}}'
+      in_stock: '{count} op voorraad'
       no_name: 'Geen naam in deze taal'
     setup:
       page: 'Op de productpagina'

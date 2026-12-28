@@ -50,6 +50,7 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
         self::assertSame(1, $this->counts()['to_do']);
         self::assertSame([['Jan Bakker', 'paid', 'send_open']], array_map(static fn (array $row): array => [$row['customer'], $row['stateKey'], $row['fulfilmentKey']], $this->rows('to_do')));
         self::assertStringContainsString('To send to Jan Bakker, Damrak 1, 1012 AB Amsterdam', $this->detail($uuid));
+        self::assertStringContainsString('"tone":"primary"', $this->detail($uuid), 'What has to be done stands out.');
 
         $this->client->request('GET', self::API . '/' . $uuid . '/packing-slip');
         self::assertResponseIsSuccessful();
@@ -74,6 +75,7 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
         self::assertEmailHeaderSame($mail, 'Subject', 'Your order is on its way');
         self::assertEmailHtmlBodyContains($mail, 'href="https://track.example.test/3S1"');
         self::assertSame([0, 1], [$this->counts()['to_do'], $this->counts()['done']]);
+        self::assertStringNotContainsString('"tone":"primary"', $this->detail($uuid));
 
         $this->move($uuid, 'sent', [], 422);
         $this->move($uuid, 'open');

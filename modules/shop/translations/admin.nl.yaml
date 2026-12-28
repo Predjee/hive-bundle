@@ -377,6 +377,7 @@ yiggle_hive:
       bulk: 'In de aanbieding zetten'
       bulk_info: 'Een bedrag, zoals 9,95, of een korting, zoals 20%. Leeg: uit de aanbieding halen.'
     price:
+      from: 'Vanaf {price}'
       label: 'Prijs'
       help: 'Wat één stuk kost. Zonder prijs staat het product op de site en kan niemand het bestellen.'
       invalid: '{price} is geen prijs. Vul een bedrag in, zoals 12,50.'

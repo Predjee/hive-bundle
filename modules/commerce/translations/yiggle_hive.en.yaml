@@ -8,7 +8,6 @@ yiggle_hive:
       tax_id_unknown: 'This VAT number is not known in the EU VAT register (VIES). Check the number.'
     discount_code:
       label: 'Discount code'
-      help: 'Have a discount code? Enter it here.'
     payment_method:
       label: 'How do you pay?'
       label_for_customer: 'How does the customer pay?'

@@ -120,7 +120,7 @@ less frequent ones are under *More actions* (**⋯**):
 
 - **Mark as handled** (needs `EDIT`, on a form that follows up its submissions) is saved right away; *Not handled
   yet* in the list and the *To do* view follow. Once handled, the button reads *Mark as not handled*.
-- **Send confirmation again** (needs `EDIT`) sends the confirmation of a paid or free submission right away. When it
+- **Send confirmation again** (needs `EDIT`, under *More actions*) sends the confirmation of a paid or free submission right away. When it
   was never sent, the customer mail and the mail to you both go out and the queue will not send them a second time.
   When it was sent before, only the customer gets it again.
 - **Cancel submission…** (needs `EDIT`, under *More actions*) is for someone who withdraws. It stays in the list as

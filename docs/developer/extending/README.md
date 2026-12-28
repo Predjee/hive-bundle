@@ -45,6 +45,7 @@ flowchart TD
 | Add a field to the product feed for Google Shopping and others | [Selling products](../../user/shop.md#google-shopping-and-price-comparison) | `ProductFeedFieldsInterface` |
 | Decide on which websites or other channels a product can be shown, and which one a visitor is on | [Products](../../user/catalog/products.md#more-than-one-website) | `SalesChannelsInterface` |
 | Add a part of your own at the end of a product's page, such as its reviews, and what search engines read of it | [Property types](property-types.md#show-it-on-the-website) | `ProductSectionInterface` |
+| Say what a product costs in the admin's product list, when the prices come from your own system | This row | `ProductListPricesInterface`: `prices($productIds, $locale, $adminLocale)` gives a text per product id |
 | Show something of your own with every product on the website, or tell search engines what it costs | [Property types](property-types.md#show-it-on-the-website) | `ProductDisplayInterface`, `ProductOfferInterface` |
 | Bring in products from a PIM or another system, and keep them up to date | [Products from another system](products-from-elsewhere.md) | Call `ProductSyncInterface` |
 | Sell products of this catalogue in another shop, any that has an API | [Connecting another shop or stock](another-shop.md) | `ConnectedShopInterface` |

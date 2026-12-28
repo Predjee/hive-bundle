@@ -35,7 +35,6 @@ final readonly class DiscountCodeField
 
         return [TextType::class, [
             'label' => 'yiggle_hive.commerce.discount_code.label',
-            'help' => 'yiggle_hive.commerce.discount_code.help',
             'translation_domain' => 'yiggle_hive',
             'required' => false,
             'row_attr' => [

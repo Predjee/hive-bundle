@@ -13,6 +13,9 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - **Order picking you need no manual for.** One product at a time: where to go, a picture, how many to take and which box they go in. Then a second step to pack and send. What
   comes next and what is done stands below, and an order leaves the round with a button that says so.
+- **Price and stock in the product list.** Every product says what it costs, as a visitor sees it, and how many are left. Your own prices join in with `ProductListPricesInterface`.
+- **What has to be done stands out.** *Mark as sent* is the button you see first on an order; mailing the confirmation again is under **⋯**. *In this set* stands below the price of a product.
+- **After paying the page says *Your order***, and its summary leaves out boxes nobody ticked and the consent somebody just gave.
 - **Your CSS has the last word on the state of a field too.** The colours of a right or wrong field could not be changed from your own stylesheet; now they can. A required field that is still
   empty shows its ring when it has the focus. Classes nothing used any more are gone from `hive.css`, and its source has one file per component.
 - **Forms work without JavaScript to the last question.** Adding and removing a row of a group did nothing without it, and an optional question that follows an answer was never seen. A test in a

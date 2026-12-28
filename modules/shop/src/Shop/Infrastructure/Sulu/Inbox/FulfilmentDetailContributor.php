@@ -15,6 +15,7 @@ use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SectionAction;
+use Yiggle\Hive\Submission\Application\Admin\SectionActionTone;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionTimelineInterface;
@@ -79,7 +80,7 @@ final readonly class FulfilmentDetailContributor implements SubmissionSectionsIn
         $state = $fulfilment->getState();
         $next = $inParts && $state === FulfilmentState::Open ? [...$state->next($fulfilment->getWay()), $state] : $state->next($fulfilment->getWay());
 
-        return array_map(fn (FulfilmentState $to): SectionAction => new SectionAction(
+        return array_map(fn (int $place, FulfilmentState $to): SectionAction => new SectionAction(
             'order_' . $to->value,
             $this->translator->trans('yiggle_hive.shop.orders.action.' . ($to === $state ? 'take_back' : $to->value), [], 'admin', $locale),
             self::ROUTE,
@@ -87,8 +88,14 @@ final readonly class FulfilmentDetailContributor implements SubmissionSectionsIn
                 'uuid' => $submission->getUuid(),
                 'state' => $to->value,
             ],
-            dialog: FulfilmentMailType::of($to) === null ? null : self::DIALOG,
-        ), $next);
+            self::tone($state, $place),
+            FulfilmentMailType::of($to) === null ? null : self::DIALOG,
+        ), array_keys($next), $next);
+    }
+
+    private static function tone(FulfilmentState $state, int $place): SectionActionTone
+    {
+        return $place === 0 && $state === FulfilmentState::Open ? SectionActionTone::Primary : SectionActionTone::Default;
     }
 
     /**

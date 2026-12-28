@@ -8,6 +8,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\KnownAnswerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
@@ -19,8 +20,8 @@ use Yiggle\Hive\Submission\Domain\Answer\Answers;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * With the display values the confirmation mail uses. Empty or hidden questions, display-only fields, what the site
- * knew by itself and steps without answers are left out.
+ * With the display values the confirmation mail uses. Empty or hidden questions, a box that was not ticked, the consent somebody gave a
+ * moment ago, display-only fields, what the site knew by itself and steps without answers are left out.
  *
  * @internal
  */
@@ -58,7 +59,7 @@ final readonly class AnswerSummaryBuilder
     {
         $questionsByStep = [];
         foreach (Answers::of($definition, $visibleData, $this->isAsked(...)) as $answer) {
-            $question = $answer->isGiven() ? $this->question($answer) : null;
+            $question = $this->question($answer);
             if ($question !== null) {
                 $questionsByStep[$answer->stepUuid][] = $question;
             }
@@ -74,6 +75,11 @@ final readonly class AnswerSummaryBuilder
         return new AnswerSummary($steps);
     }
 
+    private static function isWorthReading(Answer $answer): bool
+    {
+        return $answer->isGiven() && $answer->value !== false && $answer->field->type !== CoreFieldType::CONSENT;
+    }
+
     private function isAsked(string $type): bool
     {
         return $this->fieldTypes->takesAnswers($type) && ! ($this->fieldTypes->has($type) && $this->fieldTypes->get($type) instanceof KnownAnswerFieldTypeInterface);
@@ -81,6 +87,9 @@ final readonly class AnswerSummaryBuilder
 
     private function question(Answer $answer): ?AnsweredQuestion
     {
+        if (! self::isWorthReading($answer)) {
+            return null;
+        }
         $label = $answer->field->label ?: $answer->field->name;
         $display = $this->values->mapAnswer($answer);
 

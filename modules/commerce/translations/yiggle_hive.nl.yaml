@@ -8,7 +8,6 @@ yiggle_hive:
       tax_id_unknown: 'Dit btw-nummer is niet bekend in het EU-btw-register (VIES). Controleer het nummer.'
     discount_code:
       label: Kortingscode
-      help: 'Heb je een kortingscode? Vul die hier in.'
     payment_method:
       label: 'Hoe betaal je?'
       label_for_customer: 'Hoe betaalt de klant?'

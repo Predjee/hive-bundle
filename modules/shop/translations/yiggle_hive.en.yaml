@@ -180,6 +180,7 @@ yiggle_hive:
       order_and_pay: 'Order and pay'
       change_order: 'Change my order'
       ordered: 'We have received your order.'
+      ordered_title: 'Your order'
       not_delivered_there: 'We cannot deliver this order to your country. Choose another address, or remove what has to be sent.'
       empty: 'Your cart is empty.'
       changed: 'Something in your cart changed. Go back to your cart to see what, then order.'

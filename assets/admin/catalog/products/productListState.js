@@ -120,3 +120,8 @@ export function rowSummary(row, variantsText) {
 
   return parts.filter((part) => typeof part === 'string' && part.trim() !== '').join(' · ') || null;
 }
+
+/** Nothing when the stock is not counted, or when its flag says it already. */
+export function stockText(row, inStockText) {
+  return Number.isInteger(row?.onHand) && row.stock !== 'sold_out' && row.stock !== 'low' ? inStockText(row.onHand) : null;
+}

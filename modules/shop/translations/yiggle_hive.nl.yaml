@@ -180,6 +180,7 @@ yiggle_hive:
       order_and_pay: 'Bestellen en betalen'
       change_order: 'Bestelling wijzigen'
       ordered: 'We hebben je bestelling ontvangen.'
+      ordered_title: 'Je bestelling'
       not_delivered_there: 'We kunnen deze bestelling niet in jouw land bezorgen. Kies een ander adres, of haal weg wat verstuurd moet worden.'
       empty: 'Je winkelwagen is leeg.'
       changed: 'Er is iets in je winkelwagen gewijzigd. Bekijk eerst je winkelwagen en bestel daarna.'

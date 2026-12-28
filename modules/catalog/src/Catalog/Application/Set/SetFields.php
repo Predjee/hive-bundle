@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Set;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Yiggle\Hive\Catalog\Application\Admin\ItemField;
 use Yiggle\Hive\Catalog\Application\Admin\ItemFieldsInterface;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
@@ -14,10 +15,11 @@ use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Shared\Domain\Joined;
 
 /**
- * *In this set* on what is sold: one part on each line, "2 x MUG-BLUE", by article number.
+ * *In this set* on what is sold: one part on each line, "2 x MUG-BLUE", by article number. Below the price, as few products are a set.
  *
  * @internal
  */
+#[AsTaggedItem(priority: -50)]
 final readonly class SetFields implements ItemFieldsInterface
 {
     public const string PARTS = 'setParts';

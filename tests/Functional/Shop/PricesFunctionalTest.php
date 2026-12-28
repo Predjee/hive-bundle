@@ -58,6 +58,17 @@ final class PricesFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(['1250', '1000', null], array_map(static fn (mixed $amount): ?string => $amount === null ? null : (string) $amount, $this->em->getConnection()->fetchFirstColumn('SELECT amount_cents FROM hive_shop_prices ORDER BY id')), 'Saving the same price adds nothing.');
     }
 
+    public function testTheListOfProductsSaysWhatEachCosts(): void
+    {
+        $this->poster('Rose', '12.50');
+        $this->poster('Tulip', null);
+        $this->client->request('GET', '/admin/api/hive/catalog/products?locale=en&page=1&limit=10');
+
+        self::assertResponseIsSuccessful();
+        $prices = array_column(array_first($this->json()['_embedded']), 'price', 'name');
+        self::assertSame(['€12.50', null], [$prices['Rose'], $prices['Tulip']]);
+    }
+
     public function testAProductCanBeMadeWithItsPrice(): void
     {
         $this->client->jsonRequest('POST', '/admin/api/hive/catalog/products?locale=en', [

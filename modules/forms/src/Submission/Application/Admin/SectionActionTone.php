@@ -10,5 +10,9 @@ namespace Yiggle\Hive\Submission\Application\Admin;
 enum SectionActionTone: string
 {
     case Default = 'default';
+    /**
+     * What an editor most likely came for; one per screen.
+     */
+    case Primary = 'primary';
     case Danger = 'danger';
 }

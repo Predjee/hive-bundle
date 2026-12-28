@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\UserInterface\Controller\Admin;
 
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListFilter;
+use Yiggle\Hive\Catalog\Application\Admin\ProductListPricesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListSearch;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListView;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
@@ -21,12 +23,17 @@ use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
  */
 final readonly class ProductListRows
 {
+    /**
+     * @param iterable<ProductListPricesInterface> $prices
+     */
     public function __construct(
         private ProductListSearch $list,
         private ProductTypeRepositoryInterface $productTypes,
         private AttributeRepositoryInterface $attributes,
         private CatalogImagesInterface $images,
         private TranslatorInterface $translator,
+        #[AutowireIterator(ProductListPricesInterface::class)]
+        private iterable $prices = [],
     ) {
     }
 
@@ -46,9 +53,11 @@ final readonly class ProductListRows
             : $this->list->chosen($locale, $ids);
         $types = $this->typeLabels($locale);
         $labels = $this->attributeLabels($locale);
+        $prices = $this->pricesOf(array_column($result['items'], 'id'), $locale, $adminLocale);
 
         return [
             'rows' => array_map(fn (array $row): array => [
+                'price' => $prices[$row['id']] ?? null,
                 'productType' => $types[$row['productType']] ?? '',
                 'completeness' => $row['filled'] . '/' . $row['required'],
                 'image' => $row['imageId'] === null ? null : $this->images->thumbnail($row['imageId'], $locale),
@@ -58,6 +67,21 @@ final readonly class ProductListRows
             'total' => $result['total'],
             'counts' => $ids === null ? $this->counts($locale, $search, $filter, $adminLocale) : [],
         ];
+    }
+
+    /**
+     * @param list<string> $productIds
+     *
+     * @return array<string, string> by product id
+     */
+    private function pricesOf(array $productIds, string $locale, string $adminLocale): array
+    {
+        $prices = [];
+        foreach ($productIds === [] ? [] : $this->prices as $source) {
+            $prices += $source->prices($productIds, $locale, $adminLocale);
+        }
+
+        return $prices;
     }
 
     /**

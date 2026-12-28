@@ -94,12 +94,13 @@ function NoteBlock({ id, note, setNote, saved, editable, busy, onSave }) {
       : null);
 }
 
-function MoreMenu({ canCancel, isOrder, deletable, busy, onCancel, onDelete }) {
-  if (!canCancel && !deletable) {
+function MoreMenu({ canMail, canCancel, isOrder, deletable, busy, onMail, onCancel, onDelete }) {
+  if (!canMail && !canCancel && !deletable) {
     return null;
   }
 
   return h(Popover, { label: t('more'), icon: 'more', iconOnly: true, small: false, variant: 'ghost', align: 'end', menu: true }, ({ close }) => [
+    canMail ? h(Button, { key: 'mail', variant: 'ghost', disabled: busy !== null, onClick: () => { close(); onMail(); } }, translate('yiggle_hive.submission.inbox.resend.button')) : null,
     canCancel ? h(Button, { key: 'cancel', variant: 'ghost', disabled: busy !== null, onClick: () => { close(); onCancel(); } }, t(isOrder ? 'cancel_order' : 'cancel')) : null,
     deletable ? h(Button, { key: 'delete', variant: 'ghost', disabled: busy !== null, onClick: () => { close(); onDelete(); } }, t('delete')) : null,
   ]);
@@ -123,9 +124,6 @@ function DetailHeader({ id, title, detail, editable, busy, actions, menu }) {
           'aria-busy': busy === 'save' ? 'true' : undefined,
           onClick: () => actions.toggleHandled(!detail.handled),
         }, detail.handled ? t('mark_not_handled') : t('handled'))
-        : null,
-      editable
-        ? h(Button, { icon: 'mail', disabled: busy !== null, 'aria-busy': busy === 'resend' ? 'true' : undefined, onClick: actions.resend }, translate('yiggle_hive.submission.inbox.resend.button'))
         : null,
       menu));
 }
@@ -161,7 +159,7 @@ export default function SubmissionDetail({ id, name, editable, deletable, onChan
     ),
   };
   const saveNote = () => run('save', () => updateSubmission(id, { internalNote: note }).then((data) => setNote(data.internalNote || '')), () => setError(true));
-  const menu = h(MoreMenu, { canCancel: editable && detail.cancellable === true, isOrder: detail.order === true, deletable, busy, onCancel: () => setCancelOpen(true), onDelete });
+  const menu = h(MoreMenu, { canMail: editable, onMail: actions.resend, canCancel: editable && detail.cancellable === true, isOrder: detail.order === true, deletable, busy, onCancel: () => setCancelOpen(true), onDelete });
 
   return h(React.Fragment, null,
     h(DetailHeader, { id, title, detail, editable, busy, actions, menu }),
