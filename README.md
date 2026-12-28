@@ -46,6 +46,7 @@ changes only come in a major release and are listed in
 |---------|------------|-------|
 | [`yiggle/hive-stripe`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-stripe/README.md) | Pay with Stripe | payments |
 | [`yiggle/hive-sendcloud`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-sendcloud/README.md) | Labels and tracking of Sendcloud | the shop |
+| [`yiggle/hive-myparcel`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-myparcel/README.md) | Labels and pick-up points of MyParcel, for a shop in the Netherlands | the shop |
 | [`yiggle/hive-dhl`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-dhl/README.md) | Labels and return labels of DHL Paket, for a shop in Germany | the shop |
 | [`yiggle/hive-woocommerce`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-woocommerce/README.md) | Sell or pick for a WooCommerce shop | the shop, or order picking |
 
@@ -128,8 +129,8 @@ All code, issues and documentation are in this repository, the bundle in [`modul
   Payments through Stripe instead of Mollie: `composer require yiggle/hive-stripe`
   ([README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-stripe/README.md)).
   Sendcloud makes the shipping labels of PostNL, DHL, DPD, UPS and more: `composer require yiggle/hive-sendcloud`
-  ([README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-sendcloud/README.md)), `yiggle/hive-dhl` those of
-  DHL Paket with your own contract, and
+  ([README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-sendcloud/README.md)), `yiggle/hive-myparcel` those
+  of PostNL, DHL, DPD and UPS from the Netherlands, `yiggle/hive-dhl` those of DHL Paket in Germany, and
   [another carrier](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/shipping-services.md) is one class.
   Any other shop, ERP or till can be connected with one small class, several at once. Hive always comes first and asks them
   only about what it does not price or count itself; what they answer looks like the rest of your site

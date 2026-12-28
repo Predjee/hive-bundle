@@ -113,6 +113,7 @@ Who takes your payments?
 Who makes your shipping labels?
 
  › ○ Sendcloud: PostNL, DHL, DPD, UPS and more
+   ○ MyParcel, for a shop in the Netherlands
    ○ DHL Paket, for a shop in Germany
 ```
 

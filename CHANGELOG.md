@@ -35,7 +35,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **Documentation with the whole picture.** [How it all fits together](docs/user/how-it-works.md) and [Your order flow](docs/user/order-flow.md) for who runs the site,
   [What happens when](docs/developer/flows.md) and the [data model](docs/developer/data-model.md) for developers, and a diagram on every page that explains a process.
 - A withdrawal with an order number nobody knows, such as one with a typing error, is under *Shop > Withdrawal > Submissions*. It was only in the mail.
-- **The installer asks who takes your payments and who makes your labels**, and gets the package with its configuration: Mollie, Stripe, Sendcloud or DHL. Later: `--services=stripe`.
+- **The installer asks who takes your payments and who makes your labels**, and gets the package with its configuration: Mollie, Stripe, Sendcloud, MyParcel or DHL. Later: `--services=stripe`.
+- **Labels and pick-up points of MyParcel**, for PostNL, DHL, DPD and UPS from the Netherlands: `yiggle/hive-myparcel`.
 - **Labels of DHL Paket**, also for returns, with the contract of a shop in Germany and a sandbox to try it in: `yiggle/hive-dhl`.
 - **An installer to tick.** `yiggle:hive:install` shows every module: tick what you want, and what it needs comes along. It asks for your house style too, and proposes the
   colour, logo and fonts it finds in your site. Run it again to add a module.

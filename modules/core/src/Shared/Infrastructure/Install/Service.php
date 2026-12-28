@@ -17,6 +17,8 @@ enum Service: string
 
     case Sendcloud = 'sendcloud';
 
+    case MyParcel = 'myparcel';
+
     case Dhl = 'dhl';
 
     public function label(): string
@@ -25,6 +27,7 @@ enum Service: string
             self::Mollie => 'Mollie',
             self::Stripe => 'Stripe',
             self::Sendcloud => 'Sendcloud: PostNL, DHL, DPD, UPS and more',
+            self::MyParcel => 'MyParcel, for a shop in the Netherlands',
             self::Dhl => 'DHL Paket, for a shop in Germany',
         };
     }
@@ -36,7 +39,7 @@ enum Service: string
     {
         return match ($this) {
             self::Mollie, self::Stripe => Module::Commerce,
-            self::Sendcloud, self::Dhl => Module::Shop,
+            self::Sendcloud, self::MyParcel, self::Dhl => Module::Shop,
         };
     }
 
@@ -62,6 +65,7 @@ enum Service: string
             self::Mollie => 'mollie/mollie-api-php',
             self::Stripe => 'yiggle/hive-stripe',
             self::Sendcloud => 'yiggle/hive-sendcloud',
+            self::MyParcel => 'yiggle/hive-myparcel',
             self::Dhl => 'yiggle/hive-dhl',
         };
     }
@@ -75,16 +79,17 @@ enum Service: string
             self::Mollie => null,
             self::Stripe => 'Yiggle\HiveStripe\HiveStripeBundle',
             self::Sendcloud => 'Yiggle\HiveSendcloud\HiveSendcloudBundle',
+            self::MyParcel => 'Yiggle\HiveMyParcel\HiveMyParcelBundle',
             self::Dhl => 'Yiggle\HiveDhl\HiveDhlBundle',
         };
     }
 
     /**
-     * DHL calls nothing on the site.
+     * Some call nothing on the site.
      */
     public function hasRoutes(): bool
     {
-        return $this !== self::Dhl;
+        return ! \in_array($this, [self::MyParcel, self::Dhl], true);
     }
 
     /**
@@ -104,6 +109,9 @@ enum Service: string
                 'SENDCLOUD_KEY' => 'key',
                 'SENDCLOUD_SECRET' => 'secret',
             ],
+            self::MyParcel => [
+                'MYPARCEL_API_KEY' => 'key',
+            ],
             self::Dhl => [
                 'DHL_API_KEY' => 'key',
                 'DHL_USERNAME' => 'username',
@@ -120,7 +128,7 @@ enum Service: string
         return match ($this) {
             self::Mollie => \sprintf('Set %s in .env.local, a test_ key to begin with', $variables),
             self::Stripe => \sprintf('Set %s in .env.local, and choose Stripe under Shop > Checkout > Payment or on the payment tab of a form', $variables),
-            self::Sendcloud => \sprintf('Set %s in .env.local, and choose at Label and tracking under Shop > Delivery how each method is sent', $variables),
+            self::Sendcloud, self::MyParcel => \sprintf('Set %s in .env.local, and choose at Label and tracking under Shop > Delivery how each method is sent', $variables),
             self::Dhl => \sprintf('Set %s in .env.local, or only the first with hive_dhl.sandbox on to try; then choose at Label and tracking under Shop > Delivery how each method is sent', $variables),
         };
     }

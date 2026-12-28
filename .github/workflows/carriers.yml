@@ -1,15 +1,21 @@
 name: Carriers
 
-# Tries the packages against the services themselves. By hand only, and only where a test costs nothing: the sandbox of DHL.
+# Tries the packages against the services themselves. By hand only, and only what costs nothing: DHL in its sandbox, MyParcel with concepts that are removed again.
 on:
   workflow_dispatch:
+    inputs:
+      service:
+        description: Which one
+        type: choice
+        options: [dhl, myparcel]
+        default: dhl
 
 permissions:
   contents: read
 
 jobs:
-  dhl:
-    name: DHL sandbox
+  try:
+    name: ${{ inputs.service }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -25,9 +31,18 @@ jobs:
 
       - run: composer install --no-interaction --no-progress --no-scripts
 
-      - name: Labels, returns and refusals
+      - name: Try DHL
+        if: inputs.service == 'dhl'
         env:
           DHL_API_KEY: ${{ secrets.DHL_API_KEY }}
         run: |
           test -n "$DHL_API_KEY" || { echo '::error::Set the secret DHL_API_KEY.'; exit 1; }
           vendor/bin/phpunit --testdox tests/Live/DhlLiveTest.php
+
+      - name: Try MyParcel
+        if: inputs.service == 'myparcel'
+        env:
+          MYPARCEL_API_KEY: ${{ secrets.MYPARCEL_API_KEY }}
+        run: |
+          test -n "$MYPARCEL_API_KEY" || { echo '::error::Set the secret MYPARCEL_API_KEY.'; exit 1; }
+          vendor/bin/phpunit --testdox tests/Live/MyParcelLiveTest.php
