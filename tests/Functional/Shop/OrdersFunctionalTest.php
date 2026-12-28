@@ -135,12 +135,25 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
     {
         $uuid = $this->place();
         $this->pay('Paid');
+        self::assertTrue($this->proposesToRelease($uuid), 'What nobody sent is still there to sell.');
+        self::assertStringNotContainsString('was not paid back', $this->detail($uuid));
         $this->client->jsonRequest('POST', '/admin/api/hive/submissions/' . $uuid . '/cancel');
         self::assertResponseIsSuccessful();
+        self::assertSame('The order is cancelled.', $this->message());
+        self::assertStringContainsString('€20.00 of it was not paid back', $this->detail($uuid));
 
         self::assertSame(0, $this->counts()['to_do']);
         self::assertSame('cancelled', $this->rows('all')[0]['stateKey']);
         $this->move($uuid, 'sent', [], 422);
+    }
+
+    public function testWhatWasSentIsNotPutBackInStockByItself(): void
+    {
+        $uuid = $this->place();
+        $this->pay('Paid');
+        $this->move($uuid, 'sent');
+
+        self::assertFalse($this->proposesToRelease($uuid));
     }
 
     public function testAServiceIsNeverToSend(): void
@@ -181,6 +194,16 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
         self::assertResponseRedirects();
 
         return $this->onlyOrder()->getSubmission()->getUuid();
+    }
+
+    private function proposesToRelease(string $uuid): bool
+    {
+        $this->client->request('GET', '/admin/api/hive/submissions/' . $uuid . '/cancel');
+        self::assertResponseIsSuccessful();
+        $options = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertIsArray($options);
+
+        return $options['release'] === true;
     }
 
     private function message(): string

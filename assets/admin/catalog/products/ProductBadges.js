@@ -13,6 +13,7 @@ const LOOKS = {
   missing: ({ names, more }) => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_missing', { names, more }) }),
   no_variant: () => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_no_variant') }),
   sold_out: () => ({ tone: 'danger', label: translate('yiggle_hive.catalog.product.badge_sold_out') }),
+  later: () => ({ label: translate('yiggle_hive.catalog.product.badge_later') }),
   low: ({ left }) => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_low', { left }) }),
 };
 

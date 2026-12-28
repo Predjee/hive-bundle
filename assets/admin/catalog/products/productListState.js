@@ -86,7 +86,7 @@ export function rowBadges(row) {
     badges.push(incompleteBadge(row));
   }
   if (row?.stock === 'sold_out') {
-    badges.push({ kind: 'sold_out' });
+    badges.push({ kind: row.comesLater === true ? 'later' : 'sold_out' });
   } else if (row?.stock === 'low' && Number.isInteger(row.lowLeft)) {
     badges.push({ kind: 'low', left: row.lowLeft });
   }

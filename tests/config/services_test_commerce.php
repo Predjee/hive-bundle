@@ -28,6 +28,7 @@ use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceLayoutVersionsAd
 use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceListAdminController;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Inbox\CancelledWithMoneyDetailContributor;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Inbox\ExtraPaymentAccess;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Inbox\ExtraPaymentDetailContributor;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\PaymentReferenceSchemeValuesProvider;
@@ -107,6 +108,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(InvoiceDocumentsDetailContributor::class)
         ->tag(SubmissionSectionsInterface::class);
     $services->set(ExtraPaymentAccess::class);
+    $services->set(CancelledWithMoneyDetailContributor::class);
     $services->set(ExtraPaymentDetailContributor::class)
         ->tag(SubmissionSectionsInterface::class);
 

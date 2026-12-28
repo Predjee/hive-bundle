@@ -38,6 +38,7 @@ final class CancelRegistrationFunctionalTest extends FunctionalTestCase
             'places' => 1,
             'waiting' => false,
             'order' => false,
+            'release' => false,
             'paid' => false,
             'mail' => false,
         ], $this->request('GET', self::ENDPOINT));
@@ -68,6 +69,7 @@ final class CancelRegistrationFunctionalTest extends FunctionalTestCase
             'places' => 1,
             'waiting' => false,
             'order' => false,
+            'release' => false,
             'paid' => true,
             'mail' => true,
         ], $this->request('GET', self::ENDPOINT));

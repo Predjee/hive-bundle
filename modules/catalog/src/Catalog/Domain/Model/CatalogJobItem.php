@@ -17,6 +17,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'hive_catalog_job_items')]
 final class CatalogJobItem
 {
+    /**
+     * In the data of an item that finishes an earlier one, such as the links of a row: not counted a second time.
+     */
+    public const string FINISHES_EARLIER = 'finishesEarlier';
+
     #[ORM\Column(length: 120, nullable: true)]
     private ?string $refusal = null;
 

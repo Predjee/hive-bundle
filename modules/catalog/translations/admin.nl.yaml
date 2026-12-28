@@ -302,6 +302,7 @@ yiggle_hive:
       badge_missing: 'Ontbreekt: {names}{more, plural, =0 {} other { en nog #}}'
       badge_no_variant: 'Nog geen complete variant'
       badge_sold_out: 'Uitverkocht'
+      badge_later: 'Op bestelling'
       badge_low: 'Bijna op: nog {left}'
       variant_count: '{count, plural, one {# variant} other {# varianten}}'
       in_stock: '{count} op voorraad'

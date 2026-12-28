@@ -46,6 +46,18 @@ final readonly class Availability
     }
 
     /**
+     * Which of these products go on selling with nothing left, by what they say themselves.
+     *
+     * @param list<string> $productIds
+     *
+     * @return list<string>
+     */
+    public function sellOnOrder(array $productIds): array
+    {
+        return $productIds === [] ? [] : array_merge(...array_map(static fn (KeepsSellingInterface $keeper): array => $keeper->among(array_combine($productIds, $productIds)), array_values([...$this->keepers])));
+    }
+
+    /**
      * @return array{product: bool, variants: array<string, bool>} the variants by id
      */
     public function of(Product $product): array

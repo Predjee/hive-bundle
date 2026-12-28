@@ -593,6 +593,7 @@ yiggle_hive:
         done: '%amount% has been refunded.'
         on_its_way: '%amount% is on its way to the customer.'
     short_items: 'Sold out: this order was paid after somebody else bought the last one. Short: %items%.'
+    cancelled_with_money: 'This order is cancelled, and %amount% of it was not paid back. Refund it, unless you agreed something else.'
     handover:
       known: 'This order is in %system% too, as %reference%.'
       open: 'Open in %system%'

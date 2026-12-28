@@ -76,7 +76,7 @@ final readonly class PriceAgreementMapper
                     '{from}' => (string) $from,
                 ]);
             }
-            $steps[$from] = new AgreedStep($from, $this->sales->read($text) ?? throw CatalogRuleViolation::at('steps', self::ERROR . 'no_value', [
+            $steps[$from] = new AgreedStep($from, $this->sales->read($text) ?? throw CatalogRuleViolation::at('steps', self::ERROR . ($text === '' ? 'value_missing' : 'no_value'), [
                 '{value}' => $text,
             ]));
         }

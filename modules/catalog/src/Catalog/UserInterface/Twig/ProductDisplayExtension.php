@@ -56,12 +56,13 @@ final class ProductDisplayExtension extends AbstractExtension
     }
 
     /**
-     * @param list<ProductView> $products
+     * @param array<array-key, ProductView> $products a template may hold them by id; a display gets a plain list
      *
      * @return array<string, Markup> by product id
      */
     public function cards(array $products): array
     {
+        $products = array_values($products);
         $html = [];
         foreach ($this->displays as $display) {
             foreach ($display->cards($products) as $productId => $card) {

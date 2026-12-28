@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
+use Yiggle\Hive\Catalog\Domain\Model\Stock;
+use Yiggle\Hive\Catalog\Domain\Model\Variant;
 use Yiggle\Hive\Shop\Domain\Model\Terms;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
 
@@ -47,5 +49,14 @@ final class LaterDeliveryFunctionalTest extends ShopFunctionalTestCase
         self::assertSelectorTextNotContains('.hive-catalog-product__info', 'Available');
         self::assertSelectorExists('form.hive-shop-order');
         self::assertSelectorNotExists('.hive-stock-alert');
+
+        $this->em->clear();
+        foreach ($this->em->getRepository(Variant::class)->findAll() as $variant) {
+            $this->em->persist($this->em->find(Stock::class, $variant->getId()) ?? Stock::count($variant->getProduct(), $variant, 0));
+        }
+        $this->em->flush();
+        $this->client->request('GET', '/admin/api/hive/catalog/products?locale=en');
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('"comesLater":true', (string) $this->client->getResponse()->getContent(), 'The list does not call it sold out either.');
     }
 }

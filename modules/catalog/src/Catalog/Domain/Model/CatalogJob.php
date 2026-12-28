@@ -90,7 +90,7 @@ final class CatalogJob
     {
         $this->status = CatalogJobStatus::Running;
         if ($refusal === null) {
-            ++$this->changed;
+            $this->changed += ($item->getData()[CatalogJobItem::FINISHES_EARLIER] ?? false) === true ? 0 : 1;
         } else {
             ++$this->refused;
             $item->refuse($refusal, $parameters);

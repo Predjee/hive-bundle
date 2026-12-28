@@ -92,7 +92,7 @@ final readonly class DeliveryMethodMapper
             $named = array_map(static fn (string $country): string => $country . ' ' . $maxGrams, $countries === [] ? [''] : $countries);
             self::assertNew($named, $taken);
             $taken = [...$taken, ...$named];
-            $rates[] = new DeliveryRate($countries, $this->amount($rate['price'] ?? null) ?? 0, $this->amount($rate['freeFrom'] ?? null), $maxGrams);
+            $rates[] = new DeliveryRate($countries, $this->amount($rate['price'] ?? null) ?? throw CatalogRuleViolation::at('rates', self::ERROR . 'price_missing'), $this->amount($rate['freeFrom'] ?? null), $maxGrams);
         }
 
         return $rates;

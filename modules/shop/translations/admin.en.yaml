@@ -67,6 +67,7 @@ yiggle_hive:
         label: 'What happened with it'
         made: '{date}: made, {amount}'
         sold: '{date}: bought, {amount}'
+        for: 'For {email}'
         held: '{date}: {amount} kept for an order that is being paid'
         used: '{date}: {amount} spent on an order'
         returned: '{date}: {amount} back after a refund'
@@ -282,6 +283,7 @@ yiggle_hive:
         steps_required: 'Say what it costs.'
         from_twice: 'There are two prices from {from} units.'
         no_value: '"{value}" is no price or percentage. Fill in something like 8,50 or 10%.'
+        value_missing: 'Fill in a price or a percentage, such as 8,50 or 10%.'
         everybody_from_two: 'A lower price for everybody starts at two units. For one unit, put the product in the sale.'
     shipping:
       label: 'Shipping label {number}'
@@ -339,6 +341,7 @@ yiggle_hive:
         no_weight: '"{weight}" is no weight in kilos.'
         other_countries_twice: 'Only one price can be for every other country.'
         no_amount: '"{amount}" is no amount.'
+        price_missing: 'Fill in the price. Fill in 0 when sending costs nothing.'
     option_list:
       category: 'Shop: products in %name%'
       type: 'Shop: products of type %name%'

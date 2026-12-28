@@ -11,6 +11,12 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Cancelling an order says what is still open.** It proposes to put the products back in stock when nothing was sent, says whether the customer gets a mail (a new checkout sends one), and the order
+  shows how much was not paid back yet. Your own code says what was handed over with `HandedOverInterface`.
+- **A review on the website no longer breaks the pages of products that link to it.** Your own `ProductDisplayInterface` always gets a plain list.
+- An import that links products to each other no longer reports more rows than the file has.
+- **Sending is never free by accident.** A price for a delivery method has to be filled in; 0 is free.
+- The product list says *On order* instead of *Sold out* for what you sell with a delivery time, and a gift card names the address its code went to.
 - **What a box holds is what its packing slip says.** When something was not on the shelf, the slip lists what is in the box and what comes later. The order is *Partly sent*, shows what is *Still to send*, and
   says what somebody could not find, so the stock gets checked.
 - **Ordered before it is in stock is not sold out.** An order for something you sell with a delivery time no longer warns that somebody else bought the last one. It says how many still have to come in, and

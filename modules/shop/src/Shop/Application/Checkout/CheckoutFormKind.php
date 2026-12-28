@@ -128,7 +128,7 @@ final readonly class CheckoutFormKind implements FormKindDefaultsInterface, Form
     #[\Override]
     public function mailsFromTheStart(): array
     {
-        return ['payment_refunded'];
+        return ['payment_refunded', 'registration_cancelled'];
     }
 
     #[\Override]

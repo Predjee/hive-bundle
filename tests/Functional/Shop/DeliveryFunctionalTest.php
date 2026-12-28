@@ -117,6 +117,15 @@ final class DeliveryFunctionalTest extends ShopFunctionalTestCase
             ]],
         ]);
         self::assertResponseStatusCodeSame(422);
+        $this->client->jsonRequest('POST', self::API . '?locale=en', [
+            'name' => 'Home delivery',
+            'rates' => [[
+                'countries' => ['NL'],
+                'price' => '',
+            ]],
+        ]);
+        self::assertResponseStatusCodeSame(422, 'Sending is never free by accident.');
+        self::assertStringContainsString('Fill in 0 when sending costs nothing', (string) $this->client->getResponse()->getContent());
 
         $id = $this->method('Home delivery', [['NL', '4.95', '50']]);
         $this->client->jsonRequest('PUT', self::API . '/' . $id . '?locale=nl', [

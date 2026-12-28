@@ -243,7 +243,7 @@ Money for later: somebody buys a card, or you give one, and the code pays an ord
 somebody orders with it. Who buys one gets the code by mail as soon as it is paid,
 worth its price before a discount. Refund the whole order and the card stops.
 
-**Give one.** *Shop > Gift cards > Add*, with what it is worth and, when you like, an email address the code goes to.
+**Give one.** *Shop > Gift cards > Add*, with what it is worth and, when you like, an email address the code goes to. *What happened with it* names that address.
 
 **Pay with one.** As soon as there is a gift card, the cart has *Pay with a gift card*. The card pays what it can and the rest is paid online; what is left on the card stays for
 a next time. A card covers all of it? Then nothing is asked. The checkout has to take payments online, and a customer who pays afterwards by transfer cannot use a card with it.
@@ -410,7 +410,9 @@ The checkout's *Emails* tab holds the words of both mails under *Mails about the
 opening hours for who comes to collect. Leave them empty for the standard texts.
 
 A service is never something to send, so an order of only services is under *All*. An order that is cancelled or fully
-refunded is no longer to do. Cancelling or refunding asks whether the products go back in stock.
+refunded is no longer to do. Cancelling or refunding asks whether the products go back in stock;
+cancelling proposes it as long as nothing was sent. Cancelling pays nothing back by itself. The order says how much money you still have,
+until you refund it. The customer gets a mail when *Mail when a submission is cancelled* is on, as it is for a new checkout.
 
 A payment can arrive after somebody else bought the last one. The order then says which product is short. Send it later,
 or refund it.

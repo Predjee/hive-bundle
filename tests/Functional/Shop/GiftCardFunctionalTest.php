@@ -148,13 +148,15 @@ final class GiftCardFunctionalTest extends ShopFunctionalTestCase
         $this->client->jsonRequest('POST', '/admin/api/hive/shop/gift-cards', [
             'amount' => '25.00',
             'note' => 'For the raffle',
-            'email' => null,
+            'email' => 'win@example.test',
             'validUntil' => null,
             'blocked' => null,
         ]);
         self::assertResponseStatusCodeSame(201);
         $made = (array) json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
         self::assertSame(['25.00', 'For the raffle', false], [$made['amount'], $made['note'], $made['blocked']]);
+
+        self::assertStringContainsString('For win@example.test', (string) $made['history']);
 
         $this->client->jsonRequest('PUT', '/admin/api/hive/shop/gift-cards/' . $made['id'], [
             'note' => 'Lost',

@@ -131,7 +131,7 @@ const BUILT = {
   ...Object.fromEntries(['what', 'why'].map((part) => [`assets/admin/shop/orders/ShopStart.js|\`${part}.\${step.key}\``, each(matches('modules/shop/src/Shop/Application/Admin/Order/ShopStart.php', /self::step\('([a-z]+)'/g), (step) => `yiggle_hive.shop.start.${part}.${step}`)])),
   'assets/admin/shop/orders/OrdersView.js|`empty_chip.${store.chip}`': each(EMPTY_CHIPS, (chip) => `yiggle_hive.shop.orders.empty_chip.${chip}`),
   'assets/admin/submission/inbox/CancelDialog.js|options?.order === true ? `order.${key}` : key': each(
-    matches('assets/admin/submission/inbox/CancelDialog.js', /'(title|record_stays|release_places|places_released|places_kept|no_places|mail|irreversible|confirm)'/g),
+    matches('assets/admin/submission/inbox/CancelDialog.js', /'(title|record_stays|release_places|places_released|places_kept|no_places|mail|no_mail|irreversible|confirm|keep)'/g),
     (key) => `yiggle_hive.submission.inbox.cancel.${key}`,
   ).flatMap((key) => [key, key.replace('.cancel.', '.cancel.order.')]),
   'assets/admin/submission/ExportDialog.js|`format_${value}`': each(['xlsx', 'csv'], (format) => `yiggle_hive.submission.export.format_${format}`),

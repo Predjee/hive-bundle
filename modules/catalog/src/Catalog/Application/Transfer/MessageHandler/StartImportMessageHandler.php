@@ -16,6 +16,7 @@ use Yiggle\Hive\Catalog\Application\Transfer\LinksWithinFile;
 use Yiggle\Hive\Catalog\Application\Transfer\Message\StartImportMessage;
 use Yiggle\Hive\Catalog\Application\Transfer\TransferColumn;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
+use Yiggle\Hive\Catalog\Domain\Model\CatalogJobItem;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Repository\CatalogJobRepositoryInterface;
 
@@ -118,12 +119,15 @@ final readonly class StartImportMessageHandler
     {
         $job = CatalogJob::queue(ImportWorker::KIND, $message->locale, $input, \count($rows), $message->trial, $this->clock->now());
         $this->jobs->add($job);
+        $seen = [];
         foreach ($rows as $position => [$number, $cells]) {
             $name = $cells[TransferColumn::SKU] ?? $cells[TransferColumn::EXTERNAL_ID] ?? '';
             $this->jobs->addItem($job->item($position, (string) $number, [
                 ImportWorker::LABEL => '#' . $number . ($name === '' ? '' : ' ' . $name),
                 ImportWorker::CELLS => $cells,
+                CatalogJobItem::FINISHES_EARLIER => isset($seen[$number]),
             ]));
+            $seen[$number] = true;
         }
         $this->jobs->save();
         if ($rows !== []) {

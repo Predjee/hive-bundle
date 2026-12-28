@@ -67,6 +67,7 @@ yiggle_hive:
         label: 'Wat ermee gebeurde'
         made: '{date}: gemaakt, {amount}'
         sold: '{date}: gekocht, {amount}'
+        for: 'Voor {email}'
         held: '{date}: {amount} vastgehouden voor een bestelling die wordt betaald'
         used: '{date}: {amount} besteed aan een bestelling'
         returned: '{date}: {amount} terug na een terugbetaling'
@@ -282,6 +283,7 @@ yiggle_hive:
         steps_required: 'Vul in wat het kost.'
         from_twice: 'Er zijn twee prijzen vanaf {from} stuks.'
         no_value: '"{value}" is geen prijs of percentage. Vul iets in als 8,50 of 10%.'
+        value_missing: 'Vul een prijs of percentage in, zoals 8,50 of 10%.'
         everybody_from_two: 'Een lagere prijs voor iedereen begint bij twee stuks. Zet het product voor één stuk in de aanbieding.'
     shipping:
       label: 'Verzendlabel {number}'
@@ -339,6 +341,7 @@ yiggle_hive:
         no_weight: '"{weight}" is geen gewicht in kilo''s.'
         other_countries_twice: 'Maar één prijs kan voor alle andere landen gelden.'
         no_amount: '"{amount}" is geen bedrag.'
+        price_missing: 'Vul de prijs in. Kost versturen niets, vul dan 0 in.'
     option_list:
       category: 'Winkel: producten in %name%'
       type: 'Winkel: producten van type %name%'

@@ -8,6 +8,7 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogFilterSelection;
 use Yiggle\Hive\Catalog\Application\Search\CatalogPaging;
 use Yiggle\Hive\Catalog\Application\Search\CatalogQuery;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
+use Yiggle\Hive\Catalog\Application\Stock\Availability;
 
 /**
  * The admin product list: a search goes through the index, which finds texts of every property in the list's
@@ -22,6 +23,7 @@ final readonly class ProductListSearch
     public function __construct(
         private ProductListQueryInterface $list,
         private CatalogSearchInterface $search,
+        private Availability $availability,
     ) {
     }
 
@@ -73,6 +75,18 @@ final readonly class ProductListSearch
             'items' => $items,
             'total' => \count($items),
         ];
+    }
+
+    /**
+     * Which of these products are sold on, although none is left.
+     *
+     * @param list<array{id: string, stock: ?string, ...}> $items
+     *
+     * @return list<string>
+     */
+    public function comeLater(array $items): array
+    {
+        return $this->availability->sellOnOrder(array_column(array_filter($items, static fn (array $row): bool => $row['stock'] === StockStanding::SoldOut->value), 'id'));
     }
 
     /**

@@ -73,6 +73,9 @@ final readonly class GiftCardRows
 
         return implode("\n", [
             $made,
+            ...$card->getEmail() === null ? [] : [$this->trans('history.for', $locale, [
+                '{email}' => $card->getEmail(),
+            ])],
             ...array_values(array_map(fn (GiftCardUse $use): string => $this->trans(match ($use->getMove()) {
                 GiftCardMove::Held => 'history.held',
                 GiftCardMove::Returned => 'history.returned',

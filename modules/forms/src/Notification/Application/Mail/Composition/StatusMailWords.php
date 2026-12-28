@@ -30,12 +30,13 @@ final readonly class StatusMailWords
     public function of(SubmissionInterface $submission, LifecycleMailTypeInterface $type): array
     {
         $settings = $submission->getForm()->getMailSettings()->getStatusMail($type);
+        $name = [
+            '%form%' => $this->names->of($submission),
+        ];
 
         return [
-            'subject' => $settings->subject ?? $this->translator->trans(self::DEFAULTS . $type->key() . '.subject', [], 'yiggle_hive'),
-            'text' => $settings->text ?? '<p>' . htmlspecialchars($this->translator->trans(self::DEFAULTS . $type->key() . '.text', [
-                '%form%' => $this->names->of($submission),
-            ], 'yiggle_hive')) . '</p>',
+            'subject' => $settings->subject ?? $this->translator->trans(self::DEFAULTS . $type->key() . '.subject', $name, 'yiggle_hive'),
+            'text' => $settings->text ?? '<p>' . htmlspecialchars($this->translator->trans(self::DEFAULTS . $type->key() . '.text', $name, 'yiggle_hive')) . '</p>',
         ];
     }
 }

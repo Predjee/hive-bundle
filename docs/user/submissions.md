@@ -130,8 +130,8 @@ less frequent ones are under *More actions* (**⋯**):
     choose: tick *Give the place to someone else*, or leave it unticked to keep the place taken.
   - Money is never refunded by cancelling. On a paid submission the dialog says so; use *Refund money…* in the
     payment block afterwards if the person gets money back.
-  - With *Mail when a submission is cancelled* switched on in the form's mail settings (off by default), the person
-    gets a mail.
+  - With *Mail when a submission is cancelled* switched on in the form's mail settings (off by default, on
+    for a new checkout), the person gets a mail. The dialog says whether they do.
   - Connections that listen to it get `submission.cancelled`; see [Integrations](integrations.md).
   Cancelling cannot be undone and leaves *Mark as handled* as it was. The activity log records who cancelled.
 - **Delete** (needs `DELETE`, under *More actions*) asks first, then deletes the submission including its files. Prefer *Cancel

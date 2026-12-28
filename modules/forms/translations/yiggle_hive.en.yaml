@@ -195,8 +195,8 @@ yiggle_hive:
         subject: 'Money is on its way back to you'
         text: 'We have refunded money for %form% to you. It can take a few days before it is in your account.'
       registration_cancelled:
-        subject: 'Your submission is cancelled'
-        text: 'Your submission for %form% is cancelled. Contact us if this is not what you expected.'
+        subject: 'Cancelled: %form%'
+        text: 'This is cancelled: %form%. Contact us if this is not what you expected.'
     summary_title: 'Submitted data'
     over_limit: 'Over the limit: this submission was paid after the places were taken and takes one place more than there are.|Over the limit: this submission was paid after the places were taken and takes %count% places more than there are.'
     over_limit_items: 'Sold out: this order was paid after somebody else bought the last one. The inbox shows which product is short.'

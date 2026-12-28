@@ -55,8 +55,11 @@ final readonly class ProductListRows
         $labels = $this->attributeLabels($locale);
         $prices = $this->pricesOf(array_column($result['items'], 'id'), $locale, $adminLocale);
 
+        $later = $this->list->comeLater($result['items']);
+
         return [
             'rows' => array_map(fn (array $row): array => [
+                'comesLater' => \in_array($row['id'], $later, true),
                 'price' => $prices[$row['id']] ?? null,
                 'productType' => $types[$row['productType']] ?? '',
                 'completeness' => $row['filled'] . '/' . $row['required'],

@@ -19,7 +19,7 @@ function consequencesOf(options, name, places, releasing) {
     ...(places > 0 ? [w(releasing ? 'places_released' : 'places_kept', { count: places })] : []),
     ...(options.waiting ? [w('no_places')] : []),
     ...(options.paid ? [t('no_refund')] : []),
-    ...(options.mail ? [w('mail')] : []),
+    w(options.mail ? 'mail' : 'no_mail'),
   ];
 }
 
@@ -33,7 +33,12 @@ export default function CancelDialog({ id, name, onClose, onDone }) {
   useEffect(() => {
     let current = true;
     loadCancelOptions(id).then(
-      (data) => current && setOptions(data),
+      (data) => {
+        if (current) {
+          setReleasePlaces(data.release === true);
+          setOptions(data);
+        }
+      },
       () => current && setLoadFailed(true),
     );
 
@@ -72,7 +77,7 @@ export default function CancelDialog({ id, name, onClose, onDone }) {
     consequences,
     irreversibleText: w('irreversible'),
     action: w('confirm'),
-    cancelText: translate('sulu_admin.cancel'),
+    cancelText: w('keep'),
     errorText,
     confirmDisabled: options === null,
     onConfirm: confirm,

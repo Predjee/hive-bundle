@@ -302,6 +302,7 @@ yiggle_hive:
       badge_missing: 'Missing: {names}{more, plural, =0 {} other { and # more}}'
       badge_no_variant: 'No complete variant yet'
       badge_sold_out: 'Sold out'
+      badge_later: 'On order'
       badge_low: 'Low: {left} left'
       variant_count: '{count, plural, one {# variant} other {# variants}}'
       in_stock: '{count} in stock'

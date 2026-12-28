@@ -180,6 +180,7 @@ With the last units the order is sent. Your own code hears of a part with `Shop\
 A warehouse system that comes to ask what it has to send gets it from `Shop\Application\Fulfilment\OrdersToSendInterface`: `waiting()` gives the orders that
 may go out, with what is left of each, and `sendGoods()` reports a parcel by the ids of those lines. `PackingSlipsInterface` gives the page that goes in the box,
 with what comes later when you say what is in it. What your warehouse could not find goes on the order with a `FulfilmentRemarkInterface`, until everything went out.
+When goods leave without a parcel or a state in the shop, a `HandedOverInterface` says so: cancelling then does not propose to put them back in stock.
 
 ## On the clock and in the check
 

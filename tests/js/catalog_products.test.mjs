@@ -49,6 +49,7 @@ test('a product shows switched off and incomplete as flags, and nothing when fin
   assert.deepEqual(rowBadges({ enabled: false, complete: false, filled: 8, required: 10 }), [{ kind: 'disabled' }, { kind: 'incomplete', filled: 8, required: 10 }]);
   assert.deepEqual(rowBadges({ enabled: true, complete: true, filled: 10, required: 10 }), []);
   assert.deepEqual(rowBadges({ enabled: true, complete: true, stock: 'sold_out', onHand: 0 }), [{ kind: 'sold_out' }]);
+  assert.deepEqual(rowBadges({ enabled: true, complete: true, stock: 'sold_out', onHand: 0, comesLater: true }), [{ kind: 'later' }], 'sold with a delivery time');
   assert.deepEqual(rowBadges({ enabled: true, complete: true, stock: 'low', onHand: 40, lowLeft: 2 }), [{ kind: 'low', left: 2 }]);
   assert.deepEqual(scopeOf({ chip: 'low', filters: {}, search: '' }).filter, { stock: ['low'] });
   assert.deepEqual(rowBadges({ enabled: true, complete: true, stock: null, onHand: 40 }), []);

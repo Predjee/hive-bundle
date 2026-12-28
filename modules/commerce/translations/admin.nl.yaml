@@ -593,6 +593,7 @@ yiggle_hive:
         done: '%amount% is terugbetaald.'
         on_its_way: '%amount% is onderweg naar de klant.'
     short_items: 'Uitverkocht: deze bestelling is betaald nadat iemand anders de laatste kocht. Te weinig: %items%.'
+    cancelled_with_money: 'Deze bestelling is geannuleerd, en %amount% ervan is niet terugbetaald. Betaal het terug, tenzij jullie iets anders afspraken.'
     handover:
       known: 'Deze bestelling staat ook in %system%, als %reference%.'
       open: 'Openen in %system%'

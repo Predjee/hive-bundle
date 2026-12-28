@@ -195,8 +195,8 @@ yiggle_hive:
         subject: 'Je krijgt geld terug'
         text: 'We hebben geld voor %form% aan je terugbetaald. Het kan een paar dagen duren voordat het op je rekening staat.'
       registration_cancelled:
-        subject: 'Je inzending is geannuleerd'
-        text: 'Je inzending voor %form% is geannuleerd. Neem contact met ons op als je dit niet verwachtte.'
+        subject: 'Geannuleerd: %form%'
+        text: 'Dit is geannuleerd: %form%. Neem contact met ons op als je dit niet verwachtte.'
     summary_title: 'Ingevulde gegevens'
     over_limit: 'Boven het maximum: deze inzending is betaald nadat de plaatsen vol waren en neemt één plaats meer dan er zijn.|Boven het maximum: deze inzending is betaald nadat de plaatsen vol waren en neemt %count% plaatsen meer dan er zijn.'
     over_limit_items: 'Uitverkocht: deze bestelling is betaald nadat iemand anders de laatste kocht. In de inbox staat welk product te weinig is.'

@@ -87,6 +87,11 @@ final class PriceAgreementsFunctionalTest extends ShopFunctionalTestCase
         ], [
             'steps' => [[
                 'from' => 5,
+                'value' => '',
+            ]],
+        ], [
+            'steps' => [[
+                'from' => 5,
                 'value' => 'cheap',
             ]],
         ], [
