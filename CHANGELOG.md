@@ -27,6 +27,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **Returns, from *I send it back* to the money.** Customers announce a return in their account, from the mail or with their order number, and get the address or a free label. You see what is on
   its way under *Sales > Returns*, say what arrived and what can be sold again, and refund it with the delivery cost when nothing stays with the customer. Stock and warehouse follow. See
   [Returns](docs/user/returns.md).
+- **Addresses that fit your site.** The cart at `/winkelwagen`, the checkout at `/afrekenen`, the account at `/mijn-account`: per language, and per webspace when they differ. Names of routes, old links and links
+  in mails keep working. See [Your own addresses](docs/developer/extending/addresses.md).
 - **A new price starts with tax on it.** A gift wrap or another extra in the checkout begins at the standard rate, as long as you charge tax. It began without.
 - **Documentation with the whole picture.** [How it all fits together](docs/user/how-it-works.md) and [Your order flow](docs/user/order-flow.md) for who runs the site,
   [What happens when](docs/developer/flows.md) and the [data model](docs/developer/data-model.md) for developers, and a diagram on every page that explains a process.

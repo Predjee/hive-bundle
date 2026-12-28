@@ -59,6 +59,7 @@ flowchart TD
 | Move a running site to another PIM or shop, or back | [Moving to another PIM or shop](switching.md) | `shop.selling`, `ProductSyncInterface` |
 | Keep contacts in another CRM than Sulu | [Contacts in another CRM](people-elsewhere.md) | Alias of `PeopleInterface` |
 | Add to the customer account, or use your own login | [The customer account](account.md) | `AccountSectionInterface`, alias of `CurrentCustomerInterface` |
+| Give the cart, the checkout and the account addresses of your own | [Your own addresses](addresses.md) | `yiggle_hive.pages` |
 | Agree prices with groups from another system | [Your own groups for prices](account.md#your-own-groups-for-prices) | Alias of `BuyerGroupsInterface` |
 | Offer your PIM or shop in the installer | [Connecting another shop or stock](another-shop.md#offer-it-in-the-installer) | `InstallChoiceInterface` |
 | Import and export products in another file format | [Catalogue file formats](catalog-formats.md) | `CatalogFormatInterface` |

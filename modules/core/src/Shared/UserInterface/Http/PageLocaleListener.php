@@ -22,8 +22,6 @@ use Yiggle\Hive\Shared\Application\Locale\KnownLocale;
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 13)]
 final readonly class PageLocaleListener
 {
-    private const string PREFIX = '/_hive/';
-
     public function __construct(
         private LocaleSwitcher $locales,
     ) {
@@ -32,7 +30,7 @@ final readonly class PageLocaleListener
     public function __invoke(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        if (! $event->isMainRequest() || ! str_starts_with($request->getPathInfo(), self::PREFIX)) {
+        if (! $event->isMainRequest() || ! PageRoute::isOfHive($request)) {
             return;
         }
 

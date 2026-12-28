@@ -18,7 +18,12 @@ final class HiveRouteLoader extends Loader
 {
     public const string TYPE = 'yiggle_hive';
 
-    private const array ROUTE_SETS = ['website', 'admin'];
+    /**
+     * The website with only the addresses that every webspace has.
+     */
+    public const string EVERYWHERE = 'website_everywhere';
+
+    private const array ROUTE_SETS = ['website', 'admin', self::EVERYWHERE];
 
     /**
      * @param array<string, list<string>> $moduleDirectories route set => controller directories
@@ -26,6 +31,7 @@ final class HiveRouteLoader extends Loader
     public function __construct(
         #[Autowire(param: ModuleRoutes::PARAMETER)]
         private readonly array $moduleDirectories,
+        private readonly PageRoutes $pages,
         #[Autowire(param: 'kernel.environment')]
         ?string $env = null,
     ) {
@@ -40,8 +46,11 @@ final class HiveRouteLoader extends Loader
         }
 
         $routes = new RouteCollection();
-        foreach ($this->moduleDirectories[$resource] ?? [] as $directory) {
+        foreach ($this->moduleDirectories[$resource === self::EVERYWHERE ? 'website' : $resource] ?? [] as $directory) {
             $routes->addCollection($this->importDirectory($directory));
+        }
+        if ($resource !== 'admin') {
+            $this->pages->addTo($routes, $resource === self::EVERYWHERE);
         }
 
         return $routes;

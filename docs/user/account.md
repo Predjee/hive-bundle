@@ -50,7 +50,7 @@ account.
 
 ## Put it on your site
 
-Your developer adds `{{ hive_account_link() }}` to the header. The page itself is at `/_hive/en/account`, with your own language.
+Your developer adds `{{ hive_account_link() }}` to the header. The page itself is at `/_hive/en/account`, with your own language, or at [an address of your own](../developer/extending/addresses.md).
 
 It takes the look of your site. When you want more of your own, ask your developer to put the parts of the account on an ordinary page: you then write the
 texts, choose the pictures and decide what comes where, as on any page

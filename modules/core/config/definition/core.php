@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\BrandConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\MailConfiguration;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\PageAddress;
 
 /*
  * What every slice uses: the house style, mail, styling and the queue.
@@ -21,6 +22,45 @@ return static function (NodeBuilder $options): void {
         ->validate()
             ->ifTrue(static fn (mixed $code): bool => ! \is_string($code) || preg_match('/^[A-Z]{3}$/D', $code) !== 1)
             ->thenInvalid('%s is not a currency code of three capitals, such as EUR.')
+        ->end()
+    ->end()
+    ->arrayNode('pages')
+        ->info('Addresses of your own for the pages under /_hive/<language>, by what comes after the language there. Sulu\'s part for the language comes before them; the addresses under /_hive keep working.')
+        ->example([
+            'cart' => [
+                'en' => '/cart',
+                'nl' => '/winkelwagen',
+            ],
+            'checkout' => '/checkout',
+        ])
+        ->normalizeKeys(false)
+        ->useAttributeAsKey('page')
+        ->arrayPrototype()
+            ->beforeNormalization()->castToArray()->end()
+            ->beforeNormalization()->ifArray()->then(PageAddress::perLanguage(...))->end()
+            ->normalizeKeys(false)
+            ->useAttributeAsKey('language')
+            ->scalarPrototype()
+                ->validate()->ifTrue(PageAddress::isWrong(...))->thenInvalid(PageAddress::MESSAGE)->end()
+            ->end()
+        ->end()
+    ->end()
+    ->arrayNode('webspace_pages')
+        ->info('The same for one webspace, by its key. What is not here comes from "pages".')
+        ->normalizeKeys(false)
+        ->useAttributeAsKey('webspace')
+        ->arrayPrototype()
+            ->normalizeKeys(false)
+            ->useAttributeAsKey('page')
+            ->arrayPrototype()
+                ->beforeNormalization()->castToArray()->end()
+                ->beforeNormalization()->ifArray()->then(PageAddress::perLanguage(...))->end()
+                ->normalizeKeys(false)
+                ->useAttributeAsKey('language')
+                ->scalarPrototype()
+                    ->validate()->ifTrue(PageAddress::isWrong(...))->thenInvalid(PageAddress::MESSAGE)->end()
+                ->end()
+            ->end()
         ->end()
     ->end()
     ->arrayNode('theme')

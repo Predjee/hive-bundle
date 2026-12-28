@@ -37,7 +37,7 @@ final class WebsitePaths implements WebsitePathsInterface
     private function generator(): UrlGeneratorInterface
     {
         if ($this->generator === null) {
-            $routes = $this->loader->load('website', HiveRouteLoader::TYPE);
+            $routes = $this->loader->load(HiveRouteLoader::EVERYWHERE, HiveRouteLoader::TYPE);
             \assert($routes instanceof RouteCollection);
             $this->generator = new UrlGenerator($routes, new RequestContext());
         }

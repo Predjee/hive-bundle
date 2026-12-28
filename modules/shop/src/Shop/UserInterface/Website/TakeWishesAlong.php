@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\UserInterface\Website;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 
 /**
  * Before a page of Hive shows what somebody kept, such as their account right after they logged in.
@@ -15,8 +16,6 @@ use Symfony\Component\HttpKernel\Event\ControllerEvent;
 #[AsEventListener]
 final readonly class TakeWishesAlong
 {
-    private const string PAGES = '/_hive/';
-
     public function __construct(
         private VisitorWishes $wishes,
     ) {
@@ -25,7 +24,7 @@ final readonly class TakeWishesAlong
     public function __invoke(ControllerEvent $event): void
     {
         $request = $event->getRequest();
-        if ($event->isMainRequest() && $request->isMethod('GET') && str_starts_with($request->getPathInfo(), self::PAGES)) {
+        if ($event->isMainRequest() && $request->isMethod('GET') && PageRoute::isOfHive($request)) {
             $this->wishes->takeAlong($request);
         }
     }

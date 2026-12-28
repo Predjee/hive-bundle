@@ -34,8 +34,12 @@ use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandFontValuesProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\SuluHouseStyleAccess;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Security\SuluEditors;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Url\WebspacePlaces;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\HiveRouteLoader;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\KernelPlaces;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\PageHere;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\SitePlacesInterface;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\WebsitePaths;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 
@@ -43,7 +47,7 @@ use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
  * Shared kernel: money, Doctrine and Symfony plumbing used by every context.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, currency: string, theme: array{classes: array<string, mixed>, heading_level: int, page_template: ?string}, brand: array<string, mixed>, mail: array{transport: ?string, daily_limit: ?int}} $config */
+    /** @var array{enable_sulu: bool, currency: string, theme: array{classes: array<string, mixed>, heading_level: int, page_template: ?string}, brand: array<string, mixed>, mail: array{transport: ?string, daily_limit: ?int}, pages: array<string, array<string, string>>, webspace_pages: array<string, array<string, array<string, string>>>} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.theme.classes', array_map(strval(...), $config['theme']['classes']));
     $builder->setParameter('yiggle_hive.currency', $config['currency']);
@@ -107,6 +111,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Help\\', '../../src/Shared/Infrastructure/Sulu/Help/');
         $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Rights\\', '../../src/Shared/Infrastructure/Sulu/Rights/');
         $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Admin\\', '../../src/Shared/Infrastructure/Sulu/Admin/');
+        $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Url\\', '../../src/Shared/Infrastructure/Sulu/Url/');
         // Read by the font choices of the house style through `service()`.
         $services->get(BrandFontValuesProvider::class)->public();
         $services->alias(HouseStyleAccessInterface::class, SuluHouseStyleAccess::class);
@@ -121,6 +126,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     $services->get(HiveRouteLoader::class)->tag('routing.loader');
+    // By tag, as the attribute for it is in another namespace in Symfony 7.
+    $services->get(PageHere::class)->tag('routing.condition_service', [
+        'alias' => 'hive_pages',
+    ]);
+    $builder->setParameter('yiggle_hive.pages', $config['pages']);
+    $builder->setParameter('yiggle_hive.webspace_pages', $config['webspace_pages']);
+    $services->alias(SitePlacesInterface::class, $config['enable_sulu'] ? WebspacePlaces::class : KernelPlaces::class);
     $services->alias(WebsitePathsInterface::class, WebsitePaths::class);
     $services->alias(SiteTimeZoneInterface::class, ServerTimeZone::class);
     $services->alias(HouseStyleRepositoryInterface::class, HouseStyleRepository::class);

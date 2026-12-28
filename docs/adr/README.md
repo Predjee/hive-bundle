@@ -45,6 +45,7 @@ reopen settled questions without new arguments.
 | [090](090-one-package-with-modules.md) | One package, with a module for every slice | Accepted | All |
 | [091](091-goods-that-come-back.md) | Goods that come back are a context of the shop | Accepted | Returns, Shop, Ordering |
 | [092](092-stored-first-told-second.md) | What happened is stored first, who has to know is told second| Accepted | Returns, Shop, Ordering |
+| [093](093-pages-have-addresses-of-the-project.md) | The pages of Hive have the addresses a project gives them | Accepted | Shared |
 | [069](069-an-extension-point-answers-one-question.md) | An extension point answers one question and is tagged with its own name | Accepted | `Form`, `Submission`, `Notification`, `Catalog`, `Shared` |
 | [066](066-the-crm-uses-sulus-contacts.md) | The CRM uses Sulu's contacts | Accepted | `Crm`, `Submission` |
 | [067](067-a-customer-proves-an-address.md) | A customer proves an address, and Sulu shows content by who that is | Accepted | `Account`, `Crm` |
