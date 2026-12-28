@@ -128,6 +128,20 @@ final class ReturnFunctionalTest extends ShopFunctionalTestCase
         self::assertSelectorExists('.hive-return-form');
     }
 
+    public function testAnnouncingAndCallingOffHasAnEnd(): void
+    {
+        $order = $this->sentOrder(1);
+        for ($time = 0; $time < 10; ++$time) {
+            $this->announce($order, 1);
+            $this->client->submitForm('I keep it after all');
+        }
+        $mails = \count($this->mails());
+        self::assertCount($mails, $this->announce($order, 1), 'No more mails.');
+        self::assertResponseStatusCodeSame(429);
+        self::assertSelectorTextContains('[role=alert]', 'too often');
+        self::assertCount(10, $this->em->getRepository(CustomerReturn::class)->findAll());
+    }
+
     public function testNothingChosenSaysSo(): void
     {
         $order = $this->sentOrder(2);

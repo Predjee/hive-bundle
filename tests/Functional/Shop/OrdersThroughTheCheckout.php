@@ -46,6 +46,8 @@ trait OrdersThroughTheCheckout
     {
         parent::setUp();
         $this->client->disableReboot();
+        // Another visitor each time: limits outlive a test.
+        $this->client->setServerParameter('REMOTE_ADDR', \sprintf('2001:db8:%x:%x::1', random_int(0, 0xFFFF), random_int(0, 0xFFFF)));
         $this->small = $this->shirt->getVariants()[0]->getId();
         $this->price($this->shirt->getId(), 2000);
         $this->em->persist(new ShopSettings());

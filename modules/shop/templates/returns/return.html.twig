@@ -1,6 +1,6 @@
 {#- What a customer sends back of one order. Read `reference`, `goods` (each with its `line`, an OrderLineInterface, and `units`), `excluded` (names of what cannot
     come back), `lastDay` (null while nothing was delivered), `isOver`, `reasons`, `freeLabel`, `returns` (each with its `return`, a CustomerReturn, and `instructions`: `address`, `text`,
-    `labelPath`, `trackingUrl` and `sendBefore`, or null), `url` to post to and `refused` (nothing was chosen). -#}
+    `labelPath`, `trackingUrl` and `sendBefore`, or null), `url` to post to and `problem` (`nothing_chosen`, `too_many` or null). -#}
 {% extends '@YiggleHive/catalog/_page.html.twig' %}
 
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
@@ -12,6 +12,7 @@
 {% block catalog_content %}
     {% block return_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.returns.of_order'|trans({ '%reference%': reference }, 'yiggle_hive') }}</h1>{% endblock %}
 
+    {% if problem == 'too_many' %}{% block return_too_many %}<p class="{{ hive_class('alert_error') }}" role="alert">{{ 'yiggle_hive.returns.start.too_many'|trans({}, 'yiggle_hive') }}</p>{% endblock %}{% endif %}
     {% for one in returns %}
         {% block return %}<section class="{{ hive_class('return') }}" aria-labelledby="hive-return-{{ loop.index }}">
             <h2 id="hive-return-{{ loop.index }}" class="{{ hive_class('return_title') }}">{{ 'yiggle_hive.returns.one'|trans({ '%number%': one.return.number }, 'yiggle_hive') }}</h2>
@@ -28,7 +29,7 @@
         {% block return_form %}<form method="post" action="{{ url }}" class="{{ hive_class('return_form') }}">
             <h2 class="{{ hive_class('return_title') }}">{{ 'yiggle_hive.returns.what'|trans({}, 'yiggle_hive') }}</h2>
             <p>{{ 'yiggle_hive.returns.until'|trans({ '%date%': lastDay|hive_date(app.locale) }, 'yiggle_hive') }} {{ ('yiggle_hive.returns.' ~ (freeLabel ? 'free' : 'own_cost'))|trans({}, 'yiggle_hive') }}</p>
-            {% if refused %}<p class="{{ hive_class('alert_error') }}" role="alert">{{ 'yiggle_hive.returns.nothing_chosen'|trans({}, 'yiggle_hive') }}</p>{% endif %}
+            {% if problem == 'nothing_chosen' %}<p class="{{ hive_class('alert_error') }}" role="alert">{{ 'yiggle_hive.returns.nothing_chosen'|trans({}, 'yiggle_hive') }}</p>{% endif %}
             <ul class="{{ hive_class('return_lines') }}">
                 {% for left in goods %}<li class="{{ hive_class('return_line') }}">
                     <label for="hive-return-line-{{ left.id }}">{{ left.line.label }}{% if left.line.description %}<br><small>{{ left.line.description }}</small>{% endif %}</label>

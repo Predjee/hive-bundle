@@ -21,10 +21,10 @@ use Yiggle\Hive\Returns\Domain\ReturnReason;
 use Yiggle\Hive\Returns\Domain\ReturnRefused;
 use Yiggle\Hive\Returns\Domain\ReturnState;
 use Yiggle\Hive\Returns\UserInterface\Website\LabelFile;
+use Yiggle\Hive\Returns\UserInterface\Website\ReturnGuard;
 use Yiggle\Hive\Returns\UserInterface\Website\ReturnPageView;
 use Yiggle\Hive\Shared\Domain\WholeNumber;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
-use Yiggle\Hive\Shared\UserInterface\Http\SameSite;
 use Yiggle\Hive\Shop\Application\Fulfilment\GoodsLeft;
 
 /**
@@ -48,6 +48,7 @@ final class ReturnController extends AbstractController
         private readonly ReturnRepositoryInterface $repository,
         private readonly ReturnLink $link,
         private readonly CustomerOrders $orders,
+        private readonly ReturnGuard $guard,
     ) {
     }
 
@@ -60,14 +61,18 @@ final class ReturnController extends AbstractController
     #[Route(self::PATH, name: 'hive_returns_announce', requirements: self::REQUIREMENTS, methods: ['POST'])]
     public function announce(Request $request, string $id): Response
     {
-        SameSite::require($request);
+        // Each one makes a label and sends mails, and can be called off and announced again.
+        $isAllowed = $this->guard->allows($request);
         $order = $this->order($request, $id);
+        if (! $isAllowed) {
+            return $this->page($request, $order, 'too_many', Response::HTTP_TOO_MANY_REQUESTS);
+        }
         $units = array_intersect_key(self::units($request), array_flip(array_map(static fn (GoodsLeft $left): int => $left->id(), $this->view->possible($order))));
         try {
             $keep = $request->request->getString('keep');
             $keep === '' ? $this->returns->announce($order, new AnnouncedReturn($units, ReturnOrigin::Customer, ReturnReason::tryFrom($request->request->getString('reason')), $request->request->getString('note'))) : $this->keep($order, $keep);
-        } catch (ReturnRefused $refused) {
-            return $this->page($request, $order, $refused);
+        } catch (ReturnRefused) {
+            return $this->page($request, $order, 'nothing_chosen', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         return $this->redirect($request->getRequestUri(), Response::HTTP_SEE_OTHER);
@@ -92,13 +97,13 @@ final class ReturnController extends AbstractController
         }
     }
 
-    private function page(Request $request, OrderInterface $order, ?ReturnRefused $refused = null): Response
+    private function page(Request $request, OrderInterface $order, ?string $problem = null, int $status = Response::HTTP_OK): Response
     {
         return $this->render('@YiggleHive/returns/return.html.twig', [
             ...$this->view->of($order, $request->getLocale()),
             'url' => $request->getRequestUri(),
-            'refused' => $refused !== null,
-        ], new Response(null, $refused === null ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY, [
+            'problem' => $problem,
+        ], new Response(null, $status, [
             'Referrer-Policy' => 'same-origin',
         ]));
     }

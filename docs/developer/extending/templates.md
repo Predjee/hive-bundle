@@ -88,7 +88,7 @@ Go down only as far as you need: the higher you stop, the less there is to look 
 | `shop/_added.html.twig` | What came of adding to or changing the cart, below the button and on the cart |
 | `shop/withdrawal.html.twig` | The page around the withdrawal form: `formId`. Block `form` |
 | `shop/_withdrawal_link.html.twig` | The link to withdraw from a purchase, for your site's footer: `{{ hive_withdrawal_link() }}`. Empty while no withdrawal form is online |
-| `returns/return.html.twig`, `returns/_steps.html.twig`, `returns/start.html.twig` | What a customer sends back of an order, how to send it, and finding an order by its number: see the top of each. Blocks `return`, `return_form`, `return_reason`, `return_note`, `return_nothing` and `return_excluded` |
+| `returns/return.html.twig`, `returns/_steps.html.twig`, `returns/start.html.twig` | What a customer sends back of an order, how to send it, and finding an order by its number: see the top of each. Blocks `return`, `return_form`, `return_reason`, `return_note`, `return_nothing`, `return_too_many` and `return_excluded` |
 | `returns/_link.html.twig` | The link to announce a return, for your site's footer: `{{ hive_return_link() }}`. Empty while customers cannot do that on the site |
 | `returns/mail/announced.html.twig`, `received`, `cancelled`, `to_shop`, each with a `.txt.twig`, and `returns/mail/_layout.html.twig` | The mails about a return: `number`, `reference`, `goods`, `instructions`, `path` and `site` |
 | `shop/packing_slip.html.twig` | The page to print for a parcel: `locale` and `slips`, one per order. The blocks inside a slip read its `reference`, `date`, `address` (lines) and `lines`. Blocks `hive_packing_slip_styles`, `hive_packing_slip_head` for a logo and `hive_packing_slip_foot` |

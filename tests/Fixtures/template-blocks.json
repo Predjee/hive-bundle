@@ -314,6 +314,7 @@
         "title",
         "catalog_content",
         "return_title",
+        "return_too_many",
         "return",
         "return_form",
         "return_reason",
