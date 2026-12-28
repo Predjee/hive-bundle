@@ -202,6 +202,9 @@ final class StripeFunctionalTest extends ShopFunctionalTestCase
         $this->stripeAnswers();
         self::assertSame(CheckStatus::Ok, $check->check()[0]->status);
 
+        $this->refused[] = '/v1/disputes';
+        self::assertSame(CheckStatus::Warning, $check->check()[0]->status);
+
         $http = self::getContainer()->get(HttpClientInterface::class);
         self::assertInstanceOf(MockHttpClient::class, $http);
         $http->setResponseFactory([new JsonMockResponse([
