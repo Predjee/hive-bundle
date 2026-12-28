@@ -53,6 +53,17 @@ final class InvoicePaymentTerms
             : new self($issueDate, $amountMinor, $request->dueDate, $request->termDays, $request->reference);
     }
 
+    /**
+     * What was asked stays asked: a corrected invoice gives no new term, and the customer may have written down the reference.
+     */
+    public function reissuedOn(\DateTimeImmutable $issueDate): self
+    {
+        $terms = clone $this;
+        $terms->issueDate = $issueDate;
+
+        return $terms;
+    }
+
     public function issueDate(): ?\DateTimeImmutable
     {
         return $this->issueDate;

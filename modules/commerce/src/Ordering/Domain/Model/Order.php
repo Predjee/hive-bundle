@@ -91,9 +91,7 @@ final class Order implements OrderInterface
         $this->receivedPayments = new ArrayCollection();
         $this->lifecycle = new OrderLifecycle();
         array_walk($lines, $this->addLine(...));
-        if ($this->totalMinor < 0) {
-            throw new \InvalidArgumentException('An order total cannot be negative.');
-        }
+        $this->totalMinor >= 0 || throw new \InvalidArgumentException('An order total cannot be negative.');
     }
 
     private function addLine(OrderLine $line): void
@@ -133,6 +131,11 @@ final class Order implements OrderInterface
     public function getDeliveryAddress(): ?DeliveryAddress
     {
         return $this->delivery->isEmpty() ? null : $this->delivery;
+    }
+
+    public function deliverTo(DeliveryAddress $address): void
+    {
+        $this->delivery = $address;
     }
 
     public function getCurrency(): string
@@ -217,9 +220,7 @@ final class Order implements OrderInterface
      */
     public function followPayment(SubmissionPaymentInterface $payment, bool $latestAttempt, \DateTimeImmutable $at): bool
     {
-        $registrationCancelled = $this->submission->getStatus() === SubmissionStatus::Cancelled;
-
-        return $this->moveTo($this->lifecycle->afterPayment($payment->getStatus(), $payment->getId(), $latestAttempt, $registrationCancelled, $at));
+        return $this->moveTo($this->lifecycle->afterPayment($payment->getStatus(), $payment->getId(), $latestAttempt, $this->submission->getStatus() === SubmissionStatus::Cancelled, $at));
     }
 
     /**

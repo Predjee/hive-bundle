@@ -32,8 +32,8 @@ final readonly class SalesReportAdminController
     public function __construct(
         private SalesReport $report,
         private SalesQuestions $questions,
-        #[Autowire(param: 'yiggle_hive.retention.anonymize_paid')]
-        private bool $keepsPaid,
+        #[Autowire(param: 'yiggle_hive.commerce.invoices.keep_years')]
+        private int $keepYears,
     ) {
     }
 
@@ -52,7 +52,7 @@ final readonly class SalesReportAdminController
                 'rates' => array_map(static fn (RateTotals $rate): array => self::rate($rate, $locale), $sales->rates()),
             ] + $sales->totals(), $this->report->of($question)),
             'hidesForms' => $question->hiddenForms !== [],
-            'keepsPaid' => $this->keepsPaid,
+            'keepYears' => $this->keepYears,
         ]);
     }
 

@@ -297,6 +297,7 @@ framework:
             'Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\SendEInvoice': async  # with invoices
             'Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\ReconcileEInvoiceDeliveries': async  # with invoices
             'Yiggle\Hive\Crm\Application\Linking\Message\LinkContact': async  # with contacts
+            'Yiggle\Hive\Crm\Application\Linking\Message\RelinkContact': async  # with contacts
             'Yiggle\Hive\Account\Application\Login\Message\SendLoginLink': async  # with the account
             'Yiggle\Hive\Shop\Application\Stock\Message\TellBackInStock': async  # with the shop
             'Yiggle\Hive\Shop\Application\GiftCard\Message\IssueGiftCards': async  # with the shop

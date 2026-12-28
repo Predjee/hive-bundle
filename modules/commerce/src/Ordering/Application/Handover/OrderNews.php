@@ -8,6 +8,7 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Ordering\Application\Connection\ConnectedOrders;
 use Yiggle\Hive\Ordering\Application\Handover\Message\TellOtherSystems;
+use Yiggle\Hive\Ordering\Domain\Event\OrderAddressChangedEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderCancelledEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPlacedEvent;
@@ -51,6 +52,13 @@ final readonly class OrderNews
      */
     #[AsEventListener]
     public function refunded(OrderRefundedEvent $event): void
+    {
+        $this->handovers->tellAgain($event->order->getId());
+        $this->tell($event->order->getId());
+    }
+
+    #[AsEventListener]
+    public function addressChanged(OrderAddressChangedEvent $event): void
     {
         $this->handovers->tellAgain($event->order->getId());
         $this->tell($event->order->getId());

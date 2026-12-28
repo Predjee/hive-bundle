@@ -30,6 +30,8 @@ final readonly class SuluOrderingActivityLog implements OrderingActivityLogInter
             OrderingActivityType::PaymentReceived,
             OrderingActivityType::PaymentReceiptUndone,
             OrderingActivityType::PaymentDifferenceSettled,
+            OrderingActivityType::InvoiceCorrected,
+            OrderingActivityType::OrderAddressChanged,
             OrderingActivityType::OverpaymentPaidBack => new OfflinePaymentActivityEvent($activity->type->value, $activity->uuid, $activity->title, $activity->context),
         });
     }

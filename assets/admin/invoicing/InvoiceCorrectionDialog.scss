@@ -1,0 +1,6 @@
+@import '../shared/ui/tokens.scss';
+
+.fields {
+    display: grid;
+    gap: $space-m;
+}

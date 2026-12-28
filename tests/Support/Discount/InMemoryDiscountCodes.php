@@ -15,6 +15,11 @@ final class InMemoryDiscountCodes implements DiscountCodeRepositoryInterface
     public array $recorded = [];
 
     /**
+     * @var list<string>
+     */
+    public array $returned = [];
+
+    /**
      * @var array<string, array{0: string, 1: \DateTimeImmutable}>
      */
     public array $holds = [];
@@ -92,6 +97,12 @@ final class InMemoryDiscountCodes implements DiscountCodeRepositoryInterface
         $found = $this->findByCode($code);
 
         return $found !== null && ($found->usage()->maxUses() === null || $found->usage()->uses() < $found->usage()->maxUses());
+    }
+
+    #[\Override]
+    public function returnUse(string $code, string $submissionUuid): void
+    {
+        $this->returned[] = $code;
     }
 
     #[\Override]

@@ -35,6 +35,7 @@
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Application\\Privacy\\PersonalDataInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Application\\Pricing\\FormPaymentProfileInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Ordering\\Application\\Order\\OrdersOfSubmissionsInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Ordering\\Application\\Order\\OrderAddressesInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Ordering\\Application\\Refund\\RefundedUnitsInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Application\\Admin\\FormAccessInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Payment\\Domain\\Repository\\FormPaymentSettingsRepositoryInterface$#</ignored-regex>

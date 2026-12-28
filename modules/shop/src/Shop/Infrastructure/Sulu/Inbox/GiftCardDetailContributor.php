@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox;
 
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shop\Domain\GiftCardCode;
@@ -23,6 +24,7 @@ final readonly class GiftCardDetailContributor implements SubmissionSectionsInte
     public function __construct(
         private GiftCardRepositoryInterface $cards,
         private TranslatorInterface $translator,
+        private ClockInterface $clock,
         private MoneyFormatter $money = new MoneyFormatter(),
     ) {
     }
@@ -38,6 +40,9 @@ final readonly class GiftCardDetailContributor implements SubmissionSectionsInte
                     '%amount%' => $this->money->format($paid, $card->getAmount()->currency, $locale),
                     '%ending%' => GiftCardCode::ending($card->getCode()),
                 ], 'admin', $locale));
+                if ($card->isBlocked() || $card->hasExpired($this->clock->now())) {
+                    $sections[] = SubmissionDetailSection::notice(NoticeTone::Problem, $this->translator->trans('yiggle_hive.shop.gift_card.on_order_ended', [], 'admin', $locale));
+                }
             }
         }
 

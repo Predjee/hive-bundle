@@ -48,6 +48,16 @@ final class GiftCardFunctionalTest extends ShopFunctionalTestCase
         $order = $this->onlyOrder();
         self::assertSame([OrderState::Paid, 2000], [$order->getState(), $order->getTotal()->minor]);
 
+        $pane = function (): string {
+            $this->client->request('GET', '/admin/api/hive/submissions/' . $this->onlyOrder()->getSubmission()->getUuid());
+
+            return (string) $this->client->getResponse()->getContent();
+        };
+        self::assertStringNotContainsString('blocked or has ended', $pane());
+        $this->find($id)->block(true);
+        $this->em->flush();
+        self::assertStringContainsString('blocked or has ended', $pane(), 'What goes back on it could not be spent.');
+
         $refunds = self::getContainer()->get('test.order_refunds');
         self::assertInstanceOf(OrderRefunds::class, $refunds);
         self::assertSame(0, $this->balance($id));

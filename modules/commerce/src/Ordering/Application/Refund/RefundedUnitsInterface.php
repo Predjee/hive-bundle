@@ -22,6 +22,15 @@ interface RefundedUnitsInterface
     public function of(OrderInterface $order): array;
 
     /**
+     * For many orders at once.
+     *
+     * @param list<OrderInterface> $orders
+     *
+     * @return array<string, array<int, int>> units by line, by order; orders without a refund are left out
+     */
+    public function ofOrders(array $orders): array;
+
+    /**
      * Of the money of the order itself, once it went back; null when none did.
      */
     public function amountOf(OrderInterface $order): ?Money;

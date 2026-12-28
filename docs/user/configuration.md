@@ -220,7 +220,7 @@ A submission waiting for payment holds its place, and a single-use discount code
 | Option | Default | Change it when |
 |--------|---------|----------------|
 | `retention.months` | `null` (keep) | Your privacy policy sets a period for forms set to *Site default*, for example `24`. |
-| `retention.anonymize_paid` | `false` | Your bookkeeping needs paid and refunded submissions kept. They are then stripped of answers, files and internal note instead of deleted. |
+| `retention.anonymize_paid` | `false` | You want paid and refunded submissions kept for good, stripped of answers, files and internal note. Without it they stay for `commerce.invoices.keep_years`. |
 
 See [Retention and purging](submissions.md#retention-and-purging).
 
@@ -297,7 +297,7 @@ before anything is stored.
 | `commerce.discount_codes.max_codes_per_run` | `10000` | Editors need more codes in one series save (up to 100 000), or a smaller limit keeps saves short. |
 | `commerce.tax_rate_check.enabled` | `false` | You want a weekly comparison of your VAT rates with the official rates of the European Commission. It sends the member state codes and dates to the Commission's Taxes in Europe Database and only reports differences in the business settings; it never changes a rate. |
 | `commerce.invoices.enabled` | `false` | You send invoices. `true` adds *Send an invoice?* to the *Payment* tab, the invoice numbers and payment term to the business settings, and issues an invoice for every paid order of a form that sends one and a credit note for its refund. Invoices already issued stay readable while it is off. |
-| `commerce.invoices.keep_years` | `7` | Your country requires keeping invoices for a different period. Until then, retention keeps a submission with an invoice as a record without answers. |
+| `commerce.invoices.keep_years` | `7` | Your country asks for another period for your books. Until then, retention keeps a submission with an invoice or a paid order as a record without answers. |
 | `commerce.invoices.peppol.enabled` | `false` | Invoices to businesses on Peppol should go straight to their accounting package. Needs `invoices.enabled` and an access point account; see [Invoices](invoices.md#over-peppol). |
 | `commerce.invoices.peppol.access_point` | `recommand` | You send through an access point of your own (`#[AsPeppolAccessPoint]`). |
 | `commerce.invoices.peppol.recommand.api_key`, `.api_secret`, `.company_id`, `.webhook_secret` | `YIGGLE_HIVE_RECOMMAND_API_KEY`, `_API_SECRET`, `_COMPANY_ID`, `_WEBHOOK_SECRET`, else none | You send through Recommand. Without a webhook secret the status is checked every 15 minutes instead. |

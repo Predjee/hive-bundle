@@ -174,12 +174,20 @@ through the list; the chosen invoice stays in the address, so Back and a shared 
 
 Seeing the list, and opening or downloading any invoice, also from a submission, needs the *Invoices* permission
 (`yiggle.hive.invoices`); invoices of a form whose submissions you may not view are left out. An issued invoice never
-changes: a correction is a refund with a credit note.
+changes, see [Correcting an invoice](#correcting-an-invoice).
 
 You can also type an invoice or credit note number in Sulu's search: the result opens the person's submission in the form's inbox.
 You see it when you may view the form's submissions.
 
 In the export, forms that issued an invoice get the columns **Invoice number** and **Credit note number**.
+
+## Correcting an invoice
+
+*Can our company name be on the invoice?* Open the order and choose **Correct the invoice…** under its documents. Change the company, the name, the address, the VAT number or the
+reference of the customer. The old invoice is credited in full and the customer gets a new one, by mail when you like. No money moves, the order stays paid or waiting for
+its payment, and the date to pay by stays the same. The amounts, the VAT and the country do not change: for those, refund the order and enter it again.
+
+It is there until something of the invoice was credited. It needs `EDIT` on submissions and the *Invoices* permission.
 
 ## Credit notes
 

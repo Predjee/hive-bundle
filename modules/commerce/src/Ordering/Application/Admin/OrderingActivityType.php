@@ -14,5 +14,7 @@ enum OrderingActivityType: string
     case PaymentReceived = 'payment_received';
     case PaymentReceiptUndone = 'payment_receipt_undone';
     case PaymentDifferenceSettled = 'payment_difference_settled';
+    case InvoiceCorrected = 'invoice_corrected';
+    case OrderAddressChanged = 'order_address_changed';
     case OverpaymentPaidBack = 'overpayment_paid_back';
 }

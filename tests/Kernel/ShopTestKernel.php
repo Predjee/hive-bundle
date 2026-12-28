@@ -19,14 +19,9 @@ use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
 use Yiggle\Hive\Shop\Infrastructure\Check\MarketRulesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
-use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\FulfilmentDetailContributor;
-use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\FulfilmentNotice;
-use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\GoodsToPack;
-use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\LabelNotice;
-use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\ParcelNotices;
-use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\WithdrawalDetailContributor;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Settings\FulfilmentMailsSection;
 use Yiggle\Hive\Submission\Application\Summary\AnswerSummaryBuilder;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
 use Yiggle\Hive\Tests\Support\Shop\TestDownloadFiles;
 
 /**
@@ -66,18 +61,13 @@ class ShopTestKernel extends CatalogSearchTestKernel
         $container->setAlias('test.download_link', DownloadLink::class)->setPublic(true);
         $container->setAlias('test.answer_summary_builder', AnswerSummaryBuilder::class)->setPublic(true);
         $container->setAlias('test.form_kind_starter', FormKindStarter::class)->setPublic(true);
+        $container->setAlias('test.submission_purger', SubmissionPurger::class)->setPublic(true);
 
         $container->setAlias('test.delivery_webhook_section', DeliveryWebhookSection::class)->setPublic(true);
         $container->setAlias('test.withdrawal_form_kind', WithdrawalFormKind::class)->setPublic(true);
 
         // Sulu's admin classes stay out of the test kernels; these need none of Sulu.
         $container->register(FulfilmentMailsSection::class)->setAutowired(true)->addTag(FormSettingsSectionInterface::class);
-        $container->register(FulfilmentNotice::class)->setAutowired(true);
-        $container->register(ParcelNotices::class)->setAutowired(true);
-        $container->register(GoodsToPack::class)->setAutowired(true);
-        $container->register(LabelNotice::class)->setAutowired(true);
-        $container->register(FulfilmentDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
-        $container->register(WithdrawalDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
 
         $container->loadFromExtension($this->configurationKey(), [
             'commerce' => [

@@ -123,6 +123,8 @@ less frequent ones are under *More actions* (**⋯**):
 - **Send confirmation again** (needs `EDIT`, under *More actions*) sends the confirmation of a paid or free submission right away. When it
   was never sent, the customer mail and the mail to you both go out and the queue will not send them a second time.
   When it was sent before, only the customer gets it again.
+- **Correct the email address…** (needs `EDIT`, under *More actions*) is for a mistyped address. Every next mail goes to the new one, and you can send the confirmation again right away.
+  It is there when the form sends the customer a mail.
 - **Cancel submission…** (needs `EDIT`, under *More actions*) is for someone who withdraws. It stays in the list as
   *Cancelled*, with its answers, and is never counted as a participant again. The dialog says what happens before
   you confirm:
@@ -180,8 +182,8 @@ bin/console yiggle:hive:purge --anonymize-paid
 | `--older-than=<months>` | Overrides every form's period. |
 | `--form=<uuid>` | With `--older-than`, limits the purge to one form. |
 
-A submission with an invoice is never deleted while the invoice must be kept (`commerce.invoices.keep_years`, 7 years
-by default): the purge removes its answers, files and internal note and keeps it as a record, also without
+A submission with an invoice, or with an order that money came in for, is never deleted while the books must be kept
+(`commerce.invoices.keep_years`, 7 years by default): the purge removes its answers, files and internal note and keeps it as a record, also without
 `--anonymize-paid`. The invoice itself always stays. See [Invoices](invoices.md#keeping-invoices).
 
 Files of forms that were never finished are removed separately, every hour by the bundle's schedule when

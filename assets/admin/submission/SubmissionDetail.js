@@ -4,6 +4,7 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Avatar, Block, Button, CopyChip, Popover, TextArea, VisuallyHidden } from '../shared/ui';
 import CancelDialog from './inbox/CancelDialog';
+import EmailDialog from './inbox/EmailDialog';
 import RowBadge from './inbox/RowBadge';
 import { loadSubmission, postAction, resendConfirmation, updateSubmission } from './inbox/inboxRequests';
 import { rowTitle } from './inbox/inboxState';
@@ -94,13 +95,14 @@ function NoteBlock({ id, note, setNote, saved, editable, busy, onSave }) {
       : null);
 }
 
-function MoreMenu({ canMail, canCancel, isOrder, deletable, busy, onMail, onCancel, onDelete }) {
+function MoreMenu({ canMail, canCorrect, canCancel, isOrder, deletable, busy, onMail, onCorrect, onCancel, onDelete }) {
   if (!canMail && !canCancel && !deletable) {
     return null;
   }
 
   return h(Popover, { label: t('more'), icon: 'more', iconOnly: true, small: false, variant: 'ghost', align: 'end', menu: true }, ({ close }) => [
     canMail ? h(Button, { key: 'mail', variant: 'ghost', disabled: busy !== null, onClick: () => { close(); onMail(); } }, translate('yiggle_hive.submission.inbox.resend.button')) : null,
+    canCorrect ? h(Button, { key: 'email', variant: 'ghost', disabled: busy !== null, onClick: () => { close(); onCorrect(); } }, t('correct_email')) : null,
     canCancel ? h(Button, { key: 'cancel', variant: 'ghost', disabled: busy !== null, onClick: () => { close(); onCancel(); } }, t(isOrder ? 'cancel_order' : 'cancel')) : null,
     deletable ? h(Button, { key: 'delete', variant: 'ghost', disabled: busy !== null, onClick: () => { close(); onDelete(); } }, t('delete')) : null,
   ]);
@@ -132,6 +134,7 @@ function DetailHeader({ id, title, detail, editable, busy, actions, menu }) {
 export default function SubmissionDetail({ id, name, editable, deletable, onChanged, onDelete }) {
   const [note, setNote] = useState('');
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
   const { detail, error, setError, refresh } = useDetail(id, onChanged, setNote);
   const [busy, run] = useRunner(refresh);
   // A dialog action (the refund) reports the server's message; a plain action only reloads.
@@ -159,7 +162,7 @@ export default function SubmissionDetail({ id, name, editable, deletable, onChan
     ),
   };
   const saveNote = () => run('save', () => updateSubmission(id, { internalNote: note }).then((data) => setNote(data.internalNote || '')), () => setError(true));
-  const menu = h(MoreMenu, { canMail: editable, onMail: actions.resend, canCancel: editable && detail.cancellable === true, isOrder: detail.order === true, deletable, busy, onCancel: () => setCancelOpen(true), onDelete });
+  const menu = h(MoreMenu, { canMail: editable, onMail: actions.resend, canCorrect: editable && detail.emailCorrectable === true, onCorrect: () => setEmailOpen(true), canCancel: editable && detail.cancellable === true, isOrder: detail.order === true, deletable, busy, onCancel: () => setCancelOpen(true), onDelete });
 
   return h(React.Fragment, null,
     h(DetailHeader, { id, title, detail, editable, busy, actions, menu }),
@@ -167,6 +170,9 @@ export default function SubmissionDetail({ id, name, editable, deletable, onChan
       h(PaneSections, { sections: detail.sections, post: postAction, onDone: actionDone, beforeHistory: h(NoteBlock, { key: 'note', id, note, setNote, saved: detail.internalNote || '', editable, busy, onSave: saveNote }) })),
     cancelOpen
       ? h(CancelDialog, { id, name: title, onClose: () => setCancelOpen(false), onDone: (message) => { setCancelOpen(false); actionDone(message); } })
+      : null,
+    emailOpen
+      ? h(EmailDialog, { id, onClose: () => setEmailOpen(false), onDone: (message) => { setEmailOpen(false); actionDone(message); } })
       : null,
   );
 }

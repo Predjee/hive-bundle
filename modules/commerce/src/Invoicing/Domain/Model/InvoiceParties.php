@@ -42,4 +42,9 @@ final readonly class InvoiceParties
     {
         return new self(InvoiceParty::seller($shop), $this->customer);
     }
+
+    public function correctedTo(InvoiceAddressee $addressee): self
+    {
+        return new self($this->seller, $addressee->on($this->customer));
+    }
 }

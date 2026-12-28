@@ -31,7 +31,7 @@ export const isPeriod = ({ from, until }) => /^\d{4}-\d\d-\d\d$/.test(from ?? ''
 
 export const reportQuery = ({ from, until, basis }) => new URLSearchParams({ from, until, basis }).toString();
 
-/** Forms may delete their submissions, and the orders with them, after three months at the earliest. */
+/** What was paid stays this many years; after that a form may delete its submissions, and the orders with them. */
 export function mayMissOrders(report, today = new Date()) {
-  return !report.keepsPaid && report.from < day(new Date(today.getFullYear(), today.getMonth() - 3, today.getDate()));
+  return report.from < day(new Date(today.getFullYear() - report.keepYears, today.getMonth(), today.getDate()));
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Admin;
 
+use Yiggle\Hive\Submission\Application\Answers\CustomerEmailAnswer;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -32,6 +33,7 @@ final readonly class SubmissionDetailView
             ...$this->details->build($submission, $locale, $isOrder),
             'cancellable' => $submission->getStatus()->canBeCancelled(),
             'order' => $isOrder,
+            'emailCorrectable' => CustomerEmailAnswer::of($submission) !== null,
             'followUp' => $submission->getForm()->getSubmissionSettings()->followsUp(),
             'row' => $this->rows->one($submission, $locale),
         ];

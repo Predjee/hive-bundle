@@ -24,7 +24,7 @@ final class DiscountUsageRecorderTest extends TestCase
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::never())->method('warning');
 
-        new DiscountUsageRecorder($codes, $logger)($this->event([
+        new DiscountUsageRecorder($codes, $logger)->completed($this->event([
             'first' => [
                 'name' => 'Ann',
             ],
@@ -39,7 +39,7 @@ final class DiscountUsageRecorderTest extends TestCase
     {
         $codes = new InMemoryDiscountCodes();
 
-        new DiscountUsageRecorder($codes)($this->event([
+        new DiscountUsageRecorder($codes)->completed($this->event([
             'first' => [
                 'name' => 'Ann',
             ],
@@ -60,7 +60,7 @@ final class DiscountUsageRecorderTest extends TestCase
             'submission' => 'submission-1',
         ]);
 
-        new DiscountUsageRecorder($codes, $logger)($this->event([
+        new DiscountUsageRecorder($codes, $logger)->completed($this->event([
             'last' => $this->snapshot('GONE'),
         ]));
 

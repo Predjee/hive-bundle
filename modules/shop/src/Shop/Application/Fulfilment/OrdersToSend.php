@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
 use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 
@@ -39,10 +40,11 @@ final readonly class OrdersToSend implements OrdersToSendInterface
      */
     private function of(array $fulfilments): array
     {
+        $left = $this->parcels->leftOf(array_map(static fn (Fulfilment $fulfilment): OrderInterface => $fulfilment->getOrder(), $fulfilments));
         $orders = [];
         foreach ($fulfilments as $fulfilment) {
             $order = $fulfilment->getOrder();
-            $goods = array_map(self::goods(...), $this->parcels->left($order));
+            $goods = array_map(self::goods(...), $left[$order->getId()] ?? []);
             if ($goods !== []) {
                 $orders[$order->getId()] = new OrderToSend($order, $fulfilment->getWay(), $fulfilment->getMethod(), $this->locale->of($order->getSubmission()->getForm()), $goods);
             }

@@ -63,6 +63,11 @@ interface DiscountCodeRepositoryInterface
     public function recordUse(string $code, string $submissionUuid): bool;
 
     /**
+     * One use back, as what it was used for did not go through. A single-use code comes back only from who used it.
+     */
+    public function returnUse(string $code, string $submissionUuid): void;
+
+    /**
      * Atomic: fails while another holder's hold lasts. The same holder holding again extends it.
      */
     public function hold(string $code, string $holder, \DateTimeImmutable $until, \DateTimeImmutable $now): bool;

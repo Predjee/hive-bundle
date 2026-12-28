@@ -11,6 +11,15 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **A wrong address can be put right.** Until an order is sent, *Correct the address…* changes where it goes, on the packing slip, the label and in a connected system. The invoice stays.
+- **A mistyped email address too.** *More actions > Correct the email address…* changes it and sends the confirmation again, so the customer still gets every mail. The contact moves along.
+- **Correct an invoice with the wrong name on it.** *Correct the invoice…* under the documents of an order credits it and makes a new one with the right company, address, VAT number or reference. No
+  money moves, and the customer gets it by mail.
+- **Picking stays quick on a busy day.** The page asked the database six times per waiting order; now it asks as often for two hundred as for one.
+- **A discount code comes back when you cancel the order**, so a customer who got nothing for a code that works once can use it again. An order also warns you when a refund would go to a gift
+  card that is blocked or has ended.
+- **Paid orders are kept for your books**, also without an invoice. The default of a new form deletes submissions after 12 months, and last year's sales went with them. Now only the answers and
+  files go, and the order stays as long as an invoice does (`commerce.invoices.keep_years`).
 - **Refund an order that was paid by transfer or in cash.** *Refund money…* was only there for online payments, so a business that returned something got no credit note and the VAT stayed in your
   report. You pay the money back yourself, Hive does the rest. A cancelled order of which a part had come in can be ended the same way.
 - **Saving a product undoes nothing of others.** A page that was open for an hour put the stock back to what it was then, so what had been sold since could be sold again. Now only what you

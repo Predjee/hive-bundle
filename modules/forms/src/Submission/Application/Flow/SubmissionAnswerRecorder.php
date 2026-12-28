@@ -44,4 +44,12 @@ final readonly class SubmissionAnswerRecorder
         $answers = DateAnswer::storable($submittedData);
         $submission->recordAnswers($answers, $this->searchText->of($submission->getDefinition(), $answers), $this->choices->keysOf($submission->getDefinition(), $answers));
     }
+
+    /**
+     * @param array<string, mixed> $answers as stored, with the correction of an editor in it
+     */
+    public function correct(Submission $submission, array $answers): void
+    {
+        $submission->recordAnswers($answers, $this->searchText->of($submission->getDefinition(), $answers), $this->choices->keysOf($submission->getDefinition(), $answers), true);
+    }
 }

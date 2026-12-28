@@ -28,6 +28,12 @@ final readonly class RefundedUnits implements RefundedUnitsInterface
     }
 
     #[\Override]
+    public function ofOrders(array $orders): array
+    {
+        return array_map(RefundCalculator::refundedQuantities(...), $this->refunds->forOrders($orders));
+    }
+
+    #[\Override]
     public function amountOf(OrderInterface $order): ?Money
     {
         if (! \in_array($order->getState(), [OrderState::PartiallyRefunded, OrderState::Refunded], true)) {

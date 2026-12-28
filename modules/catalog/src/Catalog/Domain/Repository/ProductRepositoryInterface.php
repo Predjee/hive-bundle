@@ -75,4 +75,11 @@ interface ProductRepositoryInterface
      * The product a variant with this id or external id belongs to.
      */
     public function ofVariant(string $variantIdOrExternalId): ?Product;
+
+    /**
+     * @param non-empty-list<string> $itemIds of products and variants, or the external id of a variant
+     *
+     * @return array<string, string> the id of the product, by item
+     */
+    public function ownersOf(array $itemIds): array;
 }

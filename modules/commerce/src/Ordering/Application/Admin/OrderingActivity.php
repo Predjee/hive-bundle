@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Admin;
 
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
 use Yiggle\Hive\Ordering\Domain\Model\ReceivedPaymentKind;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
@@ -45,6 +46,33 @@ final readonly class OrderingActivity
             'amountMinor' => $refund->getAmountMinor(),
             'currency' => $refund->getAmount()->currency,
         ]);
+    }
+
+    /**
+     * Without the addresses: the log outlives what it is about.
+     */
+    public static function addressChanged(OrderInterface $order): self
+    {
+        return self::ofOrder(OrderingActivityType::OrderAddressChanged, $order);
+    }
+
+    public static function invoiceCorrected(OrderInterface $order, string $number): self
+    {
+        return self::ofOrder(OrderingActivityType::InvoiceCorrected, $order, [
+            'invoice' => $number,
+        ]);
+    }
+
+    /**
+     * @param array<string, string> $context
+     */
+    private static function ofOrder(OrderingActivityType $type, OrderInterface $order, array $context = []): self
+    {
+        $submission = $order->getSubmission();
+
+        return new self($type, $submission->getUuid(), $submission->getForm()->getTitle(), [
+            'orderId' => $order->getId(),
+        ] + $context);
     }
 
     public static function paymentRecorded(ReceivedPayment $payment): self

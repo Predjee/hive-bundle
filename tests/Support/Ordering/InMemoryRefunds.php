@@ -25,6 +25,17 @@ final class InMemoryRefunds implements RefundRepositoryInterface
     }
 
     #[\Override]
+    public function forOrders(array $orders): array
+    {
+        $byOrder = [];
+        foreach ($orders as $order) {
+            $byOrder[$order->getId()] = $this->forOrder($order);
+        }
+
+        return array_filter($byOrder);
+    }
+
+    #[\Override]
     public function hasRefunded(SubmissionInterface $submission): bool
     {
         return array_any($this->refunds, fn (\Yiggle\Hive\Ordering\Domain\Model\Refund $refund): bool => $refund->getOrder()->getSubmission() === $submission && $refund->getStatus() === RefundStatus::Refunded);

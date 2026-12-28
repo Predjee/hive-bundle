@@ -106,7 +106,7 @@ return static function (NodeBuilder $options): void {
                 ->min(1)
             ->end()
             ->booleanNode('anonymize_paid')
-                ->info('Keep paid and refunded submissions without answers and files instead of deleting them.')
+                ->info('Keep paid and refunded submissions without answers and files for good, instead of for commerce.invoices.keep_years.')
                 ->defaultFalse()
             ->end()
         ->end()

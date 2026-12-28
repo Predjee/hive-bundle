@@ -40,6 +40,35 @@ final readonly class OrderedGoods
     }
 
     /**
+     * For many orders at once.
+     *
+     * @param list<OrderInterface> $orders
+     *
+     * @return array<string, list<OrderLineInterface>> by order
+     */
+    public function linesPerOrder(array $orders): array
+    {
+        $lines = array_map(static fn (OrderInterface $order): array => [...$order->getLines()], array_column(array_map(static fn (OrderInterface $order): array => [$order->getId(), $order], $orders), 1, 0));
+        $itemIds = array_values(array_unique(array_filter(array_map(self::itemOf(...), array_merge(...array_values($lines))))));
+        $productIds = $this->products->productIdsOf($itemIds);
+        $terms = $this->terms->ofProducts(array_values(array_unique($productIds)));
+        $isSent = static function (OrderLineInterface $line) use ($productIds, $terms): bool {
+            $itemId = self::itemOf($line) ?? '';
+
+            $productId = $productIds[$itemId] ?? null;
+
+            return $productId !== null && SaleTerms::of($terms[$itemId] ?? null, $terms[$productId] ?? null)->needsShipping();
+        };
+
+        return array_map(static fn (array $ofOrder): array => array_values(array_filter($ofOrder, $isSent)), $lines);
+    }
+
+    private static function itemOf(OrderLineInterface $line): ?string
+    {
+        return $line->getItemReference() === null ? null : ShopAvailability::itemId(new ItemReference($line->getItemReference()));
+    }
+
+    /**
      * Whether it holds anything the shop sells, also a service.
      */
     public function hasItems(OrderInterface $order): bool
@@ -69,7 +98,7 @@ final readonly class OrderedGoods
 
     private function termsOf(OrderLineInterface $line): ?SaleTerms
     {
-        $itemId = $line->getItemReference() === null ? null : ShopAvailability::itemId(new ItemReference($line->getItemReference()));
+        $itemId = self::itemOf($line);
         $productId = $itemId === null ? null : $this->products->productIdOf($itemId);
         if ($productId === null) {
             return null;

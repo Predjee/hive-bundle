@@ -12,6 +12,7 @@ return static function (ContainerConfigurator $container): void {
     $services->defaults()
         ->autowire()
         ->autoconfigure();
-    $services->load('Yiggle\\Hive\\Shop\\Application\\Admin\\', '../../modules/shop/src/Shop/Application/Admin/{Agreement/PriceAgreementHandlers,GiftCard/GiftCardHandlers,Promotion/PromotionHandlers,Review/ReviewHandlers,Delivery/DeliveryMethodHandlers,Order/MoveOrderMessageHandler,Order/SettleWithdrawalMessageHandler,Order/ShipOrderMessageHandler}.php');
+    $services->load('Yiggle\\Hive\\Shop\\Application\\Admin\\', '../../modules/shop/src/Shop/Application/Admin/{Agreement/PriceAgreementHandlers,GiftCard/GiftCardHandlers,Promotion/PromotionHandlers,Review/ReviewHandlers,Delivery/DeliveryMethodHandlers,Order/ChangeAddressMessageHandler,Order/MoveOrderMessageHandler,Order/SettleWithdrawalMessageHandler,Order/ShipOrderMessageHandler}.php');
+    $services->load('Yiggle\\Hive\\Shop\\Infrastructure\\Sulu\\Inbox\\', '../../modules/shop/src/Shop/Infrastructure/Sulu/Inbox/');
     $services->load('Yiggle\\Hive\\Shop\\UserInterface\\Controller\\Admin\\', '../../modules/shop/src/Shop/UserInterface/Controller/Admin/');
 };

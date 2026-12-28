@@ -161,3 +161,30 @@ test('an order goes in two parts and what was not there is paid back', async ({ 
   // Nothing is left to send, so the order is done.
   await expect(admin.getByRole('button', { name: /mark as sent/i })).toBeHidden();
 });
+
+test('a customer calls: the house number is wrong, and no mail ever came', async ({ browser }) => {
+  const mistyped = `calls-${run}@exmaple.com`;
+  const email = `calls-${run}@example.com`;
+  const context = await browser.newContext({ locale: 'en-GB' });
+  await order(await context.newPage(), { shop, locale: 'en', email: mistyped, delivery: shop.toTheDoor.name });
+  await context.close();
+  const desk = watch(admin);
+  await openOrder(mistyped);
+
+  await admin.getByRole('button', { name: /correct the address/i }).click();
+  const dialog = admin.getByRole('dialog');
+  await expect(dialog.getByLabel('Street and house number')).toHaveValue('Prinsengracht 201');
+  await desk.isWell('another address', '[role=dialog]');
+  await dialog.getByLabel('Street and house number').fill('Prinsengracht 210');
+  await dialog.getByRole('button', { name: 'Save the address' }).click();
+  await expect(admin.getByText(/to send: .*Prinsengracht 210/i)).toBeVisible();
+
+  await admin.getByRole('button', { name: 'More actions' }).click();
+  await admin.getByRole('button', { name: /correct the email address/i }).click();
+  await expect(dialog.getByLabel('Email address')).toHaveValue(mistyped);
+  await desk.isWell('another email address', '[role=dialog]');
+  await dialog.getByLabel('Email address').fill(email);
+  await dialog.getByRole('button', { name: 'Save the address' }).click();
+  await expect(dialog).toBeHidden();
+  await mailTo(email, WORDS.en.confirmation);
+});

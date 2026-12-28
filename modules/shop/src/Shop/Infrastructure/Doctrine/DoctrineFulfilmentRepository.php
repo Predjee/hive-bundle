@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\RowLock;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
@@ -66,6 +67,10 @@ final class DoctrineFulfilmentRepository extends ServiceEntityRepository impleme
         }
         /** @var list<Fulfilment> $fulfilments */
         $fulfilments = GoingOut::fill($query)->getQuery()->getResult();
+        // The lines of all of them in one query, instead of one per order.
+        $this->getEntityManager()->createQuery('SELECT o, line FROM ' . OrderInterface::class . ' o JOIN o.lines line WHERE o IN (:orders)')
+            ->setParameter('orders', array_map(static fn (Fulfilment $fulfilment): string => $fulfilment->getOrder()->getId(), $fulfilments))
+            ->getResult();
 
         return $fulfilments;
     }

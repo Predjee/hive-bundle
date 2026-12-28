@@ -152,7 +152,7 @@ up* or *Switched off*, each with how many there are. **Add** first asks *One cod
 from/until, a maximum number of uses and optionally only certain forms; the form picker only offers forms you may
 edit. Switch on **Show a discount code field** on the form's *Payment* tab to add
 the field to its last step. The discount is its own line on the receipt; the total never goes below zero. Unknown, expired and used-up
-codes all get the same message. A use counts when the submission is paid or completed without payment.
+codes all get the same message. A use counts when the submission is paid or completed without payment, and comes back when you cancel it.
 
 - **Counts from an amount of** asks for a larger order. Somebody who orders less reads above the total how much more to
   order, and cannot finish with the code until then. Delivery does not help to reach the amount.

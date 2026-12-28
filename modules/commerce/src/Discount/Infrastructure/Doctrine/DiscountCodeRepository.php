@@ -90,6 +90,22 @@ final class DiscountCodeRepository extends ServiceEntityRepository implements Di
         return $updated === 1;
     }
 
+    #[\Override]
+    public function returnUse(string $code, string $submissionUuid): void
+    {
+        $this->getEntityManager()->createQueryBuilder()
+            ->update(DiscountCode::class, 'd')
+            ->set('d.usage.uses', 'd.usage.uses - 1')
+            ->set('d.usage.usedBy', 'NULL')
+            ->where('d.code = :code')
+            ->andWhere('d.usage.uses > 0')
+            ->andWhere('d.usage.maxUses IS NULL OR d.usage.maxUses > 1 OR d.usage.usedBy = :submission')
+            ->setParameter('code', DiscountCode::normalize($code))
+            ->setParameter('submission', $submissionUuid)
+            ->getQuery()
+            ->execute();
+    }
+
     // One UPDATE that only matches a free code, so two visitors paying at the same moment cannot both hold it.
     #[\Override]
     public function hold(string $code, string $holder, \DateTimeImmutable $until, \DateTimeImmutable $now): bool

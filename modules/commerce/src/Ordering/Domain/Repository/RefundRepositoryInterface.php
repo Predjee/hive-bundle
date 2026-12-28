@@ -19,6 +19,13 @@ interface RefundRepositoryInterface
      */
     public function forOrder(OrderInterface $order): array;
 
+    /**
+     * @param list<OrderInterface> $orders
+     *
+     * @return array<string, non-empty-list<RefundInterface>> by order, oldest first
+     */
+    public function forOrders(array $orders): array;
+
     public function hasRefunded(SubmissionInterface $submission): bool;
 
     /**

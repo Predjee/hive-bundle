@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
 use Yiggle\Hive\Ordering\Application\Refund\RefundedUnitsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Shop\Application\Shipping\ParcelLabels;
 use Yiggle\Hive\Shop\Domain\FulfilmentNotPossible;
 use Yiggle\Hive\Shop\Domain\Model\Parcel;
@@ -42,11 +43,42 @@ final readonly class Parcels
      */
     public function left(OrderInterface $order): array
     {
-        $parcels = $this->of($order);
-        $refunded = $this->refunded->of($order);
+        return $this->leftOf([$order])[$order->getId()] ?? [];
+    }
+
+    /**
+     * For many orders at once.
+     *
+     * @param list<OrderInterface> $orders
+     *
+     * @return array<string, list<GoodsLeft>> by order
+     */
+    public function leftOf(array $orders): array
+    {
+        $parcels = $this->parcels->ofSubmissions(array_map(static fn (OrderInterface $order): string => $order->getSubmission()->getUuid(), $orders));
+        $refunded = $this->refunded->ofOrders($orders);
+        $lines = $this->goods->linesPerOrder($orders);
         $left = [];
-        foreach ($this->goods->linesOf($order) as $line) {
-            $units = $line->getQuantity() - ($refunded[(int) $line->getId()] ?? 0) - array_sum(array_map(static fn (Parcel $parcel): int => $parcel->unitsOf((int) $line->getId()), $parcels));
+        foreach ($orders as $order) {
+            $left[$order->getId()] = self::unsent($lines[$order->getId()] ?? [], $refunded[$order->getId()] ?? [], $parcels[$order->getSubmission()->getUuid()] ?? []);
+        }
+
+        return $left;
+    }
+
+    /**
+     * @param list<OrderLineInterface> $lines
+     * @param array<int, int>          $refunded units by line
+     * @param list<Parcel>             $parcels
+     *
+     * @return list<GoodsLeft>
+     */
+    private static function unsent(array $lines, array $refunded, array $parcels): array
+    {
+        $left = [];
+        foreach ($lines as $line) {
+            $id = (int) $line->getId();
+            $units = $line->getQuantity() - ($refunded[$id] ?? 0) - array_sum(array_map(static fn (Parcel $parcel): int => $parcel->unitsOf($id), $parcels));
             if ($units > 0) {
                 $left[] = new GoodsLeft($line, $units);
             }

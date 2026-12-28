@@ -25,6 +25,12 @@ final readonly class ProductDirectory implements ProductDirectoryInterface
     }
 
     #[\Override]
+    public function productIdsOf(array $itemIds): array
+    {
+        return $itemIds === [] ? [] : $this->products->ownersOf($itemIds);
+    }
+
+    #[\Override]
     public function skusOf(array $itemIds): array
     {
         return $itemIds === [] ? [] : $this->products->skusOf($itemIds);

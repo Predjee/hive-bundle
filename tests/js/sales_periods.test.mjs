@@ -21,10 +21,10 @@ test('nothing is asked while a day is missing or the end comes first', () => {
   assert.equal(reportQuery({ from: '2026-01-01', until: '2026-01-31', basis: 'paid' }), 'from=2026-01-01&until=2026-01-31&basis=paid');
 });
 
-test('only an older period of a site that deletes paid orders may miss some', () => {
+test('only a period from before paid orders are kept may miss some', () => {
   const today = new Date(2026, 11, 26);
 
-  assert.equal(mayMissOrders({ keepsPaid: false, from: '2026-01-01' }, today), true);
-  assert.equal(mayMissOrders({ keepsPaid: false, from: '2026-12-01' }, today), false);
-  assert.equal(mayMissOrders({ keepsPaid: true, from: '2020-01-01' }, today), false);
+  assert.equal(mayMissOrders({ keepYears: 7, from: '2026-01-01' }, today), false);
+  assert.equal(mayMissOrders({ keepYears: 7, from: '2019-12-26' }, today), false);
+  assert.equal(mayMissOrders({ keepYears: 7, from: '2019-01-01' }, today), true);
 });

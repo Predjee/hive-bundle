@@ -248,7 +248,8 @@ worth its price before a discount. Refund the whole order and the card stops.
 **Pay with one.** As soon as there is a gift card, the cart has *Pay with a gift card*. The card pays what it can and the rest is paid online; what is left on the card stays for
 a next time. A card covers all of it? Then nothing is asked. The checkout has to take payments online, and a customer who pays afterwards by transfer cannot use a card with it.
 
-**Refund.** What was paid online goes back first, the rest goes back on the card by itself. The order says how much a card paid.
+**Refund.** What was paid online goes back first, the rest goes back on the card by itself. The order says how much a card paid, and warns you when that card
+is blocked or has ended.
 
 A card is a way of paying and no discount: the order, its tax and its invoice stay the same. In the sales report, selling a card counts as a sale without tax, and
 ordering with it as a sale of what was ordered. With `shop.gift_card_months` the cards you sell end after a while; the law of your country may ask for a minimum.
@@ -405,6 +406,9 @@ For the parcels of a whole day, choose **Select** and tick the orders:
 - Is something not there any more? Refund it on the same page: it goes off the list of what to send, and an order with nothing left to send is done.
 - *Ready for pick-up…* tells the customer the order can be collected. *Picked up* moves it to *Done*.
 - *Not sent after all* puts it back.
+- Did the customer give a wrong address? *Correct the address…* changes where it goes until the order is sent: on the packing slip, on the label and in a connected
+  system. The invoice stays as it is, and so does the country, as the delivery costs and the VAT belong to it.
+- Did no mail arrive? *More actions > Correct the email address…* puts it right and sends the confirmation again.
 
 The checkout's *Emails* tab holds the words of both mails under *Mails about the order*, for example your address and
 opening hours for who comes to collect. Leave them empty for the standard texts.

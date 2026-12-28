@@ -124,6 +124,8 @@ const BUILT = {
   ),
   'assets/admin/shared/settings/SettingsIndex.js|MARKS[entry.mark]': each(matches('assets/admin/shared/settings/SettingsIndex.js', /\w+: '(mark_[a-z_]+)'/g), (mark) => `yiggle_hive.settings.${mark}`),
   ...Object.fromEntries(['title', 'outcome', 'confirm'].map((part) => [`assets/admin/shop/orders/OrderDeliveryDialog.js|\`${part}_\${kind}\``, each(['sent', 'ready'], (kind) => `yiggle_hive.shop.orders.dialog.${part}_${kind}`)])),
+  'assets/admin/invoicing/InvoiceCorrectionDialog.js|`field.${field}`': each(['companyName', 'name', 'street', 'postalCode', 'city', 'taxId', 'reference'], (field) => `yiggle_hive.commerce.invoice_correction.field.${field}`),
+  'assets/admin/shop/orders/OrderAddressDialog.js|`field.${field}`': each(['name', 'street', 'postalCode', 'city'], (field) => `yiggle_hive.shop.orders.address.field.${field}`),
   'assets/admin/ordering/report/ReportControls.js|`periods.${key}`': each([...matches('assets/admin/ordering/report/salesPeriods.js', /PERIODS = \[([^\]]+)\]/g)[0].matchAll(/'([a-z_]+)'/g)].map((match) => match[1]).concat('custom'), (key) => `yiggle_hive.commerce.sales_report.periods.${key}`),
   'assets/admin/ordering/report/ReportControls.js|`bases.${key}`': each(enumValues('modules/commerce/src/Ordering/Application/Report/SalesBasis.php'), (key) => `yiggle_hive.commerce.sales_report.bases.${key}`),
   'assets/admin/ordering/report/ReportControls.js|name': each(['from', 'until'], (key) => `yiggle_hive.commerce.sales_report.${key}`),

@@ -110,6 +110,19 @@ final class Invoice implements InvoiceInterface
         return $invoice->credit(InvoiceLines::ofRefund($refund), $shop, new InvoiceIssue($number, $issueKey, $issuedAt, $layoutVersion, $invoice->number));
     }
 
+    /**
+     * The same invoice to the right addressee, in place of this one, which is credited.
+     */
+    public function correctedTo(InvoiceAddressee $addressee, ShopSettings $shop, InvoiceLayoutVersion $layoutVersion, string $number, \DateTimeImmutable $issuedAt): self
+    {
+        return new self(InvoiceType::Invoice, $this->order, new InvoiceIssue($number, self::INVOICE_KEY, $issuedAt, $layoutVersion), $this->parties->soldBy($shop)->correctedTo($addressee), $this->lines, $this->paymentTerms->reissuedOn($shop->calendarDay($issuedAt)));
+    }
+
+    public function makeWay(): void
+    {
+        $this->issueKey = 'replaced-' . $this->number;
+    }
+
     public function getId(): string
     {
         return $this->id;
@@ -160,33 +173,21 @@ final class Invoice implements InvoiceInterface
         return $this->lines->totalMinor();
     }
 
-    /**
-     * @return Seller
-     */
     public function getSeller(): array
     {
         return $this->parties->seller;
     }
 
-    /**
-     * @return Customer
-     */
     public function getCustomer(): array
     {
         return $this->parties->customer;
     }
 
-    /**
-     * @return list<Line>
-     */
     public function getLines(): array
     {
         return $this->lines->lines();
     }
 
-    /**
-     * @return list<TaxRow>
-     */
     public function getTaxBreakdown(): array
     {
         return $this->lines->breakdown();
@@ -214,7 +215,7 @@ final class Invoice implements InvoiceInterface
 
     public function isOverdueOn(\DateTimeImmutable $sellerDay): bool
     {
-        return $this->type === InvoiceType::Invoice
+        return $this->issueKey === self::INVOICE_KEY
             && $this->paymentTerms->isPastDueOn($sellerDay)
             && $this->order !== null
             && $this->order->getOpenAmount()->minor > 0;
@@ -269,9 +270,7 @@ final class Invoice implements InvoiceInterface
 
     private function credit(InvoiceLines $lines, ShopSettings $shop, InvoiceIssue $issue): self
     {
-        if ($this->type !== InvoiceType::Invoice) {
-            throw new \LogicException('A credit note corrects an invoice, not another credit note.');
-        }
+        $this->type === InvoiceType::Invoice || throw new \LogicException('A credit note corrects an invoice, not another credit note.');
 
         return new self(InvoiceType::CreditNote, $this->order, $issue, $this->parties->soldBy($shop), $lines, InvoicePaymentTerms::on($shop->calendarDay($issue->at), 0));
     }

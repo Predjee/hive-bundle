@@ -84,7 +84,7 @@ return static function (NodeBuilder $options): void {
                         ->defaultFalse()
                     ->end()
                     ->integerNode('keep_years')
-                        ->info('Years an issued invoice keeps its submission as a record without answers; after that retention deletes the submission, the invoice stays.')
+                        ->info('Years an issued invoice or a paid order keeps its submission as a record without answers, also without invoices; after that retention deletes the submission, an invoice stays.')
                         ->defaultValue(7)
                         ->min(1)
                     ->end()

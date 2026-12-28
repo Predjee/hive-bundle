@@ -26,6 +26,7 @@ use Yiggle\Hive\Shop\Infrastructure\Practice\PracticeCarrier;
 use Yiggle\Hive\Tests\Functional\Shop\OrdersThroughTheCheckout;
 use Yiggle\Hive\Tests\Functional\Shop\ShopFunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\PickingTestKernel;
+use Yiggle\Hive\Tests\Support\Shared\QueryCounter;
 
 final class PickingFunctionalTest extends ShopFunctionalTestCase
 {
@@ -37,6 +38,25 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
     protected static function getKernelClass(): string
     {
         return PickingTestKernel::class;
+    }
+
+    public function testABusyDayAsksTheDatabaseNoMoreThanAQuietOne(): void
+    {
+        $this->checkout();
+        $questions = function (): int {
+            $this->em->clear();
+            QueryCounter::reset();
+            $this->get('');
+
+            return QueryCounter::count();
+        };
+        $this->paidOrder(1);
+        $quiet = $questions();
+        foreach ([2, 1, 3, 1] as $units) {
+            $this->paidOrder($units);
+        }
+        self::assertSame($quiet, $questions());
+        self::assertCount(5, $this->get('')['waiting']);
     }
 
     public function testTwoOrdersArePickedTogetherAndSent(): void

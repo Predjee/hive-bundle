@@ -9,7 +9,9 @@ use Psr\Log\NullLogger;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCancelledEvent;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Never before the submission is paid or completed without payment.
@@ -25,23 +27,39 @@ final readonly class DiscountUsageRecorder
     }
 
     #[AsEventListener]
-    public function __invoke(SubmissionCompletedEvent $event): void
+    public function completed(SubmissionCompletedEvent $event): void
     {
-        foreach ($event->submission->getData() as $stepData) {
-            $discount = \is_array($stepData) ? AppliedDiscount::fromArray($stepData[DiscountResolver::SNAPSHOT] ?? null) : null;
-            if ($discount === null) {
-                continue;
-            }
-
-            if (! $this->codes->recordUse($discount->code, $event->submission->getUuid())) {
-                // Two customers paid for the last use at the same moment; both keep the discount they paid with.
-                $this->logger->warning('Yiggle Hive: discount code used more often than allowed.', [
-                    'code' => $discount->code,
-                    'submission' => $event->submission->getUuid(),
-                ]);
-            }
-
-            return;
+        $code = $this->codeOf($event->submission);
+        if ($code !== null && ! $this->codes->recordUse($code, $event->submission->getUuid())) {
+            // Two customers paid for the last use at the same moment; both keep the discount they paid with.
+            $this->logger->warning('Yiggle Hive: discount code used more often than allowed.', [
+                'code' => $code,
+                'submission' => $event->submission->getUuid(),
+            ]);
         }
+    }
+
+    /**
+     * Who gets nothing for a code can use it again.
+     */
+    #[AsEventListener]
+    public function cancelled(SubmissionCancelledEvent $event): void
+    {
+        $code = $event->submission->getCompletedAt() === null ? null : $this->codeOf($event->submission);
+        if ($code !== null) {
+            $this->codes->returnUse($code, $event->submission->getUuid());
+        }
+    }
+
+    private function codeOf(SubmissionInterface $submission): ?string
+    {
+        foreach ($submission->getData() as $stepData) {
+            $discount = \is_array($stepData) ? AppliedDiscount::fromArray($stepData[DiscountResolver::SNAPSHOT] ?? null) : null;
+            if ($discount !== null) {
+                return $discount->code;
+            }
+        }
+
+        return null;
     }
 }

@@ -73,6 +73,7 @@ yiggle_hive:
         returned: '{date}: {amount} back after a refund'
         left: 'Left: {amount}'
       on_order: 'A gift card ending in %ending% paid %amount% of this order. When you refund it, what was paid online goes back first, and the rest to the gift card.'
+      on_order_ended: 'That gift card is blocked or has ended, so the customer cannot spend what goes back on it. Change it under Shop > Gift cards before you refund.'
       error:
         amount: 'Fill in what it is worth, more than 0.'
     low_stock:
@@ -140,12 +141,25 @@ yiggle_hive:
         picked_up: 'Picked up on %date%.'
         unpaid: 'It is not paid yet.'
       action:
+        address: 'Correct the address…'
         take_back: 'Take back the last parcel'
         open: 'Not sent after all'
         sent: 'Mark as sent…'
         ready: 'Ready for pick-up…'
         picked_up: 'Picked up'
+      address:
+        title: 'Where does it go?'
+        outcome: 'The packing slip and the label take this address. The invoice stays as it is.'
+        country: 'It stays in {country}: the delivery costs and the tax are for that country. For another country, cancel the order and enter a new one.'
+        confirm: 'Save the address'
+        failed: 'That did not work. Try again.'
+        field:
+          name: 'Name'
+          street: 'Street and house number'
+          postalCode: 'Postcode'
+          city: 'City'
       moved:
+        address: 'The order goes to the new address.'
         labelled: 'The label is made and the order is sent.'
         part: 'This part is marked as sent. The rest stays to do.'
         open: 'The order is open again.'
@@ -156,6 +170,7 @@ yiggle_hive:
         empty_parcel: 'Choose at least one product that goes in this parcel.'
         no_sender: 'Fill in the address of your business first, under Hive settings > Business settings. It goes on the label.'
         no_address: 'This order has no complete address, so there is no label for it. Send it without.'
+        incomplete_address: 'Fill in the name, street, postcode and city.'
         no_service: 'No shipping service makes labels for this order. Send it without.'
         already_moved: 'This order was changed meanwhile. Load it again.'
         order_ended: 'This order was cancelled or paid back, so nothing has to be sent.'

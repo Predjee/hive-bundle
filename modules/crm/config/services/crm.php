@@ -6,6 +6,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Crm\Application\Linking\Message\LinkContact;
+use Yiggle\Hive\Crm\Application\Linking\Message\RelinkContact;
 use Yiggle\Hive\Crm\Application\Merging\MergedContacts;
 use Yiggle\Hive\Crm\Application\Organisations\NoOrganisations;
 use Yiggle\Hive\Crm\Application\Organisations\OrganisationsInterface;
@@ -43,7 +44,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Crm\\Domain\\Repository\\', '../../src/Crm/Domain/Repository/');
     $services->alias(SamePersonInterface::class, MergedContacts::class);
     $services->alias(OrganisationsInterface::class, NoOrganisations::class);
-    SetupCheckParameters::addQueuedMessages($builder, LinkContact::class);
+    SetupCheckParameters::addQueuedMessages($builder, LinkContact::class, RelinkContact::class);
     ModuleRoutes::add($builder, website: [\dirname(__DIR__, 2) . '/src/Crm/UserInterface/Controller/Website/'], admin: [\dirname(__DIR__, 2) . '/src/Crm/UserInterface/Controller/Admin/']);
 
     if ($config['enable_sulu']) {

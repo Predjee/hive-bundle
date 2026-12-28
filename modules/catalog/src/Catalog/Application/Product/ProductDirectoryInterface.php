@@ -19,6 +19,15 @@ interface ProductDirectoryInterface
     public function productIdOf(string $itemId): ?string;
 
     /**
+     * For many at once.
+     *
+     * @param list<string> $itemIds
+     *
+     * @return array<string, string> by item; what is not known is left out
+     */
+    public function productIdsOf(array $itemIds): array;
+
+    /**
      * What another system knows the items by. It works inside your own `StockInterface` too, where reading a whole
      * product would ask for its stock again.
      *

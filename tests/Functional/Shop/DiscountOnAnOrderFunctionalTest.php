@@ -38,6 +38,22 @@ final class DiscountOnAnOrderFunctionalTest extends ShopFunctionalTestCase
         self::assertSame(2250, $this->onlyOrder()->getTotal()->minor);
     }
 
+    public function testACancelledOrderGivesTheCodeBack(): void
+    {
+        $this->orderWith($this->shop(new DiscountConditions()), 1);
+        $this->pay('Paid');
+        $uses = function (): int {
+            $this->em->clear();
+
+            return $this->em->getRepository(DiscountCode::class)->findOneBy([])?->usage()->uses() ?? -1;
+        };
+        self::assertSame(1, $uses());
+
+        $this->client->jsonRequest('POST', '/admin/api/hive/submissions/' . $this->onlyOrder()->getSubmission()->getUuid() . '/cancel');
+        self::assertResponseIsSuccessful();
+        self::assertSame(0, $uses());
+    }
+
     public function testACodeFromAnAmountSaysHowMuchMoreAndDeliveryDoesNotHelp(): void
     {
         $delivery = $this->shop(new DiscountConditions(2500));
@@ -118,5 +134,6 @@ final class DiscountOnAnOrderFunctionalTest extends ShopFunctionalTestCase
             'delivery' => $delivery,
             'fw:discount_code' => 'TEN',
         ]);
+        $this->payUrl = (string) $this->client->getResponse()->headers->get('Location');
     }
 }

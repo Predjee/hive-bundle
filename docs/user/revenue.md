@@ -48,6 +48,6 @@ and VAT number of a business customer, rate, amounts and how it was paid. Names 
 
 ## Keep what the tax office asks for
 
-Forms delete their submissions after the time you set, and an order goes with its submission. An order with an invoice stays, see
-[Invoices](invoices.md#keeping-invoices). Do you sell without invoices? Have whoever runs the site set `retention.anonymize_paid: true`: answers go, and
-what was paid stays. Without it the page warns you when you look further back than three months.
+Forms delete their submissions after the time you set. An order that money came in for stays, with or without an invoice: its answers and files go, and the
+products, amounts and address stay for `commerce.invoices.keep_years` (7 years by default, see [Configuration](configuration.md#payments)). How long you have to
+keep them depends on your country. The page warns you when you look further back than that.

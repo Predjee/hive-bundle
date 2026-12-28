@@ -195,4 +195,28 @@ final class DoctrineProductRepository extends ServiceEntityRepository implements
             ->getQuery()
             ->getOneOrNullResult();
     }
+
+    #[\Override]
+    public function ownersOf(array $itemIds): array
+    {
+        /** @var list<string> $products */
+        $products = $this->createQueryBuilder('product')
+            ->select('product.id')
+            ->where('product.id IN (:items)')
+            ->setParameter('items', $itemIds)
+            ->getQuery()
+            ->getSingleColumnResult();
+        /** @var list<array{owner: string, id: string, externalId: ?string}> $variants */
+        $variants = $this->createQueryBuilder('product')
+            ->select('product.id AS owner', 'variant.id', 'variant.externalId')
+            ->join('product.variants', 'variant')
+            ->where('variant.id IN (:items) OR variant.externalId IN (:items)')
+            ->setParameter('items', $itemIds)
+            ->getQuery()
+            ->getArrayResult();
+        $fromElsewhere = array_filter($variants, static fn (array $variant): bool => $variant['externalId'] !== null);
+        $owners = array_combine($products, $products) + array_column($variants, 'owner', 'id') + array_column($fromElsewhere, 'owner', 'externalId');
+
+        return array_intersect_key($owners, array_flip($itemIds));
+    }
 }

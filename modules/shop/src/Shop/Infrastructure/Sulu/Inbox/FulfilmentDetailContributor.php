@@ -9,6 +9,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Shop\Application\Fulfilment\OrderAddress;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderProgress;
 use Yiggle\Hive\Shop\Domain\FulfilmentMailType;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
@@ -30,6 +31,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 final readonly class FulfilmentDetailContributor implements SubmissionSectionsInterface, SubmissionTimelineInterface
 {
     public const string DIALOG = 'order_delivery';
+
+    public const string ADDRESS_DIALOG = 'order_address';
 
     private const string ROUTE = 'hive_shop_order_move';
 
@@ -58,7 +61,7 @@ final readonly class FulfilmentDetailContributor implements SubmissionSectionsIn
             return [$notice, ...$sections];
         }
 
-        return [$notice->withActions(...$this->actions($submission, $fulfilment, $parcels !== [], $locale)), ...$sections];
+        return [$notice->withActions(...$this->actions($submission, $fulfilment, $parcels !== [], $locale), ...$this->addressAction($order, $fulfilment, $locale)), ...$sections];
     }
 
     #[\Override]
@@ -91,6 +94,22 @@ final readonly class FulfilmentDetailContributor implements SubmissionSectionsIn
             self::tone($state, $place),
             FulfilmentMailType::of($to) === null ? null : self::DIALOG,
         ), array_keys($next), $next);
+    }
+
+    /**
+     * @return list<SectionAction>
+     */
+    private function addressAction(OrderInterface $order, Fulfilment $fulfilment, string $locale): array
+    {
+        return OrderAddress::canChange($order, $fulfilment) ? [new SectionAction(
+            'order_address',
+            $this->translator->trans('yiggle_hive.shop.orders.action.address', [], 'admin', $locale),
+            'hive_shop_order_address_change',
+            [
+                'uuid' => $order->getSubmission()->getUuid(),
+            ],
+            dialog: self::ADDRESS_DIALOG,
+        )] : [];
     }
 
     private static function tone(FulfilmentState $state, int $place): SectionActionTone

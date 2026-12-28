@@ -183,6 +183,7 @@ class MinimalTestKernel extends Kernel
             $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Discount/UserInterface/Controller/Admin/DiscountCodeSeriesDownloadController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Ordering/UserInterface/Controller/Admin/', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceCorrectionAdminController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceListAdminController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceLayoutAdminController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceLayoutVersionsAdminController.php', 'attribute');

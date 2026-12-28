@@ -25,7 +25,7 @@ final readonly class SetContents implements SetContentsInterface
     {
         $sets = $this->sets->of($itemIds);
         $partIds = SetParts::partIds($sets);
-        $productIds = array_filter(array_combine($partIds, array_map($this->directory->productIdOf(...), $partIds)));
+        $productIds = $this->directory->productIdsOf($partIds);
         $products = $productIds === [] ? [] : $this->views->ofProducts(array_values(array_unique($productIds)), $locale);
 
         return array_map(static function (array $parts) use ($productIds, $products): array {

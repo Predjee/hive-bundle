@@ -22,7 +22,7 @@ const fileUrl = (format, question) => `${ENDPOINT}/orders.${format}?${reportQuer
 function Notes({ report }) {
   return h(React.Fragment, null,
     report.hidesForms ? h(FullWidth, null, h(Note, null, t('hides_forms'))) : null,
-    mayMissOrders(report) ? h(FullWidth, null, h(Note, null, t('may_miss'))) : null);
+    mayMissOrders(report) ? h(FullWidth, null, h(Note, null, t('may_miss', { years: report.keepYears }))) : null);
 }
 
 /** What was sold in a period and the VAT on it, per currency. */

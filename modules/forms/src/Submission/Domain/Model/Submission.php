@@ -96,13 +96,13 @@ final class Submission implements SubmissionInterface
     }
 
     /**
-     * They no longer change once the submission is final.
+     * They no longer change once the submission is final, unless an editor corrects a mistyped one.
      *
      * @param array<string, mixed> $data
      */
-    public function recordAnswers(array $data, SearchText $searchText, AnswerKeys $answerKeys): void
+    public function recordAnswers(array $data, SearchText $searchText, AnswerKeys $answerKeys, bool $correction = false): void
     {
-        $this->progress->assertOpen();
+        $correction || $this->progress->assertOpen();
         $this->answers = SubmissionAnswers::recorded($this->reference, $data, $searchText, $answerKeys);
     }
 

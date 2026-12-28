@@ -23,6 +23,7 @@ use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Inbox\InvoiceDocumentsDetailContri
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings\InvoiceRemindersSection;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceAdminController;
+use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceCorrectionAdminController;
 use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceLayoutAdminController;
 use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceLayoutVersionsAdminController;
 use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceListAdminController;
@@ -138,6 +139,8 @@ return static function (ContainerConfigurator $container): void {
     $services->load('Yiggle\\Hive\\Ordering\\UserInterface\\Controller\\Admin\\', dirname(__DIR__, 2) . '/modules/commerce/src/Ordering/UserInterface/Controller/Admin/')
         ->tag('controller.service_arguments');
     $services->set(InvoiceAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(InvoiceCorrectionAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(InvoiceListAdminController::class)
         ->tag('controller.service_arguments');

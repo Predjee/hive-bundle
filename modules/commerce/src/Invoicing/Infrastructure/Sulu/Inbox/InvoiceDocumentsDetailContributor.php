@@ -9,11 +9,12 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
+use Yiggle\Hive\Invoicing\Application\Invoice\CorrectableInvoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Submission\Application\Admin\SectionAction;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -28,12 +29,12 @@ final readonly class InvoiceDocumentsDetailContributor implements SubmissionSect
     private const string DOMAIN = 'admin';
 
     public function __construct(
-        private OrderRepositoryInterface $orders,
         private InvoiceRepositoryInterface $invoices,
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
         private UrlGeneratorInterface $urls,
         private SecurityCheckerInterface $securityChecker,
+        private CorrectableInvoice $correctable,
     ) {
     }
 
@@ -43,13 +44,13 @@ final readonly class InvoiceDocumentsDetailContributor implements SubmissionSect
         if (! $this->securityChecker->hasPermission(InvoicingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return [];
         }
-        $order = $this->orders->findBySubmission($submission);
-        $documents = $order === null ? [] : $this->invoices->forOrder($order);
+        $documents = $this->invoices->forSubmissions([$submission->getUuid()])[$submission->getUuid()] ?? [];
         if ($documents === []) {
             return [];
         }
+        $order = $documents[0]->getOrder();
 
-        return [SubmissionDetailSection::documents(array_map(fn (InvoiceInterface $invoice): array => [
+        $section = SubmissionDetailSection::documents(array_map(fn (InvoiceInterface $invoice): array => [
             'label' => $this->translator->trans('yiggle_hive.submission.inbox.detail.document.' . $invoice->getType()->value, [
                 '%number%' => $invoice->getNumber(),
                 '%date%' => SiteClock::dayText($invoice->getIssueDate(), $locale, \IntlDateFormatter::MEDIUM),
@@ -58,6 +59,21 @@ final readonly class InvoiceDocumentsDetailContributor implements SubmissionSect
             'href' => $this->urls->generate('hive_invoice_download', [
                 'id' => $invoice->getId(),
             ]),
-        ], $documents))];
+        ], $documents));
+
+        return [$order !== null && $this->correctable->of($order) !== null ? $section->withActions($this->correct($submission, $locale)) : $section];
+    }
+
+    private function correct(SubmissionInterface $submission, string $locale): SectionAction
+    {
+        return new SectionAction(
+            'invoice_correction',
+            $this->translator->trans('yiggle_hive.commerce.invoice_correction.action', [], self::DOMAIN, $locale),
+            'hive_invoice_correct',
+            [
+                'uuid' => $submission->getUuid(),
+            ],
+            dialog: 'invoice_correction',
+        );
     }
 }

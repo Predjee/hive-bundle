@@ -13,6 +13,12 @@ export const loadFilterQuestions = (formId) => getJson(`/admin/api/hive/forms/${
 
 export const resendConfirmation = (id) => sendForJson('POST', submission(id, '/resend-confirmation'));
 
+const emailEndpoint = (id) => submission(id, '/email');
+
+export const loadCustomerEmail = (id) => getJson(emailEndpoint(id));
+
+export const correctCustomerEmail = (id, email, resend) => sendForJson('POST', emailEndpoint(id), { email, resend });
+
 export const updateSubmission = (id, body) => sendForJson('PUT', submission(id), body);
 
 export const loadSubmission = (id) => getJson(submission(id));

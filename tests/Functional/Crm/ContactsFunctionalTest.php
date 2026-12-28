@@ -64,6 +64,32 @@ final class ContactsFunctionalTest extends CrmFunctionalTestCase
         self::assertSame(0, $this->links());
     }
 
+    public function testACorrectedAddressMovesTheOrderToItsOwner(): void
+    {
+        $this->checkout();
+        $this->place();
+        $this->pay('Paid');
+        $uuid = $this->em->getRepository(Submission::class)->findOneBy([])?->getUuid();
+        $correct = function (string $email) use ($uuid): void {
+            $this->client->jsonRequest('POST', '/admin/api/hive/submissions/' . $uuid . '/email', [
+                'email' => $email,
+            ]);
+            self::assertResponseIsSuccessful();
+            $this->em->clear();
+        };
+        $linked = fn (): ?string => $this->em->getRepository(ContactLink::class)->findOneBy([])?->getContactId();
+
+        $correct('jan.bakker@example.test');
+        self::assertSame('jan.bakker@example.test', $this->people()->people[(string) $linked()]->email);
+
+        // An editor chose somebody else since.
+        $this->people()->people['boss'] = new NewPerson('boss@example.test', 'Anna', 'Smit');
+        $this->em->getRepository(ContactLink::class)->findOneBy([])?->moveTo('boss', new \DateTimeImmutable());
+        $this->em->flush();
+        $correct('j.bakker@example.test');
+        self::assertSame('boss', $linked());
+    }
+
     public function testWhatWasSentBeforeIsLinkedAfterwardsAndAContactThatIsGoneIsNotNamed(): void
     {
         $this->checkout();

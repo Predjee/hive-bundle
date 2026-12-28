@@ -30,7 +30,7 @@ final readonly class ParcelWeight
      */
     public function of(array $itemIds, string $locale): array
     {
-        $productIds = array_filter(array_combine($itemIds, array_map($this->directory->productIdOf(...), $itemIds)));
+        $productIds = $this->directory->productIdsOf($itemIds);
         $products = $productIds === [] ? [] : $this->products->ofProducts(array_values(array_unique($productIds)), $locale);
         $grams = [];
         foreach ($productIds as $itemId => $productId) {

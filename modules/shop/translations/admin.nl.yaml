@@ -73,6 +73,7 @@ yiggle_hive:
         returned: '{date}: {amount} terug na een terugbetaling'
         left: 'Over: {amount}'
       on_order: 'Een cadeaubon die eindigt op %ending% betaalde %amount% van deze bestelling. Betaal je terug, dan gaat eerst terug wat online is betaald, en de rest naar de cadeaubon.'
+      on_order_ended: 'Die cadeaubon is geblokkeerd of verlopen, dus de klant kan niets doen met wat erop terugkomt. Pas hem aan onder Shop > Cadeaubonnen voordat je terugbetaalt.'
       error:
         amount: 'Vul in wat hij waard is, meer dan 0.'
     low_stock:
@@ -140,12 +141,25 @@ yiggle_hive:
         picked_up: 'Afgehaald op %date%.'
         unpaid: 'De bestelling is nog niet betaald.'
       action:
+        address: 'Adres verbeteren…'
         take_back: 'Laatste pakket terugdraaien'
         open: 'Toch niet verstuurd'
         sent: 'Verstuurd…'
         ready: 'Klaar om af te halen…'
         picked_up: 'Afgehaald'
+      address:
+        title: 'Waar gaat het heen?'
+        outcome: 'De pakbon en het label krijgen dit adres. De factuur blijft zoals hij is.'
+        country: 'Het blijft in {country}: de verzendkosten en de btw horen bij dat land. Moet het naar een ander land, annuleer de bestelling dan en voer een nieuwe in.'
+        confirm: 'Adres opslaan'
+        failed: 'Dat is niet gelukt. Probeer het opnieuw.'
+        field:
+          name: 'Naam'
+          street: 'Straat en huisnummer'
+          postalCode: 'Postcode'
+          city: 'Plaats'
       moved:
+        address: 'De bestelling gaat naar het nieuwe adres.'
         labelled: 'Het label is gemaakt en de bestelling is verstuurd.'
         part: 'Dit deel staat als verstuurd. De rest blijft bij Te doen.'
         open: 'De bestelling staat weer open.'
@@ -156,6 +170,7 @@ yiggle_hive:
         empty_parcel: 'Kies ten minste één product dat in dit pakket gaat.'
         no_sender: 'Vul eerst het adres van je bedrijf in, bij Hive-instellingen > Bedrijfsgegevens. Het komt op het label.'
         no_address: 'Deze bestelling heeft geen volledig adres, dus er is geen label voor. Verstuur hem zonder.'
+        incomplete_address: 'Vul de naam, straat, postcode en plaats in.'
         no_service: 'Voor deze bestelling maakt geen verzenddienst labels. Verstuur hem zonder.'
         already_moved: 'Deze bestelling is intussen gewijzigd. Laad hem opnieuw.'
         order_ended: 'Deze bestelling is geannuleerd of terugbetaald, dus er hoeft niets verstuurd te worden.'

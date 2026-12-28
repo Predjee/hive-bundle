@@ -84,7 +84,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                 __DIR__ . '/../../src/Shop/Application/Admin/Promotion/PromotionHandlers.php',
                 __DIR__ . '/../../src/Shop/Application/Admin/Review/ReviewHandlers.php',
                 __DIR__ . '/../../src/Shop/Application/Admin/GiftCard/GiftCardHandlers.php',
-                __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrder,SettleWithdrawal,ShipOrder}MessageHandler.php',
+                __DIR__ . '/../../src/Shop/Application/Admin/Order/{ChangeAddress,MoveOrder,SettleWithdrawal,ShipOrder}MessageHandler.php',
                 __DIR__ . '/../../src/Shop/UserInterface/Controller/Admin/',
             ]),
         ]);
