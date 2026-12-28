@@ -56,11 +56,20 @@ final readonly class RefundAdminController
         return $this->done($refund, $request->getLocale());
     }
 
+    private static function outcome(Refund $refund): string
+    {
+        return match (true) {
+            $refund->getStatus() !== RefundStatus::Refunded => 'yiggle_hive.commerce.refund.dialog.on_its_way',
+            $refund->getPayment() === null => 'yiggle_hive.commerce.refund.dialog.done_by_hand',
+            default => 'yiggle_hive.commerce.refund.dialog.done',
+        };
+    }
+
     private function done(Refund $refund, string $locale): JsonResponse
     {
         return new JsonResponse([
             'status' => $refund->getStatus()->value,
-            'message' => $this->answers->trans($refund->getStatus() === RefundStatus::Refunded ? 'yiggle_hive.commerce.refund.dialog.done' : 'yiggle_hive.commerce.refund.dialog.on_its_way', [
+            'message' => $this->answers->trans(self::outcome($refund), [
                 '%amount%' => $this->answers->amount($refund->getAmountMinor(), $refund->getAmount()->currency, $locale),
             ], $locale),
         ]);

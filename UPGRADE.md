@@ -6,7 +6,7 @@ Coming from an earlier version, do the steps of every version in between.
 
 ### Steps
 
-1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds thirty-one columns, drops one and twenty-two tables, makes the columns with amounts wider,
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds thirty-one columns, makes one optional, drops one and twenty-two tables, makes the columns with amounts wider,
    and moves the forms a discount code counts in from a list in a column to a table. A code whose forms were all deleted keeps counting nowhere.
    You keep the tables of parts you do not use. They are no longer mapped, so your own code cannot query the entities of a part that is off.
 2. **Run `bin/console yiggle:hive:install` again.** It adds the new Stimulus controllers to `assets/controllers.json`; run `npm install` in `assets/admin`
@@ -68,6 +68,7 @@ Coming from an earlier version, do the steps of every version in between.
 9. **Forms in another currency than the euro.** Set `currency` to the one you sell in. Discount codes with an amount are in that currency, and only count
    in forms that charge in it.
 10. **Your own code.**
+   - `RefundInterface::getPayment()` is null for a refund of an order that was paid by transfer or by hand.
    - Your own templates of an account page or `notification/mail/admin_digest` show dates with `|hive_date` and `|hive_datetime` now; `|date` still works
      and shows the clock of the server.
    - `SalesNavigation` moved to `Shared\Infrastructure\Sulu\Admin`, as order picking uses it without payments.

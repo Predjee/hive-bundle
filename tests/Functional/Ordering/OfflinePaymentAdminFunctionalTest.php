@@ -279,6 +279,13 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
         self::assertSame(InvoiceType::CreditNote, $documents[1]->getType());
         self::assertSame(-$documents[0]->getTotalMinor(), $documents[1]->getTotalMinor());
         self::assertSame($documents[0]->getNumber(), $documents[1]->getCreditedInvoiceNumber());
+
+        $sales = function (string $from, string $until): array {
+            $report = $this->request('GET', '/admin/api/hive/sales-report?basis=placed&from=' . new \DateTimeImmutable($from)->format('Y-m-d') . '&until=' . new \DateTimeImmutable($until)->format('Y-m-d'))['sales'];
+
+            return [$report[0]['gross'], $report[0]['cancelled']];
+        };
+        self::assertSame([[1500, 0], [-1500, 1500], [0, 1500]], [$sales('-3 days', '-1 day'), $sales('today', 'today'), $sales('-3 days', 'today')], 'What was reported before stays; the cancellation counts on its own day, as the credit note does.');
     }
 
     public function testCancellingAPartlyPaidOrderKeepsItOpenForARefund(): void
@@ -295,6 +302,69 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
 
         self::assertSame(OrderState::Placed, $this->order()->getState());
+    }
+
+    public function testAnOrderPaidByTransferIsRefundedByHandWithItsCreditNote(): void
+    {
+        $this->placedOrder(invoiceMode: InvoiceMode::OnPlacement);
+        $events = self::getContainer()->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $events);
+        $events->dispatch(new OrderPlacedEvent($this->order()));
+        self::assertNotContains('refund', $this->moneyActions(), 'Nothing came in yet.');
+        $this->request('POST', self::ENDPOINT, [
+            'receivedOn' => new \DateTimeImmutable()->format('Y-m-d'),
+        ]);
+        self::assertContains('refund', $this->moneyActions());
+        self::assertNull($this->moneySection()['refundHint']);
+
+        $refund = '/admin/api/hive/submissions/cash-submission/refund';
+        self::assertStringContainsString('yourself', $this->request('GET', $refund . '/preview')['sentence']);
+        $done = $this->request('POST', $refund, [
+            'idempotencyKey' => 'by-hand',
+        ]);
+        self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
+        self::assertSame(['refunded', true], [$done['status'], str_contains($done['message'], 'recorded')]);
+        $this->request('POST', $refund, [
+            'idempotencyKey' => 'by-hand',
+        ]);
+        $this->em->clear();
+
+        self::assertSame(OrderState::Refunded, $this->order()->getState());
+        $documents = $this->em->getRepository(Invoice::class)->findBy([], [
+            'number' => 'ASC',
+        ]);
+        self::assertSame([1500, -1500], array_map(static fn (Invoice $invoice): int => $invoice->getTotalMinor(), $documents));
+        self::assertNotContains('refund', $this->moneyActions());
+    }
+
+    public function testACancelledOrderEndsOnceThePartThatCameInIsPaidBack(): void
+    {
+        $this->placedOrder(invoiceMode: InvoiceMode::OnPlacement);
+        $events = self::getContainer()->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $events);
+        $events->dispatch(new OrderPlacedEvent($this->order()));
+        $today = new \DateTimeImmutable()->format('Y-m-d');
+        $this->request('POST', self::ENDPOINT, [
+            'receivedOn' => $today,
+            'amount' => 500,
+        ]);
+        $this->request('POST', '/admin/api/hive/submissions/cash-submission/cancel', []);
+        self::assertResponseIsSuccessful();
+
+        $detail = $this->request('GET', '/admin/api/hive/submissions/cash-submission?locale=en');
+        self::assertStringContainsString('€5.00 of it was not paid back', json_encode($detail, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE));
+        self::assertContains('receive_payment', $this->moneyActions());
+        self::assertSame(-500, $this->request('GET', self::ENDPOINT)['open']);
+
+        $this->request('POST', self::ENDPOINT . '/pay-back', [
+            'paidBackOn' => $today,
+            'amount' => 500,
+        ]);
+        self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
+        $this->em->clear();
+
+        self::assertSame(OrderState::Cancelled, $this->order()->getState());
+        self::assertCount(2, $this->em->getRepository(Invoice::class)->findAll(), 'The invoice is credited.');
     }
 
     /**
@@ -332,7 +402,7 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
             'receivedOn' => new \DateTimeImmutable()->format('Y-m-d'),
         ]);
 
-        self::assertSame(['undo_payment'], $this->moneyActions());
+        self::assertSame(['refund', 'undo_payment'], $this->moneyActions());
     }
 
     public function testAnOrderInvoicedWhenPlacedIsNotYetPaidWithWhatIsOpenAndByWhen(): void

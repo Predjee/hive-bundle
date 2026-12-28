@@ -85,7 +85,7 @@ final readonly class RefundExtraPaymentMessageHandler
     {
         return array_values(array_filter(
             $this->refunds->forOrder($order),
-            static fn (RefundInterface $made): bool => $made->getIdempotencyKey() === $message->idempotencyKey && $made->getPayment()->getId() === $message->paymentId,
+            static fn (RefundInterface $made): bool => $made->getIdempotencyKey() === $message->idempotencyKey && $made->getPayment()?->getId() === $message->paymentId,
         ));
     }
 }

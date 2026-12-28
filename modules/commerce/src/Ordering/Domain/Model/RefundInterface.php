@@ -20,7 +20,10 @@ interface RefundInterface
 
     public function getOrder(): OrderInterface;
 
-    public function getPayment(): SubmissionPaymentInterface;
+    /**
+     * Null when the customer paid by transfer or by hand, and the seller pays back the same way.
+     */
+    public function getPayment(): ?SubmissionPaymentInterface;
 
     /**
      * 1 for the first refund, 2 for the second.

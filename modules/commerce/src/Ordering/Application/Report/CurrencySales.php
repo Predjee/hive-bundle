@@ -18,6 +18,13 @@ final class CurrencySales
 
     private int $refundedMinor = 0;
 
+    private int $cancelledMinor = 0;
+
+    /**
+     * @var array<string, int> less what went back the same way
+     */
+    private array $means = [];
+
     /**
      * @var array{orders: int, gross: int}|null
      */
@@ -43,10 +50,32 @@ final class CurrencySales
      */
     public function refunded(array $rates): void
     {
+        $this->refundedMinor += $this->takeOff($rates);
+    }
+
+    /**
+     * @param array<string, RateTotals> $rates
+     */
+    public function cancelled(array $rates): void
+    {
+        $this->cancelledMinor += $this->takeOff($rates);
+    }
+
+    public function paidBy(PaidWith $means, int $minor): void
+    {
+        $this->means[$means->value] = ($this->means[$means->value] ?? 0) + $minor;
+    }
+
+    /**
+     * @param array<string, RateTotals> $rates
+     */
+    private function takeOff(array $rates): int
+    {
         foreach ($rates as $rate) {
             $this->sold(new RateTotals($rate->jurisdiction, $rate->scheme, $rate->ratePpm), -$rate->net(), -$rate->tax());
-            $this->refundedMinor += $rate->gross();
         }
+
+        return array_sum(array_map(static fn (RateTotals $rate): int => $rate->gross(), $rates));
     }
 
     public function chargedBack(int $orders, int $gross): void
@@ -79,7 +108,7 @@ final class CurrencySales
     }
 
     /**
-     * @return array{orders: int, net: int, tax: int, gross: int, refunded: int, chargedBack: array{orders: int, gross: int}|null, forms: list<array{id: string, title: string, orders: int, gross: int}>}
+     * @return array{orders: int, net: int, tax: int, gross: int, refunded: int, cancelled: int, means: list<array{key: string, gross: int}>, chargedBack: array{orders: int, gross: int}|null, forms: list<array{id: string, title: string, orders: int, gross: int}>}
      */
     public function totals(): array
     {
@@ -92,6 +121,11 @@ final class CurrencySales
             'tax' => $tax,
             'gross' => $net + $tax,
             'refunded' => $this->refundedMinor,
+            'cancelled' => $this->cancelledMinor,
+            'means' => array_map(static fn (string $means, int $minor): array => [
+                'key' => $means,
+                'gross' => $minor,
+            ], array_keys(array_filter($this->means)), array_values(array_filter($this->means))),
             'chargedBack' => $this->chargedBack,
             'forms' => $this->forms,
         ];

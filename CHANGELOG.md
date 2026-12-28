@@ -11,6 +11,11 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Refund an order that was paid by transfer or in cash.** *Refund money…* was only there for online payments, so a business that returned something got no credit note and the VAT stayed in your
+  report. You pay the money back yourself, Hive does the rest. A cancelled order of which a part had come in can be ended the same way.
+- **The month adds up for whoever does the books.** *Revenue and VAT* says how it was paid: online, by transfer or by hand, or with a gift card. By the day of the order, a cancelled order is taken
+  off on the day you cancel it instead of vanishing from a month you already reported.
+- **A CSV file holds amounts below zero as numbers.** A mark against formulas stood before them, so a spreadsheet left every refund out of the sum.
 - **Cancelling an order says what is still open.** It proposes to put the products back in stock when nothing was sent, says whether the customer gets a mail (a new checkout sends one), and the order
   shows how much was not paid back yet. Your own code says what was handed over with `HandedOverInterface`.
 - **A review on the website no longer breaks the pages of products that link to it.** Your own `ProductDisplayInterface` always gets a plain list.

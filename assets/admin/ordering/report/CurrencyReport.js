@@ -36,10 +36,11 @@ const rateName = (rate) => {
 
 export default function CurrencyReport({ sales, locale }) {
   const money = (minor) => formatMoney(minor, sales.currency, locale);
+  const takenOff = ['refunded', 'cancelled'].filter((key) => sales[key] > 0).map((key) => t(key, { amount: money(sales[key]) }));
   const amounts = (row) => [money(row.net), money(row.tax), money(row.gross)];
 
   return h(React.Fragment, null,
-    h(Figure, { label: t('net', { currency: sales.currency }), value: money(sales.net), hint: sales.refunded > 0 ? t('refunded', { amount: money(sales.refunded) }) : null }),
+    h(Figure, { label: t('net', { currency: sales.currency }), value: money(sales.net), hint: takenOff.length > 0 ? takenOff.join(' · ') : null }),
     h(Figure, { label: t('tax'), value: money(sales.tax) }),
     h(Figure, { label: t('gross'), value: money(sales.gross), hint: t('orders', { count: sales.orders }) }),
     sales.chargedBack ? h(FullWidth, null, h(Note, { tone: 'attention' }, t('charged_back', { count: sales.chargedBack.orders, amount: money(sales.chargedBack.gross) }))) : null,
@@ -49,6 +50,12 @@ export default function CurrencyReport({ sales, locale }) {
       rows: sales.rates.map((rate) => ({ key: rate.key, cells: [rateName(rate), ...amounts(rate)] })),
       foot: [t('total'), ...amounts(sales)],
     })),
+    sales.means.length > 0 ? h(FullWidth, null, h(Table, {
+      caption: t('per_means'),
+      head: [t('column.means'), t('column.received')],
+      rows: sales.means.map((means) => ({ key: means.key, cells: [t(`means.${means.key}`), money(means.gross)] })),
+      foot: [t('total'), money(sales.gross)],
+    })) : null,
     sales.forms.length > 1 ? h(FullWidth, null, h(Table, {
       caption: t('per_form'),
       head: [t('column.form'), t('column.orders'), t('column.sold')],

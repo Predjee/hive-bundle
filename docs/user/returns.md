@@ -67,6 +67,6 @@ the goods or proof that they were sent. Who pays for the way back has to be said
 |---------|-----|---------|
 | The customer finds no form, only *not with you yet* | The order is not marked as sent | Mark it as sent |
 | A product cannot be chosen | *Withdrawal: not possible* on the product, or it came back already | Register the return yourself |
-| No *Refund…* | The order was not paid online, everything was refunded, or you may not refund | Pay back yourself, then *Done without a refund here* |
+| No *Refund…* | The order was not paid yet, its payment provider cannot refund, everything was refunded, or you may not refund | Pay back yourself when there is something to pay back, then *Done without a refund here* |
 | No label, and *Make the label* | The carrier did not answer | Click it; the customer finds the label on the page of the return |
 | *Who pays* offers only the customer | No shipping service makes return labels | See [Shipping services](../developer/extending/shipping-services.md) |

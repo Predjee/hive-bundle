@@ -27,9 +27,15 @@ yiggle_hive:
       gross: 'Incl. VAT'
       orders: '{count, plural, one {# order} other {# orders}}'
       refunded: 'After {amount} paid back'
+      cancelled: 'After {amount} of cancelled orders'
       charged_back: '{count, plural, one {The bank took the money of # order back} other {The bank took the money of # orders back}}, {amount} in all. That is not taken off here: whether you may is for your bookkeeper to say.'
       per_rate: 'Per country and rate'
       per_form: 'Per form, before refunds'
+      per_means: 'How it was paid, less what you paid back'
+      means:
+        online: 'Online'
+        prepaid: 'With a gift card or other money from before'
+        by_hand: 'By transfer or by hand'
       total: 'Total'
       column:
         rate: 'Country and rate'
@@ -39,6 +45,8 @@ yiggle_hive:
         form: 'Form'
         orders: 'Orders'
         sold: 'Incl. VAT'
+        means: 'Paid'
+        received: 'Incl. VAT'
       scheme:
         origin: 'Your own country'
         destination: 'The customer''s country'
@@ -73,6 +81,7 @@ yiggle_hive:
         kind:
           order: 'Order'
           refund: 'Refund'
+          cancelled: 'Cancelled'
         payment:
           online: 'Online'
           offline: 'By transfer or by hand'
@@ -578,6 +587,7 @@ yiggle_hive:
         paid: '{amount} paid'
         split: 'Part of a product was cheaper or free, so it has more than one line. Choose the line whose amount goes back.'
         amount_sentence: '%amount% goes back to the customer''s bank account.'
+        by_hand_sentence: 'Pay %amount% back to the customer yourself, by transfer or in cash. Hive only records it.'
         credit_note: 'A credit note is created.'
         mail: 'The customer gets a mail that the money is on its way.'
         release_places: '{count, plural, one {Release the place for someone else} other {Release # places for someone else}}'
@@ -591,6 +601,7 @@ yiggle_hive:
         load_error: 'The refund could not be prepared. Close this window and try again.'
         error: 'The refund did not go through. Please try again.'
         done: '%amount% has been refunded.'
+        done_by_hand: '%amount% is recorded as refunded. Did you pay it back to the customer already?'
         on_its_way: '%amount% is on its way to the customer.'
     short_items: 'Sold out: this order was paid after somebody else bought the last one. Short: %items%.'
     cancelled_with_money: 'This order is cancelled, and %amount% of it was not paid back. Refund it, unless you agreed something else.'

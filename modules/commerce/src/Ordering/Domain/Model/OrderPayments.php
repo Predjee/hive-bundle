@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Domain\Model;
 
 use Doctrine\Common\Collections\Collection;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * The money received by hand for one order: whether it may be paid on a day, what it leaves open and when it pays the
@@ -43,7 +44,7 @@ final class OrderPayments
     }
 
     /**
-     * Negative when the customer paid too much; nothing while the money received does not count.
+     * Negative when the customer paid too much, as all of it is once the order is cancelled; nothing while the money received does not count.
      */
     public function openMinor(): int
     {
@@ -51,7 +52,7 @@ final class OrderPayments
             return 0;
         }
 
-        return $this->order->getTotal()->minor - array_sum(array_map(
+        return ($this->isCalledOff() ? 0 : $this->order->getTotal()->minor) - array_sum(array_map(
             static fn (ReceivedPayment $payment): int => $payment->settledMinor(),
             $this->payments->toArray(),
         ));
@@ -96,12 +97,12 @@ final class OrderPayments
     }
 
     /**
-     * No more than was paid too much, and only from a paid order.
+     * No more than was paid too much, and only from a paid order or one that was cancelled after some of the money came.
      */
     public function payBack(int $amountMinor, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
     {
         $tooMuch = \sprintf('Order %s holds no %d paid too much.', $this->order->getId(), $amountMinor);
-        if ($this->lifecycle->state() !== OrderState::Paid) {
+        if ($this->lifecycle->state() !== OrderState::Paid && ! $this->isCalledOff()) {
             throw new \DomainException($tooMuch);
         }
         if (! $this->canReceiveOn($day, $now)) {
@@ -133,6 +134,11 @@ final class OrderPayments
         }
 
         return $latest;
+    }
+
+    private function isCalledOff(): bool
+    {
+        return $this->lifecycle->state() === OrderState::Placed && $this->order->getSubmission()->getStatus() === SubmissionStatus::Cancelled;
     }
 
     private function assertOpenOn(\DateTimeImmutable $day, \DateTimeImmutable $now): void

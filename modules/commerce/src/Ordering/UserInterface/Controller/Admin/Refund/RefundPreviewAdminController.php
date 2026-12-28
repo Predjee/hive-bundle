@@ -51,7 +51,7 @@ final readonly class RefundPreviewAdminController
             'amount' => $plan->amount->minor,
             'currency' => $plan->amount->currency,
             'locale' => $locale,
-            'sentence' => $this->answers->trans('yiggle_hive.commerce.refund.dialog.amount_sentence', [
+            'sentence' => $this->answers->trans($this->orderRefunds->isByHand($order) ? 'yiggle_hive.commerce.refund.dialog.by_hand_sentence' : 'yiggle_hive.commerce.refund.dialog.amount_sentence', [
                 '%amount%' => $this->answers->amount($plan->amount->minor, $plan->amount->currency, $locale),
             ], $locale),
             'completesOrder' => $plan->completesOrder,

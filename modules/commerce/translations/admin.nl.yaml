@@ -27,9 +27,15 @@ yiggle_hive:
       gross: 'Incl. btw'
       orders: '{count, plural, one {# bestelling} other {# bestellingen}}'
       refunded: 'Na aftrek van {amount} terugbetaald'
+      cancelled: 'Na {amount} aan geannuleerde bestellingen'
       charged_back: '{count, plural, one {De bank haalde het geld van # bestelling terug} other {De bank haalde het geld van # bestellingen terug}}, samen {amount}. Dat is hier niet afgetrokken: of dat mag, weet je boekhouder.'
       per_rate: 'Per land en tarief'
       per_form: 'Per formulier, vóór terugbetalingen'
+      per_means: 'Hoe er is betaald, min wat je terugbetaalde'
+      means:
+        online: 'Online'
+        prepaid: 'Met een cadeaubon of ander tegoed'
+        by_hand: 'Per overschrijving of contant'
       total: 'Totaal'
       column:
         rate: 'Land en tarief'
@@ -39,6 +45,8 @@ yiggle_hive:
         form: 'Formulier'
         orders: 'Bestellingen'
         sold: 'Incl. btw'
+        means: 'Betaald'
+        received: 'Incl. btw'
       scheme:
         origin: 'Je eigen land'
         destination: 'Het land van de klant'
@@ -73,6 +81,7 @@ yiggle_hive:
         kind:
           order: 'Bestelling'
           refund: 'Terugbetaling'
+          cancelled: 'Geannuleerd'
         payment:
           online: 'Online'
           offline: 'Via overboeking of handmatig'
@@ -578,6 +587,7 @@ yiggle_hive:
         paid: '{amount} betaald'
         split: 'Een deel van een product was goedkoper of gratis en staat daarom op een eigen regel. Kies de regel waarvan het bedrag teruggaat.'
         amount_sentence: '%amount% gaat terug naar de bankrekening van de klant.'
+        by_hand_sentence: 'Betaal %amount% zelf terug aan de klant, per overschrijving of contant. Hive legt het alleen vast.'
         credit_note: 'Er wordt een creditfactuur gemaakt.'
         mail: 'De klant krijgt een mail dat het geld onderweg is.'
         release_places: '{count, plural, one {Geef de plek vrij voor iemand anders} other {Geef # plekken vrij voor iemand anders}}'
@@ -591,6 +601,7 @@ yiggle_hive:
         load_error: 'De terugbetaling kon niet worden voorbereid. Sluit dit venster en probeer het opnieuw.'
         error: 'De terugbetaling is niet gelukt. Probeer het opnieuw.'
         done: '%amount% is terugbetaald.'
+        done_by_hand: '%amount% is vastgelegd als terugbetaald. Heb je het al aan de klant overgemaakt?'
         on_its_way: '%amount% is onderweg naar de klant.'
     short_items: 'Uitverkocht: deze bestelling is betaald nadat iemand anders de laatste kocht. Te weinig: %items%.'
     cancelled_with_money: 'Deze bestelling is geannuleerd, en %amount% ervan is niet terugbetaald. Betaal het terug, tenzij jullie iets anders afspraken.'

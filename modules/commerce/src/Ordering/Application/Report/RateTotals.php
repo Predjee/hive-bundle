@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Report;
 
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
@@ -33,6 +34,20 @@ final class RateTotals
         $decision = $line->getTaxDecision();
 
         return new self($decision?->jurisdiction->code(), $decision?->scheme, $decision?->ratePpm);
+    }
+
+    /**
+     * @return array<string, self> what an order sold, by rate
+     */
+    public static function ofOrder(OrderInterface $order): array
+    {
+        $rates = [];
+        foreach ($order->getLines() as $line) {
+            $rate = self::of($line);
+            ($rates[$rate->key()] ??= $rate)->add($line->getNetMinor(), $line->getTaxMinor());
+        }
+
+        return $rates;
     }
 
     public function key(): string

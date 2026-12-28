@@ -47,6 +47,7 @@ final class SubmissionCsvExporterTest extends TestCase
         yield 'equals' => ['=HYPERLINK("https://evil.tld")'];
         yield 'plus' => ['+SUM(1, 1)'];
         yield 'minus' => ['-SUM(1, 1)'];
+        yield 'minus with a sum behind a number' => ['-1+SUM(1, 1)'];
         yield 'at sign' => ['@SUM(1, 1)'];
         yield 'tab' => ["\t=SUM(1, 1)"];
         yield 'carriage return' => ["\r=SUM(1, 1)"];
@@ -68,6 +69,8 @@ final class SubmissionCsvExporterTest extends TestCase
     public static function safeGeneratedCellProvider(): iterable
     {
         yield 'amount' => ['12.50'];
+        yield 'refund' => ['-12.50'];
+        yield 'refund with a comma' => ['-1337,05'];
         yield 'date' => ['2026-04-01 10:00'];
         yield 'plain header' => ['Submission Date'];
     }

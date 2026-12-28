@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Ordering\Application\OfflinePayment;
 
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
+use Yiggle\Hive\Ordering\Domain\Event\OrderCancelledEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaymentReceivedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
@@ -81,7 +82,7 @@ final readonly class OfflinePayments
 
     public function canPayBack(OrderInterface $order): bool
     {
-        return $this->isOffline($order) && $order->getState() === OrderState::Paid && $order->getOpenAmount()->minor < 0;
+        return $this->isOffline($order) && \in_array($order->getState(), [OrderState::Placed, OrderState::Paid], true) && $order->getOpenAmount()->minor < 0;
     }
 
     /**
@@ -171,7 +172,7 @@ final readonly class OfflinePayments
             }
 
             $payment = $locked->offlinePayments()->payBack($amountMinor, $day, $now);
-            $this->submissions->save($locked->getSubmission());
+            $this->saveOrEnd($locked);
 
             return $payment;
         });
@@ -199,7 +200,7 @@ final readonly class OfflinePayments
             }
 
             $payment = $locked->offlinePayments()->undoLatest();
-            $this->submissions->save($locked->getSubmission());
+            $this->saveOrEnd($locked);
 
             return $payment;
         });
@@ -225,6 +226,18 @@ final readonly class OfflinePayments
         $this->announce($order, $payment, $wasPaid);
 
         return $payment;
+    }
+
+    /**
+     * A cancelled order whose money all went back ends here, so its invoice is credited.
+     */
+    private function saveOrEnd(Order $order): void
+    {
+        $ended = $order->getSubmission()->getStatus() === SubmissionStatus::Cancelled && $order->cancelUnpaid($this->clock->now());
+        $this->submissions->save($order->getSubmission());
+        if ($ended) {
+            $this->events->dispatch(new OrderCancelledEvent($order));
+        }
     }
 
     /**

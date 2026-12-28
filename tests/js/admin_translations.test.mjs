@@ -127,6 +127,8 @@ const BUILT = {
   'assets/admin/ordering/report/ReportControls.js|`periods.${key}`': each([...matches('assets/admin/ordering/report/salesPeriods.js', /PERIODS = \[([^\]]+)\]/g)[0].matchAll(/'([a-z_]+)'/g)].map((match) => match[1]).concat('custom'), (key) => `yiggle_hive.commerce.sales_report.periods.${key}`),
   'assets/admin/ordering/report/ReportControls.js|`bases.${key}`': each(enumValues('modules/commerce/src/Ordering/Application/Report/SalesBasis.php'), (key) => `yiggle_hive.commerce.sales_report.bases.${key}`),
   'assets/admin/ordering/report/ReportControls.js|name': each(['from', 'until'], (key) => `yiggle_hive.commerce.sales_report.${key}`),
+  'assets/admin/ordering/report/CurrencyReport.js|key': each(['refunded', 'cancelled'], (key) => `yiggle_hive.commerce.sales_report.${key}`),
+  'assets/admin/ordering/report/CurrencyReport.js|`means.${means.key}`': each(enumValues('modules/commerce/src/Ordering/Application/Report/PaidWith.php'), (key) => `yiggle_hive.commerce.sales_report.means.${key}`),
   'assets/admin/ordering/report/CurrencyReport.js|`scheme.${rate.scheme}`': each(enumValues('modules/core/src/Shared/Domain/Tax/TaxScheme.php').concat('none'), (key) => `yiggle_hive.commerce.sales_report.scheme.${key}`),
   ...Object.fromEntries(['what', 'why'].map((part) => [`assets/admin/shop/orders/ShopStart.js|\`${part}.\${step.key}\``, each(matches('modules/shop/src/Shop/Application/Admin/Order/ShopStart.php', /self::step\('([a-z]+)'/g), (step) => `yiggle_hive.shop.start.${part}.${step}`)])),
   'assets/admin/shop/orders/OrdersView.js|`empty_chip.${store.chip}`': each(EMPTY_CHIPS, (chip) => `yiggle_hive.shop.orders.empty_chip.${chip}`),

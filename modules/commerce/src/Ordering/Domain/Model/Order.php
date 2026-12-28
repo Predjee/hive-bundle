@@ -223,7 +223,7 @@ final class Order implements OrderInterface
     }
 
     /**
-     * Nothing is owed any more. Money already received stays with the order and is settled by refunding it.
+     * Nothing is owed any more. Money already received stays with the order until it was paid back.
      *
      * @return bool whether the order was cancelled; false when it was paid, received money or was cancelled already
      * @internal driven by the bundle when its submission is cancelled
@@ -231,7 +231,7 @@ final class Order implements OrderInterface
     public function cancelUnpaid(\DateTimeImmutable $at): bool
     {
         return $this->getState() === OrderState::Placed
-            && $this->offlinePayments()->isEmpty()
+            && ($this->offlinePayments()->isEmpty() || ($this->submission->getStatus() === SubmissionStatus::Cancelled && $this->offlinePayments()->openMinor() >= 0))
             && $this->moveTo($this->lifecycle->cancelled($at));
     }
 

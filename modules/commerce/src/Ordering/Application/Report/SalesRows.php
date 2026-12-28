@@ -42,13 +42,11 @@ final readonly class SalesRows
     public function of(SalesQuestion $question, string $locale): iterable
     {
         foreach ($this->figures->orders($question) as $order) {
-            $rates = [];
-            foreach ($order->getLines() as $line) {
-                $rate = RateTotals::of($line);
-                ($rates[$rate->key()] ??= $rate)->add($line->getNetMinor(), $line->getTaxMinor());
-            }
             $day = $question->basis === SalesBasis::Paid ? $order->getPaidAt() : $order->getPlacedAt();
-            yield from $this->rows($order, 'order', $day, $rates, 1, $locale);
+            yield from $this->rows($order, 'order', $day, RateTotals::ofOrder($order), 1, $locale);
+        }
+        foreach ($this->figures->cancelled($question) as $order) {
+            yield from $this->rows($order, 'cancelled', $order->getCancelledAt(), RateTotals::ofOrder($order), -1, $locale);
         }
         foreach ($this->figures->refunds($question) as $refund) {
             yield from $this->rows($refund->getOrder(), 'refund', $refund->getSettledAt(), RefundedRates::of($refund), -1, $locale);

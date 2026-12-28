@@ -10,6 +10,7 @@ use Psr\Log\NullLogger;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundRequest;
@@ -48,16 +49,23 @@ final readonly class OrderRefunds
     }
 
     /**
-     * It is paid, something is left and its payment provider can refund.
+     * It is paid, something is left, and its payment provider can refund or the seller pays back by hand.
      */
     public function canRefund(OrderInterface $order): bool
     {
         $payment = $this->paidPayment($order);
 
         return $order->getState()->hasRefundableMoney()
-            && $payment !== null
-            && $this->refundingProvider($payment) !== null
+            && ($this->isByHand($order) || ($payment !== null && $this->refundingProvider($payment) !== null))
             && RefundCalculator::leftMinor($order, $this->refunds->forOrder($order)) > 0;
+    }
+
+    /**
+     * Paid by transfer or in cash: the seller pays it back too, and Hive does the rest.
+     */
+    public function isByHand(OrderInterface $order): bool
+    {
+        return $order->getPaymentMethod() === OrderPaymentMethod::Offline && $this->paidPayment($order) === null;
     }
 
     /**
@@ -79,8 +87,8 @@ final readonly class OrderRefunds
     public function refund(OrderInterface $order, ?array $selection, string $idempotencyKey, bool $releasePlaces = false): RefundInterface
     {
         self::assertKey($idempotencyKey);
-        $payment = $this->paidPayment($order) ?? throw RefundNotPossible::because(RefundNotPossible::NOT_PAID);
-        $provider = $this->refundingProvider($payment) ?? throw RefundNotPossible::because(RefundNotPossible::PROVIDER_CANNOT_REFUND);
+        $payment = $this->isByHand($order) ? null : $this->paidPayment($order) ?? throw RefundNotPossible::because(RefundNotPossible::NOT_PAID);
+        $provider = $payment === null ? null : $this->refundingProvider($payment) ?? throw RefundNotPossible::because(RefundNotPossible::PROVIDER_CANNOT_REFUND);
 
         $refund = $this->refunds->reserve($order, $idempotencyKey, fn (array $earlier): Refund => $this->newRefund($order, $payment, $earlier, $selection, $idempotencyKey, $releasePlaces));
         if ($refund->getProviderReference() === null && ! $refund->getStatus()->isFinal()) {
@@ -123,7 +131,7 @@ final readonly class OrderRefunds
     private function extraRefund(OrderInterface $order, SubmissionPaymentInterface $payment, string $idempotencyKey, array $earlier): Refund
     {
         foreach ($earlier as $made) {
-            if ($made->getPayment()->getId() === $payment->getId() && $made->getStatus() !== RefundStatus::Failed) {
+            if ($made->getPayment()?->getId() === $payment->getId() && $made->getStatus() !== RefundStatus::Failed) {
                 throw RefundNotPossible::because(RefundNotPossible::NOT_EXTRA);
             }
         }
@@ -138,12 +146,8 @@ final readonly class OrderRefunds
     {
         foreach ($this->refunds->forOrder($order) as $refund) {
             $this->settlement->tell($refund);
-            $provider = $refund->getStatus()->isFinal() ? null : $this->refundingProvider($refund->getPayment());
-            if ($provider === null) {
-                continue;
-            }
             try {
-                $this->refresh($refund, $provider);
+                $this->refresh($refund);
             } catch (\Throwable $exception) {
                 $this->logger->warning('Yiggle Hive: the status of refund {refund} could not be refreshed.', [
                     'refund' => $refund->getId(),
@@ -156,15 +160,20 @@ final readonly class OrderRefunds
     /**
      * A refund the provider never received is sent again; one it has is settled with the status it reports.
      */
-    private function refresh(RefundInterface $refund, RefundingPaymentProviderInterface $provider): void
+    private function refresh(RefundInterface $refund): void
     {
         $reference = $refund->getProviderReference();
-        if ($reference === null) {
+        $payment = $refund->getPayment();
+        $provider = $payment === null ? null : $this->refundingProvider($payment);
+        if ($refund->getStatus()->isFinal() || ($payment !== null && $provider === null)) {
+            return;
+        }
+        if ($reference === null || $payment === null) {
             $this->send($refund, $provider);
 
             return;
         }
-        $this->settlement->settle($refund, $provider->fetchRefundStatus($refund->getPayment(), $reference), null);
+        $this->settlement->settle($refund, $provider->fetchRefundStatus($payment, $reference), null);
     }
 
     /**
@@ -204,11 +213,11 @@ final readonly class OrderRefunds
      * @param list<RefundInterface>         $earlier
      * @param array<int, int>|null $selection
      */
-    private function newRefund(OrderInterface $order, SubmissionPaymentInterface $payment, array $earlier, ?array $selection, string $key, bool $releasePlaces = false): Refund
+    private function newRefund(OrderInterface $order, ?SubmissionPaymentInterface $payment, array $earlier, ?array $selection, string $key, bool $releasePlaces = false): Refund
     {
         $plan = RefundCalculator::plan($order, $earlier, $selection);
 
-        return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, new RefundRequest($key, $this->clock->now(), $releasePlaces), $plan->amount->minor, $plan->lines);
+        return new Refund(Order::of($order), $payment === null ? null : SubmissionPayment::of($payment), \count($earlier) + 1, new RefundRequest($key, $this->clock->now(), $releasePlaces), $plan->amount->minor, $plan->lines);
     }
 
     /**
@@ -217,17 +226,18 @@ final readonly class OrderRefunds
      *
      * @throws RefundNotPossible
      */
-    private function send(RefundInterface $refund, RefundingPaymentProviderInterface $provider): void
+    private function send(RefundInterface $refund, ?RefundingPaymentProviderInterface $provider): void
     {
         $order = $refund->getOrder();
         $share = RefundShare::ofPayment($refund, $this->refunds->forOrder($order));
-        if ($share === 0) {
+        $payment = $refund->getPayment();
+        if ($share === 0 || $payment === null || $provider === null) {
             $this->settlement->settle($refund, RefundStatus::Refunded, null);
 
             return;
         }
         try {
-            $answer = $provider->refund($refund->getPayment(), new Money($share, $order->getCurrency()), $refund->getIdempotencyKey());
+            $answer = $provider->refund($payment, new Money($share, $order->getCurrency()), $refund->getIdempotencyKey());
         } catch (\Throwable $exception) {
             $this->logger->error('Yiggle Hive: refund {refund} could not be sent to the payment provider.', [
                 'refund' => $refund->getId(),

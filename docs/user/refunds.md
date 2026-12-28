@@ -49,6 +49,15 @@ flowchart LR
 - A connection that listens to refunds gets the event `submission.refunded`; see [Integrations](integrations.md).
 - The refund is in Sulu's activity log, with who made it.
 
+## Paid by transfer or in cash
+
+Money that did not come in through a payment provider cannot go back through one. *Refund money…* works the same; you pay the amount back to
+the customer yourself, and the dialog says so. Hive records the refund at once: the credit note, the mail, the stock, the list of what to send and
+[Revenue and VAT](revenue.md) follow as they do for any refund.
+
+Did you cancel an order of which only a part had come in? The order names what you still have. *Record money paid back…* ends the order, with a
+credit note for its invoice.
+
 ## Money the order does not keep
 
 Two things can bring in money an order does not keep:

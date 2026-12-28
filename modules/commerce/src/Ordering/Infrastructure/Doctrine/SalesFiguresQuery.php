@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Ordering\Application\Report\SalesBasis;
 use Yiggle\Hive\Ordering\Application\Report\SalesFiguresInterface;
@@ -14,11 +15,13 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * @phpstan-import-type SoldRate from SalesFiguresInterface
  * @phpstan-import-type SoldForm from SalesFiguresInterface
+ * @phpstan-import-type SoldBy from SalesFiguresInterface
  * @phpstan-import-type TakenBack from SalesFiguresInterface
  *
  * @internal
@@ -67,6 +70,46 @@ final readonly class SalesFiguresQuery implements SalesFiguresInterface
             'orders' => (int) $row['orders'],
             'gross' => (int) $row['gross'],
         ] + $row, $rows);
+    }
+
+    #[\Override]
+    public function byMethod(SalesQuestion $question): array
+    {
+        /** @var list<SoldBy> $rows */
+        $rows = $this->sold($question)
+            ->select('o.currency AS currency', 'o.paymentMethod AS method', 'SUM(o.totalMinor) AS gross')
+            ->addSelect('SUM(CASE WHEN payment.id IS NULL THEN o.totalMinor ELSE payment.amountMinor END) AS online')
+            ->leftJoin(SubmissionPayment::class, 'payment', Join::WITH, 'payment.id = o.lifecycle.paidByPaymentId')
+            ->groupBy('o.currency', 'o.paymentMethod')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(static fn (array $row): array => [
+            'gross' => (int) $row['gross'],
+            'online' => (int) $row['online'],
+        ] + $row, $rows);
+    }
+
+    #[\Override]
+    public function cancelled(SalesQuestion $question): array
+    {
+        if ($question->basis === SalesBasis::Paid) {
+            return [];
+        }
+        /** @var list<Order> $orders */
+        $orders = $this->visible($this->em->createQueryBuilder()->from(Order::class, 'o')->join('o.submission', 's'), $question)
+            ->select('o', 'line', 's')
+            ->leftJoin('o.lines', 'line')
+            ->andWhere('o.lifecycle.state = :cancelled AND o.paymentMethod = :offline')
+            ->andWhere('o.lifecycle.cancelledAt >= :start AND o.lifecycle.cancelledAt < :end')
+            ->setParameter('cancelled', OrderState::Cancelled->value)
+            ->setParameter('offline', OrderPaymentMethod::Offline->value)
+            ->orderBy('o.lifecycle.cancelledAt', 'ASC')
+            ->addOrderBy('o.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $orders;
     }
 
     #[\Override]
@@ -130,7 +173,7 @@ final readonly class SalesFiguresQuery implements SalesFiguresInterface
     }
 
     /**
-     * A payment that failed or never came is no sale; an order to pay by transfer is one once it is sent.
+     * A payment that failed or never came is no sale; an order to pay by transfer is one once it is sent, and until it is cancelled.
      */
     private function sold(SalesQuestion $question): QueryBuilder
     {
@@ -141,9 +184,10 @@ final readonly class SalesFiguresQuery implements SalesFiguresInterface
 
         return $orders
             ->andWhere('o.placedAt >= :start AND o.placedAt < :end')
-            ->andWhere('o.lifecycle.state IN (:sold) OR (o.lifecycle.state = :placed AND o.paymentMethod = :offline AND s.progress.status = :completed)')
+            ->andWhere('o.lifecycle.state IN (:sold) OR (o.paymentMethod = :offline AND (o.lifecycle.state = :cancelled OR (o.lifecycle.state = :placed AND s.progress.status = :completed)))')
             ->setParameter('sold', array_map(static fn (OrderState $state): string => $state->value, [OrderState::Paid, OrderState::PartiallyRefunded, OrderState::Refunded, OrderState::ChargedBack]))
             ->setParameter('placed', OrderState::Placed->value)
+            ->setParameter('cancelled', OrderState::Cancelled->value)
             ->setParameter('offline', OrderPaymentMethod::Offline->value)
             ->setParameter('completed', SubmissionStatus::Completed->value);
     }

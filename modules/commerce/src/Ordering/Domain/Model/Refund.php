@@ -72,8 +72,8 @@ final class Refund implements RefundInterface
         #[ORM\JoinColumn(name: 'order_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
         private Order $order,
         #[ORM\ManyToOne(targetEntity: SubmissionPayment::class)]
-        #[ORM\JoinColumn(name: 'payment_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
-        private SubmissionPayment $payment,
+        #[ORM\JoinColumn(name: 'payment_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
+        private ?SubmissionPayment $payment,
         #[ORM\Column(name: 'sequence', type: 'integer')]
         private int $sequence,
         RefundRequest $request,
@@ -98,7 +98,7 @@ final class Refund implements RefundInterface
      *
      * @param list<RefundLine> $lines
      */
-    private static function assertAmount(Order $order, SubmissionPayment $payment, int $amountMinor, array $lines): void
+    private static function assertAmount(Order $order, ?SubmissionPayment $payment, int $amountMinor, array $lines): void
     {
         if ($amountMinor <= 0) {
             throw new \InvalidArgumentException('A refund needs a positive amount.');
@@ -106,7 +106,7 @@ final class Refund implements RefundInterface
         if ($lines !== [] && array_sum(array_column($lines, 'grossMinor')) !== $amountMinor) {
             throw new \InvalidArgumentException('The refund lines must add up to the refund amount.');
         }
-        if ($lines === [] && ($order->keeps($payment) || $amountMinor !== $payment->getAmountMinor())) {
+        if ($lines === [] && ($payment === null || $order->keeps($payment) || $amountMinor !== $payment->getAmountMinor())) {
             throw new \InvalidArgumentException('A refund without lines sends back an extra payment in full.');
         }
     }
@@ -144,7 +144,7 @@ final class Refund implements RefundInterface
         return self::CREDIT_NOTE_KEY_PREFIX . $this->id;
     }
 
-    public function getPayment(): SubmissionPayment
+    public function getPayment(): ?SubmissionPayment
     {
         return $this->payment;
     }

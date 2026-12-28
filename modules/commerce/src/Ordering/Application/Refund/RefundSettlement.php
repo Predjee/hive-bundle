@@ -85,8 +85,9 @@ final readonly class RefundSettlement
             if (! $refund->isOfExtraPayment()) {
                 $order->followRefunds($refundedBefore + $refund->getAmountMinor(), $this->clock->now());
             }
-            if ($refund->isOfExtraPayment() || $order->getState() === OrderState::Refunded) {
-                SubmissionPayment::of($refund->getPayment())->transitionTo(PaymentStatus::Refunded, $this->clock->now());
+            $payment = $refund->getPayment();
+            if ($payment !== null && ($refund->isOfExtraPayment() || $order->getState() === OrderState::Refunded)) {
+                SubmissionPayment::of($payment)->transitionTo(PaymentStatus::Refunded, $this->clock->now());
             }
         }
 

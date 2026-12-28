@@ -34,10 +34,11 @@ final readonly class CancelledWithMoneyDetailContributor implements SubmissionSe
     public function sections(SubmissionInterface $submission, string $locale): array
     {
         $order = $submission->getStatus() === SubmissionStatus::Cancelled ? $this->orders->findBySubmission($submission) : null;
-        if ($order === null || ! $order->getState()->hasRefundableMoney()) {
+        if ($order === null) {
             return [];
         }
-        $left = RefundCalculator::leftMinor($order, $this->refunds->forOrder($order));
+        // By transfer, a part of the money may be in without the order being paid.
+        $left = $order->getState()->hasRefundableMoney() ? RefundCalculator::leftMinor($order, $this->refunds->forOrder($order)) : -$order->getOpenAmount()->minor;
 
         return $left <= 0 ? [] : [SubmissionDetailSection::notice(NoticeTone::Pending, $this->translator->trans('yiggle_hive.commerce.cancelled_with_money', [
             '%amount%' => $this->money->format($left, $order->getCurrency(), $locale),

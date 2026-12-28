@@ -16,13 +16,14 @@ use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 final class RefundShare
 {
     /**
-     * What of the refund goes through the payment provider.
+     * What of the refund goes back the way it was paid: through the payment provider, or by the seller's own hand.
      *
      * @param list<RefundInterface> $refunds of the order
      */
     public static function ofPayment(RefundInterface $refund, array $refunds): int
     {
-        if ($refund->isOfExtraPayment()) {
+        $payment = $refund->getPayment();
+        if ($payment === null || $refund->isOfExtraPayment()) {
             return $refund->getAmountMinor();
         }
         $before = array_sum(array_map(
@@ -30,7 +31,7 @@ final class RefundShare
             array_filter($refunds, static fn (RefundInterface $other): bool => ! $other->isOfExtraPayment() && $other->getStatus() !== RefundStatus::Failed && $other->getSequence() < $refund->getSequence()),
         ));
 
-        return self::upTo($refund->getPayment()->getAmountMinor(), $before, $refund->getAmountMinor());
+        return self::upTo($payment->getAmountMinor(), $before, $refund->getAmountMinor());
     }
 
     /**
