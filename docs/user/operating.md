@@ -228,6 +228,33 @@ your hosting setup. Go through this list before you go live.
 8. **Let only trusted editors write formatted text.** Success messages, step instructions and mail introductions
    accept HTML. The bundle cleans it when rendering (scripts, embeds, event handlers and unsafe links are removed),
    but give the edit permission only to people you trust with your site's content.
+9. **Ask for a second step at login.** Orders, contacts and invoices are personal data, and a password can leak. Sulu
+   has the second step built in, and a new Sulu 3 site sends the code by mail. An app on the phone also works when the mail does not:
+
+   ```bash
+   composer require scheb/2fa-totp scheb/2fa-backup-code
+   ```
+
+   ```yaml
+   # config/packages/scheb_2fa.yaml, below what is there
+   scheb_two_factor:
+       totp:
+           enabled: true
+           issuer: 'My shop' # the name in the app
+       backup_codes:
+           enabled: true
+
+   # config/packages/sulu_security.yaml
+   sulu_security:
+       two_factor:
+           force:
+               enabled: true
+               setup: true # everybody chooses a way at the next login
+   ```
+
+   Without `force`, everybody decides in their own profile. Until the second step is done, the admin gives nothing of Hive away. Somebody lost
+   their phone and backup codes? `bin/adminconsole sulu:security:user:reset-two-factor <username>` lets them set it up again. An older site also needs the lines for
+   the firewall from [Sulu's documentation](https://docs.sulu.io/3.x/bundles/security/index.html).
 
 ### Spam protection
 

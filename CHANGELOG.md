@@ -11,6 +11,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **A second step at login, explained.** Sulu has it; the list *Before you go live* now says how to switch it on for everybody, with an app and backup codes, and what to do when a phone is lost.
 - **The pages say how to get this version.** Until 1.0 is out a plain `composer require` brings 0.8, so they ask for `:^1.0@dev`. The installer asks for the packages beside it with a number too, and
   the setup check says that Sendcloud has no keys instead of that it refuses them.
 - **Order picking you need no manual for.** One product at a time: where to go, a picture, how many to take and which box they go in. Then a second step to pack and send. What
