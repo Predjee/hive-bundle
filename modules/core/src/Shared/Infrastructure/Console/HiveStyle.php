@@ -91,6 +91,14 @@ final class HiveStyle extends SymfonyStyle
     }
 
     /**
+     * What somebody chose, where the list was.
+     */
+    public function answer(string $chosen): void
+    {
+        $this->writeln(array_map(static fn (string $line): string => '   ' . OutputFormatter::escape($line), $this->lines($chosen, 3)));
+    }
+
+    /**
      * What takes a while, until `result` says how it went.
      */
     public function busy(string $label): void

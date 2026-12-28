@@ -54,7 +54,7 @@ final readonly class TickList
         // What was answered needs one line; the list makes room for the next question.
         $cursor->moveUp(\count($ticks->labels) + 2);
         $cursor->clearOutput();
-        $io->writeln('   ' . (implode(', ', array_intersect_key($ticks->labels, array_flip($ticks->keys()))) ?: '<fg=gray>' . self::NONE . '</>'));
+        $io->answer(implode(', ', array_intersect_key($ticks->labels, array_flip($ticks->keys()))) ?: self::NONE);
 
         return $ticks->keys();
     }

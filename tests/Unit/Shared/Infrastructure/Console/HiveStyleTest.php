@@ -28,6 +28,16 @@ final class HiveStyleTest extends TestCase
         self::assertDoesNotMatchRegularExpression('/[▀▄█◌\e]/u', $said);
     }
 
+    public function testAnAnswerBreaksBetweenWords(): void
+    {
+        putenv('COLUMNS=60');
+        $output = new BufferedOutput(decorated: true);
+        new HiveStyle(new ArrayInput([]), $output)->answer('Forms, Product catalogue, Commerce & payments, Webshop, Customer accounts');
+        putenv('COLUMNS');
+
+        self::assertSame("   Forms, Product catalogue, Commerce & payments, Webshop,\n   Customer accounts\n", $output->fetch());
+    }
+
     public function testACommandToCopyStaysOnOneLine(): void
     {
         putenv('COLUMNS=60');

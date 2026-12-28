@@ -9,8 +9,6 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Yiggle\Hive\Shared\Application\Check\CheckResult;
-use Yiggle\Hive\Shared\Application\Check\CheckStatus;
 use Yiggle\Hive\Shared\Domain\Brand\BrandFont;
 use Yiggle\Hive\Shared\Domain\Brand\InvalidBrand;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostFiles;
@@ -80,9 +78,7 @@ final class InstallCommand extends Command
             return Command::INVALID;
         }
         $io->section('Connecting it to your site');
-        $results = $this->files->connect($plan);
-        array_walk($results, $io->result(...));
-        $isFine = ! array_any($results, static fn (CheckResult $result): bool => $result->status === CheckStatus::Error);
+        $isFine = $this->files->connect($plan, $io->busy(...), $io->result(...));
         $isSetUp = $sets && $isFine && $this->setup->run($io->busy(...), $io->result(...));
         $io->section($isSetUp ? 'Hive is ready. What is left for you' : 'Next steps');
         $io->steps(self::nextSteps($plan, $isSetUp));
