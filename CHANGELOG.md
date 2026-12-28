@@ -13,6 +13,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - **Order picking you need no manual for.** One product at a time: where to go, a picture, how many to take and which box they go in. Then a second step to pack and send. What
   comes next and what is done stands below, and an order leaves the round with a button that says so.
+- **One page for frontend developers.** Look, templates, scripts and a widget of your own on the product page, with where to read on: [Frontend](docs/developer/extending/frontend.md).
 - **A text for each one.** Who orders three mugs writes three names, on the product and again in the cart. The shop asks for a missing one before the checkout.
 - **Sales and Shop are two menus.** *Sales* is what was sold: orders, picking, invoices and revenue. *Shop* is how you sell: checkout, delivery, promotions, discount codes, price
   agreements, gift cards, reviews, waiting for stock and withdrawal.

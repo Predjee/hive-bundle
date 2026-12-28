@@ -174,7 +174,7 @@ vendor/bin/phpunit tests/HiveForm/FieldType
 | You want to | Read |
 |-------------|------|
 | Give the rating a price | [Field types: a price](extending/field-types.md#a-price) |
-| Change how a form looks | [Templates and styling](extending/templates.md) |
+| Change what visitors see, or add to it | [Frontend](extending/frontend.md) |
 | Store your own data on a form, with a setting in the admin | [Own data](extending/own-data.md) |
 | Do something when a submission is completed | [Events](extending/events.md) |
 | Send answers to another system | [Webhook keys and export columns](extending/webhook-and-export-data.md) |

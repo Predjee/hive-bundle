@@ -78,7 +78,8 @@ All code, issues and documentation are in this repository, the bundle in [`modul
 - **Webhooks:** signed deliveries with retries and a log per attempt.
 - **Operating:** processing dashboard, failed message retry and a `yiggle:hive:check` setup check.
 - **Spam protection:** honeypot, timing and rate limits out of the box, Cloudflare Turnstile optional.
-- **No frontend build:** Stimulus controllers via AssetMapper, an optional stylesheet, or your own CSS classes.
+- **No frontend build:** Stimulus controllers via AssetMapper, an optional stylesheet, or your own CSS classes
+  ([Frontend](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/frontend.md)).
 - **Only what you use:** forms, payments, catalogue, shop, order picking, warehouse, contacts and account are switched on apart. A part that is off has no menus,
   fields, pages or services, and the others work without it.
 - **Extensible:** own field types, payment providers, form examples, sections beside a submission, mail variables and

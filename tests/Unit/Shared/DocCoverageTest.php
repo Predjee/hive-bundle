@@ -64,6 +64,31 @@ final class DocCoverageTest extends TestCase
         self::assertSame([], array_values(array_filter($names, static fn (string $name): bool => preg_match('/^\|[^|]*(?<![\w])' . preg_quote($name, '/') . '(?![\w])[^|]*\|/m', $guide) !== 1)), 'Add the field to the table under Fields.');
     }
 
+    public function testEveryStimulusControllerIsExplained(): void
+    {
+        /** @var array{symfony: array{controllers: array<string, mixed>}} $package */
+        $package = json_decode(self::text('/assets/package.json'), true, flags: \JSON_THROW_ON_ERROR);
+        $guide = self::text('/docs/developer/extending/stimulus.md');
+
+        self::assertSame([], array_values(array_filter(array_keys($package['symfony']['controllers']), static fn (string $name): bool => ! str_contains($guide, '`' . $name . '`'))), 'Add the controller to the table.');
+    }
+
+    public function testEveryFrameAHostCanFollowIsNamed(): void
+    {
+        $guide = self::text('/docs/developer/extending/frontend.md');
+        $missing = [];
+        foreach (Finder::create()->files()->in(Modules::in('templates'))->name('*.twig') as $file) {
+            preg_match_all('/<turbo-frame id="(hive-[a-z-]+?)-?(?:"|\{\{)/', $file->getContents(), $matches);
+            foreach ($matches[1] as $name) {
+                if (preg_match('/`' . preg_quote($name, '/') . '(?:-\{[a-z ]+\})?`/', $guide) !== 1) {
+                    $missing[$name] = $name;
+                }
+            }
+        }
+
+        self::assertSame([], array_values($missing), 'Add the frame to the table.');
+    }
+
     private static function text(string $place): string
     {
         $path = self::ROOT . $place;

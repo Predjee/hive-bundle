@@ -21,13 +21,15 @@ build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). `bin/conso
 | `catalog-search` | `yiggle--hive-bundle--catalog-search` | lazy | Submits the catalogue's search field and filters into the list's Turbo frame as the visitor types or ticks, keeps focus on the control used and reads out the new count. Catalogue only. |
 | `catalog-finder` | `yiggle--hive-bundle--catalog-finder` | lazy | Asks the next question of a [finder](finder.md) at once and remembers in the browser what the visitor has. Catalogue only. |
 | `catalog-fit` | `yiggle--hive-bundle--catalog-fit` | lazy | Narrows a category to what fits what the visitor has. Catalogue only. |
+| `catalog-range` | `yiggle--hive-bundle--catalog-range` | lazy | Two handles to slide over the *From* and *To* boxes of a number filter. Catalogue only. |
 | `cart-fit` | `yiggle--hive-bundle--cart-fit` | lazy | Says in the cart that a product does not fit what the visitor chose. Shop and catalogue. |
 | `own-price` | `yiggle--hive-bundle--own-price` | lazy | Asks what this visitor pays where [prices are agreed](../../user/shop.md#prices-for-a-group-or-for-more-at-once) with a group, so pages can be cached for everybody. Shop only. |
 | `own-texts` | `yiggle--hive-bundle--own-texts` | lazy | One field for each unit of a product the customer [writes a text for](../../user/shop.md). Shop only. |
 | `cart` | `yiggle--hive-bundle--cart` | lazy | Sends a changed number in the cart at once and keeps the visitor's place when the cart is drawn again. Shop only. |
 | `cart-count` | `yiggle--hive-bundle--cart-count` | lazy | Shows how many units are in the cart in the link from `hive_cart_link()`, read from the cookie `hive_cart_units`. Shop only. |
 
-`hive_form_attributes()` puts the first three on the form's `<form>`; the others sit on their own elements.
+`hive_form_attributes()` puts `field-validation` and `condition` on the form's `<form>`, and `receipt-trigger` when the form
+shows what it costs; the others sit on their own elements.
 
 Before 0.6 the package was `@yiggle/form-wizard-bundle` and the identifiers started with `yiggle--form-wizard-bundle--`.
 They are no longer registered: rename the key in `assets/controllers.json` and the identifiers in your
@@ -75,10 +77,10 @@ Set `enabled` to `false` in your `assets/controllers.json`:
 }
 ```
 
-To replace it, register your own controller under the same identifier in `assets/bootstrap.js`:
+To replace it, register your own controller under the same identifier in `assets/stimulus_bootstrap.js`:
 
 ```js
-// assets/bootstrap.js
+// assets/stimulus_bootstrap.js
 import { startStimulusApp } from '@symfony/stimulus-bundle';
 import FieldValidation from './hive/field_validation_controller.js';
 

@@ -3,7 +3,8 @@
 > **Who is this for:** developers adding behaviour without modifying the bundle.
 > **What you will know:** which extension points exist, which `@api` types each uses and how it is registered.
 
-New here? [Getting started](../getting-started.md) builds one extension end to end.
+New here? [Getting started](../getting-started.md) builds one extension end to end. Only here for how it looks or
+behaves in the browser? Start with [Frontend](frontend.md).
 
 You extend the bundle in five ways only: attributes for plug-ins with a key, autoconfigured interfaces, service
 aliases, entities of your own for own data, and template overrides ([ADR 008](../../adr/008-extension-model.md)).

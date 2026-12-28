@@ -21,6 +21,7 @@ New here? Pick the line that fits:
 | Build the checkout of your shop yourself | [Your order flow](user/order-flow.md) |
 | Know what the code does when somebody orders | [What happens when](developer/flows.md) |
 | Find a table | [Data model](developer/data-model.md) |
+| Change how it looks, or add a script | [Frontend](developer/extending/frontend.md) |
 | Add something of your own | [Getting started](developer/getting-started.md) |
 
 Release notes and upgrade steps sit next to the README: [CHANGELOG](../CHANGELOG.md) and [UPGRADE](../UPGRADE.md).
