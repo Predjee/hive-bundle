@@ -218,6 +218,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   [ADR 092](docs/adr/092-stored-first-told-second.md).
 - **Stripe, tried against Stripe itself.** The customer's email address is filled in on the payment page. A payment that was disputed at once reaches the order also when the key may not
   read disputes, and the setup check says that it may not.
+- The page of a return is not kept by the browser, as those of the cart and the account.
 - Announcing a return and calling it off again has a limit, 20 times an hour for a visitor. Each time made a label and sent mails.
 - `debug:hive` masks every key, secret, token and password in the configuration. It showed those of the captcha and of the Peppol access point when they were not in the environment.
 - A double click on *Pay*, or coming back within five minutes, goes on with the same checkout instead of making a second one. Two refunds of one order that were settled at the same

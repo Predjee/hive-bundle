@@ -15,10 +15,11 @@ host_owned='["10038","10020"]'
 mkdir -p "$reports"
 chmod 777 "$reports"
 
-# Wizard page, Turbo frame, payment return page and receipt preview (POST only). The fresh install runs without
-# Commerce, so the payment and invoice routes answer 404 here; their security headers are locked by
+# Wizard page, Turbo frame, payment return page, receipt preview (POST only), and what a visitor of the shop reaches without
+# ordering. Pages behind a signed link are 404 here; their headers are locked by
 # tests/Unit/Invoicing/UserInterface/Http/InvoiceResponseTest.php and the functional tests of those routes.
-for path in "/hive-browser-smoke/$form_id" "/_hive/form/$form_id" "/_hive/pay/$submission" "/_hive/receipt-preview/$form_id"; do
+for path in "/hive-browser-smoke/$form_id" "/_hive/form/$form_id" "/_hive/pay/$submission" "/_hive/receipt-preview/$form_id" \
+    /_hive/en/cart /_hive/en/checkout /_hive/en/account /_hive/en/return /_hive/en/withdraw /_hive/en/wish-list "/_hive/en/catalog/search?q=a"; do
     report=$(printf '%s' "$path" | tr -c 'A-Za-z0-9' '-').json
     docker run --rm --network host -v "$reports:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
         zap-baseline.py -t "$base_url$path" -J "$report" -m 1 -I

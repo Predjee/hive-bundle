@@ -105,6 +105,8 @@ final class ReturnController extends AbstractController
             'problem' => $problem,
         ], new Response(null, $status, [
             'Referrer-Policy' => 'same-origin',
+            // Names, an address and a label: not for who uses this computer next.
+            'Cache-Control' => 'private, no-store',
         ]));
     }
 

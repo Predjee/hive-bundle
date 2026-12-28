@@ -49,6 +49,7 @@ final class ReturnFunctionalTest extends ShopFunctionalTestCase
         $mails = $this->announce($order, 1, 'too_small', 'It pinches.');
 
         self::assertSelectorTextContains('.hive-return', $reference . '-R1');
+        self::assertResponseHeaderSame('Cache-Control', 'no-store, private');
         self::assertSelectorTextContains('.hive-return__address', 'Kade 1');
         self::assertSelectorTextContains('.hive-return-form', '2 back');
         self::assertCount(2, $mails);

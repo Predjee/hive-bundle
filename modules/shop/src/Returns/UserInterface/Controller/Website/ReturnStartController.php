@@ -62,6 +62,8 @@ final class ReturnStartController extends AbstractController
             'problem' => $problem,
             'reference' => $request?->request->getString('reference') ?? '',
             'email' => $request?->request->getString('email') ?? '',
-        ], new Response(status: $status)) : throw $this->createNotFoundException();
+        ], new Response(status: $status, headers: [
+            'Cache-Control' => 'private, no-store',
+        ])) : throw $this->createNotFoundException();
     }
 }
