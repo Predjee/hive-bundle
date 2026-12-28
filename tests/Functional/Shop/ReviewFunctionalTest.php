@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
+use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shop\Application\Customer\KeptForBuyerInterface;
 use Yiggle\Hive\Shop\Application\Review\ReviewLink;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Model\Review;
+use Yiggle\Hive\Shop\Domain\Model\Withdrawal;
+use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 
 /**
  * Bought here, liked it, said so.
@@ -82,6 +86,34 @@ final class ReviewFunctionalTest extends ShopFunctionalTestCase
         ]);
         self::assertResponseStatusCodeSame(404);
         self::assertSame(0, $this->em->getRepository(Review::class)->count([]));
+    }
+
+    public function testNobodyIsAskedAboutWhatWentBack(): void
+    {
+        $this->reviewUrl();
+        self::assertSame(1, $this->toAsk());
+
+        $order = $this->onlyOrder();
+        $withdrawal = new Withdrawal($order->getSubmission(), $order);
+        $this->em->persist($withdrawal);
+        $this->em->flush();
+        self::assertSame(0, $this->toAsk());
+
+        $this->em->remove($withdrawal);
+        $this->em->flush();
+        self::assertSame(1, $this->toAsk());
+        $this->em->createQuery('UPDATE ' . Order::class . ' o SET o.lifecycle.state = :state')->execute([
+            'state' => OrderState::PartiallyRefunded->value,
+        ]);
+        self::assertSame(0, $this->toAsk());
+    }
+
+    private function toAsk(): int
+    {
+        $fulfilments = self::getContainer()->get('test.fulfilments');
+        self::assertInstanceOf(FulfilmentRepositoryInterface::class, $fulfilments);
+
+        return \count($fulfilments->toReview(new \DateTimeImmutable('-1 day'), new \DateTimeImmutable('+1 day')));
     }
 
     public function testAnErasedCustomerLeavesTheirOpinionWithoutAName(): void

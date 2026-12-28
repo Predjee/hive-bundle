@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Submission\Application\Admin\Message\CorrectAnswersMessage;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivity;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
@@ -28,14 +27,15 @@ final readonly class CorrectAnswersMessageHandler
         private SubmissionRepositoryInterface $submissions,
         private SubmissionAnswerRecorder $recorder,
         private SubmissionActivityLogInterface $activity,
-        private EventDispatcherInterface $events,
     ) {
     }
 
     /**
+     * @return SubmissionEmailCorrectedEvent|null to dispatch once this is stored, as whoever hears it reads the submission again
+     *
      * @throws AnswerNotCorrected
      */
-    public function __invoke(CorrectAnswersMessage $message): void
+    public function __invoke(CorrectAnswersMessage $message): ?SubmissionEmailCorrectedEvent
     {
         $submission = $this->submissions->findByUuid($message->uuid);
         if (! $submission instanceof Submission) {
@@ -43,14 +43,13 @@ final readonly class CorrectAnswersMessageHandler
         }
         $corrected = TypedAnswers::of($submission)->correct($submission, $message->answers);
         if ($corrected === $submission->getData()) {
-            return;
+            return null;
         }
         $previous = CustomerEmailAnswer::of($submission);
         $this->recorder->correct($submission, $corrected);
         $this->activity->record(SubmissionActivity::modified($submission));
         $email = CustomerEmailAnswer::of($submission);
-        if ($previous !== null && $email !== null && $email->email !== $previous->email) {
-            $this->events->dispatch(new SubmissionEmailCorrectedEvent($submission, $previous->email, $email->email));
-        }
+
+        return $previous === null || $email === null || $email->email === $previous->email ? null : new SubmissionEmailCorrectedEvent($submission, $previous->email, $email->email);
     }
 }

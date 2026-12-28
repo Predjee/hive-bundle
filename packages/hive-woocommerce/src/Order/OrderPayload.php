@@ -59,10 +59,7 @@ final readonly class OrderPayload
             'currency' => $currency->code,
             'payment_method' => 'hive',
             'payment_method_title' => 'Hive ' . $order->number(),
-            'billing' => self::address($order->buyer->name, $order->buyer->street, $order->buyer->postalCode, $order->buyer->city, $order->buyer->country) + ($order->buyer->email === null ? [] : [
-                'email' => $order->buyer->email,
-            ]),
-            'shipping' => self::delivery($order->deliverTo()),
+            ...$this->addresses($order),
             'line_items' => $goods,
             'fee_lines' => $rest,
             'meta_data' => [[
@@ -71,8 +68,36 @@ final readonly class OrderPayload
             ], [
                 'key' => 'hive_number',
                 'value' => $order->number(),
+            ], [
+                'key' => WooCommerce::ADDRESSES_FIELD,
+                'value' => $this->addressesMark($order),
             ]],
         ];
+    }
+
+    /**
+     * Who bought it and where it goes, which an editor can correct after the order was handed over.
+     *
+     * @return array{billing: array<string, string>, shipping: array<string, string>}
+     */
+    public function addresses(OutgoingOrder $order): array
+    {
+        $buyer = $order->buyer;
+
+        return [
+            'billing' => self::address($buyer->name, $buyer->street, $buyer->postalCode, $buyer->city, $buyer->country) + ($buyer->email === null ? [] : [
+                'email' => $buyer->email,
+            ]),
+            'shipping' => self::delivery($order->deliverTo()),
+        ];
+    }
+
+    /**
+     * Changes with the addresses.
+     */
+    public function addressesMark(OutgoingOrder $order): string
+    {
+        return sha1(json_encode($this->addresses($order), \JSON_THROW_ON_ERROR));
     }
 
     /**

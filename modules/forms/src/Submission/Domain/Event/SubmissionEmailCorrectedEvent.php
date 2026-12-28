@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Domain\Event;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * An editor corrected the address the confirmation goes to, dispatched synchronously after the answer changed.
+ * An editor corrected the address the confirmation goes to, dispatched synchronously after it is stored.
  *
  * @api
  */

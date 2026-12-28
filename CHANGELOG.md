@@ -13,7 +13,11 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - **A wrong address can be put right.** Until an order is sent, *Correct the address…* changes where it goes, on the packing slip, the label and in a connected system. The invoice stays.
 - **So can what somebody typed.** *More actions > Correct the details…* is for a misspelled name, another runner in the team or a mistyped email address, which gets the confirmation at once. Lists and
-  exports follow, and the contact moves along.
+  exports follow, and the contact moves along. A gift card that was sold goes to the right address too, with a new code when nobody used it yet; WooCommerce gets the corrected addresses.
+- **A gift card stops when you refund it, also as a part of the order.** It only did when all of the order was refunded, so somebody could get the money back and still spend the card. The order
+  warns you when a part of a card it sold was spent already. A file you refund is no longer downloaded either.
+- **Nobody is asked for a review of what they sent back.** The mail also went out for an order that was cancelled or refunded. And who filled a cart on a phone and ordered on
+  a laptop gets no reminder of the first.
 - **Correct an invoice with the wrong name on it.** *Correct the invoice…* under the documents of an order credits it and makes a new one with the right company, address, VAT number or reference. No
   money moves, and the customer gets it by mail.
 - **Picking stays quick on a busy day.** The page asked the database six times per waiting order; now it asks as often for two hundred as for one.

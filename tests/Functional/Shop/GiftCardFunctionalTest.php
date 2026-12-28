@@ -151,6 +151,59 @@ final class GiftCardFunctionalTest extends ShopFunctionalTestCase
         self::assertCount(2, $cards);
         self::assertSame([2000, 'jan@example.test', true], [$cards[0]->getBalance()->minor, $cards[0]->getEmail(), $cards[0]->isMailed()]);
         self::assertMatchesRegularExpression('/^([2-9A-HJ-NP-Z]{4}-){3}[2-9A-HJ-NP-Z]{4}$/', $cards[0]->getCode());
+
+        // The address was wrong, so somebody else may have the code.
+        [$old, $id] = [$cards[0]->getCode(), $cards[0]->getId()];
+        $url = '/admin/api/hive/submissions/' . $message->submissionUuid . '/answers';
+        $this->client->request('GET', $url);
+        /** @var array{email: string} $asked */
+        $asked = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        $this->client->jsonRequest('POST', $url, [
+            'answers' => [
+                $asked['email'] => 'jan.bakker@example.test',
+            ],
+        ]);
+        self::assertResponseIsSuccessful();
+        $issue = self::getContainer()->get('test.issue_gift_cards');
+        self::assertInstanceOf(IssueGiftCardsHandler::class, $issue);
+        $issue($message);
+        $card = $this->find($id);
+        self::assertSame(['jan.bakker@example.test', true], [$card->getEmail(), $card->isMailed()]);
+        self::assertNotSame($old, $card->getCode());
+        self::assertCount(2, $this->em->getRepository(GiftCard::class)->findAll());
+    }
+
+    public function testARefundOfOneCardStopsThatOne(): void
+    {
+        $terms = new Terms($this->shirt->getId(), $this->shirt->getId());
+        $terms->sellAsGiftCard(true);
+        $this->em->persist($terms);
+        $this->em->flush();
+        $this->checkout();
+        $this->fillCart(2);
+        $this->toCheckout();
+        $this->customer();
+        $this->order();
+        $this->pay('Paid');
+        $uuid = $this->onlyOrder()->getSubmission()->getUuid();
+        $issue = self::getContainer()->get('test.issue_gift_cards');
+        self::assertInstanceOf(IssueGiftCardsHandler::class, $issue);
+        $issue(new IssueGiftCards($uuid));
+        $spent = $this->em->getRepository(GiftCard::class)->findAll()[0];
+        $spent->hold('another-order', new Money(500, 'EUR'), new \DateTimeImmutable());
+        $spent->settle('another-order', new \DateTimeImmutable());
+        $this->em->flush();
+
+        $url = '/admin/api/hive/submissions/' . $uuid;
+        $this->client->request('GET', $url);
+        self::assertStringContainsString('is spent. Refund that card', (string) $this->client->getResponse()->getContent());
+        $this->client->jsonRequest('POST', $url . '/refund', [
+            'quantities' => [1],
+            'idempotencyKey' => 'one-of-them',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertFalse($this->find($spent->getId())->isBlocked(), 'The one nobody used stops.');
+        self::assertCount(1, array_filter($this->em->getRepository(GiftCard::class)->findAll(), static fn (GiftCard $card): bool => $card->isBlocked()));
     }
 
     public function testAnEditorMakesOneAndSeesWhatIsLeft(): void

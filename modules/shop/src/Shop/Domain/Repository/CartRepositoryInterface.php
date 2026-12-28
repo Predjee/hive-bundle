@@ -23,7 +23,8 @@ interface CartRepositoryInterface
     public function recognise(string $token, string $buyerId, string $locale, string $site): void;
 
     /**
-     * Carts of known buyers with something in them, last used in this time, not ordered and never reminded of.
+     * Carts of known buyers with something in them, last used in this time, not ordered and never reminded of. Only the one they
+     * used last: who filled a cart on a phone may have ordered on a laptop since.
      *
      * @return list<Cart>
      */

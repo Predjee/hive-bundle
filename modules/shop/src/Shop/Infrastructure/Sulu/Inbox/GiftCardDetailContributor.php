@@ -32,7 +32,7 @@ final readonly class GiftCardDetailContributor implements SubmissionSectionsInte
     #[\Override]
     public function sections(SubmissionInterface $submission, string $locale): array
     {
-        $sections = [];
+        $sections = $this->soldAndSpent($submission->getUuid(), $locale);
         foreach ($this->cards->usedFor($submission->getUuid()) as $card) {
             $paid = $card->paidFor($submission->getUuid());
             if ($paid > 0) {
@@ -43,6 +43,25 @@ final readonly class GiftCardDetailContributor implements SubmissionSectionsInte
                 if ($card->isBlocked() || $card->hasExpired($this->clock->now())) {
                     $sections[] = SubmissionDetailSection::notice(NoticeTone::Problem, $this->translator->trans('yiggle_hive.shop.gift_card.on_order_ended', [], 'admin', $locale));
                 }
+            }
+        }
+
+        return $sections;
+    }
+
+    /**
+     * @return list<SubmissionDetailSection>
+     */
+    private function soldAndSpent(string $submissionUuid, string $locale): array
+    {
+        $sections = [];
+        foreach ($this->cards->soldWith($submissionUuid) as $card) {
+            $spent = $card->getAmount()->minor - $card->getBalance()->minor;
+            if ($spent > 0 && ! $card->isBlocked()) {
+                $sections[] = SubmissionDetailSection::notice(NoticeTone::Info, $this->translator->trans('yiggle_hive.shop.gift_card.sold_and_spent', [
+                    '%amount%' => $this->money->format($spent, $card->getAmount()->currency, $locale),
+                    '%ending%' => GiftCardCode::ending($card->getCode()),
+                ], 'admin', $locale));
             }
         }
 

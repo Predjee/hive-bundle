@@ -150,9 +150,15 @@ final class GiftCard
         $this->mailedAt = $at;
     }
 
-    public function forgetWho(): void
+    public function belongsTo(?string $email): void
     {
-        $this->email = null;
+        $this->email = $email;
+    }
+
+    public function drawNewCode(): void
+    {
+        $this->code = GiftCardCode::draw();
+        $this->mailedAt = null;
     }
 
     /**

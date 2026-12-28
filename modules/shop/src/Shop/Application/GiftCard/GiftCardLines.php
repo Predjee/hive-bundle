@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\GiftCard;
 
 use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
+use Yiggle\Hive\Ordering\Application\Refund\RefundedUnitsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
@@ -22,6 +23,7 @@ final readonly class GiftCardLines
     public function __construct(
         private ProductDirectoryInterface $products,
         private TermsRepositoryInterface $terms,
+        private RefundedUnitsInterface $refunded,
     ) {
     }
 
@@ -30,10 +32,30 @@ final readonly class GiftCardLines
      */
     public function of(OrderInterface $order): array
     {
+        return $this->amounts($order, static fn (OrderLineInterface $line): int => $line->getQuantity());
+    }
+
+    /**
+     * @return list<Money> of those the money went back for
+     */
+    public function refundedOf(OrderInterface $order): array
+    {
+        $refunded = $this->refunded->of($order);
+
+        return $this->amounts($order, static fn (OrderLineInterface $line): int => min($line->getQuantity(), $refunded[(int) $line->getId()] ?? 0));
+    }
+
+    /**
+     * @param \Closure(OrderLineInterface): int $units
+     *
+     * @return list<Money>
+     */
+    private function amounts(OrderInterface $order, \Closure $units): array
+    {
         $amounts = [];
         foreach ($order->getLines() as $line) {
             if ($line->getQuantity() > 0 && $line->getGross()->minor > 0 && $this->isGiftCard($line)) {
-                $amounts = [...$amounts, ...array_fill(0, $line->getQuantity(), new Money(intdiv($line->getGross()->minor, $line->getQuantity()), $line->getGross()->currency))];
+                $amounts = [...$amounts, ...array_fill(0, $units($line), new Money(intdiv($line->getGross()->minor, $line->getQuantity()), $line->getGross()->currency))];
             }
         }
 

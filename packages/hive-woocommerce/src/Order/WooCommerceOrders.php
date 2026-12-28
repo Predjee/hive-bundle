@@ -114,9 +114,30 @@ final readonly class WooCommerceOrders implements ConnectedOrdersInterface
             ...($isBought && ! $isPaid ? [
                 'set_paid' => true,
             ] : []),
+            ...$this->correctedAddresses($order, $known),
         ];
 
         return $change === [] ? $known : $this->shop->put('orders/' . $known['id'], $change);
+    }
+
+    /**
+     * Only when an editor corrected them in Hive since, so an address that was changed there stays.
+     *
+     * @param array<string, mixed> $known
+     *
+     * @return array<string, mixed>
+     */
+    private function correctedAddresses(OutgoingOrder $order, array $known): array
+    {
+        $mark = $this->payload->addressesMark($order);
+        $told = array_column((array) ($known['meta_data'] ?? []), 'value', 'key')[WooCommerce::ADDRESSES_FIELD] ?? null;
+
+        return $told === $mark ? [] : $this->payload->addresses($order) + [
+            'meta_data' => [[
+                'key' => WooCommerce::ADDRESSES_FIELD,
+                'value' => $mark,
+            ]],
+        ];
     }
 
     /**

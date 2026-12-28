@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\ConfirmationResenderInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
@@ -19,6 +20,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Answers\CustomerEmailAnswer;
 use Yiggle\Hive\Submission\Application\Answers\TypedAnswer;
 use Yiggle\Hive\Submission\Application\Answers\TypedAnswers;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionEmailCorrectedEvent;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
@@ -37,6 +39,7 @@ final readonly class CorrectAnswersAdminController
         private ConfirmationResenderInterface $resender,
         private AdminCommands $commands,
         private TranslatorInterface $translator,
+        private EventDispatcherInterface $events,
     ) {
     }
 
@@ -65,7 +68,10 @@ final readonly class CorrectAnswersAdminController
     {
         $submission = $this->submissions->get($uuid, PermissionTypes::EDIT);
         $data = $request->getPayload();
-        $this->commands->send(new CorrectAnswersMessage($uuid, $data->all('answers')));
+        $corrected = $this->commands->send(new CorrectAnswersMessage($uuid, $data->all('answers')));
+        if ($corrected instanceof SubmissionEmailCorrectedEvent) {
+            $this->events->dispatch($corrected);
+        }
         $wanted = $data->getBoolean('resend') && $submission->getStatus() === SubmissionStatus::Completed;
         $sent = $wanted && $this->resender->resend($submission)->isSent();
 

@@ -73,7 +73,7 @@ final readonly class KeptForBuyer implements KeptForBuyerInterface
             $review->forgetWho();
         }
         foreach ($this->giftCards->ofEmails($emails) as $card) {
-            $card->forgetWho();
+            $card->belongsTo(null);
         }
         $this->reviews->flush();
     }

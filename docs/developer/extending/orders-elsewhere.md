@@ -104,6 +104,7 @@ final readonly class WooCommerceOrders implements ConnectedOrdersInterface
 | Cancelled, when the system knows the order | `Cancelled` |
 | Money went back | `PartiallyRefunded` or `Refunded`, with the total in `$order->refunded` |
 | Charged back by the bank | `ChargedBack` |
+| An editor corrected the delivery address or the email address | As it was, with the new address in `deliverTo()` or `buyer` |
 
 An order waiting for its online payment is not told. You always get the order as it is now, so when *placed* got lost, *paid* alone is
 enough. Orders from before you connected the system are left out.
@@ -123,10 +124,12 @@ enough. Orders from before you connected the system are left out.
    order there and look for it first.
 2. **Take the amounts as they are.** VAT, discount and delivery are lines of the order with final amounts. Do not let the other
    system calculate them again. When it cannot be stopped, compare its total and throw `OrderRefused` when it differs.
-3. **Lower the stock once.** Many shops lower their stock by the order itself. Bring that stock in with the [feed](#stock) and Hive keeps
+3. **Take over a corrected address.** The same order can come with another address. Store what you sent last, as the WooCommerce bridge does, and
+   you overwrite only what changed in Hive, not what somebody changed there.
+4. **Lower the stock once.** Many shops lower their stock by the order itself. Bring that stock in with the [feed](#stock) and Hive keeps
    both equal.
-4. **Write reasons for editors.** "Article TS-1 does not exist." helps; "HTTP 422" does not.
-5. **Give your client a timeout** well under ten minutes; after that another worker takes the order.
+5. **Write reasons for editors.** "Article TS-1 does not exist." helps; "HTTP 422" does not.
+6. **Give your client a timeout** well under ten minutes; after that another worker takes the order.
 
 ## Stock
 

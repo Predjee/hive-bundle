@@ -64,6 +64,15 @@ final class CartForLaterFunctionalTest extends ShopFunctionalTestCase
 
         self::assertSame(0, $this->reminders(0)->remind(), 'Off unless a shop switches it on.');
         self::assertSame(0, $this->reminders(6)->remind(), 'Not yet.');
+
+        $onTheLaptop = new Cart('laptop', new \DateTimeImmutable('-1 hour'));
+        $onTheLaptop->belongsTo('contact-1', 'en', 'https://shop.example.test');
+        $this->em->persist($onTheLaptop);
+        $this->em->flush();
+        self::assertSame(0, $this->reminders(4)->remind(), 'Ordered on the laptop since.');
+        $this->em->remove($onTheLaptop);
+        $this->em->flush();
+
         self::assertSame(1, $this->reminders(4)->remind());
         $mail = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $mail);

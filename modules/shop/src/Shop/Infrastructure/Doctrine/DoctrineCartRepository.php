@@ -52,7 +52,7 @@ final readonly class DoctrineCartRepository implements CartRepositoryInterface
     public function leftBehind(\DateTimeImmutable $from, \DateTimeImmutable $until): array
     {
         /** @var list<Cart> $carts */
-        $carts = $this->em->createQuery('SELECT cart FROM ' . Cart::class . ' cart WHERE cart.usedAt >= :from AND cart.usedAt < :until AND cart.buyerId IS NOT NULL AND cart.remindedAt IS NULL AND cart.orderedWith IS NULL AND SIZE(cart.lines) > 0 ORDER BY cart.id')
+        $carts = $this->em->createQuery('SELECT cart FROM ' . Cart::class . ' cart WHERE cart.usedAt >= :from AND cart.usedAt < :until AND cart.buyerId IS NOT NULL AND cart.remindedAt IS NULL AND cart.orderedWith IS NULL AND SIZE(cart.lines) > 0 AND NOT EXISTS (SELECT 1 FROM ' . Cart::class . ' later WHERE later.buyerId = cart.buyerId AND later.usedAt > cart.usedAt) ORDER BY cart.id')
             ->setParameter('from', $from)
             ->setParameter('until', $until)
             ->getResult();

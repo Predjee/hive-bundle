@@ -19,6 +19,11 @@ final class WooCommerce
      */
     public const string ORDER_FIELD = 'hive_order';
 
+    /**
+     * What Hive told last about who bought it and where it goes, so only a correction made in Hive overwrites what is there.
+     */
+    public const string ADDRESSES_FIELD = 'hive_addresses';
+
     private function __construct()
     {
     }

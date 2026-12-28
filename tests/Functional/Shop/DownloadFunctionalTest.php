@@ -19,6 +19,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductFiles;
 use Yiggle\Hive\Catalog\UserInterface\Http\SoldFilesStayClosed;
+use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shop\Application\Download\DownloadLink;
 
 /**
@@ -58,6 +59,35 @@ final class DownloadFunctionalTest extends ShopFunctionalTestCase
 
         $this->client->request('GET', (string) strtok($path, '?'));
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAFileThatWasRefundedIsNotDownloadedAnyMore(): void
+    {
+        $this->checkout();
+        $this->fillCart(1);
+        $this->client->request('POST', '/_hive/en/cart/add', [
+            'product' => $this->book(),
+            'item' => $this->book(),
+            'units' => '1',
+        ]);
+        $this->client->followRedirect();
+        $this->toCheckout();
+        $this->customer();
+        $this->order();
+        $this->pay('Paid');
+        $link = self::getContainer()->get('test.download_link');
+        self::assertInstanceOf(DownloadLink::class, $link);
+        self::assertNotNull($link->of($this->onlyOrder(), 'en'));
+
+        $this->client->jsonRequest('POST', '/admin/api/hive/submissions/' . $this->onlyOrder()->getSubmission()->getUuid() . '/refund', [
+            'quantities' => [0, 1],
+            'idempotencyKey' => 'the-book',
+        ]);
+        self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
+        self::assertNotSame(OrderState::Refunded, $this->onlyOrder()->getState());
+        $link = self::getContainer()->get('test.download_link');
+        self::assertInstanceOf(DownloadLink::class, $link);
+        self::assertNull($link->of($this->onlyOrder(), 'en'));
     }
 
     public function testItsAddressInTheMediaLibraryIsClosed(): void

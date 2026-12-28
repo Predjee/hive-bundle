@@ -188,7 +188,7 @@ car](catalog/examples.md#parts-that-fit-a-car).
 ## Reviews
 
 Only customers who bought a product write about it: from *Write a review* at an order in their account, once it is sent or collected, or from a mail. Switch that mail on
-with `shop.review_request_days`; it goes only to customers who agreed to mailings.
+with `shop.review_request_days`; it goes only to customers who agreed to mailings, and not about an order that was cancelled, refunded or withdrawn from.
 
 *Shop > Reviews* shows new ones first. Open one to show it with the product or not, and to answer it. The product's page then shows its stars, the reviews and that they come
 from customers, and tells search engines the rating. Show critical reviews too: many countries forbid leaving them out. Switch it all off with `shop.reviews`.
@@ -202,7 +202,7 @@ An e-book, a pattern or a course: the customer pays and downloads it at once.
 3. Choose *Digital* at the product's kind of goods, so no address or delivery is asked and the tax is right.
 
 The mails about a paid order have a button to the files, and so has the order in the customer's account. The link in a mail works for a year; the account always has a
-new one. Without payment there is nothing to download, and after a full refund not any more. A new version of the file is there for who bought it before too.
+new one. Without payment there is nothing to download, and once you refund it not any more. A new version of the file is there for who bought it before too.
 
 The file never shows on the website, and its address in the media library stops working for visitors. Do not use the same file as a free download somewhere else.
 
@@ -241,7 +241,9 @@ Money for later: somebody buys a card, or you give one, and the code pays an ord
 
 **Sell them.** Make a product, such as *Gift card*, with a variant for every amount. Switch on *This is a gift card* and choose the tax without a rate, as the tax is due when
 somebody orders with it. Who buys one gets the code by mail as soon as it is paid,
-worth its price before a discount. Refund the whole order and the card stops.
+worth its price before a discount. Refund a card and it stops; the order warns you when a part
+of it was spent. Was the email address wrong? *More actions > Correct the details…* sends the card to the right one,
+with a new code, so whoever got the first mail cannot spend it. A card that was used already keeps its code.
 
 **Give one.** *Shop > Gift cards > Add*, with what it is worth and, when you like, an email address the code goes to. *What happened with it* names that address.
 
@@ -491,7 +493,7 @@ submissions.
 ### When the order is in another system too
 
 A developer can connect the system you already use, such as WooCommerce, Shopify or an ERP. Every order then goes there by itself, and
-the order here says so: *This order is in WooCommerce too, as 1042*, with a link to open it there.
+the order here says so: *This order is in WooCommerce too, as 1042*, with a link to open it there. A delivery or email address you correct here is corrected there as well.
 
 - *On its way* means it goes there within a few minutes.
 - When the system does not answer, Hive keeps trying. After three tries the order is under *To do*, so you know.

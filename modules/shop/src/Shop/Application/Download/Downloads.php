@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Shop\Application\Download;
 use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
 use Yiggle\Hive\Catalog\Application\Product\ProductFilesInterface;
 use Yiggle\Hive\Catalog\Application\Set\SetPartsInterface;
+use Yiggle\Hive\Ordering\Application\Refund\RefundedUnitsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
@@ -24,6 +25,7 @@ final readonly class Downloads
         private ProductFilesInterface $productFiles,
         private DownloadFilesInterface $files,
         private SetPartsInterface $sets,
+        private RefundedUnitsInterface $refunded,
     ) {
     }
 
@@ -32,7 +34,7 @@ final readonly class Downloads
      */
     public function of(OrderInterface $order, string $locale): array
     {
-        $names = self::isPaid($order) ? $this->withParts(self::items($order)) : [];
+        $names = self::isPaid($order) ? $this->withParts($this->items($order)) : [];
         $productOf = array_filter(array_map($this->products->productIdOf(...), array_combine(array_map(strval(...), array_keys($names)), array_map(strval(...), array_keys($names)))));
         $downloads = [];
         foreach ($this->productFiles->of($productOf, $locale) as $itemId => $mediaIds) {
@@ -81,14 +83,17 @@ final readonly class Downloads
     }
 
     /**
+     * Without what the money went back for.
+     *
      * @return array<string, string> name by item id
      */
-    private static function items(OrderInterface $order): array
+    private function items(OrderInterface $order): array
     {
         $names = [];
+        $refunded = $this->refunded->of($order);
         foreach ($order->getLines() as $line) {
             $itemId = $line->getItemReference() === null ? null : ShopAvailability::itemId(new ItemReference($line->getItemReference()));
-            if ($itemId !== null) {
+            if ($itemId !== null && ($refunded[(int) $line->getId()] ?? 0) < $line->getQuantity()) {
                 $names[$itemId] = $line->getLabel();
             }
         }

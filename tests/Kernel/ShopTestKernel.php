@@ -17,6 +17,7 @@ use Yiggle\Hive\Shop\Application\Fulfilment\DeliveryWebhookSection;
 use Yiggle\Hive\Shop\Application\GiftCard\MessageHandler\IssueGiftCardsHandler;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
+use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\Hive\Shop\Infrastructure\Check\MarketRulesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Settings\FulfilmentMailsSection;
@@ -57,6 +58,7 @@ class ShopTestKernel extends CatalogSearchTestKernel
         $container->setAlias(DownloadFilesInterface::class, TestDownloadFiles::class);
         $container->register(TestDownloadFiles::class);
         $container->setAlias('test.order_refunds', OrderRefunds::class)->setPublic(true);
+        $container->setAlias('test.fulfilments', FulfilmentRepositoryInterface::class)->setPublic(true);
         $container->setAlias('test.issue_gift_cards', IssueGiftCardsHandler::class)->setPublic(true);
         $container->setAlias('test.download_link', DownloadLink::class)->setPublic(true);
         $container->setAlias('test.answer_summary_builder', AnswerSummaryBuilder::class)->setPublic(true);

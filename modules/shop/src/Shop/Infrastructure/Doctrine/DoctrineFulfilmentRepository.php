@@ -7,10 +7,13 @@ namespace Yiggle\Hive\Shop\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\RowLock;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
+use Yiggle\Hive\Shop\Domain\Model\Withdrawal;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * @extends ServiceEntityRepository<Fulfilment>
@@ -79,10 +82,19 @@ final class DoctrineFulfilmentRepository extends ServiceEntityRepository impleme
     public function toReview(\DateTimeImmutable $from, \DateTimeImmutable $until): array
     {
         /** @var list<Fulfilment> $fulfilments */
-        $fulfilments = $this->getEntityManager()->createQuery('SELECT fulfilment FROM ' . Fulfilment::class . ' fulfilment WHERE fulfilment.state IN (:done) AND fulfilment.changedAt >= :from AND fulfilment.changedAt < :until AND fulfilment.reviewAskedAt IS NULL ORDER BY fulfilment.changedAt')
+        $fulfilments = $this->createQueryBuilder('f')
+            ->join('f.order', 'o')
+            ->join('o.submission', 'submission')
+            ->where('f.state IN (:done) AND f.changedAt >= :from AND f.changedAt < :until AND f.reviewAskedAt IS NULL')
+            ->andWhere('o.lifecycle.state IN (:kept) AND submission.progress.status <> :cancelled')
+            ->andWhere('NOT EXISTS (SELECT 1 FROM ' . Withdrawal::class . ' w WHERE w.order = o)')
+            ->orderBy('f.changedAt')
             ->setParameter('done', FulfilmentState::done())
+            ->setParameter('kept', [OrderState::Placed->value, OrderState::Paid->value])
+            ->setParameter('cancelled', SubmissionStatus::Cancelled->value)
             ->setParameter('from', $from)
             ->setParameter('until', $until)
+            ->getQuery()
             ->getResult();
 
         return $fulfilments;

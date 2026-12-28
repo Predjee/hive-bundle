@@ -61,6 +61,36 @@ final class OrdersElsewhereFunctionalTest extends ShopFunctionalTestCase
         self::assertCount(1, $this->office()->references, 'What is known there is not told again.');
     }
 
+    public function testACorrectedAddressAndEmailReachTheSystemToo(): void
+    {
+        $this->place();
+        $this->pay('Paid');
+        $id = $this->onlyOrder()->getId();
+        $uuid = $this->onlyOrder()->getSubmission()->getUuid();
+
+        $this->client->jsonRequest('POST', '/admin/api/hive/shop/orders/' . $uuid . '/address', [
+            'name' => 'Jan Bakker',
+            'street' => 'Markt 2',
+            'postalCode' => '3511 AA',
+            'city' => 'Utrecht',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame('Utrecht', $this->office()->orders[$id]['city']);
+
+        $url = '/admin/api/hive/submissions/' . $uuid . '/answers';
+        $this->client->request('GET', $url);
+        /** @var array{email: string} $asked */
+        $asked = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        $this->client->jsonRequest('POST', $url, [
+            'answers' => [
+                $asked['email'] => 'jan.bakker@example.test',
+            ],
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame('jan.bakker@example.test', $this->office()->orders[$id]['email']);
+        self::assertCount(1, $this->office()->orders);
+    }
+
     public function testAnUnansweredOrderComesAgainUntilItArrives(): void
     {
         $this->office()->down = true;

@@ -74,6 +74,7 @@ yiggle_hive:
         left: 'Over: {amount}'
       on_order: 'Een cadeaubon die eindigt op %ending% betaalde %amount% van deze bestelling. Betaal je terug, dan gaat eerst terug wat online is betaald, en de rest naar de cadeaubon.'
       on_order_ended: 'Die cadeaubon is geblokkeerd of verlopen, dus de klant kan niets doen met wat erop terugkomt. Pas hem aan onder Shop > Cadeaubonnen voordat je terugbetaalt.'
+      sold_and_spent: 'Van de cadeaubon die eindigt op %ending%, gekocht met deze bestelling, is %amount% uitgegeven. Betaal je die bon terug, dan krijgt de klant dat bedrag twee keer.'
       error:
         amount: 'Vul in wat hij waard is, meer dan 0.'
     low_stock:

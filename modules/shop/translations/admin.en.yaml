@@ -74,6 +74,7 @@ yiggle_hive:
         left: 'Left: {amount}'
       on_order: 'A gift card ending in %ending% paid %amount% of this order. When you refund it, what was paid online goes back first, and the rest to the gift card.'
       on_order_ended: 'That gift card is blocked or has ended, so the customer cannot spend what goes back on it. Change it under Shop > Gift cards before you refund.'
+      sold_and_spent: 'Of the gift card ending in %ending%, bought with this order, %amount% is spent. Refund that card and the customer gets this amount twice.'
       error:
         amount: 'Fill in what it is worth, more than 0.'
     low_stock:
