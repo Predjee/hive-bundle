@@ -359,7 +359,7 @@ Money screens use three more parts of that kit ([ADR 020](../adr/020-frontend-co
 Sulu gives no BC promise for types it marks `@internal`. The bundle uses each one in as few classes as it can, at most
 one per context, so a Sulu change breaks known places. `SuluInternalsTest` fails when a class not listed here starts
 using one, and the scheduled
-[Sulu 3.x-dev workflow](../../.github/workflows/sulu-dev.yml) runs the checks against Sulu's next release every week.
+[Next Sulu workflow](../../.github/workflows/sulu-dev.yml) runs the checks against Sulu's next release every week.
 
 | Sulu type or contract | Used in | Why there is no public alternative |
 |---|---|---|

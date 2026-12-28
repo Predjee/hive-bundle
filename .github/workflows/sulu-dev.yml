@@ -1,4 +1,4 @@
-name: Sulu 3.x-dev
+name: Next Sulu
 
 # The bundle relies on a few Sulu internals (docs/developer/architecture.md, "Sulu internals we rely on");
 # this catches a Sulu change that breaks them before it is released.
@@ -13,7 +13,7 @@ env:
 
 jobs:
   php:
-    name: PHP 8.4 · Symfony 7.4 · Sulu 3.x-dev
+    name: PHP 8.4 · Symfony 7.4 · next Sulu 3
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -30,13 +30,16 @@ jobs:
           composer global config --no-plugins allow-plugins.symfony/flex true
           composer global require --no-interaction --no-progress symfony/flex
 
-      - name: Install dependencies with Sulu 3.x-dev
+      - name: Install dependencies with the next Sulu
         env:
           SYMFONY_REQUIRE: '7.4.*'
         run: |
           composer config minimum-stability dev
           composer config prefer-stable true
-          composer require --no-update --no-interaction 'sulu/sulu:3.x-dev'
+          # Sulu has a branch per minor version, so the newest one is looked up.
+          branch=$(composer show sulu/sulu --all --format=json | jq -r '[.versions[] | select(test("^3[.][0-9]+[.]x-dev$"))] | sort_by(split(".")[1] | tonumber) | last')
+          echo "Sulu $branch"
+          composer require --no-update --no-interaction "sulu/sulu:$branch"
           composer update --no-interaction --no-progress --prefer-dist
 
       - name: PHPStan
