@@ -73,7 +73,11 @@ final class DhlLiveTest extends TestCase
 
     public function testACustomerSendsSomethingBack(): void
     {
-        $label = $this->dhl->returnLabel($this->parcel(Dhl::RETOURE, self::berlin(), self::bonn()));
+        try {
+            $label = $this->dhl->returnLabel($this->parcel(Dhl::RETOURE, self::berlin(), self::bonn()));
+        } catch (ShippingFailed $failed) {
+            self::fail($failed->reason());
+        }
         self::assertTrue($this->isLabel($label));
     }
 
@@ -83,8 +87,7 @@ final class DhlLiveTest extends TestCase
             $this->label('V01PAK', self::bonn(), new ShippingAddress('Erika Mustermann', 'Nirgendwo 1', '1', 'Berlin', 'DE'));
             self::fail('DHL took a postal code of one digit.');
         } catch (ShippingFailed $failed) {
-            self::assertStringNotContainsString('it answers with status', $failed->reason());
-            self::assertStringNotContainsString('API key', $failed->reason());
+            self::assertStringContainsStringIgnoringCase('postal', $failed->reason());
         }
     }
 
