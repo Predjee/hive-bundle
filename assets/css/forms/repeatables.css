@@ -1,0 +1,125 @@
+/* Groups a visitor can fill in more than once. */
+
+.hive-shell .hive-repeatable-group {
+    display: block;
+    width: 100%;
+}
+
+.hive-shell .hive-repeatable-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.hive-shell .hive-repeatable-row {
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+    padding: 16px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
+
+.hive-shell .hive-repeatable-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--hive-border);
+}
+
+.hive-shell .hive-repeatable-row-title {
+    font-weight: 800;
+    color: var(--hive-text);
+    font-size: 14px;
+}
+
+.hive-shell .hive-btn-remove {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--hive-danger);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 8px 10px;
+    border-radius: var(--hive-radius-md);
+    cursor: pointer;
+    line-height: 1;
+    box-shadow: none;
+}
+
+.hive-shell .hive-btn-remove:hover {
+    background: var(--hive-danger-bg);
+    border-color: var(--hive-danger-border);
+}
+
+.hive-shell .hive-repeatable-row .hive-field-grid {
+    gap: 16px;
+}
+
+@media (min-width: 768px) {
+    .hive-shell .hive-repeatable-row .hive-field-grid {
+        gap: 20px;
+    }
+}
+
+.hive-shell .hive-repeatable-actions {
+    margin-top: 14px;
+}
+
+.hive-shell .hive-btn-add,
+.hive-shell .hive-repeatable-actions button,
+.hive-shell .hive-repeatable-actions input[type="submit"],
+.hive-shell .hive-repeatable-actions input[type="button"] {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 1px solid var(--hive-border);
+    background: var(--hive-card);
+    color: var(--hive-text);
+    font-weight: 800;
+    border-radius: var(--hive-radius-md);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+    width: 100%;
+    text-align: center;
+    box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+}
+
+.hive-shell .hive-btn-add:active,
+.hive-shell .hive-repeatable-actions button:active,
+.hive-shell .hive-repeatable-actions input[type="submit"]:active,
+.hive-shell .hive-repeatable-actions input[type="button"]:active {
+    transform: translateY(1px);
+}
+
+.hive-shell .hive-btn-add:hover,
+.hive-shell .hive-repeatable-actions button:hover,
+.hive-shell .hive-repeatable-actions input[type="submit"]:hover,
+.hive-shell .hive-repeatable-actions input[type="button"]:hover {
+    background: color-mix(in srgb, var(--hive-text) 3%, var(--hive-card));
+    border-color: var(--hive-border);
+}
+
+@media (min-width: 768px) {
+    .hive-shell .hive-btn-add,
+    .hive-shell .hive-repeatable-actions button,
+    .hive-shell .hive-repeatable-actions input[type="submit"],
+    .hive-shell .hive-repeatable-actions input[type="button"] {
+        width: auto;
+        min-width: 200px;
+    }
+}
+
+/* Error coloring inside repeatables (framework overrides) */
+.hive-shell .hive-repeatable-row .form-error-message,
+.hive-shell .hive-repeatable-row .invalid-feedback,
+.hive-shell .hive-repeatable-row ul li {
+    color: var(--hive-danger);
+}

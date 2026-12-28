@@ -177,7 +177,8 @@
   "scripts": {
     "analyse": "vendor/bin/phpstan analyse -c phpstan.neon --no-progress --memory-limit 512M",
     "cs": "vendor/bin/ecs check",
-    "cs-fix": "vendor/bin/ecs check --fix",
+    "css": "node tools/css.mjs",
+        "cs-fix": "vendor/bin/ecs check --fix",
     "rector-check": "vendor/bin/rector process --dry-run --no-progress-bar",
     "deptrac": "vendor/bin/deptrac analyse --config-file=deptrac.php --no-progress",
     "qa": [

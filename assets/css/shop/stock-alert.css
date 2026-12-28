@@ -1,0 +1,15 @@
+/* Mail me when it is back. */
+
+.hive-stock-alert {
+    display: block;
+}
+
+.hive-stock-alert__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hive-stock-alert__row > :first-child {
+    flex: 1 1 220px;
+}

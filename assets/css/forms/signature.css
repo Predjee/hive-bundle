@@ -1,0 +1,23 @@
+/* The pad to sign on. */
+
+.hive-signature__pad {
+    display: block;
+    width: 100%;
+    height: 160px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-card);
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.hive-signature__tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.hive-signature__tools > label {
+    grid-column: 1 / -1;
+}

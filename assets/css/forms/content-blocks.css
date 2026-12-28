@@ -1,0 +1,28 @@
+/* Text and pictures between the fields. */
+
+.hive-shell .hive-content-block-title {
+    margin: 0 0 8px;
+    font-weight: 700;
+}
+
+.hive-shell .hive-content-block-folded > summary {
+    width: fit-content;
+    margin: 0;
+    font-weight: 600;
+    color: var(--hive-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.hive-shell .hive-content-block-folded[open] > summary {
+    margin-bottom: 12px;
+}
+
+.hive-shell .hive-content-block-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 12px;
+    border-radius: var(--hive-radius-md, 8px);
+}

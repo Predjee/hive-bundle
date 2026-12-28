@@ -1,0 +1,43 @@
+/* Links for the header and the footer of a site. */
+
+.hive-cart-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.hive-cart-link__count {
+    min-width: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--hive-primary);
+    color: var(--hive-on-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 22px;
+    text-align: center;
+}
+
+.hive-cart-link:focus-visible {
+    outline: 2px solid var(--hive-primary-dark);
+    outline-offset: 2px;
+}
+
+.hive-cart-link__count[hidden] {
+    display: none;
+}
+
+.hive-withdrawal-link,
+.hive-return-link {
+    color: var(--hive-muted);
+    font-size: 0.9375rem;
+    text-underline-offset: 3px;
+}
+
+.hive-withdrawal-link:hover,
+.hive-return-link:hover {
+    color: var(--hive-primary-text);
+}

@@ -1,0 +1,19 @@
+/* Save and go on later. */
+
+.hive-later {
+    margin-top: 16px;
+    color: var(--hive-muted);
+    font-size: 0.875rem;
+}
+
+.hive-later > summary {
+    width: fit-content;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.hive-later__row {
+    display: grid;
+    gap: 8px;
+    max-width: 420px;
+}

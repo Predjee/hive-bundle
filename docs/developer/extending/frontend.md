@@ -126,6 +126,13 @@ answered, not that there was enough in stock. For what really was ordered or pai
 | `hive-stock-alert` | What came of *Mail me when it is back* |
 | `hive-account-{part}` | A part of the account on a page of your own |
 
+## How the stylesheet is built
+
+A site loads one file, `hive.css`: about 12 kB compressed for the forms, the catalogue, the shop and the account together. Its
+source has one file per component, such as `shop/cart-line.css` or `forms/choices.css`. Looking for what styles an element? Search
+for its class in [`assets/css`](https://github.com/Predjee/hive-bundle/tree/main/assets/css). Class names say what
+something is: `hive-cart__line` is a part of `hive-cart`, and `is-unavailable` a state of it.
+
 ## Four things to keep to
 
 - **Pages of the catalogue are cached for everybody.** Never put something of one visitor in a section, a card or an

@@ -1,0 +1,136 @@
+/* After sending: thanks, what was ordered and where to go next. */
+
+.hive-shell .hive-success-card {
+    background: var(--hive-card);
+    border-radius: 20px;
+    padding: 3rem;
+    margin: 2rem auto;
+    max-width: 900px;
+    border: 1px solid var(--hive-border);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 639px) {
+    .hive-shell .hive-success-card {
+        padding: 1.75rem 1.25rem;
+        margin: 1rem auto;
+        border-radius: var(--hive-radius-lg);
+    }
+}
+
+.hive-shell .hive-success-reference {
+    margin: 0.75rem 0 1.5rem;
+}
+
+.hive-shell .hive-success-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.hive-shell .hive-success-actions .hive-btn,
+.hive-shell .hive-success-actions sulu-link {
+    width: auto;
+    display: inline-flex;
+    min-width: 200px;
+}
+
+.hive-shell .hive-summary-body {
+    margin-top: 24px;
+    display: grid;
+    gap: 18px;
+}
+
+.hive-shell .hive-summary-section {
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+    background: var(--hive-card);
+    padding: 16px;
+}
+
+.hive-shell .hive-summary-list {
+    margin: 0;
+}
+
+.hive-shell .hive-summary-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-shell .hive-summary-row:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.hive-shell .hive-summary-row dt {
+    margin: 0;
+    font-weight: 700;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-summary-row dd {
+    margin: 0;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-summary-group-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-summary-item {
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-shell .hive-summary-item:first-of-type {
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.hive-shell .hive-summary-item-label {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-summary-item-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hive-shell .hive-summary-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: color-mix(in srgb, var(--hive-text) 6%, var(--hive-card));
+    border: 1px solid var(--hive-border);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-summary-badge strong {
+    font-weight: 900;
+}
+
+.hive-shell .hive-summary-badge .hive-summary-price {
+    color: var(--hive-muted);
+    font-weight: 800;
+}

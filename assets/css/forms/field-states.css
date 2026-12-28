@@ -1,0 +1,42 @@
+/* What a field looks like once it is right or wrong. */
+
+.hive-shell .hive-field:has(> .hive-errors:not(:empty)) .hive-label,
+.hive-shell .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-label,
+.hive-shell .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-label {
+    color: var(--hive-danger);
+}
+
+.hive-shell .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-input,
+.hive-shell .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-input {
+    border-color: var(--hive-danger);
+}
+
+.hive-shell .hive-field:has(> .hive-errors:not(:empty)) .hive-selection-card {
+    border-color: var(--hive-danger);
+    background: var(--hive-danger-bg);
+}
+
+.hive-shell .hive-field.hive-field--invalid .hive-label {
+    color: var(--hive-danger);
+}
+
+.hive-shell .hive-field.hive-field--invalid .hive-input {
+    border-color: var(--hive-danger);
+    box-shadow: 0 0 0 4px var(--hive-danger-bg);
+}
+
+.hive-shell .hive-field.hive-field--invalid .hive-selection-card {
+    border-color: var(--hive-danger);
+    background: var(--hive-danger-bg);
+}
+
+.hive-shell .hive-field.hive-field--valid .hive-input {
+    border-color: var(--hive-primary);
+    box-shadow: 0 0 0 4px var(--hive-primary-soft);
+}
+
+.hive-shell .hive-field.hive-field--valid .hive-selection-card:has(.hive-selection-input:checked) {
+    border-color: var(--hive-primary);
+    background: var(--hive-primary-soft);
+    box-shadow: 0 0 0 1px var(--hive-primary);
+}

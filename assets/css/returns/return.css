@@ -1,0 +1,56 @@
+/* What a customer sends back. */
+
+.hive-return,
+.hive-return-form {
+    max-width: 60ch;
+    margin-top: 32px;
+}
+
+.hive-return__title {
+    margin: 0 0 12px;
+    font-size: 1.25rem;
+}
+
+.hive-return__steps {
+    margin: 16px 0;
+    padding-left: 1.25em;
+}
+
+.hive-return__steps li + li {
+    margin-top: 12px;
+}
+
+.hive-return__address {
+    margin-top: 6px;
+    font-style: normal;
+}
+
+.hive-return-form > .hive-label:not(:first-child) {
+    margin-top: 20px;
+}
+
+.hive-return-form__lines {
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-return-form__line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-return-form__units {
+    flex: none;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-sm, 8px);
+    background: var(--hive-card);
+    color: inherit;
+    font: inherit;
+}

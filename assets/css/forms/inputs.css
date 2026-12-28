@@ -1,0 +1,59 @@
+/* Text boxes and drop-downs. */
+
+.hive-shell .hive-output {
+    display: block;
+    padding-block: 0.5rem;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.hive-shell .hive-input {
+    font-family: inherit;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    border-radius: var(--hive-radius-md);
+    border: 1px solid var(--hive-border);
+    background: var(--hive-card);
+    font-size: 16px;
+    line-height: 1.25;
+    box-sizing: border-box;
+    appearance: none;
+    -webkit-appearance: none;
+    box-shadow: none;
+    outline: none;
+}
+
+.hive-shell .hive-input:focus {
+    border-color: var(--hive-primary);
+    box-shadow: 0 0 0 4px var(--hive-primary-soft);
+}
+
+.hive-shell .hive-input--valid {
+    border-color: var(--hive-primary);
+    box-shadow: 0 0 0 4px var(--hive-primary-soft);
+}
+
+.hive-shell textarea.hive-input {
+    height: auto;
+    min-height: 120px;
+    resize: vertical;
+}
+
+.hive-shell select.hive-input {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.25rem;
+    padding-right: 2.5rem;
+    cursor: pointer;
+    color: var(--hive-text);
+}
+
+.hive-shell select.hive-input:invalid,
+.hive-shell select.hive-input option[value=""] {
+    color: var(--hive-muted);
+}

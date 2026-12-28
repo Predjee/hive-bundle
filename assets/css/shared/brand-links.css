@@ -1,0 +1,6 @@
+/* Links in the house style. */
+
+/* No weight, so any style of the site for its links wins. */
+:where([data-hive-brand] a:not([class])) {
+    color: var(--hive-primary-text);
+}

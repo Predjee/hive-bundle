@@ -1,0 +1,24 @@
+/* The scope of everything else. */
+
+.hive-shell,
+.hive-shell * {
+    box-sizing: border-box;
+}
+
+.hive-shell {
+    font-family: var(--hive-font-body);
+    background: var(--hive-bg);
+    padding: 0;
+}
+
+.hive-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

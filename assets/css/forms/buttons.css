@@ -1,0 +1,107 @@
+/* Buttons, and the row they stand in. */
+
+.hive-shell .hive-actions {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--hive-border);
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+}
+
+.hive-shell .hive-actions-left,
+.hive-shell .hive-actions-right {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hive-shell .hive-btn {
+    width: 100%;
+    padding: 14px 24px;
+    border-radius: var(--hive-radius-md);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    border: 1px solid transparent;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+    appearance: none;
+    -webkit-appearance: none;
+    box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+}
+
+/* A link that is a button. The site's own rule for links would win from this layer, and give it the colour of its background. */
+a.hive-btn-primary {
+    color: var(--hive-on-primary) !important;
+    text-decoration: none !important;
+}
+
+a.hive-btn-secondary {
+    color: var(--hive-text) !important;
+    text-decoration: none !important;
+}
+
+.hive-shell .hive-btn:active {
+    transform: translateY(1px);
+}
+
+.hive-shell .hive-btn-primary {
+    background: var(--hive-primary);
+    color: var(--hive-on-primary);
+}
+
+.hive-shell .hive-btn-primary:hover {
+    background: var(--hive-primary-dark);
+}
+
+.hive-shell .hive-btn-secondary {
+    background: color-mix(in srgb, var(--hive-text) 6%, var(--hive-card));
+    color: var(--hive-text);
+    border-color: transparent;
+}
+
+@media (min-width: 768px) {
+    .hive-shell .hive-actions {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    .hive-shell .hive-actions-left,
+    .hive-shell .hive-actions-right {
+        flex-direction: row;
+        width: auto;
+    }
+
+    .hive-shell .hive-btn {
+        width: auto;
+        min-width: 140px;
+    }
+}
+
+.hive-shell .hive-reset-wrapper {
+    text-align: center;
+    margin-top: 24px;
+}
+
+.hive-shell .hive-btn-link-muted {
+    min-height: var(--hive-target-min);
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--hive-muted);
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.hive-shell .hive-btn-link-muted:hover {
+    color: var(--hive-danger);
+}

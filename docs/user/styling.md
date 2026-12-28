@@ -87,6 +87,10 @@ before any stylesheet loads, with yours last:
 @layer yiggle.tokens, yiggle.base, yiggle.components, site;
 ```
 
+One exception: the colour and underline of a link that looks like a button. A site often gives every link a colour, which would
+make the text of such a button unreadable, so there the bundle holds on. Change that colour with `--hive-on-primary` or
+`--hive-text`.
+
 ## What stays stable
 
 The tokens in the table above and the `hive-*` classes listed in

@@ -1,3598 +1,3524 @@
-/* ==========================================================================
-   Yiggle Hive – framework-agnostic styles (Bootstrap-safe)
-   Notes:
-   - Everything is scoped to .hive-shell to prevent Bootstrap (or other CSS) from overriding.
-   - Avoids heavy "*" font forcing; only sets font on the shell root.
-   - Adds "reset-proof" button/input styling.
-   ==========================================================================
-
-   Sections, grouped by bounded context. One file on purpose:
-   AssetMapper does not inline CSS @import, so a split would add requests.
-   Cascade layers: unlayered host styles beat every rule here
-   without extra specificity. Tokens live in yiggle.tokens, the scope in
-   yiggle.base, everything else in yiggle.components. Within a layer order
-   matters for equal-specificity rules: append new blocks to their context,
-   do not reorder existing ones.
-   - Shared:     tokens, base scope; standalone pages (last)
-   - Submission: card/layout, progress + stepper, main/aside grid, field grid,
-                 inputs, selection, help + errors, field error states,
-                 row actions, actions + buttons, repeatables, checkbox card,
-                 variants, success/summary
-   - Commerce:   aside/receipt, mobile receipt
-   ========================================================================== */
+/* Yiggle Hive. Made from assets/css by `composer css`: change it there, not here. */
 
 @layer yiggle.tokens, yiggle.base, yiggle.components;
 
-/* ##########################################################################
-   Shared – tokens and base scope
-   ########################################################################## */
-
 @layer yiggle.tokens {
-    :root {
-        --hive-bg: #f8fafc;
-        --hive-card: #ffffff;
-        --hive-text: #0f172a;
-        --hive-muted: #64748b;
-        --hive-border: #e2e8f0;
+/* Colours, fonts, corners and sizes: what a site changes first. */
 
-        --hive-primary: #a3c644;
-        --hive-primary-dark: #8fb134;
-        --hive-primary-soft: rgba(163, 198, 68, 0.12);
-        --hive-primary-text: #4d7c0f;
-        --hive-on-primary: #0f172a;
+:root {
+    --hive-bg: #f8fafc;
+    --hive-card: #ffffff;
+    --hive-text: #0f172a;
+    --hive-muted: #64748b;
+    --hive-border: #e2e8f0;
 
-        --hive-danger: #be123c;
-        --hive-danger-bg: rgba(190, 18, 60, 0.08);
-        --hive-danger-border: rgba(190, 18, 60, 0.25);
+    --hive-primary: #a3c644;
+    --hive-primary-dark: #8fb134;
+    --hive-primary-soft: rgba(163, 198, 68, 0.12);
+    --hive-primary-text: #4d7c0f;
+    --hive-on-primary: #0f172a;
 
-        --hive-font-body: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-        --hive-font-heading: var(--hive-font-body);
+    --hive-danger: #be123c;
+    --hive-danger-bg: rgba(190, 18, 60, 0.08);
+    --hive-danger-border: rgba(190, 18, 60, 0.25);
 
-        --hive-radius-xl: 24px;
-        --hive-radius-lg: 16px;
-        --hive-radius-md: 12px;
+    --hive-font-body: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    --hive-font-heading: var(--hive-font-body);
 
-        --hive-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+    --hive-radius-xl: 24px;
+    --hive-radius-lg: 16px;
+    --hive-radius-md: 12px;
 
-        --hive-gap: 1rem;
-        --hive-radius: 16px;
-        --hive-padding: 1.25rem;
+    --hive-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
 
-        --hive-target-min: 24px;
-    }
+    --hive-gap: 1rem;
+    --hive-radius: 16px;
+    --hive-padding: 1.25rem;
+
+    --hive-target-min: 24px;
+}
 }
 
 @layer yiggle.base {
-    /* ==========================================================================
-       Base scope
-       ========================================================================== */
+/* The scope of everything else. */
 
-    .hive-shell,
-    .hive-shell * {
-        box-sizing: border-box;
-    }
+.hive-shell,
+.hive-shell * {
+    box-sizing: border-box;
+}
 
-    .hive-shell {
-        font-family: var(--hive-font-body);
-        background: var(--hive-bg);
-        padding: 0;
-    }
+.hive-shell {
+    font-family: var(--hive-font-body);
+    background: var(--hive-bg);
+    padding: 0;
+}
 
-    .hive-sr-only {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-    }
+.hive-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
 }
 
 @layer yiggle.components {
-    /* ##########################################################################
-       Submission – form shell, steps, fields, actions, summary
-       ########################################################################## */
+/* The form as a whole: card, header, columns, and the inline and minimal variants. */
 
-    /* ==========================================================================
-       Card / layout
-       ========================================================================== */
+.hive-shell .hive-card {
+    max-width: 100%;
+    margin: 0;
+    background: var(--hive-card);
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+    .hive-shell {
+        padding: 40px 20px;
+    }
 
     .hive-shell .hive-card {
-        max-width: 100%;
-        margin: 0;
-        background: var(--hive-card);
-        display: flex;
-        flex-direction: column;
+        max-width: 1200px;
+        margin: 0 auto;
+        border-radius: var(--hive-radius-xl);
+        box-shadow: var(--hive-shadow-lg);
+        border: 1px solid var(--hive-border);
+        /* clip, not hidden: hidden makes the card a scroll container and stops the sticky receipt. */
+        overflow: clip;
     }
 
-    @media (min-width: 1024px) {
-        .hive-shell {
-            padding: 40px 20px;
-        }
-
-        .hive-shell .hive-card {
-            max-width: 1200px;
-            margin: 0 auto;
-            border-radius: var(--hive-radius-xl);
-            box-shadow: var(--hive-shadow-lg);
-            border: 1px solid var(--hive-border);
-            /* clip, not hidden: hidden makes the card a scroll container and stops the sticky receipt. */
-            overflow: clip;
-        }
-
-        .hive-shell .hive-layout.hive-has-receipt .hive-aside {
-            border-bottom-right-radius: var(--hive-radius-xl);
-        }
-
-        .hive-shell .hive-layout.hive-has-receipt .hive-main {
-            border-bottom-left-radius: var(--hive-radius-xl);
-        }
+    .hive-shell .hive-layout.hive-has-receipt .hive-aside {
+        border-bottom-right-radius: var(--hive-radius-xl);
     }
 
+    .hive-shell .hive-layout.hive-has-receipt .hive-main {
+        border-bottom-left-radius: var(--hive-radius-xl);
+    }
+}
+
+.hive-shell .hive-header {
+    padding: 24px 20px;
+    border-bottom: 1px solid var(--hive-border);
+}
+
+@media (min-width: 1024px) {
     .hive-shell .hive-header {
-        padding: 24px 20px;
-        border-bottom: 1px solid var(--hive-border);
+        padding: 32px 40px;
     }
+}
 
-    @media (min-width: 1024px) {
-        .hive-shell .hive-header {
-            padding: 32px 40px;
-        }
+.hive-shell .hive-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 1024px) {
+    .hive-shell .hive-layout.hive-has-receipt {
+        grid-template-columns: 1fr 380px;
     }
+}
 
-    /* ==========================================================================
-       Progress + stepper
-       ========================================================================== */
+.hive-shell .hive-main {
+    min-width: 0;
+    padding: 24px 20px 100px;
+}
 
-    .hive-shell .hive-progress {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        flex-grow: 1;
-        margin-bottom: 20px;
-    }
-
-    .hive-shell .hive-progress-track {
-        flex-grow: 1;
-        display: flex;
-        gap: 4px;
-    }
-
-    .hive-shell .hive-progress-segment {
-        flex: 1;
-        height: 8px;
-        border-radius: 999px;
-        background: var(--hive-border);
-        transition: background 0.3s ease;
-    }
-
-    .hive-shell .hive-progress-segment.is-done {
-        background: var(--hive-primary);
-    }
-
-    .hive-shell .hive-progress-meta {
-        font-weight: 700;
-        font-size: 14px;
-        color: var(--hive-text);
-    }
-
-    .hive-shell .hive-stepper {
-        display: none;
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        gap: 32px;
-    }
-
-    @media (min-width: 1024px) {
-        .hive-shell .hive-stepper {
-            display: flex;
-        }
-    }
-
-    .hive-shell .hive-stepper-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        color: var(--hive-muted);
-        font-weight: 600;
-        font-size: 14px;
-    }
-
-    .hive-shell .hive-header[hidden],
-    .hive-shell .hive-progress-segment[hidden],
-    .hive-shell .hive-stepper-item[hidden] {
-        display: none;
-    }
-
-    .hive-shell .hive-stepper-item.is-entering {
-        animation: hive-step-enter 0.25s ease-out;
-    }
-
-    @keyframes hive-step-enter {
-        from {
-            opacity: 0;
-            transform: translateY(-4px);
-        }
-    }
-
-    .hive-shell .hive-stepper-dot {
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--hive-card);
-        border: 2px solid var(--hive-border);
-    }
-
-    .hive-shell .hive-stepper-item.is-current {
-        color: var(--hive-text);
-    }
-
-    .hive-shell .hive-stepper-item.is-current .hive-stepper-dot {
-        border-color: var(--hive-primary);
-        background: var(--hive-primary-soft);
-        color: var(--hive-primary-text);
-    }
-
-    /* ==========================================================================
-       Main/aside grid
-       ========================================================================== */
-
-    .hive-shell .hive-layout {
-        display: grid;
-        grid-template-columns: 1fr;
-    }
-
-    @media (min-width: 1024px) {
-        .hive-shell .hive-layout.hive-has-receipt {
-            grid-template-columns: 1fr 380px;
-        }
-    }
-
+@media (min-width: 1024px) {
     .hive-shell .hive-main {
-        min-width: 0;
-        padding: 24px 20px 100px;
+        padding: 40px;
     }
+}
 
-    @media (min-width: 1024px) {
-        .hive-shell .hive-main {
-            padding: 40px;
-        }
+.hive-shell .hive-title:has(+ .hive-lead) {
+    margin-bottom: 8px;
+}
+
+.hive-shell .hive-title {
+    margin: 0 0 24px;
+    font-family: var(--hive-font-heading);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-lead {
+    margin: 0 0 32px;
+    color: var(--hive-muted);
+    line-height: 1.6;
+}
+
+.hive-shell .hive-inline {
+    max-width: 100%;
+    margin: 0;
+    background: transparent;
+}
+
+@media (min-width: 1024px) {
+    .hive-shell .hive-inline {
+        max-width: 1200px;
+        margin: 0 auto;
     }
+}
+}
 
-    .hive-shell .hive-title:has(+ .hive-lead) {
-        margin-bottom: 8px;
-    }
+@layer yiggle.components {
+/* How far a visitor is: the progress bar and the names of the steps. */
 
-    .hive-shell .hive-title {
-        margin: 0 0 24px;
-        font-family: var(--hive-font-heading);
-        font-size: 28px;
-        font-weight: 800;
-        color: var(--hive-text);
-    }
+.hive-shell .hive-progress {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-grow: 1;
+    margin-bottom: 20px;
+}
 
-    .hive-shell .hive-lead {
-        margin: 0 0 32px;
-        color: var(--hive-muted);
-        line-height: 1.6;
-    }
+.hive-shell .hive-progress-track {
+    flex-grow: 1;
+    display: flex;
+    gap: 4px;
+}
 
-    /* ==========================================================================
-       Field grid
-       ========================================================================== */
+.hive-shell .hive-progress-segment {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--hive-border);
+    transition: background 0.3s ease;
+}
 
-    .hive-shell .hive-field-grid {
+.hive-shell .hive-progress-segment.is-done {
+    background: var(--hive-primary);
+}
+
+.hive-shell .hive-progress-meta {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-stepper {
+    display: none;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 32px;
+}
+
+@media (min-width: 1024px) {
+    .hive-shell .hive-stepper {
         display: flex;
-        flex-direction: column;
-        gap: 20px;
-        width: 100%;
     }
+}
 
-    .hive-shell .hive-field[hidden] {
-        display: none;
+.hive-shell .hive-stepper-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--hive-muted);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.hive-shell .hive-header[hidden],
+.hive-shell .hive-progress-segment[hidden],
+.hive-shell .hive-stepper-item[hidden] {
+    display: none;
+}
+
+.hive-shell .hive-stepper-item.is-entering {
+    animation: hive-step-enter 0.25s ease-out;
+}
+
+@keyframes hive-step-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+.hive-shell .hive-stepper-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--hive-card);
+    border: 2px solid var(--hive-border);
+}
+
+.hive-shell .hive-stepper-item.is-current {
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-stepper-item.is-current .hive-stepper-dot {
+    border-color: var(--hive-primary);
+    background: var(--hive-primary-soft);
+    color: var(--hive-primary-text);
+}
+}
+
+@layer yiggle.components {
+/* The grid of a step, a field in it and its label. */
+
+.hive-shell .hive-field-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+}
+
+.hive-shell .hive-field[hidden] {
+    display: none;
+}
+
+.hive-shell .hive-field {
+    width: 100%;
+    max-width: 100%;
+}
+
+@media (min-width: 768px) {
+    .hive-shell .hive-field-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 24px;
     }
 
     .hive-shell .hive-field {
-        width: 100%;
-        max-width: 100%;
+        grid-column: span min(12, var(--hive-col, 12));
     }
+}
 
-    @media (min-width: 768px) {
-        .hive-shell .hive-field-grid {
-            display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            gap: 24px;
-        }
+.hive-shell .hive-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--hive-text);
+}
 
-        .hive-shell .hive-field {
-            grid-column: span min(12, var(--hive-col, 12));
-        }
-    }
+.hive-shell .hive-required {
+    margin-left: 4px;
+    color: var(--hive-danger);
+    font-weight: 600;
+}
 
-    .hive-shell .hive-label {
-        display: block;
-        margin-bottom: 8px;
-        font-weight: 600;
-        font-size: 14px;
-        color: var(--hive-text);
-    }
+.hive-shell .hive-col-1 { --hive-col: 1; }
 
-    .hive-shell .hive-required {
-        margin-left: 4px;
-        color: var(--hive-danger);
-        font-weight: 600;
-    }
+.hive-shell .hive-col-2 { --hive-col: 2; }
 
-    .hive-shell .hive-col-1 { --hive-col: 1; }
-    .hive-shell .hive-col-2 { --hive-col: 2; }
-    .hive-shell .hive-col-3 { --hive-col: 3; }
-    .hive-shell .hive-col-4 { --hive-col: 4; }
-    .hive-shell .hive-col-5 { --hive-col: 5; }
-    .hive-shell .hive-col-6 { --hive-col: 6; }
-    .hive-shell .hive-col-7 { --hive-col: 7; }
-    .hive-shell .hive-col-8 { --hive-col: 8; }
-    .hive-shell .hive-col-9 { --hive-col: 9; }
-    .hive-shell .hive-col-10 { --hive-col: 10; }
-    .hive-shell .hive-col-11 { --hive-col: 11; }
-    .hive-shell .hive-col-12 { --hive-col: 12; }
+.hive-shell .hive-col-3 { --hive-col: 3; }
 
-    .hive-shell .hive-fieldset {
-        margin: 0;
-        padding: 0;
-        border: 0;
-        min-width: 0;
-    }
+.hive-shell .hive-col-4 { --hive-col: 4; }
 
-    .hive-shell .hive-legend {
-        float: none;
-        width: 100%;
-        padding: 0;
-    }
+.hive-shell .hive-col-5 { --hive-col: 5; }
 
-    /* ==========================================================================
-       Inputs (Bootstrap-safe)
-       ========================================================================== */
+.hive-shell .hive-col-6 { --hive-col: 6; }
 
-    .hive-shell .hive-output {
-        display: block;
-        padding-block: 0.5rem;
-        font-size: 1.25rem;
-        font-variant-numeric: tabular-nums;
-        font-weight: 600;
-    }
+.hive-shell .hive-col-7 { --hive-col: 7; }
 
-    .hive-shell .hive-input {
-        font-family: inherit;
-        width: 100%;
-        min-height: 52px;
-        padding: 12px 16px;
-        border-radius: var(--hive-radius-md);
-        border: 1px solid var(--hive-border);
-        background: var(--hive-card);
-        font-size: 16px;
-        line-height: 1.25;
-        box-sizing: border-box;
-        appearance: none;
-        -webkit-appearance: none;
-        box-shadow: none;
-        outline: none;
-    }
+.hive-shell .hive-col-8 { --hive-col: 8; }
 
-    .hive-shell .hive-input:focus {
-        border-color: var(--hive-primary);
-        box-shadow: 0 0 0 4px var(--hive-primary-soft);
-    }
+.hive-shell .hive-col-9 { --hive-col: 9; }
 
-    .hive-shell .hive-input:invalid {
-        box-shadow: none !important;
-    }
+.hive-shell .hive-col-10 { --hive-col: 10; }
 
-    .hive-shell .hive-input--valid {
-        border-color: var(--hive-primary) !important;
-        box-shadow: 0 0 0 4px var(--hive-primary-soft);
-    }
+.hive-shell .hive-col-11 { --hive-col: 11; }
 
-    .hive-shell textarea.hive-input {
-        height: auto;
-        min-height: 120px;
-        resize: vertical;
-    }
+.hive-shell .hive-col-12 { --hive-col: 12; }
 
-    .hive-shell select.hive-input {
-        appearance: none;
-        -webkit-appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 1rem center;
-        background-size: 1.25rem;
-        padding-right: 2.5rem;
-        cursor: pointer;
-        color: var(--hive-text);
-    }
+.hive-shell .hive-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
 
-    .hive-shell select.hive-input:invalid,
-    .hive-shell select.hive-input option[value=""] {
-        color: var(--hive-muted);
-    }
+.hive-shell .hive-legend {
+    float: none;
+    width: 100%;
+    padding: 0;
+}
+}
 
-    /* ==========================================================================
-       Selection list / cards
-       ========================================================================== */
+@layer yiggle.components {
+/* Text boxes and drop-downs. */
 
-    .hive-shell .hive-selection-list {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
+.hive-shell .hive-output {
+    display: block;
+    padding-block: 0.5rem;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
 
-    .hive-shell .hive-selection-cards-container {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        width: 100%;
-    }
+.hive-shell .hive-input {
+    font-family: inherit;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    border-radius: var(--hive-radius-md);
+    border: 1px solid var(--hive-border);
+    background: var(--hive-card);
+    font-size: 16px;
+    line-height: 1.25;
+    box-sizing: border-box;
+    appearance: none;
+    -webkit-appearance: none;
+    box-shadow: none;
+    outline: none;
+}
 
-    .hive-shell .hive-selection-card {
-        display: flex;
-        align-items: center;
-        background: var(--hive-card);
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-md);
-        padding: 12px 16px;
-        min-height: 52px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        width: 100%;
-        margin: 0;
-    }
+.hive-shell .hive-input:focus {
+    border-color: var(--hive-primary);
+    box-shadow: 0 0 0 4px var(--hive-primary-soft);
+}
 
-    /* Choices with a picture, such as products. */
-    .hive-shell .hive-selection-cards-container.has-pictures {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(45%, 160px), 1fr));
-    }
+.hive-shell .hive-input--valid {
+    border-color: var(--hive-primary);
+    box-shadow: 0 0 0 4px var(--hive-primary-soft);
+}
 
-    .hive-shell .has-pictures > .hive-selection-card {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: start;
-        align-content: start;
-        gap: 8px 0;
-        padding: 10px;
-    }
+.hive-shell textarea.hive-input {
+    height: auto;
+    min-height: 120px;
+    resize: vertical;
+}
 
-    .hive-shell .has-pictures > .hive-selection-card .hive-selection-input {
-        margin-inline-end: 8px;
-    }
+.hive-shell select.hive-input {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.25rem;
+    padding-right: 2.5rem;
+    cursor: pointer;
+    color: var(--hive-text);
+}
 
-    .hive-shell .has-pictures > .hive-selection-card .hive-selection-label {
-        min-width: 0;
-        font-size: 0.875rem;
-        line-height: 1.35;
-        hyphens: auto;
-        overflow-wrap: anywhere;
-    }
+.hive-shell select.hive-input:invalid,
+.hive-shell select.hive-input option[value=""] {
+    color: var(--hive-muted);
+}
+}
 
-    /* No choice at all has nothing to show. */
-    .hive-shell .has-pictures > .hive-selection-card:not(:has(.hive-selection-picture)) {
-        grid-column: 1 / -1;
-    }
+@layer yiggle.components {
+/* Choices as cards, with or without a picture, and a single box to tick. */
 
-    .hive-shell .hive-selection-picture {
-        grid-column: 1 / -1;
-        grid-row: 1;
-        aspect-ratio: 1;
-        overflow: hidden;
-        border-radius: var(--hive-radius-sm);
-        background: var(--hive-bg);
-    }
+.hive-shell .hive-selection-cards-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
 
-    .hive-shell .hive-selection-picture img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
+.hive-shell .hive-selection-card {
+    display: flex;
+    align-items: center;
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    padding: 12px 16px;
+    min-height: 52px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+    margin: 0;
+}
 
-    .hive-shell .has-pictures > .hive-selection-card:has(:disabled) {
-        opacity: 0.6;
-        cursor: not-allowed;
-    }
+/* Choices with a picture, such as products. */
+.hive-shell .hive-selection-cards-container.has-pictures {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(45%, 160px), 1fr));
+}
 
-    .hive-shell .hive-selection-card:hover {
-        border-color: var(--hive-primary);
-        background: var(--hive-primary-soft);
-    }
+.hive-shell .has-pictures > .hive-selection-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+    gap: 8px 0;
+    padding: 10px;
+}
 
-    .hive-shell .hive-selection-card:has(.hive-selection-input:checked) {
-        border-color: var(--hive-primary);
-        background: var(--hive-primary-soft);
-        box-shadow: 0 0 0 1px var(--hive-primary);
-    }
+.hive-shell .has-pictures > .hive-selection-card .hive-selection-input {
+    margin-inline-end: 8px;
+}
 
-    .hive-shell .hive-selection-card .hive-selection-input {
-        width: 20px;
-        height: 20px;
-        margin: 0 14px 0 0;
-        cursor: pointer;
-        accent-color: var(--hive-primary);
-        border: 2px solid var(--hive-border);
-        flex-shrink: 0;
-    }
+.hive-shell .has-pictures > .hive-selection-card .hive-selection-label {
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+}
 
-    .hive-shell .hive-selection-card .hive-selection-label {
-        margin: 0;
-        font-weight: 500;
-        font-size: 16px;
-        color: var(--hive-text);
-        cursor: pointer;
-        line-height: 1.4;
-    }
+/* No choice at all has nothing to show. */
+.hive-shell .has-pictures > .hive-selection-card:not(:has(.hive-selection-picture)) {
+    grid-column: 1 / -1;
+}
 
-    /* ==========================================================================
-       Help + errors
-       ========================================================================== */
+.hive-shell .hive-selection-picture {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--hive-radius-sm);
+    background: var(--hive-bg);
+}
 
-    .hive-shell .hive-help {
-        margin-top: 6px;
-        font-size: 0.875rem;
-        line-height: 1.3;
-        color: var(--hive-muted);
-    }
+.hive-shell .hive-selection-picture img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 
-    .hive-shell .hive-errors {
-        margin: 6px 0 0;
-        padding: 0;
-        list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-    }
+.hive-shell .has-pictures > .hive-selection-card:has(:disabled) {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
 
-    .hive-shell .hive-error {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.75rem 1rem;
-        background: var(--hive-danger-bg);
-        border: 1px solid var(--hive-danger-border);
-        border-radius: var(--hive-radius-md);
-        color: var(--hive-danger);
-        font-size: 0.875rem;
-        font-weight: 500;
-    }
+.hive-shell .hive-selection-card:hover {
+    border-color: var(--hive-primary);
+    background: var(--hive-primary-soft);
+}
 
-    .hive-shell .hive-error-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 18px;
-        height: 18px;
-        background: var(--hive-danger);
-        color: var(--hive-card);
-        border-radius: 50%;
-        font-size: 0.75rem;
-        font-weight: 700;
-        flex-shrink: 0;
-    }
+.hive-shell .hive-selection-card:has(.hive-selection-input:checked) {
+    border-color: var(--hive-primary);
+    background: var(--hive-primary-soft);
+    box-shadow: 0 0 0 1px var(--hive-primary);
+}
 
-    .hive-shell .hive-errors:empty {
-        display: none;
-    }
+.hive-shell .hive-selection-card .hive-selection-input {
+    width: 20px;
+    height: 20px;
+    margin: 0 14px 0 0;
+    cursor: pointer;
+    accent-color: var(--hive-primary);
+    border: 2px solid var(--hive-border);
+    flex-shrink: 0;
+}
 
-    .hive-shell .hive-error-summary {
-        margin: 0 0 1.5rem;
-        padding: 1rem 1.25rem;
-        background: var(--hive-danger-bg);
-        border: 1px solid var(--hive-danger-border);
-        border-radius: var(--hive-radius-md);
-        color: var(--hive-danger);
-    }
+.hive-shell .hive-selection-card .hive-selection-label {
+    margin: 0;
+    font-weight: 500;
+    font-size: 16px;
+    color: var(--hive-text);
+    cursor: pointer;
+    line-height: 1.4;
+}
+}
 
-    .hive-shell .hive-error-summary-title {
-        margin: 0 0 0.5rem;
-        font-weight: 600;
-    }
+@layer yiggle.components {
+/* A rating: numbers or stars. */
 
-    .hive-shell .hive-error-summary-list {
-        margin: 0;
-        padding-left: 1.25rem;
-        font-size: 0.875rem;
-    }
+.hive-scale {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
 
-    .hive-shell .hive-error-summary-list a {
-        display: inline-block;
-        min-height: var(--hive-target-min);
-        color: inherit;
-        text-decoration: underline;
-    }
+.hive-scale__steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
 
-    /* Focus moves here after a step change; only keyboard users need the outline. */
-    .hive-shell [data-hive-step-heading]:focus:not(:focus-visible),
-    .hive-shell .hive-error-summary:focus:not(:focus-visible) {
-        outline: none;
-    }
+.hive-scale__end {
+    font-size: 0.9em;
+    opacity: 0.8;
+}
 
-    /* ==========================================================================
-       Field error states
-       ========================================================================== */
+.hive-scale__step {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--hive-border);
+    border-radius: 6px;
+    cursor: pointer;
+}
 
-    .hive-shell .hive-field:has(> .hive-errors:not(:empty)) .hive-label,
-    .hive-shell .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-label,
-    .hive-shell .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-label {
-        color: var(--hive-danger);
-    }
+.hive-scale .hive-scale__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
 
-    .hive-shell .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-input,
-    .hive-shell .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-input {
-        border-color: var(--hive-danger) !important;
-    }
+.hive-scale__step:has(input:focus-visible) {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+}
 
-    .hive-shell .hive-field:has(> .hive-errors:not(:empty)) .hive-selection-card {
-        border-color: var(--hive-danger) !important;
-        background: var(--hive-danger-bg);
-    }
+.hive-scale:not(.is-stars) .hive-scale__step:has(input:checked) {
+    border-color: var(--hive-primary);
+    background: var(--hive-primary);
+    color: var(--hive-on-primary);
+    font-weight: 700;
+}
 
-    .hive-shell .hive-field.hive-field--invalid .hive-label {
-        color: var(--hive-danger);
-    }
+.hive-scale.is-stars .hive-scale__steps {
+    gap: 0;
+}
 
-    .hive-shell .hive-field.hive-field--invalid .hive-input {
-        border-color: var(--hive-danger) !important;
-        box-shadow: 0 0 0 4px var(--hive-danger-bg);
-    }
+.hive-scale.is-stars .hive-scale__step {
+    border: 0;
+    color: var(--hive-primary-text);
+    font-size: 2em;
+    line-height: 1;
+}
 
-    .hive-shell .hive-field.hive-field--invalid .hive-selection-card {
-        border-color: var(--hive-danger) !important;
-        background: var(--hive-danger-bg);
-    }
+.hive-scale.is-stars:has(input:checked) .hive-scale__step:has(input:checked) ~ .hive-scale__step,
+.hive-scale.is-stars:not(:has(input:checked)) .hive-scale__step {
+    opacity: 0.35;
+}
+}
 
-    .hive-shell .hive-field.hive-field--valid .hive-input {
-        border-color: var(--hive-primary) !important;
-        box-shadow: 0 0 0 4px var(--hive-primary-soft);
-    }
+@layer yiggle.components {
+/* Files. */
 
-    .hive-shell .hive-field.hive-field--valid .hive-selection-card:has(.hive-selection-input:checked) {
-        border-color: var(--hive-primary) !important;
-        background: var(--hive-primary-soft);
-        box-shadow: 0 0 0 1px var(--hive-primary);
-    }
+.hive-shell .hive-file-remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--hive-target-min);
+    cursor: pointer;
+}
+}
 
-    /* ==========================================================================
-       Row actions: suppress errors on add/remove
-       ========================================================================== */
+@layer yiggle.components {
+/* The pad to sign on. */
 
-    .hive-shell turbo-frame[data-row-action="true"] .hive-errors {
-        display: none;
-    }
+.hive-signature__pad {
+    display: block;
+    width: 100%;
+    height: 160px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-card);
+    cursor: crosshair;
+    touch-action: none;
+}
 
-    .hive-shell turbo-frame[data-row-action="true"] .hive-input,
-    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(.hive-control + .hive-errors:not(:empty)) .hive-input,
-    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(.hive-control ~ .hive-errors:not(:empty)) .hive-input {
-        border-color: var(--hive-border) !important;
-    }
+.hive-signature__tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-top: 8px;
+}
 
-    .hive-shell turbo-frame[data-row-action="true"] .hive-label,
-    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(> .hive-errors:not(:empty)) .hive-label,
-    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-label,
-    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-label {
-        color: var(--hive-text) !important;
-    }
+.hive-signature__tools > label {
+    grid-column: 1 / -1;
+}
+}
 
-    .hive-shell turbo-frame[data-row-action="true"] .hive-selection-card,
-    .hive-shell turbo-frame[data-row-action="true"] .hive-field .hive-selection-card:has(.hive-errors:not(:empty)) {
-        border-color: var(--hive-border) !important;
-        background: var(--hive-card) !important;
-        box-shadow: none !important;
-    }
+@layer yiggle.components {
+/* Text and pictures between the fields. */
 
-    /* ==========================================================================
-       Actions + buttons (Bootstrap-safe)
-       ========================================================================== */
+.hive-shell .hive-content-block-title {
+    margin: 0 0 8px;
+    font-weight: 700;
+}
 
+.hive-shell .hive-content-block-folded > summary {
+    width: fit-content;
+    margin: 0;
+    font-weight: 600;
+    color: var(--hive-primary-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.hive-shell .hive-content-block-folded[open] > summary {
+    margin-bottom: 12px;
+}
+
+.hive-shell .hive-content-block-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 12px;
+    border-radius: var(--hive-radius-md, 8px);
+}
+}
+
+@layer yiggle.components {
+/* Help and errors below a field, and the summary above a step. */
+
+.hive-shell .hive-help {
+    margin-top: 6px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    color: var(--hive-muted);
+}
+
+.hive-shell .hive-errors {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.hive-shell .hive-error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--hive-danger-bg);
+    border: 1px solid var(--hive-danger-border);
+    border-radius: var(--hive-radius-md);
+    color: var(--hive-danger);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.hive-shell .hive-errors:empty {
+    display: none;
+}
+
+.hive-shell .hive-error-summary {
+    margin: 0 0 1.5rem;
+    padding: 1rem 1.25rem;
+    background: var(--hive-danger-bg);
+    border: 1px solid var(--hive-danger-border);
+    border-radius: var(--hive-radius-md);
+    color: var(--hive-danger);
+}
+
+.hive-shell .hive-error-summary-title {
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+}
+
+.hive-shell .hive-error-summary-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: 0.875rem;
+}
+
+.hive-shell .hive-error-summary-list a {
+    display: inline-block;
+    min-height: var(--hive-target-min);
+    color: inherit;
+    text-decoration: underline;
+}
+
+/* Focus moves here after a step change; only keyboard users need the outline. */
+.hive-shell [data-hive-step-heading]:focus:not(:focus-visible),
+.hive-shell .hive-error-summary:focus:not(:focus-visible) {
+    outline: none;
+}
+}
+
+@layer yiggle.components {
+/* What a field looks like once it is right or wrong. */
+
+.hive-shell .hive-field:has(> .hive-errors:not(:empty)) .hive-label,
+.hive-shell .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-label,
+.hive-shell .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-label {
+    color: var(--hive-danger);
+}
+
+.hive-shell .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-input,
+.hive-shell .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-input {
+    border-color: var(--hive-danger);
+}
+
+.hive-shell .hive-field:has(> .hive-errors:not(:empty)) .hive-selection-card {
+    border-color: var(--hive-danger);
+    background: var(--hive-danger-bg);
+}
+
+.hive-shell .hive-field.hive-field--invalid .hive-label {
+    color: var(--hive-danger);
+}
+
+.hive-shell .hive-field.hive-field--invalid .hive-input {
+    border-color: var(--hive-danger);
+    box-shadow: 0 0 0 4px var(--hive-danger-bg);
+}
+
+.hive-shell .hive-field.hive-field--invalid .hive-selection-card {
+    border-color: var(--hive-danger);
+    background: var(--hive-danger-bg);
+}
+
+.hive-shell .hive-field.hive-field--valid .hive-input {
+    border-color: var(--hive-primary);
+    box-shadow: 0 0 0 4px var(--hive-primary-soft);
+}
+
+.hive-shell .hive-field.hive-field--valid .hive-selection-card:has(.hive-selection-input:checked) {
+    border-color: var(--hive-primary);
+    background: var(--hive-primary-soft);
+    box-shadow: 0 0 0 1px var(--hive-primary);
+}
+}
+
+@layer yiggle.components {
+/* Buttons, and the row they stand in. */
+
+.hive-shell .hive-actions {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--hive-border);
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+}
+
+.hive-shell .hive-actions-left,
+.hive-shell .hive-actions-right {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hive-shell .hive-btn {
+    width: 100%;
+    padding: 14px 24px;
+    border-radius: var(--hive-radius-md);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    border: 1px solid transparent;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+    appearance: none;
+    -webkit-appearance: none;
+    box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+}
+
+/* A link that is a button. The site's own rule for links would win from this layer, and give it the colour of its background. */
+a.hive-btn-primary {
+    color: var(--hive-on-primary) !important;
+    text-decoration: none !important;
+}
+
+a.hive-btn-secondary {
+    color: var(--hive-text) !important;
+    text-decoration: none !important;
+}
+
+.hive-shell .hive-btn:active {
+    transform: translateY(1px);
+}
+
+.hive-shell .hive-btn-primary {
+    background: var(--hive-primary);
+    color: var(--hive-on-primary);
+}
+
+.hive-shell .hive-btn-primary:hover {
+    background: var(--hive-primary-dark);
+}
+
+.hive-shell .hive-btn-secondary {
+    background: color-mix(in srgb, var(--hive-text) 6%, var(--hive-card));
+    color: var(--hive-text);
+    border-color: transparent;
+}
+
+@media (min-width: 768px) {
     .hive-shell .hive-actions {
-        margin-top: 32px;
-        padding-top: 24px;
-        border-top: 1px solid var(--hive-border);
-        display: flex;
-        flex-direction: column-reverse;
-        gap: 12px;
+        flex-direction: row;
+        justify-content: space-between;
     }
 
     .hive-shell .hive-actions-left,
     .hive-shell .hive-actions-right {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
+        flex-direction: row;
+        width: auto;
     }
 
     .hive-shell .hive-btn {
-        width: 100%;
-        padding: 14px 24px;
-        border-radius: var(--hive-radius-md);
-        font-family: inherit;
-        font-size: 0.9375rem;
-        font-weight: 700;
-        cursor: pointer;
-        text-align: center;
-        border: 1px solid transparent;
-        transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
-        appearance: none;
-        -webkit-appearance: none;
-        box-shadow: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        line-height: 1.1;
+        width: auto;
+        min-width: 140px;
     }
+}
 
-    /* A link that is a button. The site's own rule for links would win from this layer, and give it the colour of its background. */
-    a.hive-btn-primary {
-        color: var(--hive-on-primary) !important;
-        text-decoration: none !important;
-    }
+.hive-shell .hive-reset-wrapper {
+    text-align: center;
+    margin-top: 24px;
+}
 
-    a.hive-btn-secondary {
-        color: var(--hive-text) !important;
-        text-decoration: none !important;
-    }
+.hive-shell .hive-btn-link-muted {
+    min-height: var(--hive-target-min);
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--hive-muted);
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
 
-    .hive-shell .hive-btn:active {
-        transform: translateY(1px);
-    }
+.hive-shell .hive-btn-link-muted:hover {
+    color: var(--hive-danger);
+}
+}
 
-    .hive-shell .hive-btn-primary {
-        background: var(--hive-primary);
-        color: var(--hive-on-primary);
-    }
+@layer yiggle.components {
+/* Groups a visitor can fill in more than once. */
 
-    .hive-shell .hive-btn-primary:hover {
-        background: var(--hive-primary-dark);
-    }
+.hive-shell .hive-repeatable-group {
+    display: block;
+    width: 100%;
+}
 
-    .hive-shell .hive-btn-secondary {
-        background: color-mix(in srgb, var(--hive-text) 6%, var(--hive-card));
-        color: var(--hive-text);
-        border-color: transparent;
-    }
+.hive-shell .hive-repeatable-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
 
-    @media (min-width: 768px) {
-        .hive-shell .hive-actions {
-            flex-direction: row;
-            justify-content: space-between;
-        }
+.hive-shell .hive-repeatable-row {
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+    padding: 16px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+}
 
-        .hive-shell .hive-actions-left,
-        .hive-shell .hive-actions-right {
-            flex-direction: row;
-            width: auto;
-        }
+.hive-shell .hive-repeatable-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--hive-border);
+}
 
-        .hive-shell .hive-btn {
-            width: auto;
-            min-width: 140px;
-        }
-    }
+.hive-shell .hive-repeatable-row-title {
+    font-weight: 800;
+    color: var(--hive-text);
+    font-size: 14px;
+}
 
-    .hive-shell .hive-reset-wrapper {
-        text-align: center;
-        margin-top: 24px;
-    }
+.hive-shell .hive-btn-remove {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--hive-danger);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 8px 10px;
+    border-radius: var(--hive-radius-md);
+    cursor: pointer;
+    line-height: 1;
+    box-shadow: none;
+}
 
-    .hive-shell .hive-btn-link-muted {
-        min-height: var(--hive-target-min);
-        background: none;
-        border: none;
-        padding: 0;
-        color: var(--hive-muted);
-        font-size: 13px;
-        text-decoration: underline;
-        cursor: pointer;
-        appearance: none;
-        -webkit-appearance: none;
-    }
+.hive-shell .hive-btn-remove:hover {
+    background: var(--hive-danger-bg);
+    border-color: var(--hive-danger-border);
+}
 
-    .hive-shell .hive-btn-link-muted:hover {
-        color: var(--hive-danger);
-    }
+.hive-shell .hive-repeatable-row .hive-field-grid {
+    gap: 16px;
+}
 
-    /* ==========================================================================
-       Repeatable groups
-       ========================================================================== */
-
-    .hive-shell .hive-repeatable-group {
-        display: block;
-        width: 100%;
-    }
-
-    .hive-shell .hive-repeatable-container {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-    }
-
-    .hive-shell .hive-repeatable-row {
-        background: var(--hive-card);
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-lg);
-        padding: 16px;
-        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
-    }
-
-    .hive-shell .hive-repeatable-row-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 14px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid var(--hive-border);
-    }
-
-    .hive-shell .hive-repeatable-row-title {
-        font-weight: 800;
-        color: var(--hive-text);
-        font-size: 14px;
-    }
-
-    .hive-shell .hive-repeatable-row-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .hive-shell .hive-btn-remove,
-    .hive-shell .hive-repeatable-row-actions button {
-        appearance: none;
-        -webkit-appearance: none;
-        border: 1px solid transparent;
-        background: transparent;
-        color: var(--hive-danger);
-        font-weight: 700;
-        font-size: 14px;
-        padding: 8px 10px;
-        border-radius: var(--hive-radius-md);
-        cursor: pointer;
-        line-height: 1;
-        box-shadow: none;
-    }
-
-    .hive-shell .hive-btn-remove:hover,
-    .hive-shell .hive-repeatable-row-actions button:hover {
-        background: var(--hive-danger-bg);
-        border-color: var(--hive-danger-border);
-    }
-
+@media (min-width: 768px) {
     .hive-shell .hive-repeatable-row .hive-field-grid {
-        gap: 16px;
+        gap: 20px;
     }
+}
 
-    @media (min-width: 768px) {
-        .hive-shell .hive-repeatable-row .hive-field-grid {
-            gap: 20px;
-        }
-    }
+.hive-shell .hive-repeatable-actions {
+    margin-top: 14px;
+}
 
-    .hive-shell .hive-repeatable-actions {
-        margin-top: 14px;
-    }
+.hive-shell .hive-btn-add,
+.hive-shell .hive-repeatable-actions button,
+.hive-shell .hive-repeatable-actions input[type="submit"],
+.hive-shell .hive-repeatable-actions input[type="button"] {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 1px solid var(--hive-border);
+    background: var(--hive-card);
+    color: var(--hive-text);
+    font-weight: 800;
+    border-radius: var(--hive-radius-md);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+    width: 100%;
+    text-align: center;
+    box-shadow: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+}
 
+.hive-shell .hive-btn-add:active,
+.hive-shell .hive-repeatable-actions button:active,
+.hive-shell .hive-repeatable-actions input[type="submit"]:active,
+.hive-shell .hive-repeatable-actions input[type="button"]:active {
+    transform: translateY(1px);
+}
+
+.hive-shell .hive-btn-add:hover,
+.hive-shell .hive-repeatable-actions button:hover,
+.hive-shell .hive-repeatable-actions input[type="submit"]:hover,
+.hive-shell .hive-repeatable-actions input[type="button"]:hover {
+    background: color-mix(in srgb, var(--hive-text) 3%, var(--hive-card));
+    border-color: var(--hive-border);
+}
+
+@media (min-width: 768px) {
     .hive-shell .hive-btn-add,
     .hive-shell .hive-repeatable-actions button,
     .hive-shell .hive-repeatable-actions input[type="submit"],
     .hive-shell .hive-repeatable-actions input[type="button"] {
-        appearance: none;
-        -webkit-appearance: none;
-        border: 1px solid var(--hive-border);
-        background: var(--hive-card);
-        color: var(--hive-text);
-        font-weight: 800;
-        border-radius: var(--hive-radius-md);
-        padding: 12px 14px;
-        cursor: pointer;
-        transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
-        width: 100%;
-        text-align: center;
-        box-shadow: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        line-height: 1.1;
+        width: auto;
+        min-width: 200px;
+    }
+}
+
+/* Error coloring inside repeatables (framework overrides) */
+.hive-shell .hive-repeatable-row .form-error-message,
+.hive-shell .hive-repeatable-row .invalid-feedback,
+.hive-shell .hive-repeatable-row ul li {
+    color: var(--hive-danger);
+}
+}
+
+@layer yiggle.components {
+/* Save and go on later. */
+
+.hive-later {
+    margin-top: 16px;
+    color: var(--hive-muted);
+    font-size: 0.875rem;
+}
+
+.hive-later > summary {
+    width: fit-content;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.hive-later__row {
+    display: grid;
+    gap: 8px;
+    max-width: 420px;
+}
+}
+
+@layer yiggle.components {
+/* What a visitor filled in, step by step. */
+
+.hive-shell .hive-answers {
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-shell .hive-answers-step {
+    margin-top: 12px;
+    padding: 16px 20px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-bg);
+}
+
+.hive-shell .hive-answers-step-title {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--hive-muted);
+}
+
+.hive-shell .hive-answers-list {
+    margin: 0;
+}
+
+.hive-shell .hive-answers-row {
+    display: grid;
+    gap: 2px;
+    padding: 10px 0;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-shell .hive-answers-row:first-child {
+    border-top: 0;
+    padding-top: 4px;
+}
+
+.hive-shell .hive-answers-row:last-child {
+    padding-bottom: 0;
+}
+
+.hive-shell .hive-answers-row dt {
+    font-size: 14px;
+    color: var(--hive-muted);
+}
+
+.hive-shell .hive-answers-row dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--hive-text);
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+    .hive-shell .hive-answers-row {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 16px;
+        align-items: baseline;
+    }
+}
+
+.hive-shell .hive-answers-entries {
+    display: grid;
+    gap: 8px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: hive-entry;
+}
+
+.hive-shell .hive-answers-entry {
+    position: relative;
+    padding: 10px 14px 10px 44px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-card);
+    counter-increment: hive-entry;
+}
+
+.hive-shell .hive-answers-entry::before {
+    content: counter(hive-entry);
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--hive-primary-soft);
+    color: var(--hive-primary-text);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.hive-shell .hive-answers-entry .hive-answers-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 6px 0;
+}
+
+.hive-shell .hive-answers-entry .hive-answers-row:first-child {
+    padding-top: 0;
+}
+
+.hive-shell .hive-answers-entry .hive-answers-row dt {
+    font-size: 13px;
+}
+}
+
+@layer yiggle.components {
+/* After sending: thanks, what was ordered and where to go next. */
+
+.hive-shell .hive-success-card {
+    background: var(--hive-card);
+    border-radius: 20px;
+    padding: 3rem;
+    margin: 2rem auto;
+    max-width: 900px;
+    border: 1px solid var(--hive-border);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 639px) {
+    .hive-shell .hive-success-card {
+        padding: 1.75rem 1.25rem;
+        margin: 1rem auto;
+        border-radius: var(--hive-radius-lg);
+    }
+}
+
+.hive-shell .hive-success-reference {
+    margin: 0.75rem 0 1.5rem;
+}
+
+.hive-shell .hive-success-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.hive-shell .hive-success-actions .hive-btn,
+.hive-shell .hive-success-actions sulu-link {
+    width: auto;
+    display: inline-flex;
+    min-width: 200px;
+}
+
+.hive-shell .hive-summary-body {
+    margin-top: 24px;
+    display: grid;
+    gap: 18px;
+}
+
+.hive-shell .hive-summary-section {
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+    background: var(--hive-card);
+    padding: 16px;
+}
+
+.hive-shell .hive-summary-list {
+    margin: 0;
+}
+
+.hive-shell .hive-summary-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-shell .hive-summary-row:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.hive-shell .hive-summary-row dt {
+    margin: 0;
+    font-weight: 700;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-summary-row dd {
+    margin: 0;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-summary-group-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-summary-item {
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-shell .hive-summary-item:first-of-type {
+    border-top: 0;
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.hive-shell .hive-summary-item-label {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-summary-item-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hive-shell .hive-summary-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: color-mix(in srgb, var(--hive-text) 6%, var(--hive-card));
+    border: 1px solid var(--hive-border);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-summary-badge strong {
+    font-weight: 900;
+}
+
+.hive-shell .hive-summary-badge .hive-summary-price {
+    color: var(--hive-muted);
+    font-weight: 800;
+}
+}
+
+@layer yiggle.components {
+/* No movement for who asks for none. */
+
+@media (prefers-reduced-motion: reduce) {
+    .hive-shell .hive-progress-segment,
+    .hive-shell .hive-selection-card,
+    .hive-shell .hive-btn,
+    .hive-shell .hive-btn-add,
+    .hive-shell .hive-repeatable-actions button,
+    .hive-shell .hive-repeatable-actions input[type="submit"],
+    .hive-shell .hive-repeatable-actions input[type="button"] {
+        transition: none;
     }
 
+    .hive-shell .hive-btn:active,
     .hive-shell .hive-btn-add:active,
     .hive-shell .hive-repeatable-actions button:active,
     .hive-shell .hive-repeatable-actions input[type="submit"]:active,
     .hive-shell .hive-repeatable-actions input[type="button"]:active {
-        transform: translateY(1px);
+        transform: none;
     }
 
-    .hive-shell .hive-btn-add:hover,
-    .hive-shell .hive-repeatable-actions button:hover,
-    .hive-shell .hive-repeatable-actions input[type="submit"]:hover,
-    .hive-shell .hive-repeatable-actions input[type="button"]:hover {
-        background: color-mix(in srgb, var(--hive-text) 3%, var(--hive-card));
-        border-color: var(--hive-border);
+    .hive-shell .hive-stepper-item.is-entering {
+        animation: none;
     }
+}
+}
 
-    @media (min-width: 768px) {
-        .hive-shell .hive-btn-add,
-        .hive-shell .hive-repeatable-actions button,
-        .hive-shell .hive-repeatable-actions input[type="submit"],
-        .hive-shell .hive-repeatable-actions input[type="button"] {
-            width: auto;
-            min-width: 200px;
-        }
-    }
+@layer yiggle.components {
+/* What an order costs, beside the form. */
 
-    /* Error coloring inside repeatables (framework overrides) */
-    .hive-shell .hive-repeatable-row .form-error-message,
-    .hive-shell .hive-repeatable-row .invalid-feedback,
-    .hive-shell .hive-repeatable-row ul li {
-        color: var(--hive-danger);
-    }
+.hive-shell .hive-aside {
+    display: none;
+    background: color-mix(in srgb, var(--hive-text) 1%, var(--hive-card));
+    border-left: 1px solid var(--hive-border);
+    padding: 40px 32px;
+}
 
-    /* ==========================================================================
-       Checkbox card
-       ========================================================================== */
-
-    .hive-shell .hive-checkbox-card {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        padding: 14px;
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-card);
-    }
-
-    .hive-shell .hive-checkbox-label {
-        font-weight: 700;
-        color: var(--hive-text);
-        cursor: pointer;
-    }
-
-    /* ==========================================================================
-       Variants: inline + minimal
-       ========================================================================== */
-
-    .hive-shell .hive-variant-inline {
-        background: transparent;
-    }
-
-    .hive-shell .hive-inline {
-        max-width: 100%;
-        margin: 0;
-        background: transparent;
-    }
-
-    @media (min-width: 1024px) {
-        .hive-shell .hive-inline {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-    }
-
-    .hive-shell .hive-inline__body {
-        padding: 24px 20px 60px;
-    }
-
-    @media (min-width: 1024px) {
-        .hive-shell .hive-inline__body {
-            padding: 32px 40px 80px;
-        }
-    }
-
-    .hive-shell .hive-inline__receipt {
-        margin-top: 24px;
-        padding-top: 24px;
-        border-top: 1px solid var(--hive-border);
-    }
-
-    .hive-shell .hive-inline__actions {
-        margin-top: 1rem;
-    }
-
-    .hive-shell .hive-minimal {
-        max-width: 100%;
-        margin: 0;
-        background: transparent;
-    }
-
-    @media (min-width: 1024px) {
-        .hive-shell .hive-minimal {
-            max-width: 680px;
-            margin: 0 auto;
-        }
-    }
-
-    .hive-shell .hive-minimal__actions {
-        margin-top: 24px;
-    }
-
-    /* ==========================================================================
-       Success / summary
-       ========================================================================== */
-
-    .hive-shell .hive-success-card {
-        background: var(--hive-card);
-        border-radius: 20px;
-        padding: 3rem;
-        margin: 2rem auto;
-        max-width: 900px;
-        border: 1px solid var(--hive-border);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    }
-
-    @media (max-width: 639px) {
-        .hive-shell .hive-success-card {
-            padding: 1.75rem 1.25rem;
-            margin: 1rem auto;
-            border-radius: var(--hive-radius-lg);
-        }
-    }
-
-    .hive-shell .hive-answers {
-        margin-top: 2rem;
-        padding-top: 1.75rem;
-        border-top: 1px solid var(--hive-border);
-    }
-
-    .hive-shell .hive-success-reference {
-        margin: 0.75rem 0 1.5rem;
-    }
-
-    .hive-shell .hive-answers-step {
-        margin-top: 12px;
-        padding: 16px 20px;
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-bg);
-    }
-
-    .hive-shell .hive-answers-step-title {
-        margin: 0 0 8px;
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: var(--hive-muted);
-    }
-
-    .hive-shell .hive-answers-list {
-        margin: 0;
-    }
-
-    .hive-shell .hive-answers-row {
-        display: grid;
-        gap: 2px;
-        padding: 10px 0;
-        border-top: 1px solid var(--hive-border);
-    }
-
-    .hive-shell .hive-answers-row:first-child {
-        border-top: 0;
-        padding-top: 4px;
-    }
-
-    .hive-shell .hive-answers-row:last-child {
-        padding-bottom: 0;
-    }
-
-    .hive-shell .hive-answers-row dt {
-        font-size: 14px;
-        color: var(--hive-muted);
-    }
-
-    .hive-shell .hive-answers-row dd {
-        margin: 0;
-        font-size: 15px;
-        font-weight: 600;
-        line-height: 1.5;
-        color: var(--hive-text);
-        overflow-wrap: anywhere;
-    }
-
-    @media (min-width: 640px) {
-        .hive-shell .hive-answers-row {
-            grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-            gap: 16px;
-            align-items: baseline;
-        }
-    }
-
-    .hive-shell .hive-answers-entries {
-        display: grid;
-        gap: 8px;
-        margin: 6px 0 0;
-        padding: 0;
-        list-style: none;
-        counter-reset: hive-entry;
-    }
-
-    .hive-shell .hive-answers-entry {
-        position: relative;
-        padding: 10px 14px 10px 44px;
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-card);
-        counter-increment: hive-entry;
-    }
-
-    .hive-shell .hive-answers-entry::before {
-        content: counter(hive-entry);
-        position: absolute;
-        top: 12px;
-        left: 12px;
-        display: grid;
-        place-items: center;
-        width: 22px;
-        height: 22px;
-        border-radius: 999px;
-        background: var(--hive-primary-soft);
-        color: var(--hive-primary-text);
-        font-size: 12px;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .hive-shell .hive-answers-entry .hive-answers-row {
-        grid-template-columns: 1fr;
-        gap: 0;
-        padding: 6px 0;
-    }
-
-    .hive-shell .hive-answers-entry .hive-answers-row:first-child {
-        padding-top: 0;
-    }
-
-    .hive-shell .hive-answers-entry .hive-answers-row dt {
-        font-size: 13px;
-    }
-
-    .hive-shell .hive-success-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        justify-content: center;
-        margin-top: 2rem;
-    }
-
-    .hive-shell .hive-success-actions .hive-btn,
-    .hive-shell .hive-success-actions sulu-link {
-        width: auto !important;
-        display: inline-flex !important;
-        min-width: 200px;
-    }
-
-    .hive-shell .hive-summary-body {
-        margin-top: 24px;
-        display: grid;
-        gap: 18px;
-    }
-
-    .hive-shell .hive-summary-section {
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-lg);
-        background: var(--hive-card);
-        padding: 16px;
-    }
-
-    .hive-shell .hive-summary-list {
-        margin: 0;
-    }
-
-    .hive-shell .hive-summary-row {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 16px;
-        align-items: baseline;
-        padding: 10px 0;
-        border-top: 1px solid var(--hive-border);
-    }
-
-    .hive-shell .hive-summary-row:first-child {
-        border-top: 0;
-        padding-top: 0;
-    }
-
-    .hive-shell .hive-summary-row dt {
-        margin: 0;
-        font-weight: 700;
-        color: var(--hive-text);
-    }
-
-    .hive-shell .hive-summary-row dd {
-        margin: 0;
-        font-weight: 800;
-        font-variant-numeric: tabular-nums;
-        color: var(--hive-text);
-    }
-
-    .hive-shell .hive-summary-group-title {
-        margin: 0 0 12px;
-        font-size: 16px;
-        font-weight: 900;
-        color: var(--hive-text);
-    }
-
-    .hive-shell .hive-summary-item {
-        padding-top: 12px;
-        margin-top: 12px;
-        border-top: 1px solid var(--hive-border);
-    }
-
-    .hive-shell .hive-summary-item:first-of-type {
-        border-top: 0;
-        margin-top: 0;
-        padding-top: 0;
-    }
-
-    .hive-shell .hive-summary-item-label {
-        margin: 0 0 10px;
-        font-size: 14px;
-        font-weight: 800;
-        color: var(--hive-text);
-    }
-
-    .hive-shell .hive-summary-item-details {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .hive-shell .hive-summary-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: color-mix(in srgb, var(--hive-text) 6%, var(--hive-card));
-        border: 1px solid var(--hive-border);
-        padding: 6px 10px;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--hive-text);
-    }
-
-    .hive-shell .hive-summary-badge strong {
-        font-weight: 900;
-    }
-
-    .hive-shell .hive-summary-badge .hive-summary-price {
-        color: var(--hive-muted);
-        font-weight: 800;
-    }
-
-    /* ==========================================================================
-       File upload
-       ========================================================================== */
-
-    .hive-shell .hive-file-remove {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        min-height: var(--hive-target-min);
-        cursor: pointer;
-    }
-
-    /* ==========================================================================
-       Reduced motion
-       ========================================================================== */
-
-    @media (prefers-reduced-motion: reduce) {
-        .hive-shell .hive-progress-segment,
-        .hive-shell .hive-selection-card,
-        .hive-shell .hive-btn,
-        .hive-shell .hive-btn-add,
-        .hive-shell .hive-repeatable-actions button,
-        .hive-shell .hive-repeatable-actions input[type="submit"],
-        .hive-shell .hive-repeatable-actions input[type="button"] {
-            transition: none;
-        }
-
-        .hive-shell .hive-btn:active,
-        .hive-shell .hive-btn-add:active,
-        .hive-shell .hive-repeatable-actions button:active,
-        .hive-shell .hive-repeatable-actions input[type="submit"]:active,
-        .hive-shell .hive-repeatable-actions input[type="button"]:active {
-            transform: none;
-        }
-
-        .hive-shell .hive-stepper-item.is-entering {
-            animation: none;
-        }
-    }
-
-    /* ##########################################################################
-       Commerce – receipt (only rendered when commerce is enabled)
-       ########################################################################## */
-
-    /* ==========================================================================
-       Aside / receipt
-       ========================================================================== */
-
+@media (min-width: 1024px) {
     .hive-shell .hive-aside {
-        display: none;
-        background: color-mix(in srgb, var(--hive-text) 1%, var(--hive-card));
-        border-left: 1px solid var(--hive-border);
-        padding: 40px 32px;
-    }
-
-    @media (min-width: 1024px) {
-        .hive-shell .hive-aside {
-            display: block;
-        }
-    }
-
-    /* Without columns the order stands above the buttons, so a small screen shows it on the step that orders. */
-    @media (max-width: 1023.98px) {
-        .hive-shell .hive-inline form:has(button[name$="[finish]"]) .hive-aside {
-            display: block;
-            padding: 20px 0;
-            border: 0;
-            border-top: 1px solid var(--hive-border);
-            background: none;
-        }
-    }
-
-    .hive-shell .hive-aside-card {
-        position: sticky;
-        top: 40px;
-    }
-
-    .hive-shell .hive-receipt-lines {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
-
-    .hive-shell .hive-receipt-title {
-        font-size: 12px;
-        text-transform: uppercase;
-        font-weight: 700;
-        color: var(--hive-muted);
-        margin-bottom: 24px;
-    }
-
-    .hive-shell .hive-receipt-line {
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 12px;
-        font-size: 15px;
-    }
-
-    .hive-shell .hive-aside .hive-receipt-line {
-        margin-bottom: 10px;
-        font-size: 14px;
-    }
-
-    .hive-shell .hive-receipt-line > div:last-child,
-    .hive-shell .hive-receipt-total-value,
-    .hive-shell .hive-mobile-total-value {
-        font-variant-numeric: tabular-nums;
-    }
-
-    .hive-shell .hive-receipt-vat {
-        margin: 0 0 0.75rem;
-        color: var(--hive-muted);
-    }
-
-    .hive-shell .hive-receipt-vat .hive-receipt-line {
-        margin-bottom: 4px;
-        font-size: 13px;
-    }
-
-    .hive-shell .hive-receipt-vat dt,
-    .hive-shell .hive-receipt-vat dd {
-        margin: 0;
-    }
-
-    .hive-shell .hive-receipt-vat dd {
-        font-variant-numeric: tabular-nums;
-    }
-
-    .hive-shell .hive-receipt-line small {
         display: block;
-        margin-top: 2px;
-        color: var(--hive-muted);
-        font-size: 12px;
-        line-height: 1.3;
     }
+}
 
-    .hive-shell .hive-receipt > .hive-receipt-lines {
-        margin-bottom: 0.75rem;
-        padding-bottom: 0.75rem;
-        border-bottom: 1px solid var(--hive-border);
-    }
-
-    /* One line above the total, not two. */
-    .hive-shell .hive-receipt > .hive-receipt-lines:has(+ .hive-receipt-total) {
-        margin-bottom: 0;
-        padding-bottom: 0;
-        border-bottom: 0;
-    }
-
-    .hive-shell .hive-receipt-total {
-        margin-top: 24px;
-        padding-top: 24px;
-        border-top: 2px solid var(--hive-border);
-        display: flex;
-        justify-content: space-between;
-        font-weight: 800;
-        font-size: 18px;
-    }
-
-    /* Equal-width digits keep the receipt from shifting when a stream updates an amount. */
-    .hive-shell .hive-receipt,
-    .hive-shell .hive-receipt-total-value {
-        font-variant-numeric: tabular-nums;
-    }
-
-    .hive-shell .hive-receipt-group {
-        margin-top: 1rem;
-        padding-top: 0.75rem;
+/* Without columns the order stands above the buttons, so a small screen shows it on the step that orders. */
+@media (max-width: 1023.98px) {
+    .hive-shell .hive-inline form:has(button[name$="[finish]"]) .hive-aside {
+        display: block;
+        padding: 20px 0;
+        border: 0;
         border-top: 1px solid var(--hive-border);
+        background: none;
     }
+}
 
-    .hive-shell .hive-receipt-group-title {
-        font-weight: 700;
-        font-size: 14px;
-        margin: 0 0 0.5rem;
-    }
+.hive-shell .hive-aside-card {
+    position: sticky;
+    top: 40px;
+}
 
-    .hive-shell .hive-receipt-group-item {
-        margin: 0.25rem 0 0.5rem;
-    }
+.hive-shell .hive-receipt-lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
 
-    .hive-shell .hive-receipt-group-item-title {
-        opacity: 0.85;
-        font-weight: 600;
-        font-size: 13px;
-        margin: 0.5rem 0 0.25rem;
-    }
+.hive-shell .hive-receipt-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--hive-muted);
+    margin-bottom: 24px;
+}
 
-    .hive-shell .hive-receipt-group .hive-receipt-lines {
-        margin-top: 0.25rem;
-        padding-left: 0;
-    }
+.hive-shell .hive-receipt-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+    font-size: 15px;
+}
 
-    .hive-shell .hive-receipt-line-description {
-        display: block;
-        color: var(--hive-muted);
-    }
+.hive-shell .hive-aside .hive-receipt-line {
+    margin-bottom: 10px;
+    font-size: 14px;
+}
 
-    /* ==========================================================================
-       Order summary: also outside the shell, on the payment retry page
-       ========================================================================== */
+.hive-shell .hive-receipt-line > div:last-child,
+.hive-shell .hive-receipt-total-value {
+    font-variant-numeric: tabular-nums;
+}
 
-    .hive-order-summary {
-        font-variant-numeric: tabular-nums;
-    }
+.hive-shell .hive-receipt-vat {
+    margin: 0 0 0.75rem;
+    color: var(--hive-muted);
+}
 
-    .hive-order-summary .hive-receipt-lines {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
+.hive-shell .hive-receipt-vat .hive-receipt-line {
+    margin-bottom: 4px;
+    font-size: 13px;
+}
 
-    .hive-order-summary .hive-receipt-line,
-    .hive-order-summary .hive-receipt-total {
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-    }
+.hive-shell .hive-receipt-vat dt,
+.hive-shell .hive-receipt-vat dd {
+    margin: 0;
+}
 
-    .hive-order-summary .hive-receipt-line > :last-child {
-        text-align: right;
-    }
+.hive-shell .hive-receipt-vat dd {
+    font-variant-numeric: tabular-nums;
+}
 
-    .hive-order-summary .hive-instead {
-        white-space: nowrap;
-    }
+.hive-shell .hive-receipt-line small {
+    display: block;
+    margin-top: 2px;
+    color: var(--hive-muted);
+    font-size: 12px;
+    line-height: 1.3;
+}
 
-    .hive-order-summary .hive-receipt-vat dt,
-    .hive-order-summary .hive-receipt-vat dd {
-        margin: 0;
-    }
+.hive-shell .hive-receipt > .hive-receipt-lines {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--hive-border);
+}
 
-    .hive-order-summary-discount {
-        color: var(--hive-primary-text);
-    }
+/* One line above the total, not two. */
+.hive-shell .hive-receipt > .hive-receipt-lines:has(+ .hive-receipt-total) {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
 
-    .hive-order-summary-note {
-        margin: 0 0 0.75rem;
-        color: var(--hive-muted);
-        font-size: 13px;
-        line-height: 1.4;
-    }
+.hive-shell .hive-receipt-total {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 2px solid var(--hive-border);
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 18px;
+}
 
-    .hive-order-summary .hive-receipt-tax-included {
-        margin: 4px 0 0;
-        padding: 0;
-        list-style: none;
-        color: var(--hive-muted);
-        font-size: 13px;
-        line-height: 1.4;
-        text-align: end;
-        font-variant-numeric: tabular-nums;
-    }
+/* Equal-width digits keep the receipt from shifting when a stream updates an amount. */
+.hive-shell .hive-receipt,
+.hive-shell .hive-receipt-total-value {
+    font-variant-numeric: tabular-nums;
+}
 
-    .hive-order-summary-notices {
-        display: grid;
-        gap: 8px;
-        margin-bottom: 16px;
-    }
+.hive-shell .hive-receipt-group {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--hive-border);
+}
 
-    .hive-order-summary-notice {
-        margin: 0;
-        padding: 10px 12px;
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-bg);
-        color: var(--hive-text);
-        font-size: 14px;
-        line-height: 1.4;
-    }
+.hive-shell .hive-receipt-group-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin: 0 0 0.5rem;
+}
 
-    .hive-order-summary-notice-blocking {
-        border-color: var(--hive-danger-border);
-        background: var(--hive-danger-bg);
-        color: var(--hive-danger);
-    }
+.hive-shell .hive-receipt-group-item {
+    margin: 0.25rem 0 0.5rem;
+}
 
-    .hive-order-summary-notice:focus-visible {
-        outline: 2px solid var(--hive-primary);
-        outline-offset: 2px;
-    }
+.hive-shell .hive-receipt-group-item-title {
+    opacity: 0.85;
+    font-weight: 600;
+    font-size: 13px;
+    margin: 0.5rem 0 0.25rem;
+}
 
-    /* ==========================================================================
-       Mobile receipt
-       ========================================================================== */
+.hive-shell .hive-receipt-group .hive-receipt-lines {
+    margin-top: 0.25rem;
+    padding-left: 0;
+}
 
+.hive-shell .hive-receipt-line-description {
+    display: block;
+    color: var(--hive-muted);
+}
+}
+
+@layer yiggle.components {
+/* What an order costs, on a small screen. */
+
+.hive-shell .hive-receipt-mobile {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    background: var(--hive-card);
+    border-top: 1px solid var(--hive-border);
+    box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.1);
+}
+
+@media (min-width: 1024px) {
     .hive-shell .hive-receipt-mobile {
-        display: block;
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 1000;
-        background: var(--hive-card);
-        border-top: 1px solid var(--hive-border);
-        box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.1);
-    }
-
-    @media (min-width: 1024px) {
-        .hive-shell .hive-receipt-mobile {
-            display: none;
-        }
-    }
-
-    .hive-shell .hive-content-block-title {
-        margin: 0 0 8px;
-        font-weight: 700;
-    }
-
-    .hive-shell .hive-content-block-folded > summary {
-        width: fit-content;
-        margin: 0;
-        font-weight: 600;
-        color: var(--hive-primary-text);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-        cursor: pointer;
-    }
-
-    .hive-shell .hive-content-block-folded[open] > summary {
-        margin-bottom: 12px;
-    }
-
-    .hive-shell .hive-content-block-image {
-        display: block;
-        max-width: 100%;
-        height: auto;
-        margin-bottom: 12px;
-        border-radius: var(--hive-radius-md, 8px);
-    }
-
-    .hive-shell .hive-receipt-review {
-        margin-top: 24px;
-        padding-top: 20px;
-        border-top: 1px solid var(--hive-border);
-    }
-
-    .hive-shell .hive-receipt-review .hive-receipt {
-        padding: 0;
-        border: 0;
-        box-shadow: none;
-    }
-
-    @media (min-width: 1024px) {
-        .hive-shell .hive-receipt-review {
-            display: none;
-        }
-    }
-
-    .hive-shell .hive-mobile-header {
-        padding: 16px 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        cursor: pointer;
-        user-select: none;
-        list-style: none;
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--hive-muted);
-    }
-
-    .hive-shell .hive-mobile-header::-webkit-details-marker {
         display: none;
     }
+}
 
-    .hive-shell .hive-mobile-header .hive-receipt-total-value {
-        font-size: 16px;
-        color: var(--hive-primary-text);
+.hive-shell .hive-receipt-review {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-shell .hive-receipt-review .hive-receipt {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+@media (min-width: 1024px) {
+    .hive-shell .hive-receipt-review {
+        display: none;
     }
+}
 
-    .hive-shell .hive-mobile-body {
-        max-height: 65vh;
-        overflow-y: auto;
-        padding: 0 20px 24px;
-    }
+.hive-shell .hive-mobile-header {
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--hive-muted);
+}
 
-    .hive-shell .hive-mobile-body .hive-receipt {
-        padding: 0;
-        border: 0;
-        box-shadow: none;
-    }
+.hive-shell .hive-mobile-header::-webkit-details-marker {
+    display: none;
+}
 
-    .hive-shell .hive-mobile-line {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 16px;
-        padding: 12px 0;
-        border-bottom: 1px solid color-mix(in srgb, var(--hive-text) 6%, var(--hive-card));
-        font-size: 14px;
-    }
+.hive-shell .hive-mobile-header .hive-receipt-total-value {
+    font-size: 16px;
+    color: var(--hive-primary-text);
+}
 
-    .hive-shell .hive-mobile-line span:first-child {
-        color: var(--hive-text);
-    }
+.hive-shell .hive-mobile-body {
+    max-height: 65vh;
+    overflow-y: auto;
+    padding: 0 20px 24px;
+}
 
-    .hive-shell .hive-mobile-line small {
-        display: block;
-        color: var(--hive-muted);
-        font-size: 12px;
-        margin-top: 2px;
-    }
+.hive-shell .hive-mobile-body .hive-receipt {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+}
 
-    .hive-shell .hive-mobile-group-title {
-        margin-top: 20px;
-        padding-bottom: 8px;
-        font-weight: 700;
-        font-size: 15px;
-        border-bottom: 2px solid color-mix(in srgb, var(--hive-text) 6%, var(--hive-card));
-    }
+.hive-shell .hive-mobile-body::-webkit-scrollbar {
+    width: 4px;
+}
 
-    .hive-shell .hive-mobile-item-title {
-        margin-top: 12px;
-        font-weight: 600;
-        font-size: 13px;
-        color: var(--hive-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.025em;
-    }
+.hive-shell .hive-mobile-body::-webkit-scrollbar-thumb {
+    background: var(--hive-border);
+    border-radius: 10px;
+}
+}
 
-    .hive-shell .hive-mobile-body::-webkit-scrollbar {
-        width: 4px;
-    }
+@layer yiggle.components {
+/* What an order costs, on the payment page and after sending. */
 
-    .hive-shell .hive-mobile-body::-webkit-scrollbar-thumb {
-        background: var(--hive-border);
-        border-radius: 10px;
-    }
+.hive-order-summary {
+    font-variant-numeric: tabular-nums;
+}
 
-    /* ##########################################################################
-       Shared – standalone pages
-       ########################################################################## */
+.hive-order-summary .hive-receipt-lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
 
-    /* ==========================================================================
-       Catalogue pages (product, category, search)
-       Built on the brand tokens only, so the house style (data-hive-brand="catalog") colours them.
-       ========================================================================== */
+.hive-order-summary .hive-receipt-line,
+.hive-order-summary .hive-receipt-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
 
-    .hive-catalog-product,
-    .hive-catalog-category,
-    .hive-catalog-search {
-        display: grid;
-        gap: 24px;
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 24px 16px 48px;
-        color: var(--hive-text);
-        font-family: var(--hive-font-body);
-    }
+.hive-order-summary .hive-receipt-line > :last-child {
+    text-align: right;
+}
 
-    .hive-catalog-header {
-        display: grid;
-        gap: 16px;
-    }
+.hive-order-summary .hive-instead {
+    white-space: nowrap;
+}
 
-    .hive-catalog-title,
-    .hive-catalog-product__name {
-        margin: 0;
-        font-family: var(--hive-font-heading);
-        font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
-        line-height: 1.15;
-        letter-spacing: -0.01em;
-        overflow-wrap: anywhere;
-    }
+.hive-order-summary .hive-receipt-vat dt,
+.hive-order-summary .hive-receipt-vat dd {
+    margin: 0;
+}
 
-    .hive-catalog-back a {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        min-height: 40px;
-        color: var(--hive-muted);
-        font-size: 0.9375rem;
-        text-decoration: none;
-    }
+.hive-order-summary-discount {
+    color: var(--hive-primary-text);
+}
 
-    .hive-catalog-back a::before {
-        content: "\2190";
-    }
+.hive-order-summary-note {
+    margin: 0 0 0.75rem;
+    color: var(--hive-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
 
-    .hive-catalog-back a:hover {
-        color: var(--hive-primary-text);
-    }
+.hive-order-summary .hive-receipt-tax-included {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--hive-muted);
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
 
-    /* Chips: subcategories and the values variants differ in. */
-    .hive-catalog-category__children,
-    .hive-catalog-choice__options {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
+.hive-order-summary-notices {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 16px;
+}
 
-    .hive-catalog-chip {
-        display: inline-flex;
-        align-items: center;
-        min-height: 40px;
-        padding: 0 16px;
-        border: 1px solid var(--hive-border);
-        border-radius: 999px;
-        background: var(--hive-card);
-        color: var(--hive-text);
-        font-weight: 500;
-        text-decoration: none;
-        transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
+.hive-order-summary-notice {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-bg);
+    color: var(--hive-text);
+    font-size: 14px;
+    line-height: 1.4;
+}
 
-    a.hive-catalog-chip:hover,
-    .hive-catalog-chip.is-selected {
-        border-color: var(--hive-primary);
-        background: var(--hive-primary-soft);
-    }
+.hive-order-summary-notice-blocking {
+    border-color: var(--hive-danger-border);
+    background: var(--hive-danger-bg);
+    color: var(--hive-danger);
+}
 
-    .hive-catalog-chip.is-selected {
-        box-shadow: inset 0 0 0 1px var(--hive-primary);
-    }
+.hive-order-summary-notice:focus-visible {
+    outline: 2px solid var(--hive-primary);
+    outline-offset: 2px;
+}
+}
 
-    .hive-catalog-chip.is-sold-out {
-        color: var(--hive-muted);
-        text-decoration: line-through;
-    }
+@layer yiggle.components {
+/* The frame of every page of the catalogue. */
 
-    /* Product page */
+.hive-catalog-product,
+.hive-catalog-category,
+.hive-catalog-search {
+    display: grid;
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+    color: var(--hive-text);
+    font-family: var(--hive-font-body);
+}
+
+.hive-catalog-header {
+    display: grid;
+    gap: 16px;
+}
+
+.hive-catalog-title,
+.hive-catalog-product__name {
+    margin: 0;
+    font-family: var(--hive-font-heading);
+    font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+.hive-catalog-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    color: var(--hive-muted);
+    font-size: 0.9375rem;
+    text-decoration: none;
+}
+
+.hive-catalog-back a::before {
+    content: "\2190";
+}
+
+.hive-catalog-back a:hover {
+    color: var(--hive-primary-text);
+}
+
+.hive-catalog-linked {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 16px;
+    margin-top: 40px;
+}
+
+.hive-catalog-linked__title,
+.hive-cart__offers-title {
+    margin: 0;
+    color: var(--hive-text);
+    font-family: var(--hive-font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+}
+
+@layer yiggle.components {
+/* Subcategories and the values variants differ in. */
+
+/* Chips: subcategories and the values variants differ in. */
+.hive-catalog-category__children,
+.hive-catalog-choice__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-catalog-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--hive-border);
+    border-radius: 999px;
+    background: var(--hive-card);
+    color: var(--hive-text);
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+a.hive-catalog-chip:hover,
+.hive-catalog-chip.is-selected {
+    border-color: var(--hive-primary);
+    background: var(--hive-primary-soft);
+}
+
+.hive-catalog-chip.is-selected {
+    box-shadow: inset 0 0 0 1px var(--hive-primary);
+}
+
+.hive-catalog-chip.is-sold-out {
+    color: var(--hive-muted);
+    text-decoration: line-through;
+}
+
+.hive-catalog-category__subcategories,
+.hive-catalog-choice {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.hive-catalog-category__subcategories-label,
+.hive-catalog-choice__label {
+    margin: 0;
+    padding: 0;
+    color: var(--hive-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* A legend is no item of its fieldset's grid, so the gap does not reach it. */
+legend.hive-catalog-choice__label {
+    margin-bottom: 8px;
+}
+}
+
+@layer yiggle.components {
+/* The page of a product and its pictures. */
+
+.hive-catalog-product {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+}
+
+@media (min-width: 900px) {
     .hive-catalog-product {
-        grid-template-columns: minmax(0, 1fr);
-        align-items: start;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        gap: 24px 48px;
     }
 
-    @media (min-width: 900px) {
-        .hive-catalog-product {
-            grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-            gap: 24px 48px;
-        }
-
-        .hive-catalog-back {
-            grid-column: 1 / -1;
-        }
-
-        .hive-catalog-product__info {
-            position: sticky;
-            top: 24px;
-        }
-
-        .hive-catalog-product:not(:has(.hive-catalog-gallery)) {
-            grid-template-columns: minmax(0, 760px);
-            justify-content: center;
-        }
-    }
-
-    .hive-catalog-gallery {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    .hive-catalog-gallery__image {
-        display: block;
-        width: 100%;
-        height: auto;
-        aspect-ratio: 1;
-        object-fit: cover;
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-card);
-    }
-
-    .hive-catalog-gallery__image:first-child {
+    .hive-catalog-back {
         grid-column: 1 / -1;
-        border-radius: var(--hive-radius-lg);
     }
 
     .hive-catalog-product__info {
-        display: grid;
-        gap: 20px;
-        padding: 24px;
-        background: var(--hive-card);
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-lg);
-        box-shadow: var(--hive-shadow-lg);
+        position: sticky;
+        top: 24px;
     }
 
-    .hive-catalog-product__sku {
-        margin: -12px 0 0;
-        color: var(--hive-muted);
-        font-size: 0.875rem;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .hive-catalog-product__available,
-    .hive-catalog-product__sold-out {
-        justify-self: start;
-        margin: 0;
-        padding: 4px 12px;
-        border-radius: 999px;
-        font-size: 0.875rem;
-        font-weight: 600;
-    }
-
-    .hive-catalog-product__available {
-        background: var(--hive-primary-soft);
-        color: var(--hive-primary-text);
-    }
-
-    .hive-catalog-product__sold-out {
-        background: var(--hive-danger-bg);
-        color: var(--hive-danger);
-    }
-
-    .hive-catalog-category__subcategories,
-    .hive-catalog-choice {
-        display: grid;
-        gap: 10px;
-        min-width: 0;
-        margin: 0;
-        padding: 0;
-        border: 0;
-    }
-
-    .hive-catalog-category__subcategories-label,
-    .hive-catalog-choice__label {
-        margin: 0;
-        padding: 0;
-        color: var(--hive-muted);
-        font-size: 0.875rem;
-        font-weight: 600;
-    }
-
-    /* A legend is no item of its fieldset's grid, so the gap does not reach it. */
-    legend.hive-catalog-choice__label {
-        margin-bottom: 8px;
-    }
-
-    .hive-catalog-product__notice {
-        grid-column: 1 / -1;
-        margin: 0;
-        padding: 12px 16px;
-        border: 1px solid var(--hive-border);
-        border-left: 4px solid var(--hive-primary);
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-card);
-        color: var(--hive-text);
-    }
-
-    .hive-catalog-product__frame {
-        /* A grid of its own, so what sticks beside the pictures stays above the sections below them. */
-        display: grid;
-        grid-column: 1 / -1;
-        grid-template-columns: subgrid;
-        align-items: start;
-        gap: inherit;
-    }
-
-    .hive-catalog-product__description {
-        color: var(--hive-text);
-        line-height: 1.6;
-    }
-
-    .hive-catalog-product__description > :first-child {
-        margin-top: 0;
-    }
-
-    .hive-catalog-product__description > :last-child {
-        margin-bottom: 0;
-    }
-
-    .hive-catalog-product__values {
-        display: grid;
-        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-        margin: 0;
-        border-top: 1px solid var(--hive-border);
-    }
-
-    .hive-catalog-product__values dt,
-    .hive-catalog-product__values dd {
-        margin: 0;
-        padding: 12px 0;
-        border-bottom: 1px solid var(--hive-border);
-        overflow-wrap: anywhere;
-    }
-
-    .hive-catalog-product__values dt {
-        padding-right: 16px;
-        color: var(--hive-muted);
-    }
-
-    /* Category and search: filters beside the products on a wide screen, above them on a narrow one. */
-    .hive-catalog-listing {
-        display: grid;
-        gap: 24px;
-        align-items: start;
-    }
-
-    @media (min-width: 900px) {
-        .hive-catalog-listing {
-            grid-template-columns: 260px minmax(0, 1fr);
-        }
-
-        .hive-catalog-listing.is-unfiltered {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        .hive-catalog-filters {
-            position: sticky;
-            top: 24px;
-        }
-    }
-
-    .hive-catalog-listing__results {
-        display: grid;
-        gap: 16px;
-        min-width: 0;
-    }
-
-    .hive-catalog-listing__count {
-        margin: 0;
-        color: var(--hive-muted);
-        font-size: 0.875rem;
-    }
-
-    .hive-catalog-products {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
-        gap: 16px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    @media (min-width: 600px) {
-        .hive-catalog-products {
-            grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
-            gap: 24px;
-        }
-    }
-
-    .hive-catalog-card {
-        display: grid;
-        align-content: start;
-        gap: 8px;
-        height: 100%;
-        color: var(--hive-text);
-        text-decoration: none;
-    }
-
-    .hive-catalog-card__picture {
-        display: block;
-        aspect-ratio: 1;
-        overflow: hidden;
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-primary-soft);
-    }
-
-    .hive-catalog-card__picture.is-empty {
-        display: grid;
-        place-items: center;
-        border: 1px solid var(--hive-border);
-        background: var(--hive-bg);
-        color: var(--hive-muted);
-    }
-
-    /* A quiet picture sign, so an empty square reads as "no picture yet" rather than as a coloured block. */
-    .hive-catalog-card__picture.is-empty::after {
-        content: "";
-        width: 28%;
-        aspect-ratio: 1;
-        background: currentColor;
-        opacity: 0.35;
-        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Ccircle cx='9' cy='10' r='2'/%3E%3Cpath d='m21 16-5-5-9 9'/%3E%3C/svg%3E") center / contain no-repeat;
-    }
-
-    .hive-catalog-card__picture img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.3s ease;
-    }
-
-    a.hive-catalog-card:hover .hive-catalog-card__picture img {
-        transform: scale(1.03);
-    }
-
-    .hive-catalog-card__name {
-        font-weight: 600;
-        line-height: 1.35;
-        overflow-wrap: anywhere;
-    }
-
-    a.hive-catalog-card:hover .hive-catalog-card__name {
-        color: var(--hive-primary-text);
-    }
-
-    .hive-catalog-linked {
-        display: grid;
-        grid-column: 1 / -1;
-        gap: 16px;
-        margin-top: 40px;
-    }
-
-    .hive-catalog-linked__title,
-    .hive-cart__offers-title {
-        margin: 0;
-        color: var(--hive-text);
-        font-family: var(--hive-font-heading);
-        font-size: 1.25rem;
-        font-weight: 700;
-    }
-
-    /* Which one a visitor has, and what fits it. */
-    .hive-finder {
-        display: block;
-    }
-
-    .hive-finder__form {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-        align-items: end;
-        gap: 12px;
-    }
-
-    .hive-finder__field {
-        display: grid;
-        gap: 6px;
-    }
-
-    .hive-finder__label {
-        color: var(--hive-text);
-        font-size: 0.875rem;
-        font-weight: 600;
-    }
-
-    .hive-finder__error {
-        margin: 0;
-        color: var(--hive-danger);
-        font-size: 0.875rem;
-    }
-
-    .hive-finder__found {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px 24px;
-    }
-
-    .hive-finder__answer,
-    .hive-finder__actions,
-    .hive-fit__chosen,
-    .hive-fits__all {
-        margin: 0;
-    }
-
-    .hive-finder__answer {
-        color: var(--hive-text);
-    }
-
-    .hive-finder__found.is-fitting,
-    .hive-finder__found.is-not-fitting {
-        padding: 12px 16px;
-        border-inline-start: 4px solid var(--hive-primary-dark);
-        border-radius: var(--hive-radius-sm);
-        background: var(--hive-primary-soft);
-        font-weight: 600;
-    }
-
-    .hive-finder__found.is-not-fitting {
-        border-inline-start-color: var(--hive-danger);
-        background: var(--hive-danger-bg);
-    }
-
-    .hive-fits__check {
-        display: grid;
-        gap: 8px;
-    }
-
-    .hive-fits__question {
-        margin: 0;
-        color: var(--hive-text);
-        font-weight: 600;
-    }
-
-    .hive-finder__actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 16px;
-        font-weight: 400;
-    }
-
-    .hive-finder__again {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        color: var(--hive-text);
-        text-underline-offset: 3px;
-    }
-
-    .hive-fit {
-        margin-bottom: 24px;
-        padding: 4px 16px;
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-card);
-    }
-
-    .hive-fit__chosen {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0 8px;
-        padding-block: 8px;
-        color: var(--hive-text);
-    }
-
-    .hive-fit__chosen .hive-finder__again {
-        margin-inline-start: auto;
-    }
-
-    .hive-fit__fold[open] {
-        padding-bottom: 12px;
-    }
-
-    .hive-fit__summary,
-    .hive-fits__summary {
-        min-height: 44px;
-        align-content: center;
-        color: var(--hive-text);
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .hive-fits {
-        display: grid;
-        grid-column: 1 / -1;
-        gap: 12px;
-        margin-top: 40px;
-    }
-
-    .hive-fits__all {
-        color: var(--hive-text);
-    }
-
-    .hive-fits__list {
-        margin: 0;
-        padding-inline-start: 20px;
-        columns: 260px;
-        color: var(--hive-text);
-        line-height: 1.8;
-    }
-
-    .hive-fits__list a {
-        color: inherit;
-    }
-
-    /* Shop */
-    .hive-catalog-price {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 2px 10px;
-    }
-
-    .hive-catalog-price__amount {
-        font-weight: 700;
-    }
-
-    .hive-catalog-product__info .hive-catalog-price__amount {
-        font-size: 1.5rem;
-    }
-
-    .hive-catalog-price.is-reduced .hive-catalog-price__amount {
-        color: var(--hive-danger);
-    }
-
-    .hive-catalog-price__step {
-        flex-basis: 100%;
-    }
-
-    .hive-catalog-price__before,
-    .hive-catalog-price__unit,
-    .hive-catalog-price__step,
-    .hive-catalog-price__note {
-        color: var(--hive-muted);
-        font-size: 0.875rem;
-    }
-
-    .hive-shop-order {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-
-    .hive-shop-order__units {
-        flex: 0 0 88px;
-    }
-
-    .hive-catalog-order__button {
-        flex: 1 1 auto;
-    }
-
-    .hive-catalog-order__hint {
-        margin: 0;
-        color: var(--hive-muted);
-    }
-
-    .hive-cart__later > summary {
-        width: fit-content;
-        color: var(--hive-muted);
-        cursor: pointer;
-        text-decoration: underline;
-    }
-
-    .hive-stars {
-        margin: 0;
-        color: var(--hive-primary-text);
-        letter-spacing: 0.08em;
-    }
-
-    .hive-rating {
-        display: inline-flex;
-        gap: 6px;
-        align-items: baseline;
-        width: fit-content;
-        color: var(--hive-muted);
-        text-decoration: none;
-    }
-
-    .hive-reviews {
-        margin-top: 40px;
-    }
-
-    .hive-reviews__title {
-        margin: 0 0 8px;
-        font-size: 1.25em;
-    }
-
-    .hive-reviews__list {
-        display: grid;
-        gap: 24px;
-        max-width: 70ch;
-        margin: 24px 0 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .hive-review p {
-        margin: 4px 0;
-    }
-
-    .hive-review__who {
-        color: var(--hive-muted);
-        font-size: 0.9em;
-    }
-
-    .hive-review__answer {
-        margin: 12px 0 0;
-        padding-inline-start: 16px;
-        border-inline-start: 3px solid var(--hive-border);
-    }
-
-    .hive-cart__link-button {
-        padding: 0;
-        border: 0;
-        background: none;
-        color: inherit;
-        font: inherit;
-        text-decoration: underline;
-        cursor: pointer;
-    }
-
-    .hive-downloads {
-        max-width: 80ch;
-        margin-top: 32px;
-    }
-
-    .hive-downloads__files {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .hive-downloads__file {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 12px 0;
-        border-top: 1px solid var(--hive-border);
-        overflow-wrap: anywhere;
-    }
-
-    .hive-return,
-    .hive-return-form {
-        max-width: 60ch;
-        margin-top: 32px;
-    }
-
-    .hive-return__title {
-        margin: 0 0 12px;
-        font-size: 1.25rem;
-    }
-
-    .hive-return__steps {
-        margin: 16px 0;
-        padding-left: 1.25em;
-    }
-
-    .hive-return__steps li + li {
-        margin-top: 12px;
-    }
-
-    .hive-return__address {
-        margin-top: 6px;
-        font-style: normal;
-    }
-
-    .hive-return-form > .hive-label:not(:first-child) {
-        margin-top: 20px;
-    }
-
-    .hive-return-form__lines {
-        margin: 0 0 20px;
-        padding: 0;
-        list-style: none;
-    }
-
-    .hive-return-form__line {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 12px 0;
-        border-top: 1px solid var(--hive-border);
-    }
-
-    .hive-return-form__units {
-        flex: none;
-        min-height: 44px;
-        padding: 0 12px;
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-sm, 8px);
-        background: var(--hive-card);
-        color: inherit;
-        font: inherit;
-    }
-
-    .hive-review-form {
-        max-width: 60ch;
-        margin-top: 32px;
-    }
-
-    .hive-review-form__stars {
-        display: flex;
-        margin: 0 0 12px;
-        padding: 0;
-        border: 0;
-    }
-
-    .hive-review-form__stars label {
-        position: relative;
-        padding: 0 4px;
-        color: var(--hive-primary-text);
-        font-size: 2em;
-        line-height: 1.4;
-        cursor: pointer;
-    }
-
-    .hive-review-form__stars input {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        opacity: 0;
-        cursor: pointer;
-    }
-
-    .hive-review-form__stars label:has(input:focus-visible) {
-        outline: 2px solid currentcolor;
-        border-radius: 4px;
-    }
-
-    .hive-review-form__stars:has(input:checked) label:has(input:checked) ~ label,
-    .hive-review-form__stars:not(:has(input:checked)) label {
-        opacity: 0.35;
-    }
-
-    .hive-scale {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 12px;
-    }
-
-    .hive-scale__steps {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-
-    .hive-scale__end {
-        font-size: 0.9em;
-        opacity: 0.8;
-    }
-
-    .hive-scale__step {
-        position: relative;
-        display: grid;
-        place-items: center;
-        min-width: 44px;
-        min-height: 44px;
-        border: 1px solid var(--hive-border);
-        border-radius: 6px;
-        cursor: pointer;
-    }
-
-    .hive-scale .hive-scale__input {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        opacity: 0;
-        cursor: pointer;
-    }
-
-    .hive-scale__step:has(input:focus-visible) {
-        outline: 2px solid currentcolor;
-        outline-offset: 2px;
-    }
-
-    .hive-scale:not(.is-stars) .hive-scale__step:has(input:checked) {
-        border-color: var(--hive-primary);
-        background: var(--hive-primary);
-        color: var(--hive-on-primary);
-        font-weight: 700;
-    }
-
-    .hive-scale.is-stars .hive-scale__steps {
-        gap: 0;
-    }
-
-    .hive-scale.is-stars .hive-scale__step {
-        border: 0;
-        color: var(--hive-primary-text);
-        font-size: 2em;
-        line-height: 1;
-    }
-
-    .hive-scale.is-stars:has(input:checked) .hive-scale__step:has(input:checked) ~ .hive-scale__step,
-    .hive-scale.is-stars:not(:has(input:checked)) .hive-scale__step {
-        opacity: 0.35;
-    }
-
-    .hive-stock-alert {
-        display: block;
-    }
-
-    .hive-stock-alert__row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .hive-stock-alert__row > :first-child {
-        flex: 1 1 220px;
-    }
-
-    .hive-wish__button {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 44px;
-        padding: 0;
-        border: 0;
-        background: none;
-        color: inherit;
-        font: inherit;
-        cursor: pointer;
-    }
-
-    .hive-wish__button:hover {
-        text-decoration: underline;
-    }
-
-    .hive-wishes {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    /* Two columns beside the picture, whatever the width of what it stands in. */
-    .hive-wishes .hive-cart__line {
-        grid-template-columns: 96px minmax(0, 1fr) auto;
-        grid-template-areas: "picture item actions";
-    }
-
-    .hive-wish__actions {
-        display: grid;
-        grid-area: actions;
-        gap: 8px;
-        justify-items: end;
-        white-space: nowrap;
-    }
-
-    .hive-shop-order__added:empty {
-        display: none;
-    }
-
-    .hive-shop-notice {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 4px 16px;
-        margin: 0;
-        padding: 12px 16px;
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-primary-soft);
-        color: var(--hive-text);
-    }
-
-    .hive-shop-notice.is-warning {
-        background: var(--hive-danger-bg);
-    }
-
-    .hive-shop-notice a {
-        color: inherit;
-        font-weight: 600;
-    }
-
-    .hive-checkout {
-        display: grid;
-        gap: 16px;
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 24px 16px 48px;
-        color: var(--hive-text);
-        font-family: var(--hive-font-body);
-    }
-
-    .hive-cart__offers {
-        display: grid;
-        gap: 12px;
-    }
-
-    .hive-cart__offers-list {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-        gap: 12px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .hive-cart__offer {
-        display: grid;
-        grid-template-columns: 64px minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 12px;
-        padding: 12px;
-        background: var(--hive-card);
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-md);
-    }
-
-    .hive-cart__offer .hive-cart__picture,
-    .hive-cart__offer .hive-cart__item {
-        grid-area: auto;
-    }
-
-    .hive-cart__offer-button {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        padding: 0 16px;
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-card);
-        color: var(--hive-text);
-        font: inherit;
-        font-weight: 600;
-        text-decoration: none;
-        cursor: pointer;
-    }
-
-    .hive-cart__offer-button:hover {
-        border-color: var(--hive-primary);
-        background: var(--hive-primary-soft);
-    }
-
-    .hive-cart__checkout {
-        margin-top: 12px;
-    }
-
-    .hive-cart {
-        display: grid;
-        gap: 24px;
-        max-width: 960px;
-        margin: 0 auto;
-        padding: 24px 16px 48px;
-        color: var(--hive-text);
-        font-family: var(--hive-font-body);
-    }
-
-    .hive-cart__frame {
-        display: grid;
-        gap: 24px;
-    }
-
-    .hive-cart__form {
-        display: grid;
-        gap: 16px;
-    }
-
-    .hive-cart__lines {
-        margin: 0;
-        padding: 0 20px;
-        background: var(--hive-card);
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-lg);
-        list-style: none;
-    }
-
-    .hive-cart__line {
-        display: grid;
-        grid-template-columns: 72px minmax(0, 1fr) auto;
-        grid-template-areas: "picture item item" "picture units total" "picture remove remove";
-        align-items: center;
-        gap: 10px 16px;
-        padding: 20px 0;
-    }
-
-    .hive-cart__line + .hive-cart__line {
-        border-top: 1px solid var(--hive-border);
-    }
-
-    .hive-cart__line.is-unavailable .hive-cart__name,
-    .hive-cart__line.is-unavailable .hive-cart__picture {
-        opacity: 0.6;
-    }
-
-    .hive-cart__picture {
-        grid-area: picture;
-        align-self: start;
-    }
-
-    .hive-cart__item {
-        display: grid;
-        grid-area: item;
-        gap: 2px;
-        min-width: 0;
-    }
-
-    .hive-cart__name {
-        color: inherit;
-        font-weight: 600;
-        overflow-wrap: anywhere;
-        text-decoration: none;
-    }
-
-    a.hive-cart__name:hover {
-        color: var(--hive-primary-text);
-    }
-
-    .hive-cart__unit-price {
-        color: var(--hive-muted);
-        font-size: 0.875rem;
-    }
-
-    .hive-catalog-price__promotion {
-        align-self: center;
-        padding: 2px 10px;
-        border-radius: 999px;
-        background: var(--hive-primary-soft);
-        color: var(--hive-text);
-        font-size: 0.8125rem;
-        font-weight: 600;
-    }
-
-    .hive-cart__prices-of {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 12px;
-        margin-bottom: 16px;
-        padding: 12px 16px;
-        border: 1px dashed var(--hive-border);
-        border-radius: var(--hive-radius-md);
-    }
-
-    .hive-cart__prices-of select {
-        flex: 1 1 200px;
-        width: auto;
-    }
-
-    .hive-cart__one-short {
-        margin: 0;
-        padding: 12px 16px;
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-primary-soft);
-        color: var(--hive-text);
-    }
-
-    .hive-signature__pad {
-        display: block;
-        width: 100%;
-        height: 160px;
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-card);
-        cursor: crosshair;
-        touch-action: none;
-    }
-
-    .hive-signature__tools {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 8px;
-        margin-top: 8px;
-    }
-
-    .hive-signature__tools > label {
-        grid-column: 1 / -1;
-    }
-
-    .hive-later {
-        margin-top: 16px;
-        color: var(--hive-muted);
-        font-size: 0.875rem;
-    }
-
-    .hive-later > summary {
-        width: fit-content;
-        cursor: pointer;
-        text-decoration: underline;
-    }
-
-    .hive-later__row {
-        display: grid;
-        gap: 8px;
-        max-width: 420px;
-    }
-
-    .hive-instead {
-        color: var(--hive-muted);
-        font-size: 0.875em;
-        font-weight: 400;
-    }
-
-    .hive-cart__line-total .hive-instead {
-        display: block;
-    }
-
-    .hive-cart__gain {
-        color: var(--hive-primary-text);
-        font-size: 0.875rem;
-        font-weight: 600;
-    }
-
-    .hive-cart__note {
-        color: var(--hive-danger);
-        font-size: 0.875rem;
-    }
-
-    .hive-catalog-set__parts {
-        display: grid;
-        gap: 12px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-    }
-
-    .hive-catalog-set__parts li {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-    }
-
-    .hive-catalog-set__picture {
-        flex: 0 0 56px;
-        width: 56px;
-        height: 56px;
-    }
-
-    .hive-catalog-set__picture img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .hive-catalog-set__name {
-        margin: 0 0 8px;
-        font-size: 1rem;
-    }
-
-    /* No weight, so any style of the site for its links wins. */
-    :where([data-hive-brand] a:not([class])) {
-        color: var(--hive-primary-text);
-    }
-
-    .hive-catalog-set {
-        display: grid;
-        grid-column: 1 / -1;
-        gap: 12px;
-    }
-
-    .hive-bought-separately {
-        grid-column: 1 / -1;
-        margin: -8px 0 0;
-        color: var(--hive-primary-text);
-        font-weight: 600;
-    }
-
-    .hive-cart__text {
-        font-size: 0.875rem;
-        overflow-wrap: anywhere;
-    }
-
-    .hive-shop-order__texts {
-        display: grid;
-        flex: 1 0 100%;
-        gap: 12px;
-    }
-
-    .hive-cart__own-texts {
-        display: grid;
-        gap: 8px;
-        max-width: 320px;
-        margin-block: 8px;
-    }
-
-    .hive-cart__own-texts label > span {
-        font-size: 0.875rem;
-    }
-
-    .hive-shop-order__text small {
-        color: var(--hive-muted);
-        font-weight: 400;
-    }
-
-    .hive-cart__texts {
-        display: grid;
-        gap: 8px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .hive-cart__texts label {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        overflow-wrap: anywhere;
-    }
-
-    .hive-cart__texts input {
-        flex: 0 0 88px;
-        width: 88px;
-    }
-
-    .hive-cart__units {
-        grid-area: units;
-        width: 88px;
-    }
-
-    .hive-cart__line-total {
-        grid-area: total;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        text-align: right;
-    }
-
-    .hive-cart__remove,
-    .hive-cart__update {
-        justify-self: start;
-        min-height: 40px;
-        padding: 0;
-        border: 0;
-        background: none;
-        color: var(--hive-muted);
-        font: inherit;
-        font-size: 0.875rem;
-        text-decoration: underline;
-        cursor: pointer;
-    }
-
-    .hive-cart__remove {
-        grid-area: remove;
-    }
-
-    .hive-cart__summary {
-        display: grid;
-        gap: 4px;
-        padding: 20px;
-        background: var(--hive-card);
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-lg);
-    }
-
-    .hive-cart__summary p {
-        margin: 0;
-    }
-
-    .hive-cart__total {
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        font-size: 1.25rem;
-        font-variant-numeric: tabular-nums;
-    }
-
-    @media (min-width: 700px) {
-        .hive-cart__line {
-            grid-template-columns: 96px minmax(0, 1fr) 88px minmax(88px, auto) auto;
-            grid-template-areas: "picture item units total remove";
-        }
-
-        .hive-cart__summary {
-            justify-self: end;
-            width: min(100%, 360px);
-        }
-    }
-
-    .hive-cart-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        min-height: 40px;
-        color: inherit;
-        text-decoration: none;
-    }
-
-    .hive-cart-link__count {
-        min-width: 22px;
-        padding: 0 6px;
-        border-radius: 999px;
-        background: var(--hive-primary);
-        color: var(--hive-on-primary);
-        font-size: 0.8125rem;
-        font-weight: 600;
-        line-height: 22px;
-        text-align: center;
-    }
-
-    .hive-cart__name:focus-visible,
-    .hive-cart__remove:focus-visible,
-    .hive-cart__update:focus-visible,
-    .hive-cart__offer-button:focus-visible,
-    .hive-cart-link:focus-visible {
-        outline: 2px solid var(--hive-primary-dark);
-        outline-offset: 2px;
-    }
-
-    .hive-cart__line-total[hidden],
-    .hive-cart-link__count[hidden],
-    .hive-cart__update[hidden] {
-        display: none;
-    }
-
-    .hive-catalog-card__badge {
-        justify-self: start;
-        padding: 2px 10px;
-        border-radius: 999px;
-        background: var(--hive-danger-bg);
-        color: var(--hive-danger);
-        font-size: 0.8125rem;
-        font-weight: 600;
-    }
-
-    .hive-catalog-empty {
-        margin: 0;
-        padding: 48px 24px;
-        border: 1px dashed var(--hive-border);
-        border-radius: var(--hive-radius-lg);
-        color: var(--hive-muted);
-        text-align: center;
-    }
-
-    .hive-catalog-empty a.hive-catalog-button {
-        width: fit-content;
-        margin: 20px auto 0;
-    }
-
-    .hive-catalog-paging {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
+    .hive-catalog-product:not(:has(.hive-catalog-gallery)) {
+        grid-template-columns: minmax(0, 760px);
         justify-content: center;
-        gap: 16px;
-        padding-top: 8px;
-        color: var(--hive-muted);
+    }
+}
+
+.hive-catalog-gallery {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.hive-catalog-gallery__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-card);
+}
+
+.hive-catalog-gallery__image:first-child {
+    grid-column: 1 / -1;
+    border-radius: var(--hive-radius-lg);
+}
+
+.hive-catalog-product__info {
+    display: grid;
+    gap: 20px;
+    padding: 24px;
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+    box-shadow: var(--hive-shadow-lg);
+}
+
+.hive-catalog-product__sku {
+    margin: -12px 0 0;
+    color: var(--hive-muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.hive-catalog-product__available,
+.hive-catalog-product__sold-out {
+    justify-self: start;
+    margin: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.hive-catalog-product__available {
+    background: var(--hive-primary-soft);
+    color: var(--hive-primary-text);
+}
+
+.hive-catalog-product__sold-out {
+    background: var(--hive-danger-bg);
+    color: var(--hive-danger);
+}
+
+.hive-catalog-product__notice {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--hive-border);
+    border-left: 4px solid var(--hive-primary);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-card);
+    color: var(--hive-text);
+}
+
+.hive-catalog-product__frame {
+    /* A grid of its own, so what sticks beside the pictures stays above the sections below them. */
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: start;
+    gap: inherit;
+}
+
+.hive-catalog-product__description {
+    color: var(--hive-text);
+    line-height: 1.6;
+}
+
+.hive-catalog-product__description > :first-child {
+    margin-top: 0;
+}
+
+.hive-catalog-product__description > :last-child {
+    margin-bottom: 0;
+}
+
+.hive-catalog-product__values {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    margin: 0;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-catalog-product__values dt,
+.hive-catalog-product__values dd {
+    margin: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--hive-border);
+    overflow-wrap: anywhere;
+}
+
+.hive-catalog-product__values dt {
+    padding-right: 16px;
+    color: var(--hive-muted);
+}
+
+.hive-catalog-product__info .hive-catalog-price__amount {
+    font-size: 1.5rem;
+}
+}
+
+@layer yiggle.components {
+/* Products beside their filters, and the links to the next page. */
+
+/* Category and search: filters beside the products on a wide screen, above them on a narrow one. */
+.hive-catalog-listing {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+}
+
+@media (min-width: 900px) {
+    .hive-catalog-listing {
+        grid-template-columns: 260px minmax(0, 1fr);
     }
 
-    .hive-catalog-paging a {
-        display: inline-flex;
-        align-items: center;
-        min-height: 40px;
-        padding: 0 16px;
-        border: 1px solid var(--hive-border);
-        border-radius: 999px;
-        color: var(--hive-text);
-        text-decoration: none;
-    }
-
-    .hive-catalog-filters__fields {
-        display: grid;
-        gap: 20px;
-        padding: 0 20px 20px;
-    }
-
-    .hive-catalog-filters__summary {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        min-height: 52px;
-        padding: 0 20px;
-        color: var(--hive-text);
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .hive-catalog-filters__summary::-webkit-details-marker {
-        display: none;
-    }
-
-    .hive-catalog-filters__summary::after {
-        content: "";
-        width: 8px;
-        height: 8px;
-        border: solid currentcolor;
-        border-width: 0 2px 2px 0;
-        transform: translateY(-2px) rotate(45deg);
-    }
-
-    .hive-catalog-filters__fold[open] > .hive-catalog-filters__summary::after {
-        transform: translateY(2px) rotate(225deg);
-    }
-
-    .hive-catalog-filters__summary:focus-visible {
-        outline: 2px solid var(--hive-primary-dark);
-        outline-offset: 2px;
-        border-radius: var(--hive-radius-lg);
-    }
-
-    /* Beside the products there is room for all of it. A browser that cannot open the fold by style keeps the summary. */
-    @media (min-width: 900px) {
-        @supports selector(::details-content) {
-            .hive-catalog-filters__summary {
-                display: none;
-            }
-
-            .hive-catalog-filters__fold::details-content {
-                display: block;
-                content-visibility: visible;
-            }
-
-            .hive-catalog-filters__fields {
-                padding-top: 20px;
-            }
-        }
-    }
-
-    .hive-withdrawal-link,
-    .hive-return-link {
-        color: var(--hive-muted);
-        font-size: 0.9375rem;
-        text-underline-offset: 3px;
-    }
-
-    .hive-withdrawal-link:hover,
-    .hive-return-link:hover {
-        color: var(--hive-primary-text);
+    .hive-catalog-listing.is-unfiltered {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .hive-catalog-filters {
-        background: var(--hive-card);
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-lg);
-    }
-
-    .hive-catalog-filters__filter {
-        display: grid;
-        gap: 8px;
-        min-width: 0;
-        margin: 0;
-        padding: 0;
-        border: 0;
-    }
-
-    .hive-catalog-filters__legend {
-        margin-bottom: 4px;
-        padding: 0;
-        font-size: 0.875rem;
-        font-weight: 600;
-    }
-
-    /* A long list of choices, such as brands, scrolls. */
-    .hive-catalog-filters__filter:has(> .hive-catalog-filters__option:nth-of-type(13)) {
-        max-height: 320px;
-        overflow-y: auto;
-    }
-
-    .hive-catalog-filters__option {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 32px;
-        color: var(--hive-text);
-    }
-
-    .hive-catalog-checkbox {
-        width: 18px;
-        height: 18px;
-        accent-color: var(--hive-primary);
-    }
-
-    .hive-catalog-input {
-        width: 100%;
-        min-width: 0;
-        min-height: 44px;
-        padding: 8px 14px;
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-card);
-        color: var(--hive-text);
-        font: inherit;
-    }
-
-    .hive-catalog-filters__filter:has(input[type="number"]) {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-
-    /* Two native range inputs over one track; only their thumbs take the pointer, so both can be dragged. */
-    .hive-catalog-filters__slider {
-        position: relative;
-        grid-column: 1 / -1;
-        height: 32px;
-    }
-
-    .hive-catalog-filters__slider::before {
-        content: "";
-        position: absolute;
-        top: 50%;
-        right: 10px;
-        left: 10px;
-        height: 4px;
-        border-radius: 999px;
-        background: linear-gradient(to right,
-            var(--hive-border) var(--hive-range-from, 0%),
-            var(--hive-primary) var(--hive-range-from, 0%),
-            var(--hive-primary) var(--hive-range-to, 100%),
-            var(--hive-border) var(--hive-range-to, 100%));
-        transform: translateY(-50%);
-    }
-
-    .hive-catalog-filters__handle {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        background: none;
-        pointer-events: none;
-        appearance: none;
-        -webkit-appearance: none;
-    }
-
-    .hive-catalog-filters__handle::-webkit-slider-runnable-track {
-        background: none;
-    }
-
-    .hive-catalog-filters__handle::-moz-range-track {
-        background: none;
-    }
-
-    .hive-catalog-filters__handle::-webkit-slider-thumb {
-        width: 20px;
-        height: 20px;
-        border: 2px solid var(--hive-primary-dark);
-        border-radius: 50%;
-        background: var(--hive-card);
-        cursor: pointer;
-        pointer-events: auto;
-        -webkit-appearance: none;
-    }
-
-    .hive-catalog-filters__handle::-moz-range-thumb {
-        width: 16px;
-        height: 16px;
-        border: 2px solid var(--hive-primary-dark);
-        border-radius: 50%;
-        background: var(--hive-card);
-        cursor: pointer;
-        pointer-events: auto;
-    }
-
-    .hive-catalog-filters__handle:focus-visible::-webkit-slider-thumb {
-        outline: 2px solid var(--hive-primary-dark);
-        outline-offset: 2px;
-    }
-
-    .hive-catalog-filters__handle:focus-visible::-moz-range-thumb {
-        outline: 2px solid var(--hive-primary-dark);
-        outline-offset: 2px;
-    }
-
-    .hive-catalog-filters__range {
-        display: grid;
-        gap: 4px;
-        color: var(--hive-muted);
-        font-size: 0.8125rem;
-    }
-
-    .hive-catalog-filters__filter:has(input[type="number"]) legend {
-        grid-column: 1 / -1;
-    }
-
-    .hive-catalog-search__form {
-        display: flex;
-        gap: 8px;
-        max-width: 640px;
-    }
-
-    .hive-catalog-button {
-        min-height: 44px;
-        padding: 0 24px;
-        border: 0;
-        border-radius: var(--hive-radius-md);
-        background: var(--hive-primary);
-        color: var(--hive-on-primary);
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    /* A connected shop's button is a link to that shop. */
-    a.hive-catalog-button {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        /* As for `a.hive-btn-primary`. */
-        color: var(--hive-on-primary) !important;
-        text-decoration: none !important;
-    }
-
-    .hive-catalog-button:hover {
-        background: var(--hive-primary-dark);
-    }
-
-    .hive-catalog-chip:focus-visible,
-    .hive-catalog-card:focus-visible,
-    .hive-catalog-back a:focus-visible,
-    .hive-catalog-paging a:focus-visible,
-    .hive-catalog-button:focus-visible,
-    .hive-catalog-input:focus-visible {
-        outline: 2px solid var(--hive-primary-dark);
-        outline-offset: 2px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .hive-catalog-card__picture img,
-        .hive-catalog-chip {
-            transition: none;
-        }
-    }
-
-    /* ==========================================================================
-       Standalone pages (payment result / retry)
-       ========================================================================== */
-
-    .hive-page {
-        padding: 32px 16px;
-        background: var(--hive-bg);
-        color: var(--hive-text);
-        font-family: system-ui, sans-serif;
-    }
-
-    .hive-page-card {
-        max-width: 480px;
-        margin: 0 auto;
-        padding: 32px;
-        background: var(--hive-card);
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-lg);
-    }
-
-    .hive-page-title {
-        margin: 0 0 16px;
-        font-size: 22px;
-    }
-
-    .hive-page-amount {
-        font-size: 18px;
-        font-weight: 700;
-    }
-
-    .hive-account {
-        display: grid;
-        gap: 24px;
-        max-width: 760px;
-        margin: 0 auto;
-    }
-
-    .hive-account__head {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .hive-account__head .hive-page-title {
-        margin: 0;
-    }
-
-    .hive-account__menu {
-        display: flex;
-        gap: 4px 20px;
-        overflow-x: auto;
-        border-bottom: 1px solid var(--hive-border);
-    }
-
-    .hive-account__menu-link {
-        flex: none;
-        padding: 12px 0;
-        border-bottom: 2px solid transparent;
-        color: var(--hive-muted);
-        text-decoration: none;
-    }
-
-    .hive-account__menu-link:hover,
-    .hive-account__menu-link[aria-current] {
-        color: var(--hive-text);
-    }
-
-    .hive-account__menu-link[aria-current] {
-        border-bottom-color: var(--hive-primary);
-        font-weight: 600;
-    }
-
-    .hive-account__lines {
-        margin: 16px 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .hive-account__line {
-        display: flex;
-        gap: 24px;
-        justify-content: space-between;
-        padding: 12px 0;
-        border-top: 1px solid var(--hive-border);
-    }
-
-    .hive-account__line:first-child {
-        border-top: 0;
-    }
-
-    .hive-account__line > :last-child {
-        flex: none;
-        font-variant-numeric: tabular-nums;
-    }
-
-    :is(.hive-account, .hive-account-part) a:not(.hive-btn, .hive-account__menu-link) {
-        color: var(--hive-primary-text);
-    }
-
-    .hive-account__section > :first-child {
-        margin-top: 0;
-    }
-
-    .hive-account__section > :last-child {
-        margin-bottom: 0;
-    }
-
-    .hive-account__form {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-        gap: 16px;
-        margin: 16px 0 24px;
-    }
-
-    .hive-account__form p {
-        margin: 0;
-    }
-
-    .hive-account__form > .hive-field,
-    .hive-shell .hive-account__form > .hive-field {
-        grid-column: auto;
-    }
-
-    .hive-account__form > .is-wide,
-    .hive-shell .hive-account__form > .is-wide {
-        grid-column: 1 / -1;
-    }
-
-    .hive-account__addresses {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-        gap: 16px;
-    }
-
-    .hive-account__addresses address {
-        margin-top: 4px;
-        font-style: normal;
-    }
-
-    .hive-account-part {
-        display: block;
-    }
-
-    .hive-account__section {
-        padding: 24px;
-        background: var(--hive-card);
-        border: 1px solid var(--hive-border);
-        border-radius: var(--hive-radius-lg);
-    }
-
-    .hive-account__section-title {
-        margin: 0 0 12px;
-        font-size: 18px;
-    }
-
-    .hive-account__rows {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .hive-account__row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px 24px;
-        justify-content: space-between;
-        padding: 16px 0;
-        border-top: 1px solid var(--hive-border);
-    }
-
-    .hive-account__row:first-child {
-        border-top: 0;
-    }
-
-    .hive-account__row-main {
-        flex: 1 1 260px;
-        min-width: 0;
-    }
-
-    .hive-account__row-title {
-        margin: 0;
-        font-size: 16px;
-        overflow-wrap: anywhere;
-    }
-
-    .hive-account__row-detail {
-        margin: 4px 0 0;
-        color: var(--hive-muted);
-        font-size: 14px;
-    }
-
-    .hive-account__row-side {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        align-items: flex-end;
-    }
-
-    .hive-account__state {
-        color: var(--hive-muted);
-        font-size: 14px;
-    }
-
-    @media (width <= 480px) {
-        .hive-account__row-side {
-            flex-direction: row;
-            gap: 12px;
-            align-items: baseline;
-        }
-    }
-
-    .hive-account__actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px 16px;
-        align-items: center;
-        margin: 8px 0 0;
-    }
-
-    .hive-account__actions:empty {
-        display: none;
-    }
-
-    .hive-account__empty {
-        margin: 0;
-        color: var(--hive-muted);
-    }
-
-    .hive-alert-error {
-        color: var(--hive-danger);
-    }
-
-    .hive-preview-banner {
         position: sticky;
-        top: 0;
-        z-index: 10;
-        max-width: 960px;
-        margin: 0 auto 24px;
-        padding: 12px 16px;
-        background: #fef3c7;
-        color: #78350f;
-        border: 1px solid #fcd34d;
-        border-radius: var(--hive-radius-md);
-        font-size: 14px;
-        line-height: 1.5;
+        top: 24px;
     }
+}
 
-    .hive-preview-banner strong {
-        margin-right: 6px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+.hive-catalog-listing__results {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.hive-catalog-listing__count {
+    margin: 0;
+    color: var(--hive-muted);
+    font-size: 0.875rem;
+}
+
+.hive-catalog-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 600px) {
+    .hive-catalog-products {
+        grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+        gap: 24px;
     }
+}
+
+.hive-catalog-empty {
+    margin: 0;
+    padding: 48px 24px;
+    border: 1px dashed var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+    color: var(--hive-muted);
+    text-align: center;
+}
+
+.hive-catalog-empty a.hive-catalog-button {
+    width: fit-content;
+    margin: 20px auto 0;
+}
+
+.hive-catalog-paging {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding-top: 8px;
+    color: var(--hive-muted);
+}
+
+.hive-catalog-paging a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--hive-border);
+    border-radius: 999px;
+    color: var(--hive-text);
+    text-decoration: none;
+}
+
+.hive-catalog-search__form {
+    display: flex;
+    gap: 8px;
+    max-width: 640px;
+}
+}
+
+@layer yiggle.components {
+/* A product in a list. */
+
+.hive-catalog-card {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    height: 100%;
+    color: var(--hive-text);
+    text-decoration: none;
+}
+
+.hive-catalog-card__picture {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-primary-soft);
+}
+
+.hive-catalog-card__picture.is-empty {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--hive-border);
+    background: var(--hive-bg);
+    color: var(--hive-muted);
+}
+
+/* A quiet picture sign, so an empty square reads as "no picture yet" rather than as a coloured block. */
+.hive-catalog-card__picture.is-empty::after {
+    content: "";
+    width: 28%;
+    aspect-ratio: 1;
+    background: currentColor;
+    opacity: 0.35;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Ccircle cx='9' cy='10' r='2'/%3E%3Cpath d='m21 16-5-5-9 9'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.hive-catalog-card__picture img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+a.hive-catalog-card:hover .hive-catalog-card__picture img {
+    transform: scale(1.03);
+}
+
+.hive-catalog-card__name {
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+a.hive-catalog-card:hover .hive-catalog-card__name {
+    color: var(--hive-primary-text);
+}
+
+.hive-catalog-card__badge {
+    justify-self: start;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--hive-danger-bg);
+    color: var(--hive-danger);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+}
+
+@layer yiggle.components {
+/* Which one a visitor has, and what fits it. */
+
+/* Which one a visitor has, and what fits it. */
+.hive-finder {
+    display: block;
+}
+
+.hive-finder__form {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    align-items: end;
+    gap: 12px;
+}
+
+.hive-finder__field {
+    display: grid;
+    gap: 6px;
+}
+
+.hive-finder__label {
+    color: var(--hive-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.hive-finder__error {
+    margin: 0;
+    color: var(--hive-danger);
+    font-size: 0.875rem;
+}
+
+.hive-finder__found {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+
+.hive-finder__answer,
+.hive-finder__actions,
+.hive-fit__chosen,
+.hive-fits__all {
+    margin: 0;
+}
+
+.hive-finder__answer {
+    color: var(--hive-text);
+}
+
+.hive-finder__found.is-fitting,
+.hive-finder__found.is-not-fitting {
+    padding: 12px 16px;
+    border-inline-start: 4px solid var(--hive-primary-dark);
+    border-radius: var(--hive-radius-sm);
+    background: var(--hive-primary-soft);
+    font-weight: 600;
+}
+
+.hive-finder__found.is-not-fitting {
+    border-inline-start-color: var(--hive-danger);
+    background: var(--hive-danger-bg);
+}
+
+.hive-fits__check {
+    display: grid;
+    gap: 8px;
+}
+
+.hive-fits__question {
+    margin: 0;
+    color: var(--hive-text);
+    font-weight: 600;
+}
+
+.hive-finder__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    font-weight: 400;
+}
+
+.hive-finder__again {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--hive-text);
+    text-underline-offset: 3px;
+}
+
+.hive-fit {
+    margin-bottom: 24px;
+    padding: 4px 16px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-card);
+}
+
+.hive-fit__chosen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+    padding-block: 8px;
+    color: var(--hive-text);
+}
+
+.hive-fit__chosen .hive-finder__again {
+    margin-inline-start: auto;
+}
+
+.hive-fit__fold[open] {
+    padding-bottom: 12px;
+}
+
+.hive-fit__summary,
+.hive-fits__summary {
+    min-height: 44px;
+    align-content: center;
+    color: var(--hive-text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.hive-fits {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 12px;
+    margin-top: 40px;
+}
+
+.hive-fits__all {
+    color: var(--hive-text);
+}
+
+.hive-fits__list {
+    margin: 0;
+    padding-inline-start: 20px;
+    columns: 260px;
+    color: var(--hive-text);
+    line-height: 1.8;
+}
+
+.hive-fits__list a {
+    color: inherit;
+}
+}
+
+@layer yiggle.components {
+/* A price, before and after a reduction. */
+
+.hive-catalog-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+}
+
+.hive-catalog-price__amount {
+    font-weight: 700;
+}
+
+.hive-catalog-price.is-reduced .hive-catalog-price__amount {
+    color: var(--hive-danger);
+}
+
+.hive-catalog-price__step {
+    flex-basis: 100%;
+}
+
+.hive-catalog-price__before,
+.hive-catalog-price__unit,
+.hive-catalog-price__step,
+.hive-catalog-price__note {
+    color: var(--hive-muted);
+    font-size: 0.875rem;
+}
+
+.hive-catalog-price__promotion {
+    align-self: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--hive-primary-soft);
+    color: var(--hive-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.hive-instead {
+    color: var(--hive-muted);
+    font-size: 0.875em;
+    font-weight: 400;
+}
+}
+
+@layer yiggle.components {
+/* What is in a set. */
+
+.hive-catalog-set__parts {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.hive-catalog-set__parts li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.hive-catalog-set__picture {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+}
+
+.hive-catalog-set__picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hive-catalog-set__name {
+    margin: 0 0 8px;
+    font-size: 1rem;
+}
+
+.hive-catalog-set {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 12px;
+}
+}
+
+@layer yiggle.components {
+/* The filters of a list. */
+
+.hive-catalog-filters__fields {
+    display: grid;
+    gap: 20px;
+    padding: 0 20px 20px;
+}
+
+.hive-catalog-filters__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 0 20px;
+    color: var(--hive-text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.hive-catalog-filters__summary::-webkit-details-marker {
+    display: none;
+}
+
+.hive-catalog-filters__summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border: solid currentcolor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+
+.hive-catalog-filters__fold[open] > .hive-catalog-filters__summary::after {
+    transform: translateY(2px) rotate(225deg);
+}
+
+.hive-catalog-filters__summary:focus-visible {
+    outline: 2px solid var(--hive-primary-dark);
+    outline-offset: 2px;
+    border-radius: var(--hive-radius-lg);
+}
+
+/* Beside the products there is room for all of it. A browser that cannot open the fold by style keeps the summary. */
+@media (min-width: 900px) {
+    @supports selector(::details-content) {
+        .hive-catalog-filters__summary {
+            display: none;
+        }
+
+        .hive-catalog-filters__fold::details-content {
+            display: block;
+            content-visibility: visible;
+        }
+
+        .hive-catalog-filters__fields {
+            padding-top: 20px;
+        }
+    }
+}
+
+.hive-catalog-filters {
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+}
+
+.hive-catalog-filters__filter {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.hive-catalog-filters__legend {
+    margin-bottom: 4px;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* A long list of choices, such as brands, scrolls. */
+.hive-catalog-filters__filter:has(> .hive-catalog-filters__option:nth-of-type(13)) {
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.hive-catalog-filters__option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    color: var(--hive-text);
+}
+
+.hive-catalog-filters__filter:has(input[type="number"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* Two native range inputs over one track; only their thumbs take the pointer, so both can be dragged. */
+.hive-catalog-filters__slider {
+    position: relative;
+    grid-column: 1 / -1;
+    height: 32px;
+}
+
+.hive-catalog-filters__slider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    left: 10px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(to right,
+        var(--hive-border) var(--hive-range-from, 0%),
+        var(--hive-primary) var(--hive-range-from, 0%),
+        var(--hive-primary) var(--hive-range-to, 100%),
+        var(--hive-border) var(--hive-range-to, 100%));
+    transform: translateY(-50%);
+}
+
+.hive-catalog-filters__handle {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: none;
+    pointer-events: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.hive-catalog-filters__handle::-webkit-slider-runnable-track {
+    background: none;
+}
+
+.hive-catalog-filters__handle::-moz-range-track {
+    background: none;
+}
+
+.hive-catalog-filters__handle::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--hive-primary-dark);
+    border-radius: 50%;
+    background: var(--hive-card);
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-appearance: none;
+}
+
+.hive-catalog-filters__handle::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--hive-primary-dark);
+    border-radius: 50%;
+    background: var(--hive-card);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.hive-catalog-filters__handle:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--hive-primary-dark);
+    outline-offset: 2px;
+}
+
+.hive-catalog-filters__handle:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--hive-primary-dark);
+    outline-offset: 2px;
+}
+
+.hive-catalog-filters__range {
+    display: grid;
+    gap: 4px;
+    color: var(--hive-muted);
+    font-size: 0.8125rem;
+}
+
+.hive-catalog-filters__filter:has(input[type="number"]) legend {
+    grid-column: 1 / -1;
+}
+}
+
+@layer yiggle.components {
+/* The inputs and the button of the catalogue and the shop. */
+
+.hive-catalog-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--hive-primary);
+}
+
+.hive-catalog-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-card);
+    color: var(--hive-text);
+    font: inherit;
+}
+
+.hive-catalog-button {
+    min-height: 44px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-primary);
+    color: var(--hive-on-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* A connected shop's button is a link to that shop. */
+a.hive-catalog-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* As for `a.hive-btn-primary`. */
+    color: var(--hive-on-primary) !important;
+    text-decoration: none !important;
+}
+
+.hive-catalog-button:hover {
+    background: var(--hive-primary-dark);
+}
+}
+
+@layer yiggle.components {
+/* Focus and movement in the catalogue. */
+
+.hive-catalog-chip:focus-visible,
+.hive-catalog-card:focus-visible,
+.hive-catalog-back a:focus-visible,
+.hive-catalog-paging a:focus-visible,
+.hive-catalog-button:focus-visible,
+.hive-catalog-input:focus-visible {
+    outline: 2px solid var(--hive-primary-dark);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hive-catalog-card__picture img,
+    .hive-catalog-chip {
+        transition: none;
+    }
+}
+}
+
+@layer yiggle.components {
+/* Add to cart, and what came of it. */
+
+.hive-shop-order {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hive-shop-order__units {
+    flex: 0 0 88px;
+}
+
+.hive-catalog-order__button {
+    flex: 1 1 auto;
+}
+
+.hive-catalog-order__hint {
+    margin: 0;
+    color: var(--hive-muted);
+}
+
+.hive-shop-order__added:empty {
+    display: none;
+}
+
+.hive-shop-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-primary-soft);
+    color: var(--hive-text);
+}
+
+.hive-shop-notice.is-warning {
+    background: var(--hive-danger-bg);
+}
+
+.hive-shop-notice a {
+    color: inherit;
+    font-weight: 600;
+}
+
+.hive-bought-separately {
+    grid-column: 1 / -1;
+    margin: -8px 0 0;
+    color: var(--hive-primary-text);
+    font-weight: 600;
+}
+
+.hive-shop-order__texts {
+    display: grid;
+    flex: 1 0 100%;
+    gap: 12px;
+}
+
+.hive-shop-order__text small {
+    color: var(--hive-muted);
+    font-weight: 400;
+}
+}
+
+@layer yiggle.components {
+/* The cart and the way to the checkout. */
+
+.hive-cart__later > summary {
+    width: fit-content;
+    color: var(--hive-muted);
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.hive-cart__link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.hive-checkout {
+    display: grid;
+    gap: 16px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+    color: var(--hive-text);
+    font-family: var(--hive-font-body);
+}
+
+.hive-cart__checkout {
+    margin-top: 12px;
+}
+
+.hive-cart {
+    display: grid;
+    gap: 24px;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+    color: var(--hive-text);
+    font-family: var(--hive-font-body);
+}
+
+.hive-cart__frame {
+    display: grid;
+    gap: 24px;
+}
+
+.hive-cart__form {
+    display: grid;
+    gap: 16px;
+}
+
+.hive-cart__lines {
+    margin: 0;
+    padding: 0 20px;
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+    list-style: none;
+}
+
+.hive-cart__prices-of {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border: 1px dashed var(--hive-border);
+    border-radius: var(--hive-radius-md);
+}
+
+.hive-cart__prices-of select {
+    flex: 1 1 200px;
+    width: auto;
+}
+
+.hive-cart__summary {
+    display: grid;
+    gap: 4px;
+    padding: 20px;
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+}
+
+.hive-cart__summary p {
+    margin: 0;
+}
+
+.hive-cart__total {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 700px) {
+    .hive-cart__summary {
+        justify-self: end;
+        width: min(100%, 360px);
+    }
+}
+}
+
+@layer yiggle.components {
+/* One product in the cart. */
+
+.hive-cart__line {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    grid-template-areas: "picture item item" "picture units total" "picture remove remove";
+    align-items: center;
+    gap: 10px 16px;
+    padding: 20px 0;
+}
+
+.hive-cart__line + .hive-cart__line {
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-cart__line.is-unavailable .hive-cart__name,
+.hive-cart__line.is-unavailable .hive-cart__picture {
+    opacity: 0.6;
+}
+
+.hive-cart__picture {
+    grid-area: picture;
+    align-self: start;
+}
+
+.hive-cart__item {
+    display: grid;
+    grid-area: item;
+    gap: 2px;
+    min-width: 0;
+}
+
+.hive-cart__name {
+    color: inherit;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+a.hive-cart__name:hover {
+    color: var(--hive-primary-text);
+}
+
+.hive-cart__unit-price {
+    color: var(--hive-muted);
+    font-size: 0.875rem;
+}
+
+.hive-cart__one-short {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-primary-soft);
+    color: var(--hive-text);
+}
+
+.hive-cart__line-total .hive-instead {
+    display: block;
+}
+
+.hive-cart__gain {
+    color: var(--hive-primary-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.hive-cart__note {
+    color: var(--hive-danger);
+    font-size: 0.875rem;
+}
+
+.hive-cart__text {
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.hive-cart__own-texts {
+    display: grid;
+    gap: 8px;
+    max-width: 320px;
+    margin-block: 8px;
+}
+
+.hive-cart__own-texts label > span {
+    font-size: 0.875rem;
+}
+
+.hive-cart__texts {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-cart__texts label {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    overflow-wrap: anywhere;
+}
+
+.hive-cart__texts input {
+    flex: 0 0 88px;
+    width: 88px;
+}
+
+.hive-cart__units {
+    grid-area: units;
+    width: 88px;
+}
+
+.hive-cart__line-total {
+    grid-area: total;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.hive-cart__remove,
+.hive-cart__update {
+    justify-self: start;
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--hive-muted);
+    font: inherit;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.hive-cart__remove {
+    grid-area: remove;
+}
+
+@media (min-width: 700px) {
+    .hive-cart__line {
+        grid-template-columns: 96px minmax(0, 1fr) 88px minmax(88px, auto) auto;
+        grid-template-areas: "picture item units total remove";
+    }
+}
+
+.hive-cart__name:focus-visible,
+.hive-cart__remove:focus-visible,
+.hive-cart__update:focus-visible {
+    outline: 2px solid var(--hive-primary-dark);
+    outline-offset: 2px;
+}
+
+.hive-cart__line-total[hidden],
+.hive-cart__update[hidden] {
+    display: none;
+}
+}
+
+@layer yiggle.components {
+/* What goes with the products in the cart. */
+
+.hive-cart__offers {
+    display: grid;
+    gap: 12px;
+}
+
+.hive-cart__offers-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-cart__offer {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+}
+
+.hive-cart__offer .hive-cart__picture,
+.hive-cart__offer .hive-cart__item {
+    grid-area: auto;
+}
+
+.hive-cart__offer-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-card);
+    color: var(--hive-text);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.hive-cart__offer-button:hover {
+    border-color: var(--hive-primary);
+    background: var(--hive-primary-soft);
+}
+
+.hive-cart__offer-button:focus-visible {
+    outline: 2px solid var(--hive-primary-dark);
+    outline-offset: 2px;
+}
+}
+
+@layer yiggle.components {
+/* Links for the header and the footer of a site. */
+
+.hive-cart-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.hive-cart-link__count {
+    min-width: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--hive-primary);
+    color: var(--hive-on-primary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 22px;
+    text-align: center;
+}
+
+.hive-cart-link:focus-visible {
+    outline: 2px solid var(--hive-primary-dark);
+    outline-offset: 2px;
+}
+
+.hive-cart-link__count[hidden] {
+    display: none;
+}
+
+.hive-withdrawal-link,
+.hive-return-link {
+    color: var(--hive-muted);
+    font-size: 0.9375rem;
+    text-underline-offset: 3px;
+}
+
+.hive-withdrawal-link:hover,
+.hive-return-link:hover {
+    color: var(--hive-primary-text);
+}
+}
+
+@layer yiggle.components {
+/* Stars, reviews and the form to write one. */
+
+.hive-stars {
+    margin: 0;
+    color: var(--hive-primary-text);
+    letter-spacing: 0.08em;
+}
+
+.hive-rating {
+    display: inline-flex;
+    gap: 6px;
+    align-items: baseline;
+    width: fit-content;
+    color: var(--hive-muted);
+    text-decoration: none;
+}
+
+.hive-reviews {
+    margin-top: 40px;
+}
+
+.hive-reviews__title {
+    margin: 0 0 8px;
+    font-size: 1.25em;
+}
+
+.hive-reviews__list {
+    display: grid;
+    gap: 24px;
+    max-width: 70ch;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-review p {
+    margin: 4px 0;
+}
+
+.hive-review__who {
+    color: var(--hive-muted);
+    font-size: 0.9em;
+}
+
+.hive-review__answer {
+    margin: 12px 0 0;
+    padding-inline-start: 16px;
+    border-inline-start: 3px solid var(--hive-border);
+}
+
+.hive-review-form {
+    max-width: 60ch;
+    margin-top: 32px;
+}
+
+.hive-review-form__stars {
+    display: flex;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+}
+
+.hive-review-form__stars label {
+    position: relative;
+    padding: 0 4px;
+    color: var(--hive-primary-text);
+    font-size: 2em;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.hive-review-form__stars input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.hive-review-form__stars label:has(input:focus-visible) {
+    outline: 2px solid currentcolor;
+    border-radius: 4px;
+}
+
+.hive-review-form__stars:has(input:checked) label:has(input:checked) ~ label,
+.hive-review-form__stars:not(:has(input:checked)) label {
+    opacity: 0.35;
+}
+}
+
+@layer yiggle.components {
+/* Mail me when it is back. */
+
+.hive-stock-alert {
+    display: block;
+}
+
+.hive-stock-alert__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hive-stock-alert__row > :first-child {
+    flex: 1 1 220px;
+}
+}
+
+@layer yiggle.components {
+/* The wish list. */
+
+.hive-wish__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.hive-wish__button:hover {
+    text-decoration: underline;
+}
+
+.hive-wishes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Two columns beside the picture, whatever the width of what it stands in. */
+.hive-wishes .hive-cart__line {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    grid-template-areas: "picture item actions";
+}
+
+.hive-wish__actions {
+    display: grid;
+    grid-area: actions;
+    gap: 8px;
+    justify-items: end;
+    white-space: nowrap;
+}
+}
+
+@layer yiggle.components {
+/* What a customer sends back. */
+
+.hive-return,
+.hive-return-form {
+    max-width: 60ch;
+    margin-top: 32px;
+}
+
+.hive-return__title {
+    margin: 0 0 12px;
+    font-size: 1.25rem;
+}
+
+.hive-return__steps {
+    margin: 16px 0;
+    padding-left: 1.25em;
+}
+
+.hive-return__steps li + li {
+    margin-top: 12px;
+}
+
+.hive-return__address {
+    margin-top: 6px;
+    font-style: normal;
+}
+
+.hive-return-form > .hive-label:not(:first-child) {
+    margin-top: 20px;
+}
+
+.hive-return-form__lines {
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-return-form__line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-return-form__units {
+    flex: none;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-sm, 8px);
+    background: var(--hive-card);
+    color: inherit;
+    font: inherit;
+}
+}
+
+@layer yiggle.components {
+/* The account of a customer. */
+
+.hive-account {
+    display: grid;
+    gap: 24px;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.hive-account__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.hive-account__head .hive-page-title {
+    margin: 0;
+}
+
+.hive-account__menu {
+    display: flex;
+    gap: 4px 20px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--hive-border);
+}
+
+.hive-account__menu-link {
+    flex: none;
+    padding: 12px 0;
+    border-bottom: 2px solid transparent;
+    color: var(--hive-muted);
+    text-decoration: none;
+}
+
+.hive-account__menu-link:hover,
+.hive-account__menu-link[aria-current] {
+    color: var(--hive-text);
+}
+
+.hive-account__menu-link[aria-current] {
+    border-bottom-color: var(--hive-primary);
+    font-weight: 600;
+}
+
+.hive-account__lines {
+    margin: 16px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-account__line {
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-account__line:first-child {
+    border-top: 0;
+}
+
+.hive-account__line > :last-child {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+}
+
+:is(.hive-account, .hive-account-part) a:not(.hive-btn, .hive-account__menu-link) {
+    color: var(--hive-primary-text);
+}
+
+.hive-account__section > :first-child {
+    margin-top: 0;
+}
+
+.hive-account__section > :last-child {
+    margin-bottom: 0;
+}
+
+.hive-account__form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 16px;
+    margin: 16px 0 24px;
+}
+
+.hive-account__form p {
+    margin: 0;
+}
+
+.hive-account__form > .hive-field,
+.hive-shell .hive-account__form > .hive-field {
+    grid-column: auto;
+}
+
+.hive-account__form > .is-wide,
+.hive-shell .hive-account__form > .is-wide {
+    grid-column: 1 / -1;
+}
+
+.hive-account__addresses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 16px;
+}
+
+.hive-account__addresses address {
+    margin-top: 4px;
+    font-style: normal;
+}
+
+.hive-account-part {
+    display: block;
+}
+
+.hive-account__section {
+    padding: 24px;
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+}
+
+.hive-account__section-title {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.hive-account__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-account__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-account__row:first-child {
+    border-top: 0;
+}
+
+.hive-account__row-main {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.hive-account__row-title {
+    margin: 0;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.hive-account__row-detail {
+    margin: 4px 0 0;
+    color: var(--hive-muted);
+    font-size: 14px;
+}
+
+.hive-account__row-side {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
+}
+
+.hive-account__state {
+    color: var(--hive-muted);
+    font-size: 14px;
+}
+
+@media (width <= 480px) {
+    .hive-account__row-side {
+        flex-direction: row;
+        gap: 12px;
+        align-items: baseline;
+    }
+}
+
+.hive-account__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    margin: 8px 0 0;
+}
+
+.hive-account__actions:empty {
+    display: none;
+}
+
+.hive-account__empty {
+    margin: 0;
+    color: var(--hive-muted);
+}
+
+.hive-alert-error {
+    color: var(--hive-danger);
+}
+}
+
+@layer yiggle.components {
+/* Files that were bought. */
+
+.hive-downloads {
+    max-width: 80ch;
+    margin-top: 32px;
+}
+
+.hive-downloads__files {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-downloads__file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--hive-border);
+    overflow-wrap: anywhere;
+}
+}
+
+@layer yiggle.components {
+/* A page that stands by itself, such as Pay again. */
+
+.hive-page {
+    padding: 32px 16px;
+    background: var(--hive-bg);
+    color: var(--hive-text);
+    font-family: system-ui, sans-serif;
+}
+
+.hive-page-card {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 32px;
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+}
+
+.hive-page-title {
+    margin: 0 0 16px;
+    font-size: 22px;
+}
+
+.hive-page-amount {
+    font-size: 18px;
+    font-weight: 700;
+}
+}
+
+@layer yiggle.components {
+/* Links in the house style. */
+
+/* No weight, so any style of the site for its links wins. */
+:where([data-hive-brand] a:not([class])) {
+    color: var(--hive-primary-text);
+}
+}
+
+@layer yiggle.components {
+/* The banner above a preview. */
+
+.hive-preview-banner {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    max-width: 960px;
+    margin: 0 auto 24px;
+    padding: 12px 16px;
+    background: #fef3c7;
+    color: #78350f;
+    border: 1px solid #fcd34d;
+    border-radius: var(--hive-radius-md);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.hive-preview-banner strong {
+    margin-right: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
 }

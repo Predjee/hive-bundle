@@ -1,0 +1,80 @@
+/* What an order costs, on a small screen. */
+
+.hive-shell .hive-receipt-mobile {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    background: var(--hive-card);
+    border-top: 1px solid var(--hive-border);
+    box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.1);
+}
+
+@media (min-width: 1024px) {
+    .hive-shell .hive-receipt-mobile {
+        display: none;
+    }
+}
+
+.hive-shell .hive-receipt-review {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hive-border);
+}
+
+.hive-shell .hive-receipt-review .hive-receipt {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+@media (min-width: 1024px) {
+    .hive-shell .hive-receipt-review {
+        display: none;
+    }
+}
+
+.hive-shell .hive-mobile-header {
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--hive-muted);
+}
+
+.hive-shell .hive-mobile-header::-webkit-details-marker {
+    display: none;
+}
+
+.hive-shell .hive-mobile-header .hive-receipt-total-value {
+    font-size: 16px;
+    color: var(--hive-primary-text);
+}
+
+.hive-shell .hive-mobile-body {
+    max-height: 65vh;
+    overflow-y: auto;
+    padding: 0 20px 24px;
+}
+
+.hive-shell .hive-mobile-body .hive-receipt {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+.hive-shell .hive-mobile-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.hive-shell .hive-mobile-body::-webkit-scrollbar-thumb {
+    background: var(--hive-border);
+    border-radius: 10px;
+}

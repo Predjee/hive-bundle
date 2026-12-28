@@ -22,6 +22,8 @@
 /ecs.php export-ignore
 /rector.php export-ignore
 /CONTRIBUTING.md export-ignore
+# A site loads `assets/styles/hive.css`, which is made from these.
+/assets/css export-ignore
 /tools export-ignore
 /.roave-backward-compatibility-check.xml export-ignore
 /deptrac.php export-ignore

@@ -1,0 +1,65 @@
+/* Subcategories and the values variants differ in. */
+
+/* Chips: subcategories and the values variants differ in. */
+.hive-catalog-category__children,
+.hive-catalog-choice__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-catalog-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--hive-border);
+    border-radius: 999px;
+    background: var(--hive-card);
+    color: var(--hive-text);
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+a.hive-catalog-chip:hover,
+.hive-catalog-chip.is-selected {
+    border-color: var(--hive-primary);
+    background: var(--hive-primary-soft);
+}
+
+.hive-catalog-chip.is-selected {
+    box-shadow: inset 0 0 0 1px var(--hive-primary);
+}
+
+.hive-catalog-chip.is-sold-out {
+    color: var(--hive-muted);
+    text-decoration: line-through;
+}
+
+.hive-catalog-category__subcategories,
+.hive-catalog-choice {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.hive-catalog-category__subcategories-label,
+.hive-catalog-choice__label {
+    margin: 0;
+    padding: 0;
+    color: var(--hive-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* A legend is no item of its fieldset's grid, so the gap does not reach it. */
+legend.hive-catalog-choice__label {
+    margin-bottom: 8px;
+}

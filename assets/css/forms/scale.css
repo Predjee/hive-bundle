@@ -1,0 +1,68 @@
+/* A rating: numbers or stars. */
+
+.hive-scale {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+.hive-scale__steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.hive-scale__end {
+    font-size: 0.9em;
+    opacity: 0.8;
+}
+
+.hive-scale__step {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--hive-border);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.hive-scale .hive-scale__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.hive-scale__step:has(input:focus-visible) {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+}
+
+.hive-scale:not(.is-stars) .hive-scale__step:has(input:checked) {
+    border-color: var(--hive-primary);
+    background: var(--hive-primary);
+    color: var(--hive-on-primary);
+    font-weight: 700;
+}
+
+.hive-scale.is-stars .hive-scale__steps {
+    gap: 0;
+}
+
+.hive-scale.is-stars .hive-scale__step {
+    border: 0;
+    color: var(--hive-primary-text);
+    font-size: 2em;
+    line-height: 1;
+}
+
+.hive-scale.is-stars:has(input:checked) .hive-scale__step:has(input:checked) ~ .hive-scale__step,
+.hive-scale.is-stars:not(:has(input:checked)) .hive-scale__step {
+    opacity: 0.35;
+}

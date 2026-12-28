@@ -1,0 +1,90 @@
+/* Stars, reviews and the form to write one. */
+
+.hive-stars {
+    margin: 0;
+    color: var(--hive-primary-text);
+    letter-spacing: 0.08em;
+}
+
+.hive-rating {
+    display: inline-flex;
+    gap: 6px;
+    align-items: baseline;
+    width: fit-content;
+    color: var(--hive-muted);
+    text-decoration: none;
+}
+
+.hive-reviews {
+    margin-top: 40px;
+}
+
+.hive-reviews__title {
+    margin: 0 0 8px;
+    font-size: 1.25em;
+}
+
+.hive-reviews__list {
+    display: grid;
+    gap: 24px;
+    max-width: 70ch;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-review p {
+    margin: 4px 0;
+}
+
+.hive-review__who {
+    color: var(--hive-muted);
+    font-size: 0.9em;
+}
+
+.hive-review__answer {
+    margin: 12px 0 0;
+    padding-inline-start: 16px;
+    border-inline-start: 3px solid var(--hive-border);
+}
+
+.hive-review-form {
+    max-width: 60ch;
+    margin-top: 32px;
+}
+
+.hive-review-form__stars {
+    display: flex;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+}
+
+.hive-review-form__stars label {
+    position: relative;
+    padding: 0 4px;
+    color: var(--hive-primary-text);
+    font-size: 2em;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.hive-review-form__stars input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.hive-review-form__stars label:has(input:focus-visible) {
+    outline: 2px solid currentcolor;
+    border-radius: 4px;
+}
+
+.hive-review-form__stars:has(input:checked) label:has(input:checked) ~ label,
+.hive-review-form__stars:not(:has(input:checked)) label {
+    opacity: 0.35;
+}

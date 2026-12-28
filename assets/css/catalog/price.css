@@ -1,0 +1,44 @@
+/* A price, before and after a reduction. */
+
+.hive-catalog-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+}
+
+.hive-catalog-price__amount {
+    font-weight: 700;
+}
+
+.hive-catalog-price.is-reduced .hive-catalog-price__amount {
+    color: var(--hive-danger);
+}
+
+.hive-catalog-price__step {
+    flex-basis: 100%;
+}
+
+.hive-catalog-price__before,
+.hive-catalog-price__unit,
+.hive-catalog-price__step,
+.hive-catalog-price__note {
+    color: var(--hive-muted);
+    font-size: 0.875rem;
+}
+
+.hive-catalog-price__promotion {
+    align-self: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--hive-primary-soft);
+    color: var(--hive-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.hive-instead {
+    color: var(--hive-muted);
+    font-size: 0.875em;
+    font-weight: 400;
+}

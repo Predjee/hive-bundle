@@ -1,0 +1,9 @@
+/* Files. */
+
+.hive-shell .hive-file-remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--hive-target-min);
+    cursor: pointer;
+}

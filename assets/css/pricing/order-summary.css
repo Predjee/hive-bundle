@@ -1,0 +1,81 @@
+/* What an order costs, on the payment page and after sending. */
+
+.hive-order-summary {
+    font-variant-numeric: tabular-nums;
+}
+
+.hive-order-summary .hive-receipt-lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.hive-order-summary .hive-receipt-line,
+.hive-order-summary .hive-receipt-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.hive-order-summary .hive-receipt-line > :last-child {
+    text-align: right;
+}
+
+.hive-order-summary .hive-instead {
+    white-space: nowrap;
+}
+
+.hive-order-summary .hive-receipt-vat dt,
+.hive-order-summary .hive-receipt-vat dd {
+    margin: 0;
+}
+
+.hive-order-summary-discount {
+    color: var(--hive-primary-text);
+}
+
+.hive-order-summary-note {
+    margin: 0 0 0.75rem;
+    color: var(--hive-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.hive-order-summary .hive-receipt-tax-included {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--hive-muted);
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.hive-order-summary-notices {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.hive-order-summary-notice {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-bg);
+    color: var(--hive-text);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.hive-order-summary-notice-blocking {
+    border-color: var(--hive-danger-border);
+    background: var(--hive-danger-bg);
+    color: var(--hive-danger);
+}
+
+.hive-order-summary-notice:focus-visible {
+    outline: 2px solid var(--hive-primary);
+    outline-offset: 2px;
+}

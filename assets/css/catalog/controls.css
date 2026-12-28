@@ -1,0 +1,45 @@
+/* The inputs and the button of the catalogue and the shop. */
+
+.hive-catalog-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--hive-primary);
+}
+
+.hive-catalog-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-card);
+    color: var(--hive-text);
+    font: inherit;
+}
+
+.hive-catalog-button {
+    min-height: 44px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-primary);
+    color: var(--hive-on-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* A connected shop's button is a link to that shop. */
+a.hive-catalog-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* As for `a.hive-btn-primary`. */
+    color: var(--hive-on-primary) !important;
+    text-decoration: none !important;
+}
+
+.hive-catalog-button:hover {
+    background: var(--hive-primary-dark);
+}

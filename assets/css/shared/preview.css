@@ -1,0 +1,22 @@
+/* The banner above a preview. */
+
+.hive-preview-banner {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    max-width: 960px;
+    margin: 0 auto 24px;
+    padding: 12px 16px;
+    background: #fef3c7;
+    color: #78350f;
+    border: 1px solid #fcd34d;
+    border-radius: var(--hive-radius-md);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.hive-preview-banner strong {
+    margin-right: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}

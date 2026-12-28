@@ -1,0 +1,80 @@
+/* The grid of a step, a field in it and its label. */
+
+.hive-shell .hive-field-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+}
+
+.hive-shell .hive-field[hidden] {
+    display: none;
+}
+
+.hive-shell .hive-field {
+    width: 100%;
+    max-width: 100%;
+}
+
+@media (min-width: 768px) {
+    .hive-shell .hive-field-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 24px;
+    }
+
+    .hive-shell .hive-field {
+        grid-column: span min(12, var(--hive-col, 12));
+    }
+}
+
+.hive-shell .hive-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-required {
+    margin-left: 4px;
+    color: var(--hive-danger);
+    font-weight: 600;
+}
+
+.hive-shell .hive-col-1 { --hive-col: 1; }
+
+.hive-shell .hive-col-2 { --hive-col: 2; }
+
+.hive-shell .hive-col-3 { --hive-col: 3; }
+
+.hive-shell .hive-col-4 { --hive-col: 4; }
+
+.hive-shell .hive-col-5 { --hive-col: 5; }
+
+.hive-shell .hive-col-6 { --hive-col: 6; }
+
+.hive-shell .hive-col-7 { --hive-col: 7; }
+
+.hive-shell .hive-col-8 { --hive-col: 8; }
+
+.hive-shell .hive-col-9 { --hive-col: 9; }
+
+.hive-shell .hive-col-10 { --hive-col: 10; }
+
+.hive-shell .hive-col-11 { --hive-col: 11; }
+
+.hive-shell .hive-col-12 { --hive-col: 12; }
+
+.hive-shell .hive-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.hive-shell .hive-legend {
+    float: none;
+    width: 100%;
+    padding: 0;
+}

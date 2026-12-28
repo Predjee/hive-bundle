@@ -1,0 +1,94 @@
+/* How far a visitor is: the progress bar and the names of the steps. */
+
+.hive-shell .hive-progress {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-grow: 1;
+    margin-bottom: 20px;
+}
+
+.hive-shell .hive-progress-track {
+    flex-grow: 1;
+    display: flex;
+    gap: 4px;
+}
+
+.hive-shell .hive-progress-segment {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--hive-border);
+    transition: background 0.3s ease;
+}
+
+.hive-shell .hive-progress-segment.is-done {
+    background: var(--hive-primary);
+}
+
+.hive-shell .hive-progress-meta {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-stepper {
+    display: none;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 32px;
+}
+
+@media (min-width: 1024px) {
+    .hive-shell .hive-stepper {
+        display: flex;
+    }
+}
+
+.hive-shell .hive-stepper-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--hive-muted);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.hive-shell .hive-header[hidden],
+.hive-shell .hive-progress-segment[hidden],
+.hive-shell .hive-stepper-item[hidden] {
+    display: none;
+}
+
+.hive-shell .hive-stepper-item.is-entering {
+    animation: hive-step-enter 0.25s ease-out;
+}
+
+@keyframes hive-step-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+.hive-shell .hive-stepper-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--hive-card);
+    border: 2px solid var(--hive-border);
+}
+
+.hive-shell .hive-stepper-item.is-current {
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-stepper-item.is-current .hive-stepper-dot {
+    border-color: var(--hive-primary);
+    background: var(--hive-primary-soft);
+    color: var(--hive-primary-text);
+}

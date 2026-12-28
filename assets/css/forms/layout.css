@@ -1,0 +1,97 @@
+/* The form as a whole: card, header, columns, and the inline and minimal variants. */
+
+.hive-shell .hive-card {
+    max-width: 100%;
+    margin: 0;
+    background: var(--hive-card);
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+    .hive-shell {
+        padding: 40px 20px;
+    }
+
+    .hive-shell .hive-card {
+        max-width: 1200px;
+        margin: 0 auto;
+        border-radius: var(--hive-radius-xl);
+        box-shadow: var(--hive-shadow-lg);
+        border: 1px solid var(--hive-border);
+        /* clip, not hidden: hidden makes the card a scroll container and stops the sticky receipt. */
+        overflow: clip;
+    }
+
+    .hive-shell .hive-layout.hive-has-receipt .hive-aside {
+        border-bottom-right-radius: var(--hive-radius-xl);
+    }
+
+    .hive-shell .hive-layout.hive-has-receipt .hive-main {
+        border-bottom-left-radius: var(--hive-radius-xl);
+    }
+}
+
+.hive-shell .hive-header {
+    padding: 24px 20px;
+    border-bottom: 1px solid var(--hive-border);
+}
+
+@media (min-width: 1024px) {
+    .hive-shell .hive-header {
+        padding: 32px 40px;
+    }
+}
+
+.hive-shell .hive-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 1024px) {
+    .hive-shell .hive-layout.hive-has-receipt {
+        grid-template-columns: 1fr 380px;
+    }
+}
+
+.hive-shell .hive-main {
+    min-width: 0;
+    padding: 24px 20px 100px;
+}
+
+@media (min-width: 1024px) {
+    .hive-shell .hive-main {
+        padding: 40px;
+    }
+}
+
+.hive-shell .hive-title:has(+ .hive-lead) {
+    margin-bottom: 8px;
+}
+
+.hive-shell .hive-title {
+    margin: 0 0 24px;
+    font-family: var(--hive-font-heading);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--hive-text);
+}
+
+.hive-shell .hive-lead {
+    margin: 0 0 32px;
+    color: var(--hive-muted);
+    line-height: 1.6;
+}
+
+.hive-shell .hive-inline {
+    max-width: 100%;
+    margin: 0;
+    background: transparent;
+}
+
+@media (min-width: 1024px) {
+    .hive-shell .hive-inline {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+}

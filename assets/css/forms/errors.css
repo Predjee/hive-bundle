@@ -1,0 +1,67 @@
+/* Help and errors below a field, and the summary above a step. */
+
+.hive-shell .hive-help {
+    margin-top: 6px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    color: var(--hive-muted);
+}
+
+.hive-shell .hive-errors {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.hive-shell .hive-error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--hive-danger-bg);
+    border: 1px solid var(--hive-danger-border);
+    border-radius: var(--hive-radius-md);
+    color: var(--hive-danger);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.hive-shell .hive-errors:empty {
+    display: none;
+}
+
+.hive-shell .hive-error-summary {
+    margin: 0 0 1.5rem;
+    padding: 1rem 1.25rem;
+    background: var(--hive-danger-bg);
+    border: 1px solid var(--hive-danger-border);
+    border-radius: var(--hive-radius-md);
+    color: var(--hive-danger);
+}
+
+.hive-shell .hive-error-summary-title {
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+}
+
+.hive-shell .hive-error-summary-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: 0.875rem;
+}
+
+.hive-shell .hive-error-summary-list a {
+    display: inline-block;
+    min-height: var(--hive-target-min);
+    color: inherit;
+    text-decoration: underline;
+}
+
+/* Focus moves here after a step change; only keyboard users need the outline. */
+.hive-shell [data-hive-step-heading]:focus:not(:focus-visible),
+.hive-shell .hive-error-summary:focus:not(:focus-visible) {
+    outline: none;
+}

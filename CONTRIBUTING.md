@@ -18,6 +18,10 @@ composer qa
 one must be green. Run a single one with `composer cs`, `deps`, `rector-check`, `deptrac`, `analyse`, `test` or `test-js`;
 `composer cs-fix` fixes coding standard issues.
 
+The stylesheet has one file per component in `assets/css`, with their order in `index.css`. After a change run `composer css`, which
+puts them together in `assets/styles/hive.css`, and commit both. A test tells you when you forget it, when a part grows past 250
+lines, when it styles a class nothing uses, and when it uses `!important`.
+
 Two checks are not part of `composer qa`:
 
 - `composer smoke-no-dev` boots the bundle without dev packages. Run it after changing autoloading, service wiring or

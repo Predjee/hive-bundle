@@ -1,0 +1,62 @@
+/* The frame of every page of the catalogue. */
+
+.hive-catalog-product,
+.hive-catalog-category,
+.hive-catalog-search {
+    display: grid;
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+    color: var(--hive-text);
+    font-family: var(--hive-font-body);
+}
+
+.hive-catalog-header {
+    display: grid;
+    gap: 16px;
+}
+
+.hive-catalog-title,
+.hive-catalog-product__name {
+    margin: 0;
+    font-family: var(--hive-font-heading);
+    font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+.hive-catalog-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    color: var(--hive-muted);
+    font-size: 0.9375rem;
+    text-decoration: none;
+}
+
+.hive-catalog-back a::before {
+    content: "\2190";
+}
+
+.hive-catalog-back a:hover {
+    color: var(--hive-primary-text);
+}
+
+.hive-catalog-linked {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 16px;
+    margin-top: 40px;
+}
+
+.hive-catalog-linked__title,
+.hive-cart__offers-title {
+    margin: 0;
+    color: var(--hive-text);
+    font-family: var(--hive-font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+}

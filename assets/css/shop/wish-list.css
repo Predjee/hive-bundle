@@ -1,0 +1,38 @@
+/* The wish list. */
+
+.hive-wish__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.hive-wish__button:hover {
+    text-decoration: underline;
+}
+
+.hive-wishes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Two columns beside the picture, whatever the width of what it stands in. */
+.hive-wishes .hive-cart__line {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    grid-template-areas: "picture item actions";
+}
+
+.hive-wish__actions {
+    display: grid;
+    grid-area: actions;
+    gap: 8px;
+    justify-items: end;
+    white-space: nowrap;
+}

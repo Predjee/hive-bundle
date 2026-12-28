@@ -1,0 +1,147 @@
+/* Which one a visitor has, and what fits it. */
+
+/* Which one a visitor has, and what fits it. */
+.hive-finder {
+    display: block;
+}
+
+.hive-finder__form {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    align-items: end;
+    gap: 12px;
+}
+
+.hive-finder__field {
+    display: grid;
+    gap: 6px;
+}
+
+.hive-finder__label {
+    color: var(--hive-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.hive-finder__error {
+    margin: 0;
+    color: var(--hive-danger);
+    font-size: 0.875rem;
+}
+
+.hive-finder__found {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+
+.hive-finder__answer,
+.hive-finder__actions,
+.hive-fit__chosen,
+.hive-fits__all {
+    margin: 0;
+}
+
+.hive-finder__answer {
+    color: var(--hive-text);
+}
+
+.hive-finder__found.is-fitting,
+.hive-finder__found.is-not-fitting {
+    padding: 12px 16px;
+    border-inline-start: 4px solid var(--hive-primary-dark);
+    border-radius: var(--hive-radius-sm);
+    background: var(--hive-primary-soft);
+    font-weight: 600;
+}
+
+.hive-finder__found.is-not-fitting {
+    border-inline-start-color: var(--hive-danger);
+    background: var(--hive-danger-bg);
+}
+
+.hive-fits__check {
+    display: grid;
+    gap: 8px;
+}
+
+.hive-fits__question {
+    margin: 0;
+    color: var(--hive-text);
+    font-weight: 600;
+}
+
+.hive-finder__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    font-weight: 400;
+}
+
+.hive-finder__again {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--hive-text);
+    text-underline-offset: 3px;
+}
+
+.hive-fit {
+    margin-bottom: 24px;
+    padding: 4px 16px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-card);
+}
+
+.hive-fit__chosen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+    padding-block: 8px;
+    color: var(--hive-text);
+}
+
+.hive-fit__chosen .hive-finder__again {
+    margin-inline-start: auto;
+}
+
+.hive-fit__fold[open] {
+    padding-bottom: 12px;
+}
+
+.hive-fit__summary,
+.hive-fits__summary {
+    min-height: 44px;
+    align-content: center;
+    color: var(--hive-text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.hive-fits {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 12px;
+    margin-top: 40px;
+}
+
+.hive-fits__all {
+    color: var(--hive-text);
+}
+
+.hive-fits__list {
+    margin: 0;
+    padding-inline-start: 20px;
+    columns: 260px;
+    color: var(--hive-text);
+    line-height: 1.8;
+}
+
+.hive-fits__list a {
+    color: inherit;
+}

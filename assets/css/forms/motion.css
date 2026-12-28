@@ -1,0 +1,25 @@
+/* No movement for who asks for none. */
+
+@media (prefers-reduced-motion: reduce) {
+    .hive-shell .hive-progress-segment,
+    .hive-shell .hive-selection-card,
+    .hive-shell .hive-btn,
+    .hive-shell .hive-btn-add,
+    .hive-shell .hive-repeatable-actions button,
+    .hive-shell .hive-repeatable-actions input[type="submit"],
+    .hive-shell .hive-repeatable-actions input[type="button"] {
+        transition: none;
+    }
+
+    .hive-shell .hive-btn:active,
+    .hive-shell .hive-btn-add:active,
+    .hive-shell .hive-repeatable-actions button:active,
+    .hive-shell .hive-repeatable-actions input[type="submit"]:active,
+    .hive-shell .hive-repeatable-actions input[type="button"]:active {
+        transform: none;
+    }
+
+    .hive-shell .hive-stepper-item.is-entering {
+        animation: none;
+    }
+}

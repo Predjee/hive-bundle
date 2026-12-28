@@ -1,0 +1,56 @@
+/* What goes with the products in the cart. */
+
+.hive-cart__offers {
+    display: grid;
+    gap: 12px;
+}
+
+.hive-cart__offers-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-cart__offer {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+}
+
+.hive-cart__offer .hive-cart__picture,
+.hive-cart__offer .hive-cart__item {
+    grid-area: auto;
+}
+
+.hive-cart__offer-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-card);
+    color: var(--hive-text);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.hive-cart__offer-button:hover {
+    border-color: var(--hive-primary);
+    background: var(--hive-primary-soft);
+}
+
+.hive-cart__offer-button:focus-visible {
+    outline: 2px solid var(--hive-primary-dark);
+    outline-offset: 2px;
+}

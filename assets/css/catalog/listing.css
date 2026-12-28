@@ -1,0 +1,92 @@
+/* Products beside their filters, and the links to the next page. */
+
+/* Category and search: filters beside the products on a wide screen, above them on a narrow one. */
+.hive-catalog-listing {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+}
+
+@media (min-width: 900px) {
+    .hive-catalog-listing {
+        grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    .hive-catalog-listing.is-unfiltered {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hive-catalog-filters {
+        position: sticky;
+        top: 24px;
+    }
+}
+
+.hive-catalog-listing__results {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.hive-catalog-listing__count {
+    margin: 0;
+    color: var(--hive-muted);
+    font-size: 0.875rem;
+}
+
+.hive-catalog-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 600px) {
+    .hive-catalog-products {
+        grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+        gap: 24px;
+    }
+}
+
+.hive-catalog-empty {
+    margin: 0;
+    padding: 48px 24px;
+    border: 1px dashed var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+    color: var(--hive-muted);
+    text-align: center;
+}
+
+.hive-catalog-empty a.hive-catalog-button {
+    width: fit-content;
+    margin: 20px auto 0;
+}
+
+.hive-catalog-paging {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding-top: 8px;
+    color: var(--hive-muted);
+}
+
+.hive-catalog-paging a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--hive-border);
+    border-radius: 999px;
+    color: var(--hive-text);
+    text-decoration: none;
+}
+
+.hive-catalog-search__form {
+    display: flex;
+    gap: 8px;
+    max-width: 640px;
+}
