@@ -148,7 +148,7 @@ An attribute with a key has a tag of its own:
 | `yiggle_hive.payment_reference_scheme` | `#[AsPaymentReferenceScheme]` |
 
 Implement `SubmissionRecordHoldInterface` when a submission has to stay as a record: retention then anonymises it instead of
-deleting it.
+deleting it. Implement `RemovalGuardInterface` when an editor may not delete it either, on its own or with its form.
 
 ## Twig functions
 

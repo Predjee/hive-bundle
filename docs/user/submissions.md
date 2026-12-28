@@ -123,8 +123,10 @@ less frequent ones are under *More actions* (**⋯**):
 - **Send confirmation again** (needs `EDIT`, under *More actions*) sends the confirmation of a paid or free submission right away. When it
   was never sent, the customer mail and the mail to you both go out and the queue will not send them a second time.
   When it was sent before, only the customer gets it again.
-- **Correct the email address…** (needs `EDIT`, under *More actions*) is for a mistyped address. Every next mail goes to the new one, and you can send the confirmation again right away.
-  It is there when the form sends the customer a mail.
+- **Correct the details…** (needs `EDIT`, under *More actions*) is for a misspelled name, a wrong email address or somebody else who takes the place, also in one row of a repeatable group.
+  Everything that was typed can change, and lists, exports and the next mails follow. With another email address the confirmation goes out again, unless you switch that off. What was chosen or
+  paid stays, as places and money depend on it. The delivery address and the invoice of an order are corrected at the order: see [Handle orders](shop.md#handle-orders) and
+  [Correcting an invoice](invoices.md#correcting-an-invoice).
 - **Cancel submission…** (needs `EDIT`, under *More actions*) is for someone who withdraws. It stays in the list as
   *Cancelled*, with its answers, and is never counted as a participant again. The dialog says what happens before
   you confirm:
@@ -137,7 +139,7 @@ less frequent ones are under *More actions* (**⋯**):
   - Connections that listen to it get `submission.cancelled`; see [Integrations](integrations.md).
   Cancelling cannot be undone and leaves *Mark as handled* as it was. The activity log records who cancelled.
 - **Delete** (needs `DELETE`, under *More actions*) asks first, then deletes the submission including its files. Prefer *Cancel
-  submission…* for someone who withdraws, so the record stays.
+  submission…* for someone who withdraws, so the record stays. One with an invoice cannot be deleted while you have to keep that, and neither can its form.
 
 Some blocks have their own buttons, such as downloading or mailing an invoice again, *Refund money…*, and on a form
 paid in cash or by transfer *Mark as paid…* and *Undo "paid"* (see [Payments](payments.md#payments-in-cash-or-by-transfer)). After any of these actions the
@@ -204,5 +206,5 @@ bin/console yiggle:hive:personal-data jan@example.com --export=jan.json
 bin/console yiggle:hive:personal-data jan@example.com --delete
 ```
 
-`--delete` removes the submissions and their uploads. A submission with an invoice you must keep stays as a record
+`--delete` removes the submissions and their uploads. An order that was paid or invoiced stays as a record for your books,
 without answers, uploads and internal note; see [Invoices](invoices.md).

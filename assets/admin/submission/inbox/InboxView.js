@@ -32,6 +32,7 @@ class InboxView extends React.Component {
       exportOpen: false,
       exporting: false,
       deleteOpen: false,
+      deleteError: null,
       batchDeleteOpen: false,
     });
     this.marks = new RowMarks();
@@ -77,6 +78,9 @@ class InboxView extends React.Component {
       this.set({ deleteOpen: false });
       this.selection.select(next);
       this.store.load(1);
+    }, (error) => {
+      this.set({ deleteError: error.message || null });
+      throw error;
     });
   };
 
@@ -136,7 +140,7 @@ class InboxView extends React.Component {
         editable: this.options.editable === true,
         deletable: this.options.deletable === true,
         onChanged: (row) => this.store.replaceRow(row),
-        onDelete: () => this.set({ deleteOpen: true }),
+        onDelete: () => this.set({ deleteOpen: true, deleteError: null }),
       }) : null);
   }
 
@@ -163,7 +167,7 @@ class InboxView extends React.Component {
         irreversibleText: t('delete.irreversible'),
         action: t('delete.confirm'),
         cancelText: translate('sulu_admin.cancel'),
-        errorText: t('delete.error'),
+        errorText: this.deleteError || t('delete.error'),
         onConfirm: this.handleDelete,
         onCancel: () => this.set({ deleteOpen: false }),
       }));

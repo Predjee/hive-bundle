@@ -408,7 +408,7 @@ For the parcels of a whole day, choose **Select** and tick the orders:
 - *Not sent after all* puts it back.
 - Did the customer give a wrong address? *Correct the address…* changes where it goes until the order is sent: on the packing slip, on the label and in a connected
   system. The invoice stays as it is, and so does the country, as the delivery costs and the VAT belong to it.
-- Did no mail arrive? *More actions > Correct the email address…* puts it right and sends the confirmation again.
+- Did no mail arrive? *More actions > Correct the details…* puts the email address right and sends the confirmation again.
 
 The checkout's *Emails* tab holds the words of both mails under *Mails about the order*, for example your address and
 opening hours for who comes to collect. Leave them empty for the standard texts.

@@ -19,6 +19,7 @@ use Yiggle\Hive\Submission\Application\Admin\Message\MarkSubmissionHandledMessag
 use Yiggle\Hive\Submission\Application\Admin\Message\RemoveSubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionMustStay;
 
 /**
  * Several submissions at once, each checked on its own form. One that somebody else removed in the meantime is passed over.
@@ -58,7 +59,7 @@ final readonly class SubmissionBatchAdminController
      */
     private function each(BatchInput $batch, string $permission, \Closure $message, string $outcome, Request $request): JsonResponse
     {
-        $done = 0;
+        $done = $refused = 0;
         foreach ($batch->ids as $uuid) {
             try {
                 $this->submissions->get($uuid, $permission);
@@ -66,14 +67,17 @@ final readonly class SubmissionBatchAdminController
                 ++$done;
             } catch (SubmissionNotFound) {
                 continue;
+            } catch (SubmissionMustStay) {
+                ++$refused;
             }
         }
 
         return new JsonResponse([
             'done' => $done,
-            'refused' => 0,
-            'message' => $this->translator->trans('yiggle_hive.submission.inbox.batch.done.' . $outcome, [
+            'refused' => $refused,
+            'message' => $this->translator->trans($refused > 0 ? 'yiggle_hive.submission.inbox.batch.done.partly_removed' : 'yiggle_hive.submission.inbox.batch.done.' . $outcome, [
                 '{count}' => $done,
+                '{refused}' => $refused,
             ], 'admin', $request->getLocale()),
         ]);
     }

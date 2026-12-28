@@ -36,7 +36,7 @@ final readonly class OrderedGoods
      */
     public function linesOf(OrderInterface $order): array
     {
-        return array_values(array_filter([...$order->getLines()], fn (OrderLineInterface $line): bool => $this->termsOf($line)?->needsShipping() === true));
+        return $this->linesPerOrder([$order])[$order->getId()] ?? [];
     }
 
     /**
@@ -53,11 +53,14 @@ final readonly class OrderedGoods
         $productIds = $this->products->productIdsOf($itemIds);
         $terms = $this->terms->ofProducts(array_values(array_unique($productIds)));
         $isSent = static function (OrderLineInterface $line) use ($productIds, $terms): bool {
-            $itemId = self::itemOf($line) ?? '';
+            $itemId = self::itemOf($line);
+            $productId = $productIds[$itemId ?? ''] ?? null;
+            if ($productId === null) {
+                // Removed since it was ordered: the customer still has to get it.
+                return $itemId !== null;
+            }
 
-            $productId = $productIds[$itemId] ?? null;
-
-            return $productId !== null && SaleTerms::of($terms[$itemId] ?? null, $terms[$productId] ?? null)->needsShipping();
+            return SaleTerms::of($terms[$itemId] ?? null, $terms[$productId] ?? null)->needsShipping();
         };
 
         return array_map(static fn (array $ofOrder): array => array_values(array_filter($ofOrder, $isSent)), $lines);

@@ -9,6 +9,7 @@ use Yiggle\Hive\Submission\Application\Admin\Message\RemoveSubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivity;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
+use Yiggle\Hive\Submission\Application\Retention\RemovalGuards;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
@@ -22,12 +23,14 @@ final readonly class RemoveSubmissionMessageHandler
     public function __construct(
         private SubmissionRepositoryInterface $submissions,
         private SubmissionActivityLogInterface $activity,
+        private RemovalGuards $guards = new RemovalGuards(),
     ) {
     }
 
     public function __invoke(RemoveSubmissionMessage $message): void
     {
         $submission = $this->submissions->findByUuid($message->uuid) ?? throw SubmissionNotFound::withUuid($message->uuid);
+        $this->guards->assertSubmissionMayGo($submission);
 
         $this->activity->record(SubmissionActivity::removed($submission));
         $this->submissions->remove($submission);

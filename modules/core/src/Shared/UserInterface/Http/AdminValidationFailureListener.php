@@ -31,6 +31,8 @@ final readonly class AdminValidationFailureListener
 {
     public const string PATH = '/admin/api/hive/';
 
+    private const string ADMIN_PATH = '/admin/api/';
+
     private const string KEY_PREFIX = 'yiggle_hive.';
 
     private const string INVALID = 'yiggle_hive.validation.invalid';
@@ -44,7 +46,8 @@ final readonly class AdminValidationFailureListener
 
     public function __invoke(ExceptionEvent $event): void
     {
-        if (! str_starts_with($event->getRequest()->getPathInfo(), self::PATH)) {
+        // Sulu's own screens can ask something of ours too, such as emptying the trash.
+        if (! str_starts_with($event->getRequest()->getPathInfo(), $event->getThrowable() instanceof RefusedChangeInterface ? self::ADMIN_PATH : self::PATH)) {
             return;
         }
         if ($event->getThrowable() instanceof MissingRecordInterface) {

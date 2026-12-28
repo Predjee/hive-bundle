@@ -511,3 +511,33 @@ yiggle_hive:
       catalog_setup_tabs: 'The tabs of the product form; each property shows on one of them.'
       catalog_setup_tabs_add_details: 'A new tab of the product form.'
       catalog_setup_tabs_edit_details: 'The name and place of this tab of the product form.'
+sulu_activity:
+  resource:
+    hive_catalog_products: 'Product'
+    hive_catalog_categories: 'Category'
+    hive_catalog_product_types: 'Product type'
+    hive_catalog_properties: 'Property'
+    hive_catalog_tabs: 'Tab of the product form'
+  description:
+    hive_catalog_products:
+      created: '{userFullName} has added the product "{resourceTitle}"'
+      modified: '{userFullName} has changed the product "{resourceTitle}"'
+      removed: '{userFullName} has deleted the product "{resourceTitle}"'
+      restored: '{userFullName} has restored the product "{resourceTitle}"'
+    hive_catalog_categories:
+      created: '{userFullName} has added the category "{resourceTitle}"'
+      modified: '{userFullName} has changed the category "{resourceTitle}"'
+      removed: '{userFullName} has deleted the category "{resourceTitle}"'
+      restored: '{userFullName} has restored the category "{resourceTitle}"'
+    hive_catalog_product_types:
+      created: '{userFullName} has added the product type "{resourceTitle}"'
+      modified: '{userFullName} has changed the product type "{resourceTitle}"'
+      removed: '{userFullName} has deleted the product type "{resourceTitle}"'
+    hive_catalog_properties:
+      created: '{userFullName} has added the property "{resourceTitle}"'
+      modified: '{userFullName} has changed the property "{resourceTitle}"'
+      removed: '{userFullName} has deleted the property "{resourceTitle}"'
+    hive_catalog_tabs:
+      created: '{userFullName} has added the tab "{resourceTitle}"'
+      modified: '{userFullName} has changed the tab "{resourceTitle}"'
+      removed: '{userFullName} has deleted the tab "{resourceTitle}"'

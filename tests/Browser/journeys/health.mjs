@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 
+/** Translation keys that nobody translated, as somebody reads them. */
+export const keysIn = (text) => text.match(/\b(?:yiggle_hive|sulu(?:_[a-z]+)?)\.[\w.]+/g) ?? [];
+
 /**
  * Watches a page for what no visitor may meet: an error in a script or an answer, a text without a translation, something wider than the screen, and
  * what somebody with a screen reader or a keyboard cannot use. `expected` are addresses that may answer with an error.
@@ -29,7 +32,7 @@ export function watch(page, { expected = [], onlyBroken = false } = {}) {
     async isWell(state, selector = 'main', assert = expect) {
       await expect(page.locator(selector).first(), state).toBeVisible();
       const text = await page.locator(selector).first().innerText();
-      const keys = text.match(/\b(?:yiggle_hive|sulu)\.[\w.]+/g) ?? [];
+      const keys = keysIn(text);
       assert(keys, `Texts without a translation: ${state}`).toEqual([]);
       const wider = await page.evaluate(() => {
         const width = document.documentElement.clientWidth;

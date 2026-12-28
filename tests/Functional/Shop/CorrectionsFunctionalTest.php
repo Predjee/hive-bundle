@@ -60,27 +60,36 @@ final class CorrectionsFunctionalTest extends ShopFunctionalTestCase
     public function testAMistypedEmailIsCorrectedAndMailedAgain(): void
     {
         $uuid = $this->placePaid();
-        $email = '/admin/api/hive/submissions/' . $uuid . '/email';
-        $this->client->request('GET', $email);
+        $url = '/admin/api/hive/submissions/' . $uuid . '/answers';
+        $this->client->request('GET', $url);
+        $asked = $this->answer();
+        self::assertIsArray($asked['answers']);
         self::assertSame([
-            'email' => 'jan@example.test',
-            'finished' => true,
-        ], $this->answer());
+            'First name' => 'Jan',
+            'Last name' => 'Bakker',
+            'Email address' => 'jan@example.test',
+            'Phone number' => '',
+            'Remarks' => '',
+        ], array_column($asked['answers'], 'value', 'label'), 'The address of an order is corrected with the order.');
+        self::assertTrue($asked['order']);
+        $key = $asked['email'];
+        self::assertIsString($key);
+        $correct = function (string $email) use ($url, $key): void {
+            $this->client->jsonRequest('POST', $url, [
+                'answers' => [
+                    $key => $email,
+                ],
+                'resend' => true,
+            ]);
+        };
 
-        $this->client->jsonRequest('POST', $email, [
-            'email' => 'jan@example',
-            'resend' => true,
-        ]);
+        $correct('jan@example');
         self::assertResponseStatusCodeSame(422);
-        self::assertSame('This is not a complete email address.', $this->answer()['message']);
+        self::assertSame('"Email address" is not a complete email address.', $this->answer()['message']);
 
-        $this->client->jsonRequest('POST', $email, [
-            'email' => 'jan.bakker@example.test',
-            'resend' => true,
-        ]);
-
+        $correct('jan.bakker@example.test');
         self::assertResponseIsSuccessful();
-        self::assertSame('The email address is corrected and the confirmation is sent again.', $this->answer()['message']);
+        self::assertSame('The details are corrected and the confirmation is sent again.', $this->answer()['message']);
         $to = array_map(static fn (\Symfony\Component\Mime\RawMessage $message): string => $message instanceof Email ? $message->getTo()[0]->getAddress() : '', self::getMailerMessages());
         self::assertContains('jan.bakker@example.test', $to);
         self::assertNotContains('jan@example.test', $to);

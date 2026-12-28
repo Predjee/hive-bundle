@@ -16,6 +16,7 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Yiggle\Hive\Shared\Application\Admin\Input\InputError;
 use Yiggle\Hive\Shared\Application\Admin\Input\RejectedInputInterface;
 use Yiggle\Hive\Shared\UserInterface\Http\AdminValidationFailureListener;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionMustStay;
 
 final class AdminValidationFailureListenerTest extends TestCase
 {
@@ -94,6 +95,16 @@ final class AdminValidationFailureListenerTest extends TestCase
         new AdminValidationFailureListener(new IdentityTranslator())($event);
 
         self::assertNull($event->getResponse());
+    }
+
+    public function testARefusalOfOursReadsTheSameOnAScreenOfSulu(): void
+    {
+        $event = new ExceptionEvent($this->createStub(HttpKernelInterface::class), Request::create('/admin/api/trash-items/7', 'DELETE'), HttpKernelInterface::MAIN_REQUEST, SubmissionMustStay::ofForm());
+
+        new AdminValidationFailureListener(new IdentityTranslator())($event);
+
+        self::assertSame(422, $event->getResponse()?->getStatusCode());
+        self::assertStringContainsString('"detail":"yiggle_hive.submission.inbox.delete.form_must_stay"', (string) $event->getResponse()->getContent());
     }
 
     /**

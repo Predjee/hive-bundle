@@ -12,10 +12,14 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 ### Added
 
 - **A wrong address can be put right.** Until an order is sent, *Correct the address…* changes where it goes, on the packing slip, the label and in a connected system. The invoice stays.
-- **A mistyped email address too.** *More actions > Correct the email address…* changes it and sends the confirmation again, so the customer still gets every mail. The contact moves along.
+- **So can what somebody typed.** *More actions > Correct the details…* is for a misspelled name, another runner in the team or a mistyped email address, which gets the confirmation at once. Lists and
+  exports follow, and the contact moves along.
 - **Correct an invoice with the wrong name on it.** *Correct the invoice…* under the documents of an order credits it and makes a new one with the right company, address, VAT number or reference. No
   money moves, and the customer gets it by mail.
 - **Picking stays quick on a busy day.** The page asked the database six times per waiting order; now it asks as often for two hundred as for one.
+- **An order with an invoice cannot be deleted by accident**, on its own, with a selection or with its form from the trash. Your revenue of last year went with it.
+- The *Activity* tab of products and categories, and the trash, say what happened in words instead of a key.
+- **A product you remove is still sent to who ordered it.** It vanished from the packing slip, the picking list and the order.
 - **A discount code comes back when you cancel the order**, so a customer who got nothing for a code that works once can use it again. An order also warns you when a refund would go to a gift
   card that is blocked or has ended.
 - **Paid orders are kept for your books**, also without an invoice. The default of a new form deletes submissions after 12 months, and last year's sales went with them. Now only the answers and

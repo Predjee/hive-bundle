@@ -180,11 +180,11 @@ test('a customer calls: the house number is wrong, and no mail ever came', async
   await expect(admin.getByText(/to send: .*Prinsengracht 210/i)).toBeVisible();
 
   await admin.getByRole('button', { name: 'More actions' }).click();
-  await admin.getByRole('button', { name: /correct the email address/i }).click();
+  await admin.getByRole('button', { name: /correct the details/i }).click();
   await expect(dialog.getByLabel('Email address')).toHaveValue(mistyped);
   await desk.isWell('another email address', '[role=dialog]');
   await dialog.getByLabel('Email address').fill(email);
-  await dialog.getByRole('button', { name: 'Save the address' }).click();
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog).toBeHidden();
   await mailTo(email, WORDS.en.confirmation);
 });

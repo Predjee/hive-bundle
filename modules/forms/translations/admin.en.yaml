@@ -748,6 +748,7 @@ yiggle_hive:
         delete_consequence: 'The answers and uploaded files of {count, plural, one {this person} other {these # people}} are deleted.'
         done:
           handled: 'Marked as handled: {count}.'
+          partly_removed: 'Deleted: {count}. Kept for your books, as they have an invoice: {refused}.'
           unhandled: 'Back to do: {count}.'
           removed: 'Deleted: {count}.'
       list: People
@@ -811,6 +812,8 @@ yiggle_hive:
           other: 'Nobody matches this filter.'
       delete:
         title: 'Delete this submission?'
+        must_stay: 'It has an invoice, so it stays for your books. Cancel it, or refund it, instead.'
+        form_must_stay: 'There are invoices with it, so it stays for your books. Leave it in the trash: nobody sees it there.'
         consequence: 'The answers and uploaded files of {name} are deleted.'
         irreversible: 'This cannot be undone.'
         confirm: 'Delete submission'
@@ -847,18 +850,19 @@ yiggle_hive:
           already_cancelled: 'This order is already cancelled.'
           confirm: 'Cancel order'
           keep: 'Keep the order'
-      email:
-        title: 'Correct the email address'
-        outcome: 'Every next mail goes to this address, also the one about the parcel or the invoice.'
-        label: 'Email address'
+      correct:
+        title: 'What has to be corrected?'
+        outcome: 'Lists, exports and the next mails use what you fill in here. What was chosen and paid stays.'
+        outcome_order: 'Another delivery address or another name on the invoice? Use the buttons with the delivery and the documents of the order.'
         resend: 'Send the confirmation again'
-        confirm: 'Save the address'
+        confirm: 'Save'
         error: 'That did not work. Please try again.'
-        invalid: 'This is not a complete email address.'
-        none: 'There is no email address to correct here.'
-        corrected: 'The email address is corrected.'
-        corrected_and_sent: 'The email address is corrected and the confirmation is sent again.'
-        corrected_not_sent: 'The email address is corrected, but the confirmation could not be sent. Send it again with More actions.'
+        empty: 'Fill in "{question}".'
+        no_email: '"{question}" is not a complete email address.'
+        too_long: 'What is in "{question}" is too long.'
+        done: 'The details are corrected.'
+        done_and_sent: 'The details are corrected and the confirmation is sent again.'
+        done_not_sent: 'The details are corrected, but the confirmation could not be sent. Send it again with More actions.'
       resend:
         button: 'Send confirmation again'
         sent_all: 'The confirmation has been sent.'
@@ -920,7 +924,7 @@ yiggle_hive:
         action_error: 'That did not work. Please try again.'
         cancel: 'Cancel submission…'
         cancel_order: 'Cancel order…'
-        correct_email: 'Correct the email address…'
+        correct: 'Correct the details…'
         delete: Delete
     payment_status: 'Payment status'
     handled: Handled

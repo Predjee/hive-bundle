@@ -77,8 +77,8 @@ admin_cancel_submission_controller:
     resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/CancelSubmissionAdminController.php
     type: attribute
 
-admin_customer_email_controller:
-    resource: ../../modules/forms/src/Notification/UserInterface/Mail/Controller/Admin/CustomerEmailAdminController.php
+admin_correct_answers_controller:
+    resource: ../../modules/forms/src/Notification/UserInterface/Mail/Controller/Admin/CorrectAnswersAdminController.php
     type: attribute
 
 admin_confirmation_resend_controller:

@@ -511,3 +511,33 @@ yiggle_hive:
       catalog_setup_tabs: 'De tabbladen van het productformulier; elke eigenschap staat op één ervan.'
       catalog_setup_tabs_add_details: 'Een nieuw tabblad van het productformulier.'
       catalog_setup_tabs_edit_details: 'De naam en plaats van dit tabblad van het productformulier.'
+sulu_activity:
+  resource:
+    hive_catalog_products: 'Product'
+    hive_catalog_categories: 'Categorie'
+    hive_catalog_product_types: 'Productsoort'
+    hive_catalog_properties: 'Eigenschap'
+    hive_catalog_tabs: 'Tabblad van het productformulier'
+  description:
+    hive_catalog_products:
+      created: '{userFullName} heeft het product "{resourceTitle}" toegevoegd'
+      modified: '{userFullName} heeft het product "{resourceTitle}" gewijzigd'
+      removed: '{userFullName} heeft het product "{resourceTitle}" verwijderd'
+      restored: '{userFullName} heeft het product "{resourceTitle}" teruggezet'
+    hive_catalog_categories:
+      created: '{userFullName} heeft de categorie "{resourceTitle}" toegevoegd'
+      modified: '{userFullName} heeft de categorie "{resourceTitle}" gewijzigd'
+      removed: '{userFullName} heeft de categorie "{resourceTitle}" verwijderd'
+      restored: '{userFullName} heeft de categorie "{resourceTitle}" teruggezet'
+    hive_catalog_product_types:
+      created: '{userFullName} heeft de productsoort "{resourceTitle}" toegevoegd'
+      modified: '{userFullName} heeft de productsoort "{resourceTitle}" gewijzigd'
+      removed: '{userFullName} heeft de productsoort "{resourceTitle}" verwijderd'
+    hive_catalog_properties:
+      created: '{userFullName} heeft de eigenschap "{resourceTitle}" toegevoegd'
+      modified: '{userFullName} heeft de eigenschap "{resourceTitle}" gewijzigd'
+      removed: '{userFullName} heeft de eigenschap "{resourceTitle}" verwijderd'
+    hive_catalog_tabs:
+      created: '{userFullName} heeft het tabblad "{resourceTitle}" toegevoegd'
+      modified: '{userFullName} heeft het tabblad "{resourceTitle}" gewijzigd'
+      removed: '{userFullName} heeft het tabblad "{resourceTitle}" verwijderd'

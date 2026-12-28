@@ -748,6 +748,7 @@ yiggle_hive:
         delete_consequence: 'De antwoorden en bestanden van {count, plural, one {deze persoon} other {deze # mensen}} worden verwijderd.'
         done:
           handled: 'Afgehandeld: {count}.'
+          partly_removed: 'Verwijderd: {count}. Bewaard voor je administratie, omdat er een factuur bij hoort: {refused}.'
           unhandled: 'Weer te doen: {count}.'
           removed: 'Verwijderd: {count}.'
       list: Mensen
@@ -811,6 +812,8 @@ yiggle_hive:
           other: 'Niemand past bij dit filter.'
       delete:
         title: 'Deze inzending verwijderen?'
+        must_stay: 'Er hoort een factuur bij, dus hij blijft voor je administratie. Annuleer hem of betaal terug.'
+        form_must_stay: 'Er horen facturen bij, dus hij blijft voor je administratie. Laat hem in de prullenbak staan: daar ziet niemand hem.'
         consequence: 'De antwoorden en geüploade bestanden van {name} worden verwijderd.'
         irreversible: 'Dit kan niet ongedaan worden gemaakt.'
         confirm: 'Inzending verwijderen'
@@ -847,18 +850,19 @@ yiggle_hive:
           already_cancelled: 'Deze bestelling is al geannuleerd.'
           confirm: 'Bestelling annuleren'
           keep: 'Bestelling houden'
-      email:
-        title: 'E-mailadres verbeteren'
-        outcome: 'Elke volgende mail gaat naar dit adres, ook die over het pakket of de factuur.'
-        label: 'E-mailadres'
+      correct:
+        title: 'Wat moet er anders?'
+        outcome: 'Lijsten, exports en de volgende mails gebruiken wat je hier invult. Wat is gekozen en betaald, blijft zoals het is.'
+        outcome_order: 'Een ander bezorgadres of een andere naam op de factuur? Gebruik de knoppen bij de bezorging en de documenten van de bestelling.'
         resend: 'Bevestiging opnieuw versturen'
-        confirm: 'Adres opslaan'
+        confirm: 'Opslaan'
         error: 'Dat is niet gelukt. Probeer het opnieuw.'
-        invalid: 'Dit is geen volledig e-mailadres.'
-        none: 'Hier staat geen e-mailadres om te verbeteren.'
-        corrected: 'Het e-mailadres is verbeterd.'
-        corrected_and_sent: 'Het e-mailadres is verbeterd en de bevestiging is opnieuw verstuurd.'
-        corrected_not_sent: 'Het e-mailadres is verbeterd, maar de bevestiging kon niet worden verstuurd. Verstuur hem opnieuw via Meer acties.'
+        empty: 'Vul "{question}" in.'
+        no_email: '"{question}" is geen volledig e-mailadres.'
+        too_long: 'Wat bij "{question}" staat, is te lang.'
+        done: 'De gegevens zijn verbeterd.'
+        done_and_sent: 'De gegevens zijn verbeterd en de bevestiging is opnieuw verstuurd.'
+        done_not_sent: 'De gegevens zijn verbeterd, maar de bevestiging kon niet worden verstuurd. Verstuur hem opnieuw via Meer acties.'
       resend:
         button: 'Bevestiging opnieuw versturen'
         sent_all: 'De bevestiging is verstuurd.'
@@ -920,7 +924,7 @@ yiggle_hive:
         action_error: 'Dat is niet gelukt. Probeer het opnieuw.'
         cancel: 'Inzending annuleren…'
         cancel_order: 'Bestelling annuleren…'
-        correct_email: 'E-mailadres verbeteren…'
+        correct: 'Gegevens verbeteren…'
         delete: Verwijderen
     payment_status: Betaalstatus
     handled: Afgehandeld

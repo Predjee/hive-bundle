@@ -35,6 +35,21 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
         self::assertSame([], $this->load('to_do', 'Jansen')['start'], 'A search that finds nothing is no new shop.');
     }
 
+    public function testAProductThatIsRemovedStillHasToGoToWhoOrderedIt(): void
+    {
+        $uuid = $this->place();
+        $this->pay('Paid');
+        $this->client->request('DELETE', '/admin/api/hive/catalog/products/' . $this->shirt->getId());
+        self::assertResponseIsSuccessful();
+        $this->em->clear();
+
+        self::assertStringContainsString('{"quantity":1,"label":"Classic · S"', $this->detail($uuid));
+        $this->client->request('GET', self::API . '/' . $uuid . '/packing-slip');
+        self::assertSelectorTextContains('tbody tr', '1Classic');
+        $this->move($uuid, 'sent');
+        self::assertSame(1, $this->counts()['done']);
+    }
+
     public function testAPaidOrderIsToSendUntilItIsSentWithAMailThatFollowsTheParcel(): void
     {
         $uuid = $this->place();

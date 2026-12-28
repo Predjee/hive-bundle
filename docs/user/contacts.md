@@ -123,7 +123,8 @@ Say in your privacy statement that you keep who sent what, and why.
 contacts, their mailing choices and every submission.
 
 **Somebody asks to be forgotten.** Choose *Personal data > Erase everything…*. Submissions, uploads, mailing choices and the contact go for
-good, also from Sulu's trash and activity log. Orders with an invoice you must keep stay without answers. Somebody who logs in to this admin
+good, also from Sulu's trash and activity log. Orders that were paid or invoiced stay for your books without the answers; the order
+itself keeps the name and address it was sold to, so one that is still open can be sent. Somebody who logs in to this admin
 keeps their contact.
 
 Forms that make no contacts are not part of this. Search those with the command in [Submissions](submissions.md#personal-data-requests).

@@ -14,21 +14,23 @@ use Yiggle\Hive\Notification\Application\Mail\Port\ConfirmationResenderInterface
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Submission\Application\Admin\GrantedSubmissions;
-use Yiggle\Hive\Submission\Application\Admin\Message\CorrectEmailMessage;
+use Yiggle\Hive\Submission\Application\Admin\Message\CorrectAnswersMessage;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Answers\CustomerEmailAnswer;
+use Yiggle\Hive\Submission\Application\Answers\TypedAnswer;
+use Yiggle\Hive\Submission\Application\Answers\TypedAnswers;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * A mistyped address, corrected and mailed again in one go.
+ * What was mistyped, corrected and mailed again in one go.
  *
  * @internal
  */
 #[AsController]
 #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-final readonly class CustomerEmailAdminController
+final readonly class CorrectAnswersAdminController
 {
-    private const string PATH = '/admin/api/hive/submissions/{uuid}/email';
+    private const string PATH = '/admin/api/hive/submissions/{uuid}/answers';
 
     public function __construct(
         private GrantedSubmissions $submissions,
@@ -38,32 +40,40 @@ final readonly class CustomerEmailAdminController
     ) {
     }
 
-    #[Route(self::PATH, name: 'hive_submissions_email', methods: ['GET'])]
+    #[Route(self::PATH, name: 'hive_submissions_answers', methods: ['GET'])]
     public function show(string $uuid): JsonResponse
     {
         $submission = $this->submissions->get($uuid, PermissionTypes::EDIT);
+        $typed = TypedAnswers::of($submission);
 
         return new JsonResponse([
-            'email' => CustomerEmailAnswer::of($submission)?->email,
+            'answers' => array_map(static fn (TypedAnswer $answer): array => [
+                'key' => $answer->key(),
+                'label' => $answer->label,
+                'type' => $answer->type,
+                'value' => $answer->value,
+            ], $typed->answers),
+            'email' => CustomerEmailAnswer::of($submission)?->key,
+            'order' => $typed->leavesOut,
             // Before that there is no confirmation to send again.
             'finished' => $submission->getStatus() === SubmissionStatus::Completed,
         ]);
     }
 
-    #[Route(self::PATH, name: 'hive_submissions_email_correct', methods: ['POST'])]
+    #[Route(self::PATH, name: 'hive_submissions_answers_correct', methods: ['POST'])]
     public function correct(string $uuid, Request $request): JsonResponse
     {
         $submission = $this->submissions->get($uuid, PermissionTypes::EDIT);
         $data = $request->getPayload();
-        $this->commands->send(new CorrectEmailMessage($uuid, $data->getString('email')));
+        $this->commands->send(new CorrectAnswersMessage($uuid, $data->all('answers')));
         $wanted = $data->getBoolean('resend') && $submission->getStatus() === SubmissionStatus::Completed;
         $sent = $wanted && $this->resender->resend($submission)->isSent();
 
         return new JsonResponse([
             'message' => $this->translator->trans(match (true) {
-                $sent => 'yiggle_hive.submission.inbox.email.corrected_and_sent',
-                $wanted => 'yiggle_hive.submission.inbox.email.corrected_not_sent',
-                default => 'yiggle_hive.submission.inbox.email.corrected',
+                $sent => 'yiggle_hive.submission.inbox.correct.done_and_sent',
+                $wanted => 'yiggle_hive.submission.inbox.correct.done_not_sent',
+                default => 'yiggle_hive.submission.inbox.correct.done',
             }, [], 'admin', $request->getLocale()),
         ]);
     }

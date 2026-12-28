@@ -7,11 +7,14 @@ namespace Yiggle\Hive\Submission\Application\Admin\Message;
 /**
  * @internal
  */
-final readonly class CorrectEmailMessage
+final readonly class CorrectAnswersMessage
 {
+    /**
+     * @param array<mixed> $answers what was entered, by the key of the answer
+     */
     public function __construct(
         public string $uuid,
-        public string $email,
+        public array $answers,
     ) {
     }
 }

@@ -17,6 +17,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\FormNotFound;
 use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
+use Yiggle\Hive\Form\Application\Admin\FormRemovalInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
@@ -36,6 +37,7 @@ final readonly class FormTrashItemHandler implements StoreTrashItemHandlerInterf
         private FormRepositoryInterface $forms,
         private FormActivityLogInterface $activity,
         private FormPageCacheInvalidatorInterface $pageCache,
+        private ?FormRemovalInterface $removal = null,
     ) {
     }
 
@@ -85,6 +87,7 @@ final readonly class FormTrashItemHandler implements StoreTrashItemHandlerInterf
     {
         $form = $this->forms->findTrashedByUuid($trashItem->getResourceId());
         if ($form !== null) {
+            $this->removal?->assertFormMayGo($form->getUuid());
             $this->forms->remove($form);
         }
     }

@@ -71,8 +71,11 @@ final class ContactsFunctionalTest extends CrmFunctionalTestCase
         $this->pay('Paid');
         $uuid = $this->em->getRepository(Submission::class)->findOneBy([])?->getUuid();
         $correct = function (string $email) use ($uuid): void {
-            $this->client->jsonRequest('POST', '/admin/api/hive/submissions/' . $uuid . '/email', [
-                'email' => $email,
+            $url = '/admin/api/hive/submissions/' . $uuid . '/answers';
+            $this->client->jsonRequest('POST', $url, [
+                'answers' => [
+                    $this->json($url)['email'] => $email,
+                ],
             ]);
             self::assertResponseIsSuccessful();
             $this->em->clear();

@@ -75,7 +75,7 @@ use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSecti
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
 use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\ConfirmationResendAdminController;
-use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\CustomerEmailAdminController;
+use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\CorrectAnswersAdminController;
 use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\TestMailController;
 use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\UnconfirmedSubmissionsAdminController;
 use Yiggle\Hive\Notification\UserInterface\Webhook\Controller\Admin\WebhookIntegrationsAdminController;
@@ -394,7 +394,7 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->set(FormPreviewLinkController::class)
         ->tag('controller.service_arguments');
-    $services->set(CustomerEmailAdminController::class)
+    $services->set(CorrectAnswersAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(ConfirmationResendAdminController::class)
         ->tag('controller.service_arguments');

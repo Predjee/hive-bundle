@@ -1,6 +1,6 @@
 import { devices, expect, test } from '@playwright/test';
 import { logInToAdmin } from '../support.mjs';
-import { watch } from './health.mjs';
+import { keysIn, watch } from './health.mjs';
 
 // Every screen of the admin and every page of the website that Hive brings, opened once on a computer and once on a phone: nothing fails, every text is
 // translated, nothing is wider than the screen and axe finds nothing serious. A new screen comes along by itself.
@@ -36,6 +36,35 @@ async function firstRecord(page, path) {
 
   return Object.values(answer._embedded ?? {})[0]?.[0]?.id ?? null;
 }
+
+/** The first record of a list, for the screens of one. */
+const RECORDS = [
+  [/^\/catalog\/products\//, '/catalog/products?locale=en&limit=1'],
+  [/^\/catalog\/categories\//, '/catalog/categories?locale=en&limit=1'],
+  [/^\/(?:forms|checkout)\//, '/forms?limit=1'],
+  [/^\/contact-groups\//, '/contact-groups?limit=1'],
+];
+
+test('the lists and forms Sulu draws around our data have words for everything', async ({ page }) => {
+  test.setTimeout(300_000);
+  await logInToAdmin(page);
+  const { sulu_admin: { routes } } = await (await page.request.get('/admin/config')).json();
+  const paths = ['/trash/en', ...routes.filter(({ name, type }) => ours(name) && SULU.test(type)).map(({ path }) => path.replace(':locale', 'en'))];
+  for (const path of paths) {
+    const list = RECORDS.find(([start]) => start.test(path))?.[1];
+    const answer = path.includes(':id') && list ? await page.request.get(`/admin/api/hive${list}`) : null;
+    const id = answer?.ok() ? Object.values((await answer.json())._embedded ?? {})[0]?.[0]?.id : undefined;
+    if (!path.includes(':id') || id !== undefined) {
+      await test.step(path, async () => {
+        await page.goto(`/admin/#${path.replace(':id', id)}`);
+        await page.reload();
+        await expect(page.locator('main').first()).toBeVisible();
+        await page.waitForLoadState('networkidle');
+        expect.soft(keysIn(await page.locator('body').innerText()), path).toEqual([]);
+      });
+    }
+  }
+});
 
 for (const screen of SCREENS) {
   test.describe(screen.name, () => {

@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Invoicing\Application\Retention;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Retention\RemovalGuardInterface;
 use Yiggle\Hive\Submission\Application\Retention\SubmissionRecordHoldInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -15,7 +16,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-final readonly class InvoiceRecordHold implements SubmissionRecordHoldInterface
+final readonly class InvoiceRecordHold implements SubmissionRecordHoldInterface, RemovalGuardInterface
 {
     public function __construct(
         private InvoiceRepositoryInterface $invoices,
@@ -36,5 +37,20 @@ final readonly class InvoiceRecordHold implements SubmissionRecordHoldInterface
         }
 
         return false;
+    }
+
+    #[\Override]
+    public function keepsSubmission(SubmissionInterface $submission): bool
+    {
+        return $this->holds($submission);
+    }
+
+    /**
+     * Retention lets go of an order once its invoices are old enough, so then this no longer finds any.
+     */
+    #[\Override]
+    public function keepsForm(string $formUuid): bool
+    {
+        return $this->invoices->existForForm($formUuid);
     }
 }

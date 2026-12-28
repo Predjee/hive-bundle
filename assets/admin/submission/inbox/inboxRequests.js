@@ -13,11 +13,11 @@ export const loadFilterQuestions = (formId) => getJson(`/admin/api/hive/forms/${
 
 export const resendConfirmation = (id) => sendForJson('POST', submission(id, '/resend-confirmation'));
 
-const emailEndpoint = (id) => submission(id, '/email');
+const answersEndpoint = (id) => submission(id, '/answers');
 
-export const loadCustomerEmail = (id) => getJson(emailEndpoint(id));
+export const loadTypedAnswers = (id) => getJson(answersEndpoint(id));
 
-export const correctCustomerEmail = (id, email, resend) => sendForJson('POST', emailEndpoint(id), { email, resend });
+export const correctAnswers = (id, answers, resend) => sendForJson('POST', answersEndpoint(id), { answers, resend });
 
 export const updateSubmission = (id, body) => sendForJson('PUT', submission(id), body);
 
@@ -28,9 +28,8 @@ export const postAction = (endpoint) => sendForJson('POST', endpoint);
 
 export const removeSubmission = (id) =>
   sendJson('DELETE', submission(id)).then((response) => {
-    if (!response.ok) {
-      throw new RequestError(response.status, '');
-    }
+    // An answer that says why it stays is an error with that text.
+    return response.ok ? undefined : readJson(response);
   });
 
 /** The server's message is the error text when it sends one. */

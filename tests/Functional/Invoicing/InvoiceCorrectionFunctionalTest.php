@@ -16,7 +16,9 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Application\Retention\RemovalGuards;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionMustStay;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 
@@ -66,6 +68,28 @@ final class InvoiceCorrectionFunctionalTest extends FunctionalTestCase
             'name' => 'Too late',
         ]);
         self::assertResponseStatusCodeSame(422);
+    }
+
+    public function testAnOrderWithAnInvoiceIsNotDeleted(): void
+    {
+        $this->invoiced();
+        $this->client->jsonRequest('DELETE', '/admin/api/hive/submissions/submission');
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringStartsWith('It has an invoice', $this->answer()['message']);
+
+        $this->client->jsonRequest('POST', '/admin/api/hive/submission-batches/removed', [
+            'ids' => ['submission'],
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame('Deleted: 0. Kept for your books, as they have an invoice: 1.', $this->answer()['message']);
+        self::assertCount(1, $this->documents());
+        self::assertNotNull($this->documents()[0]->getOrder());
+
+        $guards = self::getContainer()->get(RemovalGuards::class);
+        self::assertInstanceOf(RemovalGuards::class, $guards);
+        $guards->assertFormMayGo('another');
+        $this->expectException(SubmissionMustStay::class);
+        $guards->assertFormMayGo('form');
     }
 
     public function testOnlyTheNewInvoiceStillAsksForTheMoney(): void
