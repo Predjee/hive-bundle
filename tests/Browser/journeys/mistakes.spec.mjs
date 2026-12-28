@@ -170,7 +170,8 @@ test('an editor presses whatever there is', async ({ browser }) => {
       await page.goto(`/admin/#${path.replace(':locale', 'en')}`);
       await page.waitForLoadState('networkidle');
       for (let step = 0; step < Number(process.env.HIVE_BROWSER_CLICKS ?? 15); step += 1) {
-        const all = page.locator('button:visible:enabled, [role=button]:visible, main a:visible, [role=dialog] input:visible, main input:visible, main select:visible, main textarea:visible');
+        // Whoever logs out ends the session of every screen that follows.
+        const all = page.locator('button:visible:enabled:not(:has-text("Log out")), [role=button]:visible, main a:visible, [role=dialog] input:visible, main input:visible, main select:visible, main textarea:visible');
         const count = await all.count();
         if (count === 0) {
           break;

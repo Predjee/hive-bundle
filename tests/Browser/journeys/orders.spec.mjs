@@ -79,7 +79,7 @@ for (const visitor of VISITORS) {
       await expect(page.getByRole('heading', { name: 'Emma' }).or(page.getByText(email)).first()).toBeVisible();
       await page.goto(`/_hive/${visitor.locale}/account/orders`);
       await look.isWell('the orders');
-      await page.locator('main a[href*="/account/orders/"]').first().click();
+      await page.locator('main a[href*="account/orders/"]').first().click();
       await expect(page.locator('main a[href^="https://example.com/track/"]').first()).toBeVisible();
       await look.isWell('one order');
     });
@@ -118,15 +118,15 @@ test('the orders of the day are picked in one round, on a phone', async ({ brows
   }
   await look.isWell('what waits', '[class*=page]');
   await page.getByRole('button', { name: 'Start picking 2 orders' }).click();
-  await expect(page.getByText('0 of 2 picked').first()).toBeVisible();
+  await expect(page.getByText('0 of 2 products picked').first()).toBeVisible();
   await look.isWell('the round', '[class*=page]');
-  await page.getByLabel('Scan a product').fill(shop.sku);
+  await page.getByLabel('Or scan it').fill(shop.sku);
   await page.keyboard.press('Enter');
-  await expect(page.getByText(/in box 1: 1 of 2/)).toBeVisible();
-  await page.getByRole('button', { name: 'Picked all 2' }).click();
-  await expect(page.getByText('Everything is picked')).toBeVisible();
+  await expect(page.getByText(/in box \d: 1 of 2/)).toBeVisible();
+  await page.getByRole('button', { name: 'I have all 2' }).click();
+  await expect(page.locator('[aria-current=step]')).toContainText('Pack and send');
   await look.isWell('the boxes', '[class*=page]');
-  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await page.getByRole('button', { name: 'Send this box' }).click();
   const [label] = await Promise.all([page.waitForEvent('popup'), page.getByRole('dialog').getByRole('button', { name: 'Make label and send' }).click()]);
   await expect(label.locator('img')).toBeVisible();
   await page.getByRole('button', { name: 'Ready for the customer' }).click();

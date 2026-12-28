@@ -1,5 +1,5 @@
 #!/bin/sh
-# OWASP ZAP baseline (passive) scan of the bundle's website routes (ADR 006). Fails on a medium or high alert.
+# OWASP ZAP baseline (passive) scan of the bundle's website routes. Fails on a medium or high alert.
 # Usage: zap-baseline.sh <base-url> <form-id> <submission-uuid>; needs Docker and jq.
 set -eu
 
@@ -8,9 +8,10 @@ form_id=$2
 submission=$3
 reports=$(pwd)/zap-report
 
-# The host sets the CSP and framing policy for its pages (ADR 020): Content Security Policy header not set,
-# missing anti-clickjacking header.
-host_owned='["10038","10020"]'
+# The host sets the CSP and framing policy for its pages: Content Security Policy header not set,
+# missing anti-clickjacking header. Absence of Anti-CSRF Tokens: these pages are cached for every visitor and hold no token; the
+# browser says where a request comes from, which tests/Unit/Shared/WebsitePostsAreGuardedTest.php asks of every route.
+accepted='["10038","10020","10202"]'
 
 mkdir -p "$reports"
 chmod 777 "$reports"
@@ -25,7 +26,7 @@ for path in "/hive-browser-smoke/$form_id" "/_hive/form/$form_id" "/_hive/pay/$s
         zap-baseline.py -t "$base_url$path" -J "$report" -m 1 -I
 done
 
-findings=$(jq -r --argjson ignored "$host_owned" '
+findings=$(jq -r --argjson ignored "$accepted" '
     .site[].alerts[]
     | select((.riskcode | tonumber) >= 2 and (.pluginid as $id | $ignored | index($id) | not))
     | "\(.riskdesc) · \(.name) (\(.pluginid)) at \(.instances[0].uri)"
