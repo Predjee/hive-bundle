@@ -46,6 +46,8 @@ final class StepNavigatorType extends AbstractType
             'label' => $options['label_finish'],
             'include_if' => $options['is_last_step'],
         ]);
+
+        $builder->add(RowsButtonType::NAME, RowsButtonType::class);
     }
 
     #[\Override]
@@ -54,6 +56,15 @@ final class StepNavigatorType extends AbstractType
         $root = $form->getRoot();
         $view->vars['label_finish'] = $options['label_finish'];
         $view->vars['finish_hint'] = $root instanceof FormFlowInterface ? ($options['finish_hint'])($root->getCursor()) : null;
+    }
+
+    /**
+     * The buttons for rows stand in their group.
+     */
+    #[\Override]
+    public function finishView(FormView $view, FormInterface $form, array $options): void
+    {
+        unset($view->children[RowsButtonType::NAME]);
     }
 
     #[\Override]

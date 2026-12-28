@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { nextRowIndex, rowTitle } from "./repeatable_rows.js"
 
 export default class extends Controller {
-  static targets = ["container", "row", "title", "prototype"]
+  static targets = ["container", "row", "title", "prototype", "button"]
   static values = {
     rowLabel: String,
     removeLabel: String,
@@ -15,6 +15,11 @@ export default class extends Controller {
     } else {
       this.refreshTitles()
     }
+  }
+
+  // Without this script the buttons send the step; with it Enter in a field would press the first of them.
+  buttonTargetConnected(button) {
+    button.type = "button"
   }
 
   addRow() {

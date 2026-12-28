@@ -175,6 +175,9 @@
     {%- set rowLabel = 'yiggle_hive.submission.flow.row_label'|trans -%}
     {%- set addLabel = config.addLabel|default('yiggle_hive.submission.flow.row_add'|trans) -%}
     {%- set removeLabel = config.removeLabel|default('yiggle_hive.submission.flow.remove_row'|trans) -%}
+    {#- Without JavaScript the buttons send the step, which comes back with a row more or less. -#}
+    {%- set rowsButton = form.vars.full_name|split('[')|first ~ '[navigator][rows]' -%}
+    {%- set groupName = form.vars.name -%}
 
     <div class="{{ hive_class('field', hive_class('repeatable') ~ ' ' ~ block('hive_width')) }}"{{ block('hive_condition_row_attributes') }}>
         {%- if form.vars.label -%}
@@ -200,7 +203,7 @@
             </template>
 
             <div class="{{ hive_class('repeatable_actions') }}">
-                <button type="button" class="{{ hive_class('button_add') }}" data-action="click->hive-repeatable#addRow">{{ addLabel }}</button>
+                <button type="submit" name="{{ rowsButton }}" value="{{ groupName }}" formnovalidate class="{{ hive_class('button_add') }}" data-hive-repeatable-target="button" data-action="click->hive-repeatable#addRow">{{ addLabel }}</button>
             </div>
         </div>
 
@@ -212,7 +215,7 @@
     <div class="{{ hive_class('repeatable_row') }}" data-hive-repeatable-target="row">
         <header class="{{ hive_class('repeatable_row_head') }}">
             <div class="{{ hive_class('repeatable_row_title') }}" data-hive-repeatable-target="title">{{ rowLabel }} {{ prototype|default(false) ? '__name__' : loop.index }}</div>
-            <button type="button" class="{{ hive_class('button_remove') }}" data-action="click->hive-repeatable#removeRow">{{ removeLabel }}</button>
+            <button type="submit" name="{{ rowsButton }}" value="{{ groupName }}:{{ child.vars.name }}" formnovalidate class="{{ hive_class('button_remove') }}" data-hive-repeatable-target="button" data-action="click->hive-repeatable#removeRow">{{ removeLabel }}</button>
         </header>
         <div class="{{ hive_class('fields') }}" role="group">
             {%- for field in child -%}

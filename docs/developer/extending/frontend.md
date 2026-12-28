@@ -4,7 +4,8 @@
 > **What you will know:** what the browser gets from Hive, which page tells you how to change each part, and how to add a widget and a script without copying a template.
 
 Hive renders its pages on the server with Twig. Turbo replaces parts of a page, Stimulus adds behaviour, and there is
-no build step. Ordering and filling in forms also work without JavaScript, so a script of yours only has to add to that.
+no build step. Ordering and filling in forms [also work without JavaScript](#without-javascript), so a script of yours only has
+to add to that.
 
 ## What do you want to change?
 
@@ -125,6 +126,22 @@ answered, not that there was enough in stock. For what really was ordered or pai
 | `hive-wish-added` | What came of *Keep on my wish list* |
 | `hive-stock-alert` | What came of *Mail me when it is back* |
 | `hive-account-{part}` | A part of the account on a page of your own |
+
+## Without JavaScript
+
+A script can be blocked, or fail to load on a bad connection. A visitor can then still search, filter, fill the cart, order, pay and
+send any form. Only this differs:
+
+| Part | Without JavaScript |
+|---|---|
+| A question that follows an answer | One that has to be answered appears after *Next*, with a message. One that may stay empty is there from the start |
+| Rows in a group | *Add* and *Remove* send the step, which comes back with a row more or less and everything that was filled in |
+| Totals, errors, filters | Follow after the button instead of at once |
+| A signature | A file to upload |
+| The number in the link to the cart, parts of the account on a page of your own | Not shown; the cart and the account themselves work |
+| A captcha | Needs JavaScript. Switch it on only when the other checks against spam are not enough |
+
+That an optional question is there from the start relies on `hive.css`. A site without that stylesheet copies the rule for `scripting: none` from it.
 
 ## How the stylesheet is built
 

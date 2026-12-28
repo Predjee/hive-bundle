@@ -344,6 +344,14 @@
     width: 100%;
     padding: 0;
 }
+
+/* Without JavaScript nothing follows the answers. A question that has to be answered comes back with a message; one that may stay
+   empty would never be seen, so it is there from the start. */
+@media (scripting: none) {
+    .hive-shell .hive-field[hidden][data-hive-condition]:not(:has(.hive-required)) {
+        display: block;
+    }
+}
 }
 
 @layer yiggle.components {

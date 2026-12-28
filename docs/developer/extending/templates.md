@@ -231,7 +231,8 @@ stay auto-escaped.
 - Visibility rules use `data-hive-condition*` / `data-hive-option-condition` on rows and options; a choice input sits inside its `<label>`.
 - The step overview follows visibility rules live through `header[data-hive-stepper]`: segments and stepper items carry `data-hive-step`, later conditional steps `data-hive-step-condition` (rendered `hidden` while skipped), step numbers sit in `[data-hive-step-number]` and the total in `[data-hive-stepper-total]`. An overridden `_header.html.twig` without these attributes keeps the overview static until the next step.
 - `_widget.html.twig` wraps the Turbo frame in the `step-focus` controller with an `aria-live` announcer next to the frame. After a frame render focus moves to the first shown `[data-hive-error-summary]` (the step's errors or a sold-out item), otherwise to the step heading `[data-hive-step-heading]` (`tabindex="-1"`), whose `data-hive-step-announcement` ("Step 2 of 3: title") is announced. Keep both attributes and `tabindex="-1"` in an overridden `_step_intro.html.twig` or `_error_summary.html.twig`.
-- Repeatable groups use `data-controller="hive-repeatable"` and `data-hive-repeatable-*` targets.
+- Repeatable groups use `data-controller="hive-repeatable"` and `data-hive-repeatable-*` targets. Their buttons are submit buttons named
+  `hive_flow[navigator][rows]`, so they work without JavaScript; the script turns those with the target `button` into plain buttons.
 - Receipt containers: `#hive-receipt-container`, `#hive-receipt-container-mobile`, `#hive-receipt-mobile-body`, `#hive-receipt-review`, and the visually hidden `#hive-receipt-announcer` (`aria-live="polite"`) that tells screen readers the new total. Keep it outside elements hidden by a media query, as `_sidebar.html.twig` does.
 - Live validation listens to every `input`, `select` and `textarea` inside `.hive-field`, so your own input classes are fine.
 
