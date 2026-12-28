@@ -89,15 +89,18 @@ export default class WorkspaceListStore {
     this.chooseChip(ALL_VIEW);
   };
 
-  // The row is replaced in place, so the selection and the loaded pages stay; only the counts are fetched again.
+  // The row is replaced in place, so the selection and the loaded pages stay; only the counts are fetched again, unless
+  // another list is asked for meanwhile.
   replaceRow(row) {
     this.set({ rows: replaceRow(this.rows, row) });
+    const { request } = this;
     this.fetchPage(this.query(1, 1))
-      .then((data) => this.set({ counts: Array.isArray(data.counts) ? data.counts : this.counts, total: data.total ?? this.total }))
+      .then((data) => request === this.request && this.set({ counts: Array.isArray(data.counts) ? data.counts : this.counts, total: data.total ?? this.total }))
       .catch(() => {});
   }
 
   dispose() {
+    this.request += 1;
     this.loadLater.cancel();
   }
 }

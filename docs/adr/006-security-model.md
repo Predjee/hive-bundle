@@ -414,3 +414,11 @@ processing, discount codes, orders, VAT and VIES, invoices, refunds, shop settin
   `#[RequiresPermission]` that is not listed with a reason; `tests/Functional/Catalog/CreateWhereChosenFunctionalTest.php`
   shows a POST another site could send refused.
 - Code review for the rest: auto-escaping is a framework default a test cannot meaningfully lock.
+
+### Amendment: who may post
+
+- **One rule for every post of a visitor.** `SameSite` asks `Sec-Fetch-Site`, and else compares the whole origin: host, port, and never an insecure page for a secure one. It passes a request that says nothing, as
+  no browser does that with a cookie. The page behind a signed link to pay asks more: it refuses that as well. `WebsitePostsAreGuardedTest` fails when a website controller takes a post without it, without a
+  signed link and without a Symfony form.
+- **Uploads are copied, then forgotten.** The copy for the submission is the last step before the submission is stored, and is removed when that fails. The temporary file goes after it, or with the daily purge.
+  A server that stops between the copy and the commit leaves a file nobody refers to. Hive does not remove those by itself, as two sites can share one storage.

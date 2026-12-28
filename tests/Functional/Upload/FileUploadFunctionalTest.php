@@ -5,17 +5,21 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Upload;
 
 use League\Flysystem\FilesystemOperator;
+use League\Flysystem\StorageAttributes;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Field\FileFormField;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
+use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Submission\Submissions;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 final class FileUploadFunctionalTest extends FunctionalTestCase
@@ -61,6 +65,45 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
         self::assertSame('application/pdf', $files[0]->mimeType);
         self::assertTrue($this->filesystem()->fileExists('submissions/' . $submission->getUuid() . '/' . $files[0]->id));
         self::assertFalse($this->filesystem()->fileExists('tmp/' . $files[0]->id));
+    }
+
+    public function testARefusedSubmissionLosesNoFileAndLeavesNone(): void
+    {
+        [$waiting, $kept] = [$this->filesIn('tmp'), $this->filesIn('submissions')];
+        $crawler = $this->next($this->client->request('GET', '/_hive/form/uploads'), $this->pdf);
+        $form = $this->em->find(Form::class, 'uploads') ?? self::fail('No form.');
+        $form->changeAvailability(new AvailabilitySettings(maxRegistrations: 1));
+        $this->em->persist(Submissions::make($form, 'somebody-else', data: [], status: SubmissionStatus::Completed));
+        $this->em->flush();
+        $finish = $crawler->filter('button[name$="[finish]"]')->form([
+            'hive_flow[contact][name]' => 'Ann',
+        ]);
+
+        $this->client->submit($finish);
+
+        self::assertSame(1, $this->em->getRepository(Submission::class)->count());
+        self::assertSame([$waiting + 1, $kept], [$this->filesIn('tmp'), $this->filesIn('submissions')], 'Full: the file waits where it was.');
+
+        $form = $this->em->find(Form::class, 'uploads') ?? self::fail('No form.');
+        $form->changeAvailability(new AvailabilitySettings(maxRegistrations: 2));
+        $this->em->flush();
+        $this->client->submit($finish);
+
+        self::assertSame(2, $this->em->getRepository(Submission::class)->count());
+        self::assertSame([$waiting, $kept + 1], [$this->filesIn('tmp'), $this->filesIn('submissions')]);
+    }
+
+    public function testAFileThatWaitedTooLongIsAskedForAgain(): void
+    {
+        $crawler = $this->next($this->client->request('GET', '/_hive/form/uploads'), $this->pdf);
+        $this->filesystem()->deleteDirectory('tmp');
+
+        $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
+            'hive_flow[contact][name]' => 'Ann',
+        ]));
+
+        self::assertStringContainsString('add it again', (string) $this->client->getResponse()->getContent());
+        self::assertSame(0, $this->em->getRepository(Submission::class)->count());
     }
 
     public function testASignatureIsKeptAsAPicture(): void
@@ -144,6 +187,11 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
         $this->expectLoggedErrors('/NotFoundHttpException/');
         $this->client->request('GET', sprintf('/admin/api/hive/submissions/%s/files/%s', $submission->getUuid(), str_repeat('a', 32)));
         self::assertResponseStatusCodeSame(404);
+    }
+
+    private function filesIn(string $directory): int
+    {
+        return \count(array_filter($this->filesystem()->listContents($directory, true)->toArray(), static fn (StorageAttributes $found): bool => $found->isFile()));
     }
 
     private function next(Crawler $crawler, ?string $upload = null): Crawler

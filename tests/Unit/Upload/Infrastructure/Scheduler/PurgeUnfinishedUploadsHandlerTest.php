@@ -24,7 +24,7 @@ final class PurgeUnfinishedUploadsHandlerTest extends TestCase
         $old = $this->store($storage, $root . '/tmp', $now - 25 * 3600);
         $recent = $this->store($storage, $root . '/tmp', $now - 23 * 3600);
         $submitted = $this->store($storage, $root . '/tmp', $now - 72 * 3600);
-        self::assertTrue($storage->moveToSubmission($submitted->id, 'sub-1'));
+        $storage->copyToSubmission($submitted->id, 'sub-1');
 
         $handler = new PurgeUnfinishedUploadsHandler($storage, new MockClock(new \DateTimeImmutable('@' . $now)), new NullLogger());
         $handler(new PurgeUnfinishedUploads());

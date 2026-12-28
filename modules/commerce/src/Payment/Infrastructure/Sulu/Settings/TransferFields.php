@@ -58,7 +58,7 @@ final class TransferFields
     }
 
     /**
-     * A missing value keeps what is stored; an empty amount takes the limit away.
+     * A missing value, or one that is no amount, keeps what is stored; an empty amount takes the limit away.
      *
      * @param PaymentSettings      $settings with the currency the amount is in
      * @param array<string, mixed> $payload
@@ -68,7 +68,8 @@ final class TransferFields
         $current = $settings->getTransfer();
         $businesses = $payload[self::BUSINESSES] ?? null;
         $everyone = $payload[self::EVERYONE] ?? null;
-        $upTo = \array_key_exists(self::UP_TO, $payload) ? Currency::of($settings->getCurrency())->toMinor($payload[self::UP_TO]) : $current->upToMinor;
+        $entered = \array_key_exists(self::UP_TO, $payload) ? $payload[self::UP_TO] : false;
+        $upTo = \in_array($entered, [null, ''], true) ? null : Currency::of($settings->getCurrency())->read($entered) ?? $current->upToMinor;
 
         return $settings->withTransfer(new TransferOffer(
             \is_bool($businesses) ? $businesses : $current->toBusinesses,

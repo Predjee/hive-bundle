@@ -212,6 +212,12 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - A double click on *Pay*, or coming back within five minutes, goes on with the same checkout instead of making a second one. Two refunds of one order that were settled at the same
   moment left it *partly refunded*.
 - A payment that the provider reports with a lower amount or another currency than was asked completes nothing.
+- A form that turned out to be full, or that could not be stored, no longer loses the files a visitor added, and leaves none behind. A file that waited more than a day is asked for again; it was left
+  out without a word.
+- What a customer adds to the cart right after ordering stays there when the payment comes in, also within the same second. Only looking at the cart while paying no longer keeps the ordered products in it.
+- A list in the admin no longer shows the numbers of an earlier filter, or an error of an earlier load.
+- An amount with something else in it, such as `1abc2` or `1e3`, is no amount; it was read as 12 and 13. `€ 12,50`, `12 kr` and `1 000,50` are read as before.
+- A page of the same name on another port, or without `https`, counts as another site.
 - What lies on a shelf, the stock for sale and the log of the warehouse change together or not at all. Counting a shelf and finding what was there already gave an error page on MySQL.
 - The mails about an order say what they are about, *Your order AB12-CD34* and *New order AB12-CD34 · €32.95*, instead of the name of the checkout form. A new
   checkout mails a customer when money comes back. Forms of a kind of your own get such words with `FormKindMailsInterface`.

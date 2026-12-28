@@ -30,13 +30,18 @@ final readonly class SubmissionAnswerRecorder
 
     /**
      * @param array<string, mixed> $submittedData answers per step uuid
+     *
+     * @throws SubmittedDataRejected when an uploaded file is not there any more
      */
     public function record(Submission $submission, FormInterface $form, array $submittedData): void
     {
         if ($this->definitions !== null) {
             $submission->answeredAgainst($this->definitions->current($form));
         }
-        $answers = DateAnswer::storable($this->uploads?->finalize($form, $submittedData, $submission->getUuid()) ?? $submittedData);
+        if ($this->uploads?->isOneGone($form, $submittedData) === true) {
+            throw new SubmittedDataRejected('yiggle_hive.upload.validation.gone');
+        }
+        $answers = DateAnswer::storable($submittedData);
         $submission->recordAnswers($answers, $this->searchText->of($submission->getDefinition(), $answers), $this->choices->keysOf($submission->getDefinition(), $answers));
     }
 }

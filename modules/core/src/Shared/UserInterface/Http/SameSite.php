@@ -20,17 +20,37 @@ final class SameSite
     }
 
     /**
-     * Without both headers it is no browser, which has no visitor's cookie to misuse either.
+     * Without any word of a browser it is no browser, which has no visitor's cookie to misuse either.
      */
     public static function sent(Request $request): bool
+    {
+        return self::isProven($request) || ($request->headers->get('Sec-Fetch-Site') === null && $request->headers->get('Origin') === null);
+    }
+
+    /**
+     * For a page that a link alone opens: a request that does not say where it comes from is refused.
+     */
+    public static function isProven(Request $request): bool
     {
         $site = $request->headers->get('Sec-Fetch-Site');
         if ($site !== null) {
             return $site === 'same-origin';
         }
-        $origin = $request->headers->get('Origin');
+        return self::isOwn($request, $request->headers->get('Origin') ?? $request->headers->get('Referer') ?? '');
+    }
 
-        return $origin === null || parse_url($origin, \PHP_URL_HOST) === $request->getHost();
+    private static function isOwn(Request $request, string $address): bool
+    {
+        $source = parse_url($address);
+        if (! \is_array($source) || ! isset($source['scheme'], $source['host'])) {
+            return false;
+        }
+        $isSecure = strtolower($source['scheme']) === 'https';
+        $port = $source['port'] ?? null;
+        $host = strtolower($source['host']) . ($port === null || $port === ($isSecure ? 443 : 80) ? '' : ':' . $port);
+
+        // Behind a proxy that is not in trusted_proxies a secure page looks like an insecure one; the other way round is somebody else.
+        return $host === strtolower($request->getHttpHost()) && ($isSecure || ! $request->isSecure());
     }
 
     /**

@@ -47,12 +47,40 @@ final class CurrencyTest extends TestCase
         yield 'nothing' => ['EUR', '', 0];
         yield 'no number' => ['EUR', 'abc', 0];
         yield 'null' => ['EUR', null, 0];
+        yield 'a letter in it' => ['EUR', '1abc2', 0];
+        yield 'an exponent' => ['EUR', '1e3', 0];
+        yield 'two signs for decimals' => ['EUR', '1.000,00', 0];
+        yield 'two minus signs' => ['EUR', '--3', 0];
+        yield 'a minus sign at the end' => ['EUR', '3-', 0];
+        yield 'two amounts' => ['EUR', '12 50', 0];
+        yield 'a code' => ['EUR', 'EUR 12.50', 1250];
+        yield 'a sign after it' => ['EUR', '12,50 €', 1250];
+        yield 'letters after it' => ['SEK', '12 kr', 1200];
+        yield 'letters and a sign' => ['BRL', 'R$ 12,50', 1250];
+        yield 'thousands apart' => ['EUR', "1\u{202F}234\u{00A0}567,50 €", 123456750];
+        yield 'Swiss thousands' => ['CHF', "CHF 1'234.50", 123450];
+        yield 'negative with a sign' => ['EUR', '€ -3,10', -310];
+        yield 'negative before a sign' => ['EUR', '-€3,10', -310];
+        yield 'only decimals' => ['EUR', ',5', 50];
+        yield 'negative rounded away from zero' => ['EUR', '-0.005', -1];
+        yield 'the most there is' => ['JPY', '1000000000000000', 1_000_000_000_000_000];
+        yield 'more than there is' => ['JPY', '1000000000000001', 0];
+        yield 'far more' => ['EUR', str_repeat('9', 40), 0];
     }
 
     #[DataProvider('amounts')]
     public function testAnAmountBecomesMinorUnits(string $code, mixed $decimal, int $minor): void
     {
         self::assertSame($minor, Currency::of($code)->toMinor($decimal));
+    }
+
+    public function testNoAmountIsToldApartFromZero(): void
+    {
+        self::assertSame(0, Currency::of('EUR')->read('0,00'));
+        foreach (['', null, 'abc', '1abc2', '€', '-', [], true] as $none) {
+            self::assertNull(Currency::of('EUR')->read($none));
+        }
+        self::assertFalse(Currency::isPositive('1abc2'));
     }
 
     public function testMinorUnitsBecomeADecimal(): void

@@ -34,8 +34,11 @@ final class Cart
     #[ORM\Column(name: 'ordered_with', length: 36, nullable: true)]
     private ?string $orderedWith = null;
 
-    #[ORM\Column(name: 'ordered_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    private ?\DateTimeImmutable $orderedAt = null;
+    /**
+     * What it held then, so a change after that is noticed however soon it comes.
+     */
+    #[ORM\Column(name: 'ordered_content', length: 32, nullable: true)]
+    private ?string $orderedContent = null;
 
     /**
      * Who shops with it, once they are known; only then can they be reminded of it.
@@ -193,7 +196,7 @@ final class Cart
     public function order(string $submissionUuid, \DateTimeImmutable $at): void
     {
         $this->orderedWith = $submissionUuid;
-        $this->orderedAt = $at;
+        $this->orderedContent = $this->content();
         $this->usedAt = $at;
     }
 
@@ -202,12 +205,12 @@ final class Cart
      */
     public function settle(): void
     {
-        if ($this->orderedAt?->getTimestamp() === $this->usedAt->getTimestamp()) {
+        if ($this->orderedContent === $this->content()) {
             $this->lines->clear();
         }
         $this->giftCardId = null;
         $this->orderedWith = null;
-        $this->orderedAt = null;
+        $this->orderedContent = null;
     }
 
     public function remove(string $itemId): void
@@ -216,5 +219,16 @@ final class Cart
         if ($line !== null) {
             $this->lines->removeElement($line);
         }
+    }
+
+    /**
+     * What a customer chose; that a price was looked at again is no change.
+     */
+    private function content(): string
+    {
+        $lines = array_map(static fn (CartLine $line): array => [$line->getItemId(), $line->getUnits(), $line->getTexts()->units], $this->getLines());
+        sort($lines);
+
+        return hash('xxh128', json_encode($lines, \JSON_THROW_ON_ERROR));
     }
 }

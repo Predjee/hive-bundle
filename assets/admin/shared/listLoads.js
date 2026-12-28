@@ -2,15 +2,17 @@
 import { failureOf } from './workspace/listResponse.js';
 
 const failures = new WeakMap();
+const latest = new WeakMap();
 
 /**
- * Notes against a list's rows whether its last load failed and why, as Sulu's list reads a failure as empty. The
+ * Notes against a list's rows whether its latest load failed and why, whenever earlier ones end, as Sulu's list reads a failure as empty. The
  * request is returned as it is, so Sulu can still abort it.
  */
 export function watchLoad(request, rows) {
   failures.delete(rows);
-  request.then(() => failures.delete(rows), (error) => {
-    if (error?.name !== 'AbortError') {
+  latest.set(rows, request);
+  request.then(() => {}, (error) => {
+    if (latest.get(rows) === request && error?.name !== 'AbortError') {
       failures.set(rows, failureOf(error));
     }
   });

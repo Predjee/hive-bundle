@@ -17,6 +17,11 @@ final readonly class Currency
     private const int MOST = 1_000_000_000_000_000;
 
     /**
+     * A sign, a currency on either side, thousands apart with spaces or apostrophes, and one comma or dot.
+     */
+    private const string TYPED = '/^(?!.*-.*-)\s*(?<before>-?)\s*(?:[\p{L}\p{Sc}]{1,4}\.?\s*)?(?<sign>-?)\s*(?<whole>\d{1,3}(?:[\s\'’]\d{3})+|\d*)(?:[.,](?<fraction>\d*))?\s*(?:[\p{L}\p{Sc}]{1,4}\.?)?\s*$/Du';
+
+    /**
      * Currencies whose minor unit is not two decimals, as CLDR (and so Symfony Intl) counts them.
      */
     private const array FRACTION_DIGITS = [
@@ -94,17 +99,27 @@ final readonly class Currency
     }
 
     /**
-     * An amount as people type it ("12.50", "12,5", "€ 1000", 12) in whole minor units, rounded half away from zero
-     * beyond the currency's decimals; anything else is zero, also a number no amount has.
+     * As {@see read()}, with zero for what is no amount.
      */
     public function toMinor(mixed $decimal): int
     {
-        return $this->toMinorWith($decimal, $this->fractionDigits);
+        return $this->read($decimal) ?? 0;
+    }
+
+    /**
+     * An amount as people type it in whole minor units, rounded half away from zero beyond the currency's decimals: "12.50",
+     * "12,5", "€ 1000", "12 kr", "1 000,50", 12. One comma or dot is the decimal sign.
+     *
+     * @return int|null null for anything else, also for nothing at all and for more than any amount is
+     */
+    public function read(mixed $decimal): ?int
+    {
+        return $this->readWith($decimal, $this->fractionDigits);
     }
 
     public static function isPositive(mixed $decimal): bool
     {
-        return new self('XXX')->toMinorWith($decimal, 8) > 0;
+        return (new self('XXX')->readWith($decimal, 8) ?? 0) > 0;
     }
 
     /**
@@ -119,22 +134,25 @@ final readonly class Currency
         return ($minor < 0 ? '-' : '') . $decimal;
     }
 
-    private function toMinorWith(mixed $decimal, int $digits): int
+    private function readWith(mixed $decimal, int $digits): ?int
     {
         $text = self::decimalText($decimal, $digits);
-        $normalised = str_replace(',', '.', preg_replace('/[^0-9.,-]/', '', $text ?? '') ?? '');
-        if ($text === null || preg_match('/^(-?)(\d*)(?:\.(\d*))?$/D', $normalised, $parts) !== 1 || ($parts[2] === '' && ($parts[3] ?? '') === '')) {
-            return 0;
+        if ($text === null || preg_match(self::TYPED, $text, $parts) !== 1) {
+            return null;
         }
-        $fraction = $parts[3] ?? '';
-        $minor = (int) (($parts[2] === '' ? '0' : $parts[2]) . str_pad(substr($fraction, 0, $digits), $digits, '0'));
+        $whole = preg_replace('/\D/', '', $parts['whole']) ?? '';
+        $fraction = $parts['fraction'] ?? '';
+        if ($whole === '' && $fraction === '') {
+            return null;
+        }
+        $minor = (int) (($whole === '' ? '0' : $whole) . str_pad(substr($fraction, 0, $digits), $digits, '0'));
         if ($minor > self::MOST) {
-            return 0;
+            return null;
         }
         // Rounded half up on the first digit beyond the currency's.
         $minor += ((int) ($fraction[$digits] ?? '0')) >= 5 ? 1 : 0;
 
-        return $parts[1] === '-' ? -$minor : $minor;
+        return $parts['before'] . $parts['sign'] === '-' ? -$minor : $minor;
     }
 
     /**

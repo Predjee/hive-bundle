@@ -158,6 +158,7 @@ yiggle_hive:
       size: 'A file can be at most %size% MB.'
       count: 'You can upload at most %count% file(s).'
       failed: 'The upload failed. Please try again.'
+      gone: 'A file you added is no longer here, as this form was open for a long time. Go back and add it again.'
     remove: Remove
     limit_reached: 'You have uploaded the maximum number of files.'
   mail:

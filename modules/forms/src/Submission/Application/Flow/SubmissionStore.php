@@ -14,6 +14,7 @@ use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
+use Yiggle\Hive\Upload\Application\Storage\UploadFinalizer;
 
 /**
  * Stores a new submission with its receipt and places, inside the capacity guard so no place is given twice.
@@ -28,6 +29,7 @@ final readonly class SubmissionStore
         private ?CapacityService $capacity = null,
         private ?SubmissionReservations $reservations = null,
         private ?AssistedEntryInterface $assisted = null,
+        private ?UploadFinalizer $uploads = null,
     ) {
     }
 
@@ -40,7 +42,14 @@ final readonly class SubmissionStore
         if ($editor !== null) {
             Submission::of($submission)->enteredFor($editor);
         }
-        $this->guarded($form, $submission, $receipt, $submittedData);
+        try {
+            $this->guarded($form, $submission, $receipt, $submittedData);
+        } catch (\Throwable $exception) {
+            $this->uploads?->undo($submission->getUuid());
+
+            throw $exception;
+        }
+        $this->uploads?->tidy($form, $submittedData);
         if ($editor !== null) {
             $this->assisted?->finish($submission);
         }
@@ -55,6 +64,8 @@ final readonly class SubmissionStore
             $this->receipts->store($submission, $receipt);
             $this->submissions->save($submission);
             $this->reservations?->place($form, $submission, $submittedData);
+            // Last, so a refusal costs no copies, and before the commit, so a submission always has its files.
+            $this->uploads?->keep($form, $submittedData, $submission->getUuid());
         };
         if ($this->capacity === null) {
             $save();

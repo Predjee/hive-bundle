@@ -27,6 +27,32 @@ test('an aborted load is no failure, and a later load clears one', async () => {
   assert.equal(loadFailure(rows), null);
 });
 
+test('only the latest load counts, whichever ends first', async () => {
+  const later = () => {
+    let end;
+    const request = new Promise((resolve, reject) => { end = { resolve, reject }; });
+    return [request, end];
+  };
+  const rows = [];
+  const [slow, slowEnd] = later();
+  const [quick, quickEnd] = later();
+  watchLoad(slow, rows).catch(() => {});
+  watchLoad(quick, rows).catch(() => {});
+
+  quickEnd.reject({ status: 500 });
+  await settle();
+  slowEnd.resolve({});
+  await settle();
+  assert.equal(loadFailure(rows), 'load', 'an old success does not hide a new failure');
+
+  const [old, oldEnd] = later();
+  watchLoad(old, rows).catch(() => {});
+  watchLoad(Promise.resolve({}), rows);
+  oldEnd.reject({ status: 500 });
+  await settle();
+  assert.equal(loadFailure(rows), null, 'an old failure does not spoil a new success');
+});
+
 test('the watching strategy hands back the request Sulu can abort', async () => {
   const request = Promise.resolve({});
   request.abort = () => {};

@@ -158,6 +158,7 @@ yiggle_hive:
       size: 'Een bestand mag maximaal %size% MB zijn.'
       count: 'Je kunt maximaal %count% bestand(en) uploaden.'
       failed: 'Het uploaden is mislukt. Probeer het opnieuw.'
+      gone: 'Een bestand dat je toevoegde is er niet meer, omdat dit formulier lang openstond. Ga terug en voeg het opnieuw toe.'
     remove: Verwijderen
     limit_reached: 'Je hebt het maximale aantal bestanden geüpload.'
   mail:

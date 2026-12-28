@@ -15,6 +15,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Application\RetryablePayments;
+use Yiggle\Hive\Shared\UserInterface\Http\SameSite;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -56,7 +57,7 @@ final class PaymentRetryController extends AbstractController
 
         // The page has no form token (hosts override its template), so a POST must come from this site.
         $posted = $request->isMethod('POST');
-        if ($posted && ! $this->isSameOrigin($request)) {
+        if ($posted && ! SameSite::isProven($request)) {
             throw new AccessDeniedHttpException();
         }
 
@@ -105,18 +106,5 @@ final class PaymentRetryController extends AbstractController
 
             return self::FAILED;
         }
-    }
-
-    private function isSameOrigin(Request $request): bool
-    {
-        $source = $request->headers->get('Origin') ?? $request->headers->get('Referer');
-        if ($source === null || $source === '' || $source === 'null') {
-            return false;
-        }
-        $parts = parse_url($source);
-
-        return \is_array($parts)
-            // Host only: behind a TLS proxy without trusted_proxies the scheme seen here may differ.
-            && strcasecmp((string) ($parts['host'] ?? ''), $request->getHost()) === 0;
     }
 }

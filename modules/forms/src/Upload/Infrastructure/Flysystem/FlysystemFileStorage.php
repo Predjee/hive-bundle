@@ -46,15 +46,14 @@ final readonly class FlysystemFileStorage implements FileStorageInterface
         return $this->filesystem->fileExists($this->temporaryPath($id));
     }
 
-    public function moveToSubmission(string $id, string $submissionUuid): bool
+    public function copyToSubmission(string $id, string $submissionUuid): void
     {
-        if (! $this->hasTemporary($id)) {
-            return false;
-        }
+        $this->filesystem->copy($this->temporaryPath($id), $this->submissionPath($submissionUuid, $id));
+    }
 
-        $this->filesystem->move($this->temporaryPath($id), $this->submissionPath($submissionUuid, $id));
-
-        return true;
+    public function deleteTemporary(string $id): void
+    {
+        $this->filesystem->delete($this->temporaryPath($id));
     }
 
     public function readStream(string $submissionUuid, string $id)

@@ -65,8 +65,8 @@ final readonly class DiscountTerms
      */
     private static function conditions(DiscountTermsInput $input, Currency $currency): DiscountConditions
     {
-        $minimum = $currency->toMinor($input->minimum);
-        if ($minimum < 0) {
+        $minimum = \in_array($input->minimum, [null, ''], true) ? 0 : $currency->read($input->minimum);
+        if ($minimum === null || $minimum < 0) {
             throw InvalidDiscountCode::at('minimum', 'yiggle_hive.commerce.discount_codes.invalid_minimum');
         }
 

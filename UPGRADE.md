@@ -6,7 +6,7 @@ Coming from an earlier version, do the steps of every version in between.
 
 ### Steps
 
-1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds thirty columns and twenty-two tables, makes the columns with amounts wider,
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds thirty-one columns, drops one and twenty-two tables, makes the columns with amounts wider,
    and moves the forms a discount code counts in from a list in a column to a table. A code whose forms were all deleted keeps counting nowhere.
    You keep the tables of parts you do not use. They are no longer mapped, so your own code cannot query the entities of a part that is off.
 2. **Run `bin/console yiggle:hive:install` again.** It adds the new Stimulus controllers to `assets/controllers.json`; run `npm install` in `assets/admin`
@@ -83,6 +83,7 @@ Coming from an earlier version, do the steps of every version in between.
    - `SubmissionPaymentRepositoryInterface::findByProviderReference()` takes the provider first: `findByProviderReference('mollie', $reference)`.
    - Your listeners to `OrderPaidEvent`, `SubmissionCompletedEvent`, `OrderRefundedEvent` and `PaymentChargedBackEvent` run in one database transaction with those of Hive. One that throws no longer
      loses the others: all are told again. Dispatch a message for a call to another system, or it can be made twice.
+   - `Currency::toMinor()` gives zero for text that is no amount, such as `1abc2`, where it left out what it did not know. `Currency::read()` is new and gives null for that.
    - `SentParcel` has a `state`, last in its constructor: where the parcel is, when a shipping service made its label.
    - The cart makes its own lines: the constructor of `CartLineView` is internal and takes other arguments. Reading a line, as a template does, stays the same.
 

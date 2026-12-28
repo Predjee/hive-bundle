@@ -28,17 +28,20 @@ final class FlysystemFileStorageTest extends TestCase
         $this->storage = new FlysystemFileStorage(new Filesystem(new LocalFilesystemAdapter($this->root)));
     }
 
-    public function testTemporaryFilesMoveToTheSubmission(): void
+    public function testTemporaryFilesAreCopiedToTheSubmission(): void
     {
         $file = $this->store('hello');
 
-        self::assertTrue($this->storage->moveToSubmission($file->id, 'sub-1'));
-        self::assertFalse($this->storage->hasTemporary($file->id));
+        $this->storage->copyToSubmission($file->id, 'sub-1');
+        $this->storage->copyToSubmission($file->id, 'sub-1');
+        self::assertTrue($this->storage->hasTemporary($file->id), 'It can be done again.');
         $stream = $this->storage->readStream('sub-1', $file->id);
         self::assertIsResource($stream);
         self::assertSame('hello', stream_get_contents($stream));
         self::assertNull($this->storage->readStream('sub-2', $file->id));
-        self::assertFalse($this->storage->moveToSubmission($file->id, 'sub-1'), 'A file can only be moved once.');
+
+        $this->storage->deleteTemporary($file->id);
+        self::assertFalse($this->storage->hasTemporary($file->id));
     }
 
     public function testOnlyOldTemporaryFilesArePurged(): void
@@ -58,7 +61,7 @@ final class FlysystemFileStorageTest extends TestCase
         $this->storage->readStream('../other', str_repeat('a', 32));
     }
 
-    public function testFinalizerKeepsOnlyFilesThatStillExist(): void
+    public function testAFileThatIsNotThereAnyMoreIsNoticed(): void
     {
         $form = new Form('form');
         $step = new Step('step');
@@ -70,13 +73,18 @@ final class FlysystemFileStorageTest extends TestCase
         $kept = $this->store('kept');
         $gone = FileReference::create('gone.pdf', 1, 'application/pdf');
 
-        $data = new UploadFinalizer($this->storage)->finalize($form, [
+        $uploads = new UploadFinalizer($this->storage);
+
+        self::assertFalse($uploads->isOneGone($form, [
+            'step' => [
+                'doc' => [$kept->toArray()],
+            ],
+        ]));
+        self::assertTrue($uploads->isOneGone($form, [
             'step' => [
                 'doc' => [$kept->toArray(), $gone->toArray()],
             ],
-        ], 'sub-1');
-
-        self::assertSame([$kept->toArray()], $data['step']['doc']);
+        ]));
     }
 
     private function store(string $content): FileReference

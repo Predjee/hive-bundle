@@ -15,7 +15,12 @@ interface FileStorageInterface
 
     public function hasTemporary(string $id): bool;
 
-    public function moveToSubmission(string $id, string $submissionUuid): bool;
+    /**
+     * The temporary file stays, so it can be done again.
+     */
+    public function copyToSubmission(string $id, string $submissionUuid): void;
+
+    public function deleteTemporary(string $id): void;
 
     /**
      * @return resource|null
