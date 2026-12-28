@@ -25,6 +25,7 @@ final class ServiceTest extends TestCase
         yield 'a candidate' => [Service::Stripe, 'v1.0.0-RC1', 'yiggle/hive-stripe:^1.0@RC'];
         yield 'a beta' => [Service::Dhl, '1.1.0-beta2', 'yiggle/hive-dhl:^1.1@beta'];
         yield 'a branch with a number' => [Service::Sendcloud, '1.0.x-dev', 'yiggle/hive-sendcloud:^1.0@dev'];
+        yield 'a branch that goes by a number' => [Service::Sendcloud, 'dev-main || 1.0.x-dev', 'yiggle/hive-sendcloud:^1.0@dev'];
         yield 'a branch' => [Service::MyParcel, 'dev-main', 'yiggle/hive-myparcel:@dev'];
         yield 'nothing known' => [Service::Stripe, null, 'yiggle/hive-stripe'];
         yield 'a package of somebody else' => [Service::Mollie, 'v1.0.0-RC1', 'mollie/mollie-api-php'];

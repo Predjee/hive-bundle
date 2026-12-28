@@ -31,6 +31,11 @@ final readonly class SendcloudClient
     ) {
     }
 
+    public function isConfigured(): bool
+    {
+        return $this->key !== '' && $this->secret !== '';
+    }
+
     /**
      * @param array<string, mixed> $query
      *

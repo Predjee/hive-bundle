@@ -91,7 +91,7 @@ enum Service: string
         if (! str_starts_with($this->package(), 'yiggle/') || preg_match('/(alpha|beta|RC|dev)/i', (string) $version, $stability) !== 1) {
             return $this->package();
         }
-        $from = preg_match('/^v?(\d+\.\d+)\./', (string) $version, $number) === 1 ? '^' . $number[1] : '';
+        $from = preg_match('/(?:^|\s)v?(\d+\.\d+)\./', (string) $version, $number) === 1 ? '^' . $number[1] : '';
 
         return \sprintf('%s:%s@%s', $this->package(), $from, $stability[1]);
     }

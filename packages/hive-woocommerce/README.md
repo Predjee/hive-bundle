@@ -34,7 +34,7 @@ note. It takes no part of an order. This way needs no webhooks, routes or messen
 ## Install
 
 ```bash
-composer require yiggle/hive-woocommerce
+composer require "yiggle/hive-woocommerce:^1.0@dev"
 ```
 
 1. In WooCommerce, add a key with *Read/Write* under *Settings > Advanced > REST API*.

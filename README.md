@@ -125,11 +125,11 @@ All code, issues and documentation are in this repository, the bundle in [`modul
   Sell on your own site while WooCommerce, Shopify, an ERP or a till keeps the books: orders go there in the background and are
   tried again when it is down, stock, prices and *sent* come back, and editors see where an order is known
   ([Orders, stock and prices of another system](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/orders-elsewhere.md)).
-  WooCommerce is ready-made: `composer require yiggle/hive-woocommerce`
+  WooCommerce is ready-made: `composer require "yiggle/hive-woocommerce:^1.0@dev"`
   ([README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-woocommerce/README.md)).
-  Payments through Stripe instead of Mollie: `composer require yiggle/hive-stripe`
+  Payments through Stripe instead of Mollie: `composer require "yiggle/hive-stripe:^1.0@dev"`
   ([README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-stripe/README.md)).
-  Sendcloud makes the shipping labels of PostNL, DHL, DPD, UPS and more: `composer require yiggle/hive-sendcloud`
+  Sendcloud makes the shipping labels of PostNL, DHL, DPD, UPS and more: `composer require "yiggle/hive-sendcloud:^1.0@dev"`
   ([README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-sendcloud/README.md)), `yiggle/hive-myparcel` those
   of PostNL, DHL, DPD and UPS from the Netherlands, `yiggle/hive-dhl` those of DHL Paket in Germany, and
   [another carrier](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/shipping-services.md) is one class.
@@ -163,9 +163,11 @@ explains why.
    set the sender (`YIGGLE_HIVE_DEFAULT_FROM_EMAIL`) and the address of your site (`DEFAULT_URI`), which links in mails start with:
 
    ```bash
-   composer require yiggle/hive-bundle
+   composer require "yiggle/hive-bundle:^1.0@dev"
    bin/console yiggle:hive:install
    ```
+
+   Until 1.0 is out, `:^1.0@dev` gets the version these pages are about; without it Composer installs the older 0.8.
 
    Tick the modules you want, choose your house style, and it writes the configuration, and adds the routes, the Stimulus
    controllers, the queue for background messages and the admin. Say yes when it offers to set everything up, and steps 2 and 3 are done.

@@ -17,7 +17,7 @@ Germany** with a contract of its own. For another country, or many carriers at o
 `bin/console yiggle:hive:install --services=dhl` does the next steps up to the keys. By hand:
 
 ```bash
-composer require yiggle/hive-dhl
+composer require "yiggle/hive-dhl:^1.0@dev"
 ```
 
 1. On [developer.dhl.com](https://developer.dhl.com), make an app with *Parcel DE Shipping* and *Parcel DE Returns (Post & Parcel Germany)*.

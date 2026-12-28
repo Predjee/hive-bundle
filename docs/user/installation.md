@@ -5,7 +5,7 @@
 
 ```mermaid
 flowchart TD
-    A["composer require yiggle/hive-bundle"] --> B["yiggle:hive:install<br/>tick what the site uses"]
+    A["yiggle/hive-bundle with Composer"] --> B["yiggle:hive:install<br/>tick what the site uses"]
     B --> C["doctrine:migrations:migrate<br/>messenger:setup-transports"]
     C --> D["Build the Sulu admin"]
     D --> E["Start the worker"]
@@ -72,8 +72,10 @@ The skeleton's `.env` also sets `APP_ENV=prod`; set `APP_ENV=dev` in `.env.local
 ## 1. Install the bundle
 
 ```bash
-composer require yiggle/hive-bundle
+composer require "yiggle/hive-bundle:^1.0@dev"
 ```
+
+Until 1.0 is out, `:^1.0@dev` gets the version these pages are about; without it Composer installs the older 0.8.
 
 That is every part of Hive. You switch on what the site will use; the rest has no tables, no menu and no services.
 
@@ -146,7 +148,7 @@ It never overwrites what is there, so running it again is safe. Do so after an u
 | `crm` | [Contacts](contacts.md) | forms |
 | `account` | [Customer account](account.md) | contacts, forms |
 
-What connects another system is a package beside it: `composer require yiggle/hive-stripe`, `yiggle/hive-sendcloud` or `yiggle/hive-woocommerce`.
+What connects another system is a package beside it: `composer require "yiggle/hive-stripe:^1.0@dev"`, `yiggle/hive-sendcloud` or `yiggle/hive-woocommerce`.
 
 A site with forms only needs no configuration file. Set the sender, and the Mollie key when you take payments, in `.env.local`:
 

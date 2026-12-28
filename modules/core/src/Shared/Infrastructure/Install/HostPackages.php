@@ -136,9 +136,12 @@ final readonly class HostPackages
         return $this->composer ?? (is_file($this->path('composer.phar')) ? [\PHP_BINARY, 'composer.phar'] : [new ExecutableFinder()->find('composer', 'composer') ?? 'composer']);
     }
 
+    /**
+     * With the number a branch goes by: "dev-main || 1.0.x-dev".
+     */
     private static function version(): ?string
     {
-        return InstalledVersions::isInstalled(self::BUNDLE) ? InstalledVersions::getPrettyVersion(self::BUNDLE) : null;
+        return InstalledVersions::isInstalled(self::BUNDLE) ? InstalledVersions::getVersionRanges(self::BUNDLE) : null;
     }
 
     private function path(string $file): string

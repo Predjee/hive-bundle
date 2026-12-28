@@ -11,6 +11,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **The pages say how to get this version.** Until 1.0 is out a plain `composer require` brings 0.8, so they ask for `:^1.0@dev`. The installer asks for the packages beside it with a number too, and
+  the setup check says that Sendcloud has no keys instead of that it refuses them.
 - **Order picking you need no manual for.** One product at a time: where to go, a picture, how many to take and which box they go in. Then a second step to pack and send. What
   comes next and what is done stands below, and an order leaves the round with a button that says so.
 - **The checkout says what it lacks.** No link to your terms, no way of paying that is ready, no question about delivery: it was found out all along, but the screen of the checkout had no place for it. Now it

@@ -20,7 +20,7 @@ Labels, tracking and pick-up points of PostNL, DHL, DPD, UPS and every other car
 `bin/console yiggle:hive:install --services=sendcloud` does the next steps up to the keys. By hand:
 
 ```bash
-composer require yiggle/hive-sendcloud
+composer require "yiggle/hive-sendcloud:^1.0@dev"
 ```
 
 1. In Sendcloud, add a *Sendcloud API* integration under *Settings > Integrations*. Turn on *Webhook feedback* with the address

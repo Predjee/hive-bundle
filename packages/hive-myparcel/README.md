@@ -18,7 +18,7 @@ shop that sends from the Netherlands.
 `bin/console yiggle:hive:install --services=myparcel` does the next steps up to the key. By hand:
 
 ```bash
-composer require yiggle/hive-myparcel
+composer require "yiggle/hive-myparcel:^1.0@dev"
 ```
 
 1. In MyParcel, make an API key under *Shop settings > Integration*.

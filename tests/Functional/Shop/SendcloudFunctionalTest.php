@@ -26,6 +26,7 @@ use Yiggle\Hive\Shop\Domain\Model\DeliveryMethod;
 use Yiggle\Hive\Shop\Domain\ParcelState;
 use Yiggle\Hive\Shop\Domain\ShippingChoice;
 use Yiggle\Hive\Tests\Kernel\SendcloudTestKernel;
+use Yiggle\HiveSendcloud\Client\SendcloudClient;
 use Yiggle\HiveSendcloud\Sendcloud;
 use Yiggle\HiveSendcloud\SendcloudCheck;
 
@@ -215,6 +216,8 @@ final class SendcloudFunctionalTest extends ShopFunctionalTestCase
         $check = self::getContainer()->get('test.sendcloud_check');
         self::assertInstanceOf(SendcloudCheck::class, $check);
         self::assertSame(CheckStatus::Ok, $check->check()[0]->status);
+        $withoutKeys = new SendcloudCheck($sendcloud, new SendcloudClient(new MockHttpClient(), '', ''));
+        self::assertStringStartsWith('There are no keys', $withoutKeys->check()[0]->message);
 
         $points = $sendcloud->pickupPoints('postnl:pakjegemak', new PickupPointSearch('NL', '1012 AB', 'Damrak 1', 'Amsterdam'));
         self::assertSame(['Near, Dam 1, Amsterdam', 'Far, Dam 9, Amsterdam'], array_map(static fn (\Yiggle\Hive\Shop\Application\Shipping\PickupPoint $point): string => $point->text(), $points));

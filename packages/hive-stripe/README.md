@@ -18,7 +18,7 @@ Pay, iDEAL, Bancontact, SEPA direct debit, Klarna and every other method your ac
 `bin/console yiggle:hive:install --services=stripe` does the next steps up to the keys. By hand:
 
 ```bash
-composer require yiggle/hive-stripe
+composer require "yiggle/hive-stripe:^1.0@dev"
 ```
 
 1. Configure it. Keep the keys in `.env.local` or your secrets vault:
