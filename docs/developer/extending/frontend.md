@@ -139,4 +139,4 @@ answered, not that there was enough in stock. For what really was ordered or pai
   readers rely on.
 
 After a change run `bin/console yiggle:hive:check`: it warns when an original changed below an override of yours, or
-when the scripts are not connected.
+when your site does not start Stimulus.
