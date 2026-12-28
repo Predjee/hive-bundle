@@ -24,6 +24,7 @@ yiggle_hive:
     receipt:
       discount: 'Discount (%code%)'
     mail:
+      refunded: 'You get back: %amount%'
       pay_now: 'Pay now'
       payment_status: 'Payment status'
       invoice: 'Download your invoice'

@@ -8,6 +8,8 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
+use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 
 return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
@@ -16,6 +18,7 @@ return static function (ContainerBuilder $builder): void {
             'resolve_target_entities' => [
                 OrderInterface::class => Order::class,
                 OrderLineInterface::class => OrderLine::class,
+                RefundInterface::class => Refund::class,
             ],
             'mappings' => [
                 'YiggleHiveBundleOrdering' => [

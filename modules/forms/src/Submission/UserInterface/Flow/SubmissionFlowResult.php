@@ -104,6 +104,7 @@ final readonly class SubmissionFlowResult
             'leaveTo' => $leaveTo,
             'answers' => $summary?->answers,
             'reference' => $summary?->reference,
+            'submissionUuid' => $summary?->submissionUuid,
         ], $status);
     }
 }

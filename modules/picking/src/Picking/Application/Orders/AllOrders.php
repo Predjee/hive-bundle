@@ -24,6 +24,11 @@ final readonly class AllOrders
     ) {
     }
 
+    public static function idIn(string $source, string $orderId): string
+    {
+        return $source . self::BETWEEN . $orderId;
+    }
+
     public function hasSources(): bool
     {
         return array_any([...$this->sources], static fn (): bool => true);
@@ -38,7 +43,7 @@ final readonly class AllOrders
         $silent = [];
         foreach ($this->sources as $source) {
             try {
-                $waiting = [...$waiting, ...array_map(static fn (OrderToPick $order): OrderToPick => $order->known($source->key() . self::BETWEEN . $order->id), $source->waiting($limit))];
+                $waiting = [...$waiting, ...array_map(static fn (OrderToPick $order): OrderToPick => $order->known(self::idIn($source->key(), $order->id)), $source->waiting($limit))];
             } catch (OrdersOutOfReach $exception) {
                 $silent[] = $exception->name;
             }
@@ -61,7 +66,7 @@ final readonly class AllOrders
         foreach ($this->sources as $source) {
             $own = $this->ownIds($source, $orderIds);
             foreach ($own === [] ? [] : $source->ofOrders(array_values($own)) as $order) {
-                $id = $source->key() . self::BETWEEN . $order->id;
+                $id = self::idIn($source->key(), $order->id);
                 $found[$id] = $order->known($id);
             }
         }
@@ -82,17 +87,17 @@ final readonly class AllOrders
     }
 
     /**
-     * @param list<string> $orderIds
+     * @param array<string, array<string, int>|null> $boxes by order, see {@see PrintsForBoxesInterface::packingSlips()}
      *
      * @return array{list<string>, list<string>} pages of the sources that have their own, and the orders without
      */
-    public function packingSlips(array $orderIds): array
+    public function packingSlips(array $boxes): array
     {
         $pages = [];
-        $without = $orderIds;
+        $without = array_keys($boxes);
         foreach ($this->sources as $source) {
-            $own = $this->ownIds($source, $orderIds);
-            $page = $source instanceof PrintsForBoxesInterface && $own !== [] ? $source->packingSlips(array_values($own)) : null;
+            $own = $this->ownIds($source, array_keys($boxes));
+            $page = $source instanceof PrintsForBoxesInterface && $own !== [] ? $source->packingSlips(array_combine($own, array_intersect_key($boxes, $own))) : null;
             if ($page !== null) {
                 $pages[] = $page;
                 $without = array_values(array_diff($without, array_keys($own)));

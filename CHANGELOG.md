@@ -11,6 +11,16 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **What a box holds is what its packing slip says.** When something was not on the shelf, the slip lists what is in the box and what comes later. The order is *Partly sent*, shows what is *Still to send*, and
+  says what somebody could not find, so the stock gets checked.
+- **Ordered before it is in stock is not sold out.** An order for something you sell with a delivery time no longer warns that somebody else bought the last one. It says how many still have to come in, and
+  the product's page no longer says *Available* beside *Not in stock*.
+- **Search in *Orders* finds every order**, not only what there is to do.
+- **Mails about money name the order and the amount**: *We have refunded money for order 1A2B-3C4D*, with how much. The page of the payment provider says *Order 1A2B-3C4D* too, instead of *Checkout*.
+- **A customer sees what was paid back** on their order, and a credit note is called one. A unit that never came and was paid back no longer keeps them from returning what they did get.
+- A gift card that paid a part shows on the page after ordering. An invoice of which a part was credited is *Partly credited*. A return that came back damaged is not put up for sale by itself.
+- What members of a group spent is without what they got back. An editor who orders for a customer presses *Save for the customer* and comes back in *Orders*.
+- On a phone, filling in how many you found and the list of orders to pick fit the screen.
 - **Back from the payment page, and everything is still there.** Who goes back, or whose payment fails, can change the order without typing it all again; the answers go once it is paid. After paying,
   loading the page again shows the order for half an hour instead of an empty cart.
 - **A field filled in right no longer looks wrong.** It took the main colour of the site, which reads as an error when that is red. Your own CSS can still colour `hive-field--valid`.

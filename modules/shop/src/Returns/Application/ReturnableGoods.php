@@ -41,8 +41,9 @@ final readonly class ReturnableGoods
         $refunded = $this->refunded->of($order);
         $left = [];
         foreach ($this->sent($order) as $sent) {
-            // Money that went back is for units that came back, or that nobody wants to see again.
-            $units = $sent->units - max($returned[$sent->id()] ?? 0, $refunded[$sent->id()] ?? 0);
+            // Money that went back is for units that never went out first, then for units that came back or that nobody wants to see again.
+            $refundedOfSent = max(0, ($refunded[$sent->id()] ?? 0) - ($sent->line->getQuantity() - $sent->units));
+            $units = $sent->units - max($returned[$sent->id()] ?? 0, $refundedOfSent);
             if ($units > 0) {
                 $left[] = new GoodsLeft($sent->line, $units);
             }

@@ -1,7 +1,7 @@
 import { extendObservable, observable } from 'mobx';
 import { WorkspaceListStore } from '../../shared/workspace';
 import { listJson } from '../../shared/workspace/listResponse.js';
-import { TO_DO } from './orderListState';
+import { TO_DO, viewFor } from './orderListState';
 
 const ENDPOINT = '/admin/api/hive/shop/orders';
 
@@ -13,6 +13,16 @@ export default class OrderStore extends WorkspaceListStore {
     super();
     extendObservable(this, { start: [], productsUrl: '', checkout: null, makesLabels: false }, { start: observable.ref });
     this.set({ chip: TO_DO });
+    this.chosen = null;
+    const { chooseChip, changeSearch } = this;
+    this.chooseChip = (key) => {
+      this.chosen = key;
+      chooseChip(key);
+    };
+    this.changeSearch = (search) => {
+      this.set({ chip: viewFor(search, this.chosen) });
+      changeSearch(search);
+    };
   }
 
   fetchPage(query) {

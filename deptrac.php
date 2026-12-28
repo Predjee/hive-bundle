@@ -99,6 +99,7 @@ return static function (DeptracConfig $config): void {
         ],
         'Shop' => [
             'Infrastructure' => [['Payment', 'Infrastructure'], ['Form', 'Infrastructure']],
+            'UserInterface' => [['Submission', 'UserInterface']],
         ],
         // The document view of an admin record, and the file an editor downloads.
         'Crm' => [

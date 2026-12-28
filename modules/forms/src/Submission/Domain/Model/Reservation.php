@@ -47,6 +47,14 @@ final class Reservation
     ])]
     private int $overLimit;
 
+    /**
+     * Whether the customer knew that the units beyond the limit still have to come in.
+     */
+    #[ORM\Column(name: 'awaited', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $awaited;
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
@@ -106,6 +114,14 @@ final class Reservation
     }
 
     /**
+     * The units beyond the limit were sold with the time they take, not lost to somebody else.
+     */
+    public function isAwaited(): bool
+    {
+        return $this->awaited && $this->getOverLimit() > 0;
+    }
+
+    /**
      * For a new payment attempt or after they were released.
      */
     public function hold(int $quantity, \DateTimeImmutable $until, \DateTimeImmutable $now): void
@@ -122,6 +138,7 @@ final class Reservation
         $this->expiresAt = $until;
         $this->releasedAt = null;
         $this->overLimit = 0;
+        $this->awaited = false;
     }
 
     /**
@@ -129,8 +146,9 @@ final class Reservation
      * for them, also when fewer are left.
      *
      * @param int|null $placesLeft places left for this reservation besides the others, null when the item has no limit
+     * @param bool     $awaited    whether the customer was told that what is not there yet comes later
      */
-    public function confirm(?int $placesLeft = null): void
+    public function confirm(?int $placesLeft = null, bool $awaited = false): void
     {
         if ($this->state === ReservationState::Confirmed) {
             return;
@@ -140,6 +158,7 @@ final class Reservation
         $this->expiresAt = null;
         $this->releasedAt = null;
         $this->overLimit = $placesLeft === null ? 0 : max(0, $this->quantity - $placesLeft);
+        $this->awaited = $awaited;
     }
 
     public function release(\DateTimeImmutable $now): void

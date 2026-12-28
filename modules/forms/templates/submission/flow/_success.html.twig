@@ -13,6 +13,7 @@
             <div class="{{ hive_class('summary') }}">
                 <{{ hive_heading(1) }} class="{{ hive_class('summary_title') }}">{{ 'yiggle_hive.submission.flow.summary.details_title'|trans }}</{{ hive_heading(1) }}>
                 {{ hive_flow_part('ordered', { receipt: receipt, locale: hive_form_locale(hiveForm), showTitle: false }) }}
+                {% if submissionUuid|default(null) %}{{ hive_flow_part('settled', { submissionUuid: submissionUuid }) }}{% endif %}
             </div>
         {% endif %}{% endblock %}
 

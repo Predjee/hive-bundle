@@ -28,6 +28,8 @@ use Yiggle\Hive\Shop\Domain\FulfilmentState;
  */
 final readonly class ShopOrders implements PrintsForBoxesInterface
 {
+    public const string KEY = 'shop';
+
     public function __construct(
         private OrdersToSendInterface $goods,
         private OrderHandlingInterface $orders,
@@ -39,7 +41,7 @@ final readonly class ShopOrders implements PrintsForBoxesInterface
     #[\Override]
     public function key(): string
     {
-        return 'shop';
+        return self::KEY;
     }
 
     #[\Override]
@@ -60,7 +62,7 @@ final readonly class ShopOrders implements PrintsForBoxesInterface
     public function send(string $orderId, PackedBox $box): void
     {
         $order = $this->goods->ofOrders([$orderId])[$orderId] ?? null;
-        $units = array_combine(array_map(intval(...), array_keys($box->units)), $box->units);
+        $units = self::byLine($box->units);
         if ($order?->way === DeliveryWay::PickUp) {
             $box->isComplete || throw PickingRefused::notComplete();
             $this->orders->move($orderId, FulfilmentState::Ready, null, $box->tellCustomer);
@@ -72,9 +74,9 @@ final readonly class ShopOrders implements PrintsForBoxesInterface
     }
 
     #[\Override]
-    public function packingSlips(array $orderIds): ?string
+    public function packingSlips(array $boxes): ?string
     {
-        return $this->slips->page(array_column($this->goods->ofOrders($orderIds), 'order'));
+        return $this->slips->page(array_column($this->goods->ofOrders(array_map(strval(...), array_keys($boxes))), 'order'), array_map(self::byLine(...), array_filter($boxes, is_array(...))));
     }
 
     #[\Override]
@@ -83,6 +85,16 @@ final readonly class ShopOrders implements PrintsForBoxesInterface
         $label = $this->labels->print([$orderId]);
 
         return $label === null ? null : new BoxLabel($label->content, $label->mimeType);
+    }
+
+    /**
+     * @param array<int|string, int> $units
+     *
+     * @return array<int, int> as the shop knows its lines
+     */
+    private static function byLine(array $units): array
+    {
+        return array_combine(array_map(intval(...), array_keys($units)), $units);
     }
 
     private static function order(OrderToSend $order, ?string $service): OrderToPick

@@ -2,6 +2,7 @@
 
 .stack {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: $space-l;
     align-content: start;
     min-width: 0;
@@ -115,13 +116,15 @@
     border-top: 1px solid $color-line;
 }
 
-.scanRow {
+.scanRow,
+.count {
     display: flex;
+    flex-wrap: wrap;
     gap: $space-s;
 
     > input {
-        flex: 1;
-        min-width: 0;
+        flex: 1 1 120px;
+        min-width: 120px;
     }
 }
 
@@ -146,6 +149,7 @@
 
 .stop {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: $space-m;
     justify-items: start;
     padding: $space-l;

@@ -14,7 +14,7 @@ export default function ReceiveReturnDialog({ endpoint, onClose, onDone }) {
   const [arrived, setArrived] = useState({});
   const [sellable, setSellable] = useState({});
   const [tell, setTell] = useState(true);
-  const request = () => receiveRequest(answer.goods, arrived, sellable, tell);
+  const request = () => receiveRequest(answer.goods, arrived, sellable, tell, answer.isBroken === true);
   const shown = request();
 
   return h(ReturnDialog, { title: t('title'), outcome: t('outcome'), action: t('confirm'), endpoint, request, onClose, onDone },

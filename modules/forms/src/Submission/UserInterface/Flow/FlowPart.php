@@ -33,6 +33,11 @@ enum FlowPart: string
     case Ordered = 'ordered';
 
     /**
+     * Below what was ordered, such as what paid a part of it. Gets `submissionUuid`, never null.
+     */
+    case Settled = 'settled';
+
+    /**
      * How the payment went. Gets `hiveForm`, `completionStatus`, `retryToken` and `formAction`.
      */
     case PaymentResult = 'payment_result';

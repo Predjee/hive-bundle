@@ -8,6 +8,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Picking\Domain\Model\PickGoods;
+use Yiggle\Hive\Picking\Domain\Model\PickOrder;
 use Yiggle\Hive\Picking\Domain\Model\PickRound;
 use Yiggle\Hive\Picking\Domain\PickingRefused;
 use Yiggle\Hive\Picking\Domain\PickRoundNotFound;
@@ -77,6 +78,24 @@ final class DoctrinePickRoundRepository extends ServiceEntityRepository implemen
             ->getSingleColumnResult();
 
         return $short;
+    }
+
+    #[\Override]
+    public function missedOf(string $orderId): array
+    {
+        /** @var PickOrder|null $last */
+        $last = $this->getEntityManager()->createQuery('SELECT picked FROM ' . PickOrder::class . ' picked JOIN picked.round round WHERE picked.openOrderId IS NULL AND picked.orderId = :order ORDER BY round.startedAt DESC, picked.id DESC')
+            ->setParameter('order', $orderId)
+            ->setMaxResults(1)
+            ->getOneOrNullResult();
+        $missed = [];
+        foreach ($last?->goods() ?? [] as $goods) {
+            if ($goods->isShort()) {
+                $missed[$goods->getLabel()] = ($missed[$goods->getLabel()] ?? 0) + $goods->getUnits() - $goods->getPicked();
+            }
+        }
+
+        return $missed;
     }
 
     #[\Override]

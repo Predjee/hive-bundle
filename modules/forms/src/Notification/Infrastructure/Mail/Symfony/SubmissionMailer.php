@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Infrastructure\Mail\Symfony;
 
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
+use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailWords;
 use Yiggle\Hive\Notification\Application\Mail\Port\ConfirmationMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\StatusMailerInterface;
@@ -29,7 +29,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
         private SubmissionEmails $emails,
         private CustomerRecipientResolver $customers,
         private AdminMailReceivers $receivers,
-        private TranslatorInterface $translator,
+        private StatusMailWords $words,
         private FormLocale $locale,
     ) {
     }
@@ -89,13 +89,8 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
             return false;
         }
 
-        $settings = $form->getMailSettings()->getStatusMail($occasion->type);
-        $defaults = 'yiggle_hive.mail.status_mail.' . $occasion->type->key();
         $email = $this->emails->compose($form, $submission, false, [
-            'subject' => $settings->subject ?? $this->translator->trans($defaults . '.subject', [], 'yiggle_hive'),
-            'text' => $settings->text ?? '<p>' . htmlspecialchars($this->translator->trans($defaults . '.text', [
-                '%form%' => $form->getTitle(),
-            ], 'yiggle_hive')) . '</p>',
+            ...$this->words->of($submission, $occasion->type),
             'occasion' => $occasion,
         ]);
         if ($email === null) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\Application\Invoice;
 
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 
 /**
@@ -28,6 +29,6 @@ final readonly class InvoiceLinks implements InvoiceLinksInterface
     {
         $url = $this->links->generate($invoice);
 
-        return $url === null ? null : new InvoiceLink($invoice->getNumber(), $url);
+        return $url === null ? null : new InvoiceLink($invoice->getNumber(), $url, $invoice->getType() === InvoiceType::CreditNote);
     }
 }

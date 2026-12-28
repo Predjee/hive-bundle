@@ -12,6 +12,8 @@ use Yiggle\Hive\Crm\Domain\Model\ContactLink;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
+use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 
 /**
  * @internal
@@ -48,8 +50,28 @@ final readonly class DoctrineContactFacts implements ContactFactsInterface
     #[\Override]
     public function whatWasBought(?\DateTimeImmutable $since, ?array $itemReferences, ?array $among): array
     {
+        $paid = self::amounts($this->purchases($since, $itemReferences, $among)->select('link.contactId AS contact', 'purchase.currency AS currency', 'SUM(purchase.totalMinor) AS minor'));
+        $back = self::amounts($this->purchases($since, $itemReferences, $among)->select('link.contactId AS contact', 'purchase.currency AS currency', 'SUM(refund.amountMinor) AS minor')
+            ->innerJoin(RefundInterface::class, 'refund', Join::WITH, 'refund.order = purchase AND refund.status = :back')
+            ->setParameter('back', RefundStatus::Refunded));
+        $perContact = [];
+        foreach ($back as $row) {
+            $perContact[$row['contact']][$row['currency']] = $row['minor'];
+        }
+
+        return array_map(static fn (array $row): array => [
+            ...$row,
+            'minor' => $row['minor'] - ($perContact[$row['contact']][$row['currency']] ?? 0),
+        ], $paid);
+    }
+
+    /**
+     * @param list<string>|null $itemReferences
+     * @param list<string>|null $among
+     */
+    private function purchases(?\DateTimeImmutable $since, ?array $itemReferences, ?array $among): QueryBuilder
+    {
         $query = $this->links($among)
-            ->select('link.contactId AS contact', 'purchase.currency AS currency', 'SUM(purchase.totalMinor) AS minor')
             ->innerJoin(OrderInterface::class, 'purchase', Join::WITH, 'purchase.submission = submission')
             ->andWhere('purchase.lifecycle.state IN (:bought)')
             ->setParameter('bought', [OrderState::Paid, OrderState::PartiallyRefunded])
@@ -61,6 +83,15 @@ final readonly class DoctrineContactFacts implements ContactFactsInterface
             $query->andWhere('EXISTS (SELECT 1 FROM ' . OrderLineInterface::class . ' line WHERE line.order = purchase AND line.origin.itemReference IN (:items))')
                 ->setParameter('items', $itemReferences);
         }
+
+        return $query;
+    }
+
+    /**
+     * @return list<array{contact: string, currency: string, minor: int}>
+     */
+    private static function amounts(QueryBuilder $query): array
+    {
         /** @var list<array{contact: string, currency: string, minor: int|string}> $rows */
         $rows = $query->getQuery()->getArrayResult();
 

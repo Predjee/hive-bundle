@@ -66,6 +66,25 @@ final readonly class Parcels
     }
 
     /**
+     * @param array<int, int> $units in the box, by the id of the line
+     *
+     * @return array{list<PackedItem>, list<PackedItem>} what is in it, and what comes later
+     */
+    public function packed(OrderInterface $order, array $units): array
+    {
+        $inBox = [];
+        $later = [];
+        foreach ($this->left($order) as $left) {
+            $going = max(0, min($left->units, $units[$left->id()] ?? 0));
+            $inBox[] = new GoodsLeft($left->line, $going);
+            $later[] = new GoodsLeft($left->line, $left->units - $going);
+        }
+        $hasUnits = static fn (GoodsLeft $left): bool => $left->units > 0;
+
+        return [PackedItem::left(array_values(array_filter($inBox, $hasUnits))), PackedItem::left(array_values(array_filter($later, $hasUnits)))];
+    }
+
+    /**
      * @param array<int, int>|null $units by the id of the line; null for everything that is left
      *
      * @throws FulfilmentNotPossible when nothing goes in

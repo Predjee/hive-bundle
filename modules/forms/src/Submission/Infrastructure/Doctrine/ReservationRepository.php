@@ -118,6 +118,7 @@ final readonly class ReservationRepository implements ReservationRepositoryInter
             ->andWhere('r.submission IN (:submissions)')
             ->andWhere('r.state = :confirmed')
             ->andWhere('r.overLimit > 0')
+            ->andWhere('r.awaited = false')
             ->setParameter('submissions', $submissionUuids)
             ->setParameter('confirmed', ReservationState::Confirmed->value)
             ->groupBy('r.submission')

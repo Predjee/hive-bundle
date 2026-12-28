@@ -90,7 +90,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
     }
 
     /**
-     * A payment that arrives after its hold lapsed takes what others left; the rest is kept as over the limit, like what is sold without having it.
+     * A payment that arrives after its hold lapsed takes what others left; the rest is kept as over the limit. So is what is sold without having it, as awaited.
      */
     #[\Override]
     public function confirm(string $submissionUuid): void
@@ -99,8 +99,9 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
             if ($reservation->getState() === ReservationState::Confirmed) {
                 return;
             }
-            $available = $reservation->isWaitingAt($this->clock->now()) && $this->later->daysOf($itemId) === null ? $onHand : $this->leftFor($reservation->getItem(), $submissionUuid, $onHand);
-            $reservation->confirm($available);
+            $isLater = $this->later->daysOf($itemId) !== null;
+            $available = $reservation->isWaitingAt($this->clock->now()) && ! $isLater ? $onHand : $this->leftFor($reservation->getItem(), $submissionUuid, $onHand);
+            $reservation->confirm($available, $isLater);
             $this->stock->take($itemId, $reservation->getQuantity() - $reservation->getOverLimit());
         });
     }

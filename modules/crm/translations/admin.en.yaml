@@ -135,7 +135,7 @@ yiggle_hive:
         within: 'In the last … months'
         within_info: 'Empty: ever. Only paid orders count.'
         spent: 'For at least'
-        spent_info: 'The full amount of those orders together, in the currency they were paid in.'
+        spent_info: 'What they paid for those orders together, without what they got back, in the currency they were paid in.'
       quiet:
         title: 'Not here for a while'
         months: 'Nothing sent or bought for … months'

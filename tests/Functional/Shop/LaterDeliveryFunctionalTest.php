@@ -36,8 +36,15 @@ final class LaterDeliveryFunctionalTest extends ShopFunctionalTestCase
         $reservation = $this->em->getRepository(Reservation::class)->findAll()[0];
         self::assertSame([3, 2], [$reservation->getQuantity(), $reservation->getOverLimit()], 'Two are still to come in.');
 
+        self::assertTrue($reservation->isAwaited());
+        $this->client->request('GET', '/admin/api/hive/submissions/' . $this->onlyOrder()->getSubmission()->getUuid());
+        $detail = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Still to come in: 2', $detail);
+        self::assertStringNotContainsString('Sold out', $detail, 'Nobody else bought it.');
+
         $this->open($this->small);
         self::assertSelectorTextContains('.hive-catalog-product__info', 'Not in stock: delivered in about 14 days');
+        self::assertSelectorTextNotContains('.hive-catalog-product__info', 'Available');
         self::assertSelectorExists('form.hive-shop-order');
         self::assertSelectorNotExists('.hive-stock-alert');
     }

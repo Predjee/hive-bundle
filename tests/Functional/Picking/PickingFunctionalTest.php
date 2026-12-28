@@ -202,6 +202,40 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testThePackingSlipSaysWhatIsInTheBoxAndTheOrderWhatWasMissing(): void
+    {
+        $this->expectLoggedErrors('/NotFoundHttpException/');
+        $this->checkout();
+        $order = $this->paidOrder(3);
+        $id = $this->start([$order]);
+        $slip = self::URL . '/' . $id . '/packing-slips?order=' . self::id($order);
+        $this->client->request('GET', $slip);
+        self::assertSelectorTextContains('tbody td', '3');
+        self::assertSelectorTextNotContains('section', 'Comes later');
+
+        $key = $this->get('/' . $id)['products'][0]['key'];
+        $this->pick($id, $key, 2, true);
+        $this->client->request('GET', $slip);
+        self::assertSelectorTextContains('tbody td', '2');
+        self::assertSelectorTextContains('section', 'Comes later: 1 × Classic · S');
+        $this->pick($id, $key, 0, true);
+        $this->client->request('GET', $slip);
+        self::assertResponseStatusCodeSame(404, 'There is no box to put it in.');
+
+        $this->pick($id, $key, 2, true);
+        $this->pack($id, $order);
+        $detail = $this->detail($order);
+        self::assertStringContainsString('Not on the shelf when this order was picked: 1 × Classic · S', $detail);
+        self::assertStringContainsString('"isRest":true', $detail);
+        $this->client->request('GET', '/admin/api/hive/shop/orders?chip=to_do');
+        self::assertStringContainsString('"fulfilmentKey":"send_partly"', (string) $this->client->getResponse()->getContent());
+
+        $next = $this->start([$order]);
+        $this->pick($next, $this->get('/' . $next)['products'][0]['key'], 1);
+        $this->pack($next, $order);
+        self::assertStringNotContainsString('Not on the shelf', $this->detail($order));
+    }
+
     public function testOldRoundsAndPlacesOfRemovedProductsGo(): void
     {
         $this->checkout();
@@ -296,6 +330,14 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
         $this->client->jsonRequest($method, self::URL . $path, $data);
 
         return json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+    }
+
+    private function detail(Order $order): string
+    {
+        $this->em->clear();
+        $this->client->request('GET', '/admin/api/hive/submissions/' . $order->getSubmission()->getUuid());
+
+        return (string) json_encode(json_decode((string) $this->client->getResponse()->getContent(), true), \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
     }
 
     private function state(Order $order): ?FulfilmentState

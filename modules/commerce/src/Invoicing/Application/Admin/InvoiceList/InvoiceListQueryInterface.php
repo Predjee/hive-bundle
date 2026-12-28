@@ -27,7 +27,7 @@ interface InvoiceListQueryInterface
      * @param list<string> $openIds    invoices the domain found open
      * @param list<string> $overdueIds invoices the domain found overdue
      *
-     * @return array{rows: list<array{invoice: InvoiceInterface, form: string, credited: bool}>, total: int}
+     * @return array{rows: list<array{invoice: InvoiceInterface, form: string, credited: int}>, total: int}
      */
     public function page(InvoiceListCriteria $criteria, array $openIds, array $overdueIds, int $page, int $limit): array;
 

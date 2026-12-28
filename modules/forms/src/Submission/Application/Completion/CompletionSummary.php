@@ -18,6 +18,7 @@ final readonly class CompletionSummary
         public AnswerSummary $answers,
         public ?ReceiptInterface $receipt,
         public ?string $reference = null,
+        public ?string $submissionUuid = null,
     ) {
     }
 }

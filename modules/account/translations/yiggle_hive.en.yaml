@@ -43,6 +43,8 @@ yiggle_hive:
         underway: 'On its way'
       rest_follows: 'The rest follows later.'
       invoice: 'Invoice %number%'
+      credit_note: 'Credit note %number%'
+      refunded: 'Paid back'
       state:
         placed: 'Not paid yet'
         paid: 'Paid'

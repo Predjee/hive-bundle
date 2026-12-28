@@ -1,0 +1,7 @@
+{#- On the page after an order that a gift card paid, in part or whole. Read `submissionUuid`. -#}
+{% set paid = hive_paid_with_card(submissionUuid) %}
+{% block paid_with_card %}{% if paid %}<p class="{{ hive_class('catalog_price_note') }}">{{ 'yiggle_hive.shop.gift_card.mail.paid'|trans({
+    '%paid%': paid.minor|hive_money(paid.card.amount.currency),
+    '%ending%': paid.card.code|slice(-4),
+    '%left%': paid.card.balance.minor|hive_money(paid.card.amount.currency),
+}, 'yiggle_hive') }}</p>{% endif %}{% endblock %}

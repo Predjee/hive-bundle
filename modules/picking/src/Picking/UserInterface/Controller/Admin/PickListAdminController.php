@@ -13,8 +13,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
 use Yiggle\Hive\Picking\Application\Admin\PickingAdminKeys;
 use Yiggle\Hive\Picking\Application\Orders\AllOrders;
+use Yiggle\Hive\Picking\Application\Orders\OrderToPick;
 use Yiggle\Hive\Picking\Application\Round\RoundSheet;
-use Yiggle\Hive\Picking\Domain\Model\PickOrder;
 use Yiggle\Hive\Picking\Domain\Repository\PickRoundRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
@@ -51,19 +51,20 @@ final readonly class PickListAdminController
     }
 
     /**
-     * Of every box, or with `?order=` of one.
+     * Of every box, or with `?order=` of one: with what is in it, and what comes later.
      */
     #[Route('/admin/api/hive/picking/{id}/packing-slips', name: 'hive_picking_slips', methods: ['GET'])]
     public function slips(string $id, Request $request): Response
     {
         $one = $request->query->getString('order');
-        $boxes = array_filter($this->rounds->get($id)->orders(), static fn (PickOrder $order): bool => $one === '' || $order->getOrderId() === $one);
+        $boxes = array_filter($this->rounds->get($id)->boxes(), static fn (string $order): bool => $one === '' || $order === $one, \ARRAY_FILTER_USE_KEY);
 
-        [$pages, $without] = $this->orders->packingSlips(array_values(array_map(static fn (PickOrder $order): string => $order->getOrderId(), $boxes)));
+        [$pages, $without] = $this->orders->packingSlips($boxes);
         $plain = $this->orders->ofOrders($without);
         if ($plain !== []) {
             $pages[] = $this->twig->render('@YiggleHive/picking/packing_slip.html.twig', [
                 'orders' => $plain,
+                'packed' => array_map(static fn (OrderToPick $order): array => $order->packed($boxes[$order->id]), $plain),
                 'clock' => $this->clock,
             ]);
         }

@@ -18,6 +18,7 @@ their own menu item.
 | `Form\Application\Kind\FormKindInterface` | Implement it for your kind. |
 | `Form\Application\Kind\AsFormKind` | Registers the class under a key: `#[AsFormKind('checkout')]`. |
 | `Form\Application\Kind\FormKindDefaultsInterface` | Optional, instead of `FormKindInterface`: the fields a new form starts with and the words on its last button. |
+| `Form\Application\Kind\FormKindWithOwnSubmissionsInterface` | Optional: what customers call a submission in a sentence, such as *order 1A2B-3C4D* instead of the title of the form, and the screen in the admin where editors work on them. |
 | `Form\Application\Kind\FormKindMailsInterface` | Optional, next to the others: the subjects and the text of its mails while the editor wrote none. |
 | `Form\Application\Kind\StarterField` | One such field: step, name, type, label, settings. |
 | `Form\Application\Kind\StarterPlacement` | Whether it is required, its width and the checkbox it shows with. |

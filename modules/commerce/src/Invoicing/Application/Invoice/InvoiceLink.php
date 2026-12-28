@@ -12,6 +12,7 @@ final readonly class InvoiceLink
     public function __construct(
         public string $number,
         public string $url,
+        public bool $isCreditNote = false,
     ) {
     }
 }

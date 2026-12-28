@@ -122,11 +122,11 @@ trait OrdersThroughTheCheckout
     /**
      * @param array<string, string> $more
      */
-    protected function customer(array $more = []): void
+    protected function customer(array $more = [], string $button = 'Order and pay'): void
     {
         $this->step('customer', '[next]', $more + self::CUSTOMER);
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('button[name$="[finish]"]', 'Order and pay');
+        self::assertSelectorTextContains('button[name$="[finish]"]', $button);
     }
 
     protected function order(?string $delivery = null): void

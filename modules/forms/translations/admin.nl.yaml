@@ -865,6 +865,7 @@ yiggle_hive:
         awaited: 'Nog %amount% te betalen.'
         awaited_by: 'Nog %amount% te betalen, uiterlijk op %date%.'
         goods: 'Bestelde producten'
+        goods_left: 'Nog te versturen'
         goods_quantity: '{quantity} ×'
         documents: Documenten
         documents_empty: 'Nog geen documenten.'

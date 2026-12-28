@@ -11,7 +11,7 @@
     {% for link in links|default([]) %}<a class="{{ hive_class('button_secondary') }}" href="{{ link.url }}">{{ link.label }}</a>{% endfor %}
     {% if order.parcels|length == 1 %}<span class="{{ hive_class('account_row_detail') }}">{{ _self.state(order.parcels|first)|trim(' ·') }}</span>{% endif %}
     {% if order.trackingUrl and order.parcels|length < 2 %}<a href="{{ order.trackingUrl }}" rel="noopener">{{ 'yiggle_hive.account.orders.track'|trans({}, 'yiggle_hive') }}</a>{% endif %}
-    {% for invoice in order.invoices %}<a href="{{ invoice.url }}">{{ 'yiggle_hive.account.orders.invoice'|trans({ '%number%': invoice.number }, 'yiggle_hive') }}</a>{% endfor %}
+    {% for invoice in order.invoices %}<a href="{{ invoice.url }}">{{ (invoice.isCreditNote ? 'yiggle_hive.account.orders.credit_note' : 'yiggle_hive.account.orders.invoice')|trans({ '%number%': invoice.number }, 'yiggle_hive') }}</a>{% endfor %}
 </div>{% endblock %}
 {% block order_parcels %}{% if order.parcels|length > 1 or (order.parcels is not empty and order.delivery == 'open') %}<section>
     <h2 class="{{ hive_class('account_row_title') }}">{{ 'yiggle_hive.account.orders.parcels'|trans({}, 'yiggle_hive') }}</h2>
@@ -27,6 +27,7 @@
         <span>{{ line.gross.minor|hive_money(line.gross.currency, app.locale) }}</span>
     </li>{% endfor %}
     <li class="{{ hive_class('account_line') }}"><strong>{{ 'yiggle_hive.account.orders.total'|trans({}, 'yiggle_hive') }}</strong> <strong>{{ order.total.minor|hive_money(order.total.currency, app.locale) }}</strong></li>
+    {% if order.refunded %}<li class="{{ hive_class('account_line') }}"><span>{{ 'yiggle_hive.account.orders.refunded'|trans({}, 'yiggle_hive') }}</span> <span>-{{ order.refunded.minor|hive_money(order.refunded.currency, app.locale) }}</span></li>{% endif %}
 </ul>{% endblock %}
 {% block order_addresses %}<div class="{{ hive_class('account_addresses') }}">
     {% for title, address in { ('yiggle_hive.account.orders.address.delivery'|trans({}, 'yiggle_hive')): deliveryAddress, ('yiggle_hive.account.orders.address.billing'|trans({}, 'yiggle_hive')): billing } %}{% if address and (address.street or address.city) %}<div>

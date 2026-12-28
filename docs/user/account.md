@@ -35,7 +35,7 @@ A browser stays logged in for 30 days (`account.days`), or until the customer lo
 ![My account: orders with the parcel and the invoice, the wish list and their details](../images/account.jpg)
 
 - **Orders:** what, when, how much, whether it is paid and sent, with *Pay now*, *Follow the parcel* and their invoices. An order has a page with
-  its lines and addresses, *Order again*, and the way to withdraw from it or to [return something](returns.md) when that is possible. *Order again* puts what is still for sale in the cart,
+  its lines and addresses, what was paid back, *Order again*, and the way to withdraw from it or to [return something](returns.md) when that is possible. *Order again* puts what is still for sale in the cart,
   at today's prices.
 - **What you sent us:** other forms, but only those you choose. Turn on *Settings > Customer account > Show in the account of who sent it* on
   the form. Leave it off when a form is about somebody else, such as a report about a colleague: whoever has that email address would see it.

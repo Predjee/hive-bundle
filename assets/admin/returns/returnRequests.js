@@ -16,13 +16,13 @@ export const registerRequest = (goods, chosen, { reason, tell }) => ({
   tellCustomer: tell,
 });
 
-/** Everything arrived and can be sold again, unless the editor says otherwise; never more for sale than arrived. */
-export function receiveRequest(goods, arrived, sellable, tell) {
+/** Everything arrived and can be sold again unless it came back broken, until the editor says otherwise; never more for sale than arrived. */
+export function receiveRequest(goods, arrived, sellable, tell, isBroken = false) {
   const received = chosenUnits(goods, arrived, (line) => line.units);
 
   return {
     received,
-    sellable: chosenUnits(goods.map((line) => ({ ...line, units: received[line.id] })), sellable, (line) => line.units),
+    sellable: chosenUnits(goods.map((line) => ({ ...line, units: received[line.id] })), sellable, (line) => (isBroken ? 0 : line.units)),
     tellCustomer: tell,
   };
 }

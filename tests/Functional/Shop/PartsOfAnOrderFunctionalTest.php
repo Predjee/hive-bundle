@@ -72,7 +72,12 @@ final class PartsOfAnOrderFunctionalTest extends ShopFunctionalTestCase
     {
         $order = $this->paidOrder(3);
         $line = [...$order->getLines()][0]->getId();
+        $reference = $order->getSubmission()->getReference();
         $this->refundOne($order);
+        $mail = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $mail);
+        self::assertStringContainsString('refunded money for order ' . $reference, (string) $mail->getTextBody());
+        self::assertStringContainsString('You get back: €20.00', (string) $mail->getTextBody());
         self::assertSame([[$line, 2]], array_map(static fn (array $goods): array => [$goods['id'], $goods['units']], $this->goods($order)));
 
         $this->send($order, [

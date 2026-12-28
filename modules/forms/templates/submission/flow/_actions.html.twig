@@ -1,6 +1,7 @@
 {% set nav = form.navigator ?? null %}
 {% set finishHint = nav.vars.finish_hint ?? null %}
 {% set captcha = nav.finish is defined or finishHint ? hive_captcha(hiveForm ?? null) : null %}
+{% set forSomebody = hive_fills_in_for_somebody(hiveForm.uuid|default('')) %}
 {% block actions_captcha %}{% if captcha %}
     {% include captcha.template with { site_key: captcha.site_key } only %}
 {% endif %}{% endblock %}
@@ -16,14 +17,14 @@
             {% if finishHint %}
                 {% set nextAttr = nextAttr|merge({
                     'data-hive-finish-hint': finishHint,
-                    'data-hive-finish-label': nav.vars.label_finish|trans({}, 'yiggle_hive'),
+                    'data-hive-finish-label': (forSomebody ? 'yiggle_hive.submission.assisted.finish' : nav.vars.label_finish)|trans({}, 'yiggle_hive'),
                     'data-hive-next-label': nav.next.vars.label|trans({}, 'yiggle_hive'),
                 }) %}
             {% endif %}
             {{ form_widget(nav.next, { attr: nextAttr }) }}
         {% endif %}{% endblock %}
         {% block actions_finish %}{% if nav.finish is defined %}
-            {{ form_widget(nav.finish, { attr: nav.finish.vars.attr|merge({ class: hive_class('button_primary') }) }) }}
+            {{ form_widget(nav.finish, { label: forSomebody ? 'yiggle_hive.submission.assisted.finish' : nav.finish.vars.label, attr: nav.finish.vars.attr|merge({ class: hive_class('button_primary') }) }) }}
         {% endif %}{% endblock %}
     </div>
 </footer>

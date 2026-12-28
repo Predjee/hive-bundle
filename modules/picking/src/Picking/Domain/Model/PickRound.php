@@ -78,6 +78,19 @@ final class PickRound
     }
 
     /**
+     * @return array<string, array<string, int>|null> by order the units in its box, null while it is not picked; an empty box is left out
+     */
+    public function boxes(): array
+    {
+        $boxes = [];
+        foreach ($this->orders() as $order) {
+            $boxes[$order->getOrderId()] = $order->isPicked() ? $order->sendable() : null;
+        }
+
+        return array_filter($boxes, static fn (?array $units): bool => $units !== []);
+    }
+
+    /**
      * @return list<PickOrder> that are still in it, by box
      */
     public function orders(): array

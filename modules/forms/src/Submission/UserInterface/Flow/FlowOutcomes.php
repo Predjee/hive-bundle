@@ -13,6 +13,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionOutcome;
 use Yiggle\Hive\Submission\Application\Completion\CompletionOutcomeType;
+use Yiggle\Hive\Submission\Application\SubmissionPlace;
 use Yiggle\Hive\Submission\UserInterface\Assisted\AssistedEntry;
 
 /**
@@ -26,6 +27,7 @@ final readonly class FlowOutcomes
         private FlowEndStates $endStates,
         private FlowReturnUrl $returnUrl,
         private FlowPages $pages,
+        private SubmissionPlace $place,
         private LoggerInterface $logger = new NullLogger(),
         private ?AssistedEntry $assisted = null,
     ) {
@@ -60,7 +62,7 @@ final readonly class FlowOutcomes
         // An editor goes back to the admin, to what they just filled in.
         $entered = $this->assisted?->takeFinished($request, $hiveForm->getUuid());
         if ($entered !== null) {
-            return SubmissionFlowResult::redirectOutOfFrame($request, $hiveForm, \sprintf('%s/admin/#/forms/%s/submissions?submission=%s', $request->getSchemeAndHttpHost(), $hiveForm->getUuid(), $entered));
+            return SubmissionFlowResult::redirectOutOfFrame($request, $hiveForm, $request->getSchemeAndHttpHost() . '/admin/#' . $this->place->of($hiveForm, $entered));
         }
 
         return match ($outcome->type) {

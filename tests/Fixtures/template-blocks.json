@@ -389,6 +389,9 @@
         "order_later",
         "order_note"
     ],
+    "shop/_paid_with_card.html.twig": [
+        "paid_with_card"
+    ],
     "shop/_rating.html.twig": [
         "rating"
     ],

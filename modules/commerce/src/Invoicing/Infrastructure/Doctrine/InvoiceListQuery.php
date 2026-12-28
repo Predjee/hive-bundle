@@ -68,7 +68,7 @@ final readonly class InvoiceListQuery implements InvoiceListQueryInterface
             'rows' => array_map(static fn (array $row): array => [
                 'invoice' => $row[0],
                 'form' => $row['formTitle'] ?? '',
-                'credited' => \in_array($row[0]->getNumber(), $credited, true),
+                'credited' => $credited[$row[0]->getNumber()] ?? 0,
             ], $rows),
             'total' => $this->count($criteria, $openIds, $overdueIds),
         ];
@@ -166,7 +166,7 @@ final readonly class InvoiceListQuery implements InvoiceListQueryInterface
     private static function condition(InvoiceListStatus $status, bool $hasIds): string
     {
         return match ($status) {
-            InvoiceListStatus::Credited => self::CREDITED,
+            InvoiceListStatus::Credited, InvoiceListStatus::PartlyCredited => self::CREDITED,
             InvoiceListStatus::Open => $hasIds ? 'invoice.id IN (:openIds)' : '1 = 0',
             InvoiceListStatus::Overdue => $hasIds ? 'invoice.id IN (:overdueIds)' : '1 = 0',
             InvoiceListStatus::Paid => $hasIds ? self::PAID_EXCEPT : self::PAID,
@@ -176,7 +176,7 @@ final readonly class InvoiceListQuery implements InvoiceListQueryInterface
     /**
      * @param list<string> $numbers
      *
-     * @return list<string>
+     * @return array<string, int> how much was credited, by the number of the invoice
      */
     private function creditedAmong(array $numbers): array
     {
@@ -184,15 +184,21 @@ final readonly class InvoiceListQuery implements InvoiceListQueryInterface
             return [];
         }
 
-        /** @var list<string> */
-        return $this->em->createQueryBuilder()
-            ->select('DISTINCT credit.creditedInvoiceNumber')
+        /** @var list<Invoice> $notes */
+        $notes = $this->em->createQueryBuilder()
+            ->select('credit')
             ->from(Invoice::class, 'credit')
             ->where('credit.type = :creditNoteType')
             ->andWhere('credit.creditedInvoiceNumber IN (:numbers)')
             ->setParameter('creditNoteType', InvoiceType::CreditNote->value)
             ->setParameter('numbers', $numbers)
             ->getQuery()
-            ->getSingleColumnResult();
+            ->getResult();
+        $credited = [];
+        foreach ($notes as $note) {
+            $credited[(string) $note->getCreditedInvoiceNumber()] = ($credited[(string) $note->getCreditedInvoiceNumber()] ?? 0) + abs($note->getTotalMinor());
+        }
+
+        return $credited;
     }
 }

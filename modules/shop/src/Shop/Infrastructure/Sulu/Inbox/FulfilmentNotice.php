@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Ordering\Application\Order\ItemsByName;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
@@ -15,6 +16,7 @@ use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Repository\ParcelRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionHoldsInterface;
 
 /**
  * How and where an order goes, in a sentence or two.
@@ -31,6 +33,7 @@ final readonly class FulfilmentNotice
         private ParcelRepositoryInterface $parcels,
         private ParcelNotices $parcelNotices,
         private LabelNotice $label,
+        private SubmissionHoldsInterface $holds,
     ) {
     }
 
@@ -56,9 +59,19 @@ final readonly class FulfilmentNotice
                 '%date%' => $this->clock->dateText($fulfilment->getChangedAt() ?? $order->getPlacedAt(), $locale),
             ], $locale),
             self::tone($order, $fulfilment) === NoticeTone::Pending ? $this->trans('notice.unpaid', [], $locale) : null,
+            $this->awaited($order, $fulfilment, $locale),
         ];
 
         return Joined::with(' ', $sentences);
+    }
+
+    private function awaited(OrderInterface $order, Fulfilment $fulfilment, string $locale): ?string
+    {
+        $awaited = $fulfilment->getState() === FulfilmentState::Open ? $this->holds->itemsAwaited($order->getSubmission()) : [];
+
+        return $awaited === [] ? null : $this->trans('notice.awaited', [
+            '%items%' => ItemsByName::of($order, $awaited),
+        ], $locale);
     }
 
     /**

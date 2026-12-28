@@ -4,3 +4,4 @@ yiggle_hive:
       title: 'Pakbon'
       number: 'Aantal'
       product: 'Product'
+      later: 'Komt later: %goods%'

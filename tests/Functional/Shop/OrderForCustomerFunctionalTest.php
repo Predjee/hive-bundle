@@ -27,13 +27,13 @@ final class OrderForCustomerFunctionalTest extends ShopFunctionalTestCase
         $this->fillCart(1);
         $this->toCheckout();
         self::assertSelectorTextContains('.hive-preview-banner', 'For a customer');
-        $this->customer();
+        $this->customer(button: 'Save for the customer');
         self::assertAnySelectorTextContains('label', 'With a link to pay');
         $this->order();
 
         self::assertResponseRedirects();
         $submission = $this->onlySubmission();
-        self::assertSame('http://localhost/admin/#/forms/checkout/submissions?submission=' . $submission->getUuid(), $this->payUrl);
+        self::assertSame('http://localhost/admin/#/shop/orders?order=' . $submission->getUuid(), $this->payUrl);
         self::assertSame(FixedEditors::EDITOR, $submission->getEnteredBy());
         self::assertSame(SubmissionStatus::AwaitingPayment, $submission->getStatus());
         self::assertSame([], $this->em->getRepository(SubmissionPayment::class)->findAll(), 'No payment starts while the editor is there.');
@@ -64,7 +64,7 @@ final class OrderForCustomerFunctionalTest extends ShopFunctionalTestCase
         $this->startOrder();
         $this->fillCart(1);
         $this->toCheckout();
-        $this->customer();
+        $this->customer(button: 'Save for the customer');
         $this->step('order', '[finish]', [
             'terms' => '1',
             'fw:payment_method' => 'offline',

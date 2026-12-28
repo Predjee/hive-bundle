@@ -162,14 +162,20 @@ final readonly class SubmissionReservations implements SubmissionHoldsInterface
         return array_filter($this->overLimit($submission), static fn (string $item): bool => new ItemReference($item)->formUuid() === null, \ARRAY_FILTER_USE_KEY);
     }
 
+    #[\Override]
+    public function itemsAwaited(SubmissionInterface $submission): array
+    {
+        return $this->overLimit($submission, true);
+    }
+
     /**
      * @return array<string, int> by item reference
      */
-    private function overLimit(SubmissionInterface $submission): array
+    private function overLimit(SubmissionInterface $submission, bool $awaited = false): array
     {
         $over = [];
         foreach ($this->reservations->forSubmission($submission->getUuid()) as $reservation) {
-            if ($reservation->getOverLimit() > 0) {
+            if ($reservation->getOverLimit() > 0 && $reservation->isAwaited() === $awaited) {
                 $over[$reservation->getItem()->value] = $reservation->getOverLimit();
             }
         }

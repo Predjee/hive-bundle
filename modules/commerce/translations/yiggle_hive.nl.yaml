@@ -24,6 +24,7 @@ yiggle_hive:
     receipt:
       discount: 'Korting (%code%)'
     mail:
+      refunded: 'Je krijgt terug: %amount%'
       pay_now: 'Nu betalen'
       payment_status: Betaalstatus
       invoice: 'Download je factuur'

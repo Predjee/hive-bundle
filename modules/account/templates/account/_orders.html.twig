@@ -13,7 +13,7 @@
                 <p class="{{ hive_class('account_actions') }}">
                     {% if order.payUrl %}<a class="{{ hive_class('button_primary') }}" href="{{ order.payUrl }}">{{ 'yiggle_hive.account.orders.pay'|trans({}, 'yiggle_hive') }}</a>{% endif %}
                     {% if order.trackingUrl %}<a href="{{ order.trackingUrl }}" rel="noopener">{{ 'yiggle_hive.account.orders.track'|trans({}, 'yiggle_hive') }}</a>{% endif %}
-                    {% for invoice in order.invoices %}<a href="{{ invoice.url }}">{{ 'yiggle_hive.account.orders.invoice'|trans({ '%number%': invoice.number }, 'yiggle_hive') }}</a>{% endfor %}
+                    {% for invoice in order.invoices %}<a href="{{ invoice.url }}">{{ (invoice.isCreditNote ? 'yiggle_hive.account.orders.credit_note' : 'yiggle_hive.account.orders.invoice')|trans({ '%number%': invoice.number }, 'yiggle_hive') }}</a>{% endfor %}
                 </p>
             </div>
             <div class="{{ hive_class('account_row_side') }}">

@@ -252,6 +252,7 @@ yiggle_hive:
       search_resource: 'Invoices and credit notes'
       issued: Issued
       credited: Credited
+      partly_credited: 'Partly credited'
     discount:
       usable: 'Can be used'
       scheduled: 'Not started yet'

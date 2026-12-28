@@ -365,6 +365,7 @@ yiggle_hive:
         open: Open
         overdue: Overdue
         credited: Credited
+        partly_credited: 'Partly credited'
       title: 'Invoices'
       info: 'An invoice with a number is made when the payment comes in: online at once, in cash or by transfer once you mark it as paid in the submissions. Or, for orders paid by transfer, when the order is placed: the invoice then asks to pay within the payment term. Refunds get a credit note.'
       send: 'Send an invoice?'

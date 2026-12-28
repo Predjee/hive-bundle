@@ -95,6 +95,7 @@ yiggle_hive:
         not_you: 'Heb je hier niet om gevraagd? Dan kun je deze mail weggooien.'
     assisted:
       label: 'Voor een klant.'
+      finish: 'Vastleggen voor de klant'
       notice: 'Je vult dit in voor iemand anders. Daarna kom je terug in de admin.'
     preview:
       title: 'Voorbeeld: %title%'
@@ -177,7 +178,7 @@ yiggle_hive:
         text: 'Je bestelling ligt klaar. Je kunt hem komen ophalen.'
       payment_request:
         subject: 'Je kunt nu betalen'
-        text: 'We hebben %form% voor je ingevuld. Met de knop hieronder kun je betalen.'
+        text: 'We hebben %form% voor je klaargezet. Met de knop hieronder kun je betalen.'
       payment_failed:
         subject: 'Je betaling is niet gelukt'
         text: 'Je betaling voor %form% is niet gelukt of afgebroken. Je inzending is nog niet compleet. Met de knop hieronder kun je alsnog betalen.'

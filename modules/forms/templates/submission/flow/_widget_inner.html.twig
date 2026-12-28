@@ -10,7 +10,7 @@
     {% elseif unavailable|default(null) %}
         {% include '@YiggleHive/submission/flow/_unavailable.html.twig' with { hiveForm: hiveForm, reason: unavailable } only %}
     {% elseif isCompleted %}
-        {% include '@YiggleHive/submission/flow/_success.html.twig' with { hiveForm: hiveForm, formId: formId, receipt: receipt, answers: answers|default(null), reference: reference|default(null), formAction: formAction|default(null) } only %}
+        {% include '@YiggleHive/submission/flow/_success.html.twig' with { hiveForm: hiveForm, formId: formId, receipt: receipt, answers: answers|default(null), reference: reference|default(null), submissionUuid: submissionUuid|default(null), formAction: formAction|default(null) } only %}
     {% else %}
         {% form_theme form '@YiggleHive/submission/form/form_theme.html.twig' %}
 

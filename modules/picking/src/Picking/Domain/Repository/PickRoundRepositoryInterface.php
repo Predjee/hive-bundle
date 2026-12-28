@@ -50,6 +50,11 @@ interface PickRoundRepositoryInterface
     public function cameUpShort(array $orderIds): array;
 
     /**
+     * @return array<string, int> how many units of which product were not there the last time, by its name
+     */
+    public function missedOf(string $orderId): array;
+
+    /**
      * @return int how many were removed
      */
     public function removeFinishedBefore(\DateTimeImmutable $moment): int;

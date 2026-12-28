@@ -365,6 +365,7 @@ yiggle_hive:
         open: Open
         overdue: 'Te laat'
         credited: Gecrediteerd
+        partly_credited: 'Deels gecrediteerd'
       title: 'Facturen'
       info: 'Een genummerde factuur wordt gemaakt zodra de betaling binnen is: online meteen, contant of per overboeking zodra je hem bij de inzendingen als betaald markeert. Terugbetalingen krijgen een creditfactuur. Of, voor bestellingen die per overboeking betaald worden, bij de bestelling: de factuur vraagt dan om binnen de betaaltermijn te betalen.'
       send: 'Factuur sturen?'

@@ -141,6 +141,6 @@ final readonly class CompletionService
             return new CompletionSummary(new AnswerSummary([]), $flowReceipt);
         }
 
-        return new CompletionSummary($this->answerSummaries->ofSubmission($submission), $this->receipts->find($submission) ?? $flowReceipt, $submission->getReference());
+        return new CompletionSummary($this->answerSummaries->ofSubmission($submission), $this->receipts->find($submission) ?? $flowReceipt, $submission->getReference(), $submissionUuid);
     }
 }

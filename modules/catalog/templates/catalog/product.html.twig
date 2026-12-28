@@ -58,7 +58,9 @@
         {% block catalog_product_number %}{% if shown.sku %}<p class="{{ hive_class('catalog_sku') }}">{{ (variant is null and product.shownVariants is not empty ? 'yiggle_hive.catalog.model_number' : 'yiggle_hive.catalog.article_number')|trans({}, 'yiggle_hive') }} {{ shown.sku }}</p>{% endif %}{% endblock %}
         {#- A product whose variants are not made yet has nothing to order, so it is not sold out either, and neither is one without a price. -#}
         {% block catalog_product_availability %}{% if shown.listing.showsAvailability and (hive_product_offer(product, shown) is not empty or not hive_sells_products()) and (product.identity.axes is empty or product.shownVariants is not empty) %}
-            {% if shown.available %}
+            {% if shown.available and hive_product_comes_later(product, shown) %}
+                {#- What sells it says when it comes. -#}
+            {% elseif shown.available %}
                 <p class="{{ hive_class('catalog_available') }}">{{ 'yiggle_hive.catalog.available'|trans({}, 'yiggle_hive') }}</p>
             {% else %}
                 <p class="{{ hive_class('catalog_sold_out') }}">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</p>

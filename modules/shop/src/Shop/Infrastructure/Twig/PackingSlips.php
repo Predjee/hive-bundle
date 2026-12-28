@@ -27,9 +27,9 @@ final readonly class PackingSlips implements PackingSlipsInterface
     }
 
     #[\Override]
-    public function page(array $orders): ?string
+    public function page(array $orders, array $units = []): ?string
     {
-        $slips = array_values(array_filter(array_map($this->slip(...), $orders), static fn (array $slip): bool => $slip['lines'] !== []));
+        $slips = array_values(array_filter(array_map(fn (OrderInterface $order): array => $this->slip($order, $units[$order->getId()] ?? null), $orders), static fn (array $slip): bool => $slip['lines'] !== []));
 
         return $slips === [] ? null : $this->twig->render('@YiggleHive/shop/packing_slip.html.twig', [
             'locale' => $slips[0]['locale'],
@@ -38,10 +38,13 @@ final readonly class PackingSlips implements PackingSlipsInterface
     }
 
     /**
-     * @return array{locale: string, reference: string, date: string, address: list<string>, lines: list<PackedItem>}
+     * @param array<int, int>|null $units
+     *
+     * @return array{locale: string, reference: string, date: string, address: list<string>, lines: list<PackedItem>, later: list<PackedItem>}
      */
-    private function slip(OrderInterface $order): array
+    private function slip(OrderInterface $order, ?array $units): array
     {
+        [$lines, $later] = $units === null ? [$this->parcels->toPack($order), []] : $this->parcels->packed($order, $units);
         $submission = $order->getSubmission();
         $locale = $this->locale->of($submission->getForm());
 
@@ -50,7 +53,8 @@ final readonly class PackingSlips implements PackingSlipsInterface
             'reference' => $submission->getReference(),
             'date' => $this->clock->dateText($order->getPlacedAt(), $locale),
             'address' => AddressLines::of($order, $locale),
-            'lines' => $this->parcels->toPack($order),
+            'lines' => $lines,
+            'later' => $later,
         ];
     }
 }

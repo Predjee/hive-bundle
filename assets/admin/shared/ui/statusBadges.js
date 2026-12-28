@@ -21,6 +21,7 @@ const TONES = {
   },
   delivery: {
     send_open: 'warning',
+    send_partly: 'warning',
     send_sent: 'success',
     pick_up_open: 'warning',
     pick_up_ready: 'neutral',
@@ -31,6 +32,7 @@ const TONES = {
   invoice: {
     issued: 'success',
     credited: 'neutral',
+    partly_credited: 'neutral',
     open: 'warning',
     overdue: 'danger',
     paid: 'success',

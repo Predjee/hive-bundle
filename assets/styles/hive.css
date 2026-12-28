@@ -2690,6 +2690,11 @@ a.hive-catalog-button {
     gap: 24px;
 }
 
+/* It takes the focus when what had it is gone; nothing in it was chosen. */
+.hive-cart__frame:focus {
+    outline: none;
+}
+
 .hive-cart__form {
     display: grid;
     gap: 16px;

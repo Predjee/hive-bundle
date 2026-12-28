@@ -1,0 +1,3 @@
+{% if refundedAmount|default(null) %}
+    <p style="{{ s.lead }}"><strong>{{ 'yiggle_hive.commerce.mail.refunded'|trans({'%amount%': refundedAmount.minor|hive_money(refundedAmount.currency)}, 'yiggle_hive') }}</strong></p>
+{% endif %}

@@ -2,6 +2,7 @@ yiggle_hive:
   status:
     delivery:
       send_open: 'To send'
+      send_partly: 'Partly sent'
       send_sent: 'Sent'
       pick_up_open: 'To get ready'
       pick_up_ready: 'Ready'
@@ -127,6 +128,7 @@ yiggle_hive:
       packing_slip: 'Packing slip (to print)'
       notice:
         parcel: 'Sent on %date%: %contents%.'
+        awaited: 'Still to come in: %items%. The customer knew that when ordering.'
         follow: 'Follow the parcel'
         send_any: 'To send to %address%.'
         pick_up_any: 'To get ready for pick-up, for %address%.'

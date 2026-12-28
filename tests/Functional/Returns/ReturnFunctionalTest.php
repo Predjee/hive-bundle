@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Functional\Returns;
 
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
@@ -248,6 +249,27 @@ final class ReturnFunctionalTest extends ShopFunctionalTestCase
         ]);
         self::assertSame(OrderState::Refunded, $this->onlyOrder()->getState());
         self::assertSame(ReturnState::Settled, $this->onlyReturn()->getState());
+    }
+
+    public function testWhatWasPaidBackAsItNeverCameTakesNothingFromWhatTheCustomerHas(): void
+    {
+        $this->shop();
+        $order = $this->paidOrder(2);
+        $handling = self::getContainer()->get(OrderHandlingInterface::class);
+        self::assertInstanceOf(OrderHandlingInterface::class, $handling);
+        $handling->sendGoods($order->getId(), [
+            $this->lineOf($order) => 1,
+        ], false);
+        $this->json('POST', '/admin/api/hive/submissions/' . $order->getSubmission()->getUuid() . '/refund', [
+            'quantities' => [1],
+            'idempotencyKey' => Uuid::v7()->toRfc4122(),
+        ], 200);
+        $this->em->clear();
+
+        $this->announce($this->onlyOrder(), 1, 'damaged');
+        $return = $this->onlyReturn();
+        self::assertSame([1], array_values($return->units()));
+        self::assertTrue($this->ask('GET', '/' . $return->getId() . '/receive')['isBroken']);
     }
 
     public function testAShopThatWantsNoReturnsOnItsSiteHasNoPage(): void

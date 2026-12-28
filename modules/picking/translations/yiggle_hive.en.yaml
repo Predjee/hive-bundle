@@ -4,3 +4,4 @@ yiggle_hive:
       title: 'Packing slip'
       number: 'Number'
       product: 'Product'
+      later: 'Comes later: %goods%'

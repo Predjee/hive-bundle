@@ -68,6 +68,8 @@ final class GiftCardFunctionalTest extends ShopFunctionalTestCase
 
         self::assertStringNotContainsString('/_hive/fake-payment', $this->payUrl);
         $this->client->request('GET', $this->payUrl);
+        $this->client->followRedirect();
+        self::assertStringContainsString('paid €20.00 of it. There is €30.00 left', $this->client->getCrawler()->text());
         self::assertSame(OrderState::Paid, $this->onlyOrder()->getState());
         self::assertSame(3000, $this->balance($id));
     }

@@ -2,6 +2,9 @@
 
 export const TO_DO = 'to_do';
 
+/** Somebody who looks for an order does not know what became of it, so a search starts in all of them, until they choose a view themselves. */
+export const viewFor = (search, chosen) => chosen ?? (search.trim() === '' ? TO_DO : 'all');
+
 export const EMPTY_CHIPS = [TO_DO, 'unpaid', 'ready', 'done'];
 
 /**
@@ -16,7 +19,7 @@ export function rowBadge(row) {
     return { kind: 'delivery', status: 'not_passed_on' };
   }
   const settled = ['paid', 'partially_refunded'].includes(row?.stateKey);
-  const waits = row?.mayGoOut === true && String(row.fulfilmentKey).endsWith('_open');
+  const waits = row?.mayGoOut === true && /_(open|partly)$/.test(String(row.fulfilmentKey));
 
   return (settled || waits) && row.fulfilmentKey ? { kind: 'delivery', status: row.fulfilmentKey } : { kind: 'order', status: row?.stateKey ?? 'placed' };
 }

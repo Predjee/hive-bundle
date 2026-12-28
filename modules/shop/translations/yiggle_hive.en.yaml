@@ -165,6 +165,7 @@ yiggle_hive:
       order: 'Order %reference% of %date%'
       number: 'Number'
       product: 'Product'
+      later: 'Comes later: %goods%'
     delivery:
       meters: '%count% m'
       kilometers: '%count% km'
@@ -174,6 +175,7 @@ yiggle_hive:
       free: 'free'
       later: 'Without delivery costs; you see them before you order.'
     checkout:
+      submission_name: 'order %reference%'
       title: 'Checkout'
       go: 'Checkout'
       back: 'Cart'

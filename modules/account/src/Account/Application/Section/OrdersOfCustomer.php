@@ -9,6 +9,7 @@ use Yiggle\Hive\Crm\Application\Linking\ContactSubmissionsInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLink;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinksInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
+use Yiggle\Hive\Ordering\Application\Refund\RefundedUnitsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
@@ -34,6 +35,7 @@ final readonly class OrdersOfCustomer
         private ?OrdersOfSubmissionsInterface $orders = null,
         private ?InvoiceLinksInterface $invoices = null,
         private ?DeliveriesInterface $deliveries = null,
+        private ?RefundedUnitsInterface $refunds = null,
     ) {
     }
 
@@ -85,6 +87,7 @@ final readonly class OrdersOfCustomer
             'placedAt' => $order->getPlacedAt(),
             'items' => self::items($order),
             'total' => $order->getTotal(),
+            'refunded' => $this->refunds?->amountOf($order),
             'state' => $order->getState()->value,
             'payUrl' => $this->payLink->of($order),
             'delivery' => $delivery?->state->value,

@@ -17,6 +17,7 @@ use Yiggle\Hive\Returns\Application\Admin\Message\MakeReturnLabelMessage;
 use Yiggle\Hive\Returns\Application\Admin\Message\ReceiveReturnMessage;
 use Yiggle\Hive\Returns\Domain\Repository\ReturnRepositoryInterface;
 use Yiggle\Hive\Returns\Domain\ReturnedLine;
+use Yiggle\Hive\Returns\Domain\ReturnReason;
 use Yiggle\Hive\Returns\Domain\ReturnState;
 use Yiggle\Hive\Returns\UserInterface\Admin\GrantedReturns;
 use Yiggle\Hive\Returns\UserInterface\Admin\UnitsPerLine;
@@ -47,13 +48,16 @@ final readonly class ReturnAdminController
     #[Route(self::PATH . '/receive', name: 'hive_return_announced', methods: ['GET'])]
     public function announced(string $id): JsonResponse
     {
+        $return = $this->returns->get($id, PermissionTypes::VIEW);
+
         return new JsonResponse([
+            'isBroken' => $return->getReason() === ReturnReason::Damaged,
             'goods' => array_map(static fn (ReturnedLine $line): array => [
                 'id' => $line->line,
                 'units' => $line->units,
                 'label' => $line->label,
                 'number' => $line->number,
-            ], $this->returns->get($id, PermissionTypes::VIEW)->getLines()),
+            ], $return->getLines()),
         ]);
     }
 

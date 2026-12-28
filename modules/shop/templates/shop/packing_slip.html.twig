@@ -23,6 +23,7 @@
                         {% for line in lines %}<tr><td>{{ line.quantity }}</td><td>{{ line.label }}{% if line.articleNumber %}<br><small>{{ line.articleNumber }}</small>{% endif %}{% if line.contents %}<br>{{ line.contents|nl2br }}{% endif %}{% if line.customerText %}<br><strong>{{ line.customerText|nl2br }}</strong>{% endif %}</td></tr>{% endfor %}
                     </tbody>
                 </table>
+                {% if later %}<p>{{ 'yiggle_hive.shop.packing_slip.later'|trans({'%goods%': later|map(line => line.quantity ~ ' × ' ~ line.label)|join(', ')}, 'yiggle_hive', locale) }}</p>{% endif %}
                 {% block hive_packing_slip_foot %}{% endblock %}
             </section>
         {% endwith %}

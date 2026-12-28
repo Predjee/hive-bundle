@@ -23,6 +23,7 @@ use Yiggle\Hive\Notification\Application\Mail\Composition\MailEnvelopes;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailTexts;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailWords;
+use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailWords;
 use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailAttachmentProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
@@ -36,6 +37,7 @@ use Yiggle\Hive\Notification\Infrastructure\Mail\Symfony\SubmissionEmails;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Symfony\SubmissionMailer;
 use Yiggle\Hive\Pricing\Application\Mail\TotalMailContextProvider;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Application\SubmissionNames;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\FileUploadFieldTypeHandler;
 use Yiggle\Hive\Tests\Support\Form\InMemoryFormBrands;
 use Yiggle\Hive\Tests\Support\Shared\TestBrands;
@@ -81,7 +83,7 @@ trait BuildsSubmissionMailer
             ), $files),
             new CustomerRecipientResolver($conditions),
             new AdminMailReceivers($conditions),
-            $translator,
+            new StatusMailWords($translator, new SubmissionNames(new FormKindRegistry(), $translator)),
             $locale,
         );
     }

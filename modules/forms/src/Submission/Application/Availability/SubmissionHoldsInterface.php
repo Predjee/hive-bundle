@@ -54,4 +54,11 @@ interface SubmissionHoldsInterface
      * @return array<string, int> how many too many, by item reference
      */
     public function itemsOverLimit(SubmissionInterface $submission): array;
+
+    /**
+     * Items sold before they are there, which the customer knew.
+     *
+     * @return array<string, int> how many still have to come in, by item reference
+     */
+    public function itemsAwaited(SubmissionInterface $submission): array;
 }

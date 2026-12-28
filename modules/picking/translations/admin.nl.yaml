@@ -20,6 +20,7 @@ yiggle_hive:
     all: 'Allemaal'
     start: 'Start met picken{count, plural, =0 {} one { van # bestelling} other { van # bestellingen}}'
     short_before: 'Er ontbrak iets'
+    missed: 'Lag niet in het schap bij het picken van deze bestelling: %items%. Controleer de voorraad, en betaal terug als het niet meer komt.'
     nothing: 'Niets te picken'
     nothing_text: 'Nieuwe bestellingen verschijnen hier zodra ze weg mogen.'
     picked: '{count, plural, one {# product gepakt} other {# producten gepakt}}'

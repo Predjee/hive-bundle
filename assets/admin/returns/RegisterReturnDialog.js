@@ -3,6 +3,7 @@ import PillChoices from '../shared/ui/PillChoices';
 import SwitchRow from '../shared/ui/SwitchRow';
 import ReturnDialog, { words } from './ReturnDialog';
 import ReturnedGoods from './ReturnedGoods';
+import styles from './ReturnedGoods.scss';
 import { registerRequest } from './returnRequests';
 import useAnswer from './useAnswer';
 
@@ -25,5 +26,5 @@ export default function RegisterReturnDialog({ endpoint, onClose, onDone }) {
       columns: [{ key: 'units', label: t('units'), most: (line) => line.units, value: (line) => chosen[line.id] ?? shown[line.id], onChange: (line, value) => setChosen({ ...chosen, [line.id]: value }) }],
     }),
     h(PillChoices, { name: 'hive-return-reason', legend: t('reason'), value: reason, choices: [{ value: '', label: t('no_reason') }, ...answer.reasons], onChange: setReason }),
-    h(SwitchRow, { id: 'hive-return-tell', label: t('tell'), checked: tell, onChange: setTell }));
+    h('div', { className: styles.more }, h(SwitchRow, { id: 'hive-return-tell', label: t('tell'), checked: tell, onChange: setTell })));
 }

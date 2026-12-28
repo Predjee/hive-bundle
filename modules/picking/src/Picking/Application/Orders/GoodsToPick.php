@@ -23,4 +23,12 @@ final readonly class GoodsToPick
         public ?string $customerText = null,
     ) {
     }
+
+    /**
+     * @internal
+     */
+    public function withUnits(int $units): self
+    {
+        return new self($this->lineId, $this->label, $units, $this->clues, $this->customerText);
+    }
 }

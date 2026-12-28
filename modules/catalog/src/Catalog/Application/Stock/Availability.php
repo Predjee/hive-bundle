@@ -36,6 +36,16 @@ final readonly class Availability
     }
 
     /**
+     * Whether it can be ordered although nothing is there.
+     */
+    public function comesLater(string $itemId, string $productId): bool
+    {
+        return ($this->stock->onHandOf([$itemId])[$itemId] ?? 1) <= 0 && array_any([...$this->keepers], static fn (KeepsSellingInterface $keeper): bool => $keeper->among([
+            $itemId => $productId,
+        ]) !== []);
+    }
+
+    /**
      * @return array{product: bool, variants: array<string, bool>} the variants by id
      */
     public function of(Product $product): array

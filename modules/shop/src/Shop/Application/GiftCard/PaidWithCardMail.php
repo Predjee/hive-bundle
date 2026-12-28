@@ -9,8 +9,6 @@ use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailPartsInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailPlace;
-use Yiggle\Hive\Shop\Domain\Model\GiftCard;
-use Yiggle\Hive\Shop\Domain\Repository\GiftCardRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -21,19 +19,18 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 final readonly class PaidWithCardMail implements MailContextProviderInterface, MailPartsInterface
 {
     public function __construct(
-        private GiftCardRepositoryInterface $cards,
+        private CardOfOrder $cards,
     ) {
     }
 
     #[\Override]
     public function context(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array
     {
-        $id = $submission->getUuid();
-        $card = array_find($this->cards->usedFor($id), static fn (GiftCard $card): bool => $card->paidFor($id) > 0);
+        $paid = $this->cards->of($submission->getUuid());
 
         return [
-            'giftCard' => $card,
-            'giftCardPaid' => $card?->paidFor($id),
+            'giftCard' => $paid['card'] ?? null,
+            'giftCardPaid' => $paid['minor'] ?? null,
         ];
     }
 

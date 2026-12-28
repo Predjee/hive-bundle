@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Twig\Extension\AbstractExtension;
 use Twig\Markup;
 use Twig\TwigFunction;
+use Yiggle\Hive\Catalog\Application\Stock\Availability;
 use Yiggle\Hive\Catalog\Application\View\LeadingSectionInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductDisplayInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductOfferInterface;
@@ -36,6 +37,7 @@ final class ProductDisplayExtension extends AbstractExtension
         private readonly bool $isSold = false,
         #[AutowireIterator(ProductSectionInterface::class)]
         private readonly iterable $sections = [],
+        private readonly ?Availability $availability = null,
     ) {
     }
 
@@ -49,6 +51,7 @@ final class ProductDisplayExtension extends AbstractExtension
             new TwigFunction('hive_product_sections', $this->sections(...)),
             new TwigFunction('hive_product_facts', $this->facts(...)),
             new TwigFunction('hive_sells_products', $this->sells(...)),
+            new TwigFunction('hive_product_comes_later', fn (ProductView $product, ProductView $shown): bool => $this->availability?->comesLater($shown->itemId(), $product->id()) ?? false),
         ];
     }
 

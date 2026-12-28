@@ -135,7 +135,7 @@ yiggle_hive:
         within: 'In de laatste … maanden'
         within_info: 'Leeg: ooit. Alleen betaalde bestellingen tellen.'
         spent: 'Voor minstens'
-        spent_info: 'Het hele bedrag van die bestellingen samen, in de valuta waarin is betaald.'
+        spent_info: 'Wat ze samen voor die bestellingen hebben betaald, zonder wat ze terugkregen, in de valuta waarin is betaald.'
       quiet:
         title: 'Een tijd niet geweest'
         months: 'Al … maanden niets gestuurd of gekocht'

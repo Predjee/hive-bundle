@@ -11,7 +11,7 @@
 <body>
     {# The blocks are drawn for every order. #}
     {% for order in orders %}
-        {% with {order} %}
+        {% with {order, goodsInBox: packed[order.id][0], goodsLater: packed[order.id][1]} %}
             <section lang="{{ order.locale }}">
                 {% block hive_picking_slip_head %}{% endblock %}
                 <h1>{{ 'yiggle_hive.picking.slip.title'|trans({}, 'yiggle_hive', order.locale) }}</h1>
@@ -20,9 +20,10 @@
                 <table>
                     <thead><tr><th scope="col">{{ 'yiggle_hive.picking.slip.number'|trans({}, 'yiggle_hive', order.locale) }}</th><th scope="col">{{ 'yiggle_hive.picking.slip.product'|trans({}, 'yiggle_hive', order.locale) }}</th></tr></thead>
                     <tbody>
-                        {% for goods in order.goods %}<tr><td>{{ goods.units }}</td><td>{{ goods.label }}{% if goods.clues.articleNumber %}<br><small>{{ goods.clues.articleNumber }}</small>{% endif %}{% if goods.customerText %}<br><strong>{{ goods.customerText|nl2br }}</strong>{% endif %}</td></tr>{% endfor %}
+                        {% for goods in goodsInBox %}<tr><td>{{ goods.units }}</td><td>{{ goods.label }}{% if goods.clues.articleNumber %}<br><small>{{ goods.clues.articleNumber }}</small>{% endif %}{% if goods.customerText %}<br><strong>{{ goods.customerText|nl2br }}</strong>{% endif %}</td></tr>{% endfor %}
                     </tbody>
                 </table>
+                {% if goodsLater %}<p>{{ 'yiggle_hive.picking.slip.later'|trans({'%goods%': goodsLater|map(goods => goods.units ~ ' × ' ~ goods.label)|join(', ')}, 'yiggle_hive', order.locale) }}</p>{% endif %}
                 {% block hive_picking_slip_foot %}{% endblock %}
             </section>
         {% endwith %}

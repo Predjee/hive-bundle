@@ -252,6 +252,7 @@ yiggle_hive:
       search_resource: 'Facturen en creditnota''s'
       issued: Verstuurd
       credited: Gecrediteerd
+      partly_credited: 'Deels gecrediteerd'
     discount:
       usable: 'Te gebruiken'
       scheduled: 'Nog niet begonnen'

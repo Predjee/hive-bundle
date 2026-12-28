@@ -78,7 +78,7 @@ final readonly class InvoiceList
         $open = [];
         $overdue = [];
         foreach ($this->query->openCandidates($criteria) as $invoice) {
-            match (InvoiceListStatus::of($invoice, false, $today)) {
+            match (InvoiceListStatus::of($invoice, 0, $today)) {
                 InvoiceListStatus::Open => $open[] = $invoice->getId(),
                 InvoiceListStatus::Overdue => $overdue[] = $invoice->getId(),
                 default => null,

@@ -13,7 +13,7 @@ function Shortage({ product, busy, onPick, onCancel }) {
 
   return h('div', { className: styles.shortage },
     h(FieldLabel, { htmlFor: id }, t('how_many', { count: product.units })),
-    h('div', { className: styles.scanRow },
+    h('div', { className: styles.count },
       h(TextInput, { id, type: 'number', inputMode: 'numeric', min: 0, max: product.units, value: units, onChange: (event) => setUnits(event.target.value) }),
       h(Button, { variant: 'primary', disabled: busy, onClick: () => onPick(counted(units, product.units), true) }, t('confirm')),
       h(Button, { variant: 'ghost', disabled: busy, onClick: onCancel }, t('cancel'))));

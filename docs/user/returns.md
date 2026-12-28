@@ -44,7 +44,7 @@ they can still choose *I keep it after all*.
 *Sales > Returns* lists them, what waits for a refund first. A row opens the order, where you do everything:
 
 1. **It arrived.** Say how many came, and how many of those can be sold again. These go back into the stock, and in the [warehouse](warehouse.md) to the place they came from.
-   What is broken goes nowhere. The customer gets a mail that you have it.
+   What is broken goes nowhere, and nothing is for sale again by itself when the customer said it is damaged. The customer gets a mail that you have it.
 2. **Refund…** counts the money of what came. When nothing of the order stays with the customer, what they paid for the delivery is in it too; you see it and can leave it out.
    The refund goes as any other ([Refunds](refunds.md)), with a credit note when you send invoices. Did you refund it from the payment already? Then the return is done by itself.
 3. **Done without a refund here** is for money you gave back some other way, such as by bank or in cash.

@@ -20,6 +20,7 @@ yiggle_hive:
     all: 'All of them'
     start: 'Start picking{count, plural, =0 {} one { # order} other { # orders}}'
     short_before: 'Something was missing'
+    missed: 'Not on the shelf when this order was picked: %items%. Check the stock, and give the money back when it does not come any more.'
     nothing: 'Nothing to pick'
     nothing_text: 'New orders show up here as soon as they may go out.'
     picked: '{count, plural, one {# product picked} other {# products picked}}'

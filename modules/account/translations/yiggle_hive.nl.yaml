@@ -43,6 +43,8 @@ yiggle_hive:
         underway: 'Onderweg'
       rest_follows: 'De rest volgt later.'
       invoice: 'Factuur %number%'
+      credit_note: 'Creditfactuur %number%'
+      refunded: 'Terugbetaald'
       state:
         placed: 'Nog niet betaald'
         paid: 'Betaald'

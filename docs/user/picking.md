@@ -62,12 +62,13 @@ Once everything is picked, the second step shows each box with what is in it:
 
 ![A box per order, with what is in it and the button to send it](../images/picking-boxes.jpg)
 
-- *Print packing slip* prints what goes in, with the address.
+- *Print packing slip* prints what is in the box, with the address. When something was not there, it says what comes later.
 - *Send this box* finishes the order, with the link to follow the parcel and the mail to the customer, the same as in *Sales > Orders*. With a
   [shipping service](shop.md#labels-and-tracking), it makes the label and opens it to print. An order to collect gets *Ready for the
   customer* instead.
 - *Incomplete*: send what is there, and the rest waits for a next round. The customer reads what is still to come. Or *Take out of this round* and send everything
-  later; the order then says *Something was missing* when you choose the next round.
+  later; the order then says *Something was missing* when you choose the next round. In *Sales > Orders* it is *Partly sent*, and says
+  what was not on the shelf, so somebody checks the stock or gives the money back.
 - *Not needed any more*: the order was cancelled, paid back or sent from another screen in the meantime. Put the goods back on the shelf.
 
 A number that is wrong on the shelf is also wrong in the catalogue: correct the stock on the product, or count its place in the

@@ -2,6 +2,7 @@ yiggle_hive:
   status:
     delivery:
       send_open: 'Te versturen'
+      send_partly: 'Deels verstuurd'
       send_sent: 'Verstuurd'
       pick_up_open: 'Klaar te zetten'
       pick_up_ready: 'Klaar'
@@ -127,6 +128,7 @@ yiggle_hive:
       packing_slip: 'Pakbon (om te printen)'
       notice:
         parcel: 'Verstuurd op %date%: %contents%.'
+        awaited: 'Moet nog binnenkomen: %items%. De klant wist dat bij het bestellen.'
         follow: 'Pakket volgen'
         send_any: 'Te versturen naar %address%.'
         pick_up_any: 'Klaar te zetten om af te halen, voor %address%.'

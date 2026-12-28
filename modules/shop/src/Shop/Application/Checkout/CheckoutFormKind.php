@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\Kind\FormKindDefaultsInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindMailsInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
+use Yiggle\Hive\Form\Application\Kind\FormKindWithOwnSubmissionsInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindWithScreenInterface;
 use Yiggle\Hive\Form\Application\Kind\RequiredStep;
 use Yiggle\Hive\Form\Application\Kind\StarterField;
@@ -25,7 +26,7 @@ use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
  * @internal
  */
 #[AsFormKind(self::KEY)]
-final readonly class CheckoutFormKind implements FormKindDefaultsInterface, FormKindMailsInterface, FormKindWithScreenInterface
+final readonly class CheckoutFormKind implements FormKindDefaultsInterface, FormKindMailsInterface, FormKindWithOwnSubmissionsInterface, FormKindWithScreenInterface
 {
     /**
      * What an editor sets here; what came in is under *Orders*.
@@ -110,6 +111,18 @@ final readonly class CheckoutFormKind implements FormKindDefaultsInterface, Form
     public function organisationMailSubject(): string
     {
         return self::WORDS . 'mail.organisation_subject';
+    }
+
+    #[\Override]
+    public function submissionName(): string
+    {
+        return self::WORDS . 'submission_name';
+    }
+
+    #[\Override]
+    public function submissionPath(): string
+    {
+        return '/shop/orders?order=%submission%';
     }
 
     #[\Override]

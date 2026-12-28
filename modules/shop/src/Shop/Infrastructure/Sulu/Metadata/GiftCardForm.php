@@ -35,10 +35,10 @@ final readonly class GiftCardForm implements AdminFormInterface
     {
         $form->field('code', AdminFieldTypeInterface::READ_ONLY_TEXT_TYPE, self::LABEL . 'code')->colspan(6)->visibleIf('!!code');
         $form->field('history', AdminFieldTypeInterface::READ_ONLY_TEXT_TYPE, self::LABEL . 'history.label')->colspan(6)->visibleIf('!!code');
-        $form->field('amount', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'amount')->colspan(6)->param('currency', $this->site->currency->code)->visibleIf(self::IS_NEW);
+        $form->field('amount', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'amount')->required()->colspan(6)->param('currency', $this->site->currency->code)->visibleIf(self::IS_NEW);
         $form->text('email', self::LABEL . 'email')->colspan(6)->help(self::LABEL . 'email_info')->visibleIf(self::IS_NEW);
         $form->dateTime('validUntil', self::LABEL . 'valid_until')->colspan(6)->help(self::LABEL . 'valid_until_info');
         $form->text('note', self::LABEL . 'note')->colspan(6)->help(self::LABEL . 'note_info');
-        $form->switch('blocked', self::LABEL . 'blocked')->colspan(12)->help(self::LABEL . 'blocked_info');
+        $form->switch('blocked', self::LABEL . 'blocked')->colspan(12)->help(self::LABEL . 'blocked_info')->visibleIf('!!code');
     }
 }

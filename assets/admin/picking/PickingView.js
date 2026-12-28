@@ -66,8 +66,8 @@ class PickingView extends React.Component {
       h('span', { className: styles.what },
         h('strong', null, order.customer ?? order.reference),
         h('span', { className: styles.sub }, [order.reference, shortMoment(order.placedAt, interfaceLocale()), order.method].filter(Boolean).join(' · ')),
-        h('span', { className: styles.goods }, order.goods.join(', '))),
-      order.short && h(Badge, { tone: 'warning' }, t('short_before'))));
+        h('span', { className: styles.goods }, order.goods.join(', ')),
+        order.short && h('span', null, h(Badge, { tone: 'warning' }, t('short_before'))))));
 
   get isEditable() {
     return this.props.router.route.options.editable === true;

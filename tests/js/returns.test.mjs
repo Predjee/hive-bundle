@@ -8,6 +8,10 @@ test('everything arrived and can be sold again, until the editor says otherwise'
   assert.deepEqual(receiveRequest(goods, {}, {}, true), { received: { 7: 3, 8: 1 }, sellable: { 7: 3, 8: 1 }, tellCustomer: true });
 });
 
+test('what came back broken is not for sale, unless the editor says so', () => {
+  assert.deepEqual(receiveRequest(goods, {}, { 8: '1' }, true, true).sellable, { 7: 0, 8: 1 });
+});
+
 test('never more for sale than arrived', () => {
   assert.deepEqual(receiveRequest(goods, { 7: '2' }, { 7: '3', 8: '0' }, false), { received: { 7: 2, 8: 1 }, sellable: { 7: 2, 8: 0 }, tellCustomer: false });
 });

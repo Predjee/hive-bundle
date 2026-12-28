@@ -95,6 +95,7 @@ yiggle_hive:
         not_you: 'You did not ask for this? Then you can delete this mail.'
     assisted:
       label: 'For a customer.'
+      finish: 'Save for the customer'
       notice: 'You fill this in for somebody else. After it you are back in the admin.'
     preview:
       title: 'Preview: %title%'
@@ -177,7 +178,7 @@ yiggle_hive:
         text: 'Your order is ready. You can come and collect it.'
       payment_request:
         subject: 'You can pay now'
-        text: 'We filled in %form% for you. Pay with the button below.'
+        text: 'We prepared %form% for you. Pay with the button below.'
       payment_failed:
         subject: 'Your payment did not go through'
         text: 'Your payment for %form% failed or was cancelled, so your submission is not complete yet. Use the button below to pay.'
@@ -186,7 +187,7 @@ yiggle_hive:
         text: 'We have not yet received the full payment of our invoice for %form%, and its due date has passed. Please pay the amount still open soon. If you have paid in the meantime, you can ignore this mail.'
       einvoice_by_mail:
         subject: 'Your e-invoice'
-        text: 'No network could deliver our %form% e-invoice to your accounting package, so it is attached to this mail.'
+        text: 'No network could deliver our e-invoice for %form% to your accounting package, so it is attached to this mail.'
       payment_reminder:
         subject: 'Your payment is still open'
         text: 'We have not received your payment for %form% yet. Use the button below to pay.'

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Infrastructure\Sulu\Inbox;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Application\Order\ItemsByName;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
@@ -37,24 +37,7 @@ final readonly class ShortItemsDetailContributor implements SubmissionSectionsIn
         }
 
         return [SubmissionDetailSection::notice(NoticeTone::Problem, $this->translator->trans('yiggle_hive.commerce.short_items', [
-            '%items%' => implode(', ', self::named($order, $short)),
+            '%items%' => ItemsByName::of($order, $short),
         ], 'admin', $locale))];
-    }
-
-    /**
-     * @param array<string, int> $short by item reference
-     * @return list<string>
-     */
-    private static function named(OrderInterface $order, array $short): array
-    {
-        $names = [];
-        foreach ($order->getLines() as $line) {
-            $reference = $line->getItemReference() ?? '';
-            if (isset($short[$reference])) {
-                $names[$reference] = $short[$reference] . ' × ' . $line->getLabel();
-            }
-        }
-
-        return array_values($names);
     }
 }
