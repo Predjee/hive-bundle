@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\FieldType\Handler;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ConsentFieldTypeHandler;
 
@@ -50,13 +51,13 @@ final class ConsentFieldTypeHandlerTest extends TestCase
         self::assertTrue($options['help_html']);
     }
 
-    public function testRelativeLinkUsesTheUrlWithoutText(): void
+    public function testALinkWithoutTextSaysWhatItIsFor(): void
     {
-        $options = new ConsentFieldTypeHandler()->buildSymfonyOptions([
+        $options = new ConsentFieldTypeHandler(new IdentityTranslator())->buildSymfonyOptions([
             'linkUrl' => '/privacy',
         ]);
 
-        self::assertSame('<a href="/privacy" target="_blank" rel="noopener">/privacy</a>', $options['help']);
+        self::assertSame('<a href="/privacy" target="_blank" rel="noopener">yiggle_hive.submission.flow.read_consent</a>', $options['help']);
     }
 
     #[DataProvider('unsafeUrls')]

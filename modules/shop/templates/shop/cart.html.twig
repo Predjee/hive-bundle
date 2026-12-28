@@ -83,5 +83,5 @@
             {% block cart_offers %}{% if offers|default([]) is not empty %}{% include '@YiggleHive/shop/_cart_offers.html.twig' with { offers: offers } only %}{% endif %}{% endblock %}
         {% endif %}
     </turbo-frame>
-    {% block withdrawal %}{% set withdrawal %}{{ hive_withdrawal_link() }}{% endset %}{% if withdrawal|trim %}<p>{{ withdrawal }}</p>{% endif %}{% endblock %}
+    {% block withdrawal %}{% set withdrawal %}{{ hive_withdrawal_link() }}{% endset %}{% if withdrawal|trim %}<p class="{{ hive_class('cart_withdrawal') }}">{{ withdrawal }}</p>{% endif %}{% endblock %}
 {% endblock %}

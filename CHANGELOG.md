@@ -13,6 +13,10 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - **Order picking you need no manual for.** One product at a time: where to go, a picture, how many to take and which box they go in. Then a second step to pack and send. What
   comes next and what is done stands below, and an order leaves the round with a button that says so.
+- **The checkout says what it lacks.** No link to your terms, no way of paying that is ready, no question about delivery: it was found out all along, but the screen of the checkout had no place for it. Now it
+  stands above the steps, with a button to where you solve it.
+- A question for consent with a link but no text for it said the address, such as */en/terms*. It now says *Read it here*.
+- **The link to withdraw stands on a page once.** The cart leaves it out when your footer has it.
 - **Price and stock in the product list.** Every product says what it costs, as a visitor sees it, and how many are left. Your own prices join in with `ProductListPricesInterface`.
 - **What has to be done stands out.** *Mark as sent* is the button you see first on an order; mailing the confirmation again is under **⋯**. *In this set* stands below the price of a product.
 - **After paying the page says *Your order***, and its summary leaves out boxes nobody ticked and the consent somebody just gave.

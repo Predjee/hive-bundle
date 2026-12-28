@@ -479,6 +479,7 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `checkout` | `hive-checkout` |
 | `cart_link` | `hive-cart-link` |
 | `cart_link_count` | `hive-cart-link__count` |
+| `cart_withdrawal` | `hive-cart__withdrawal` |
 | `withdrawal_link` | `hive-withdrawal-link` |
 | `return_link` | `hive-return-link` |
 | `return_form` | `hive-return-form` |

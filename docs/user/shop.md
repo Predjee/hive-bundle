@@ -268,7 +268,7 @@ needs besides, such as Google's own category, is [one small class](../developer/
 1. *Shop > Checkout > Add*, give it a name and a language, and save. The questions a shop needs are already there: name,
    address, *Deliver to another address*, delivery, remarks and the terms. Who you sell to, in the
    [business settings](shop-settings.md#tax), decides whether it asks a company name, a VAT number and a country.
-2. The menu opens it at once from now on. On *Steps and fields*, open *I agree to the terms and conditions* and fill in the link to your terms. Change, add or
+2. The menu opens it at once from now on. On *Steps and fields*, open *I agree to the terms and conditions* and fill in the link to your terms. What keeps the checkout from working well stands above the steps. Change, add or
    remove questions like on any form.
 3. On *Payment*, choose how visitors pay. The currency is the one of the [site](configuration.md); leave it.
 4. Set the status to *Online*. The cart now has a *Checkout* button.
@@ -503,8 +503,8 @@ and no link shows anywhere.
 1. *Shop > Withdrawal > Add*, give it a name and a language, and save. It asks a name, the order number, the email
    address and which products, and has a second step to confirm. A reason may not be required.
 2. Set the status to *Online*, once per language of your checkouts.
-3. Ask your developer to put `{{ hive_withdrawal_link() }}` in the footer of the site. The link is on the cart and in the
-   mails about an order without that.
+3. Ask your developer to put `{{ hive_withdrawal_link() }}` in the footer of the site. The link is in the mails about an
+   order without that, and on the cart as long as the page has it nowhere else.
 
 Do you sell to countries with and without this right? With `shop.withdrawal_countries` only the customers of the countries you name get the link in the
 mails about their order. The cart and the footer keep it for everybody, as nobody has said where they live there.

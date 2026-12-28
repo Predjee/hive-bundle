@@ -115,6 +115,7 @@ yiggle_hive:
       reset: 'Start over'
       row_label: Row
       row_add: 'Add row'
+      read_consent: 'Read it here'
       progress: 'Progress: step %current% of %count%'
       progress_label: Progress
       continue_elsewhere: Continue

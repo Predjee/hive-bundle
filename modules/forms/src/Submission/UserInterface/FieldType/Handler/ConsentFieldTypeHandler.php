@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Validator\Constraints\IsTrue;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
@@ -23,6 +24,11 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 final class ConsentFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
 {
     public const string KEY = CoreFieldType::CONSENT;
+
+    public function __construct(
+        private readonly ?TranslatorInterface $translator = null,
+    ) {
+    }
 
     #[\Override]
     public function getSupportedConditionOperators(): array
@@ -82,7 +88,7 @@ final class ConsentFieldTypeHandler extends AbstractFieldTypeHandler implements 
 
         $url = trim(FieldConfig::of($config)->string('linkUrl'));
         if ($url !== '' && preg_match('#^(https?://|/)#i', $url) === 1 && ! str_starts_with($url, '//')) {
-            $text = trim(FieldConfig::of($config)->string('linkText')) ?: $url;
+            $text = trim(FieldConfig::of($config)->string('linkText')) ?: $this->translator?->trans('yiggle_hive.submission.flow.read_consent', [], 'yiggle_hive') ?? $url;
             $options['help'] = \sprintf(
                 '<a href="%s" target="_blank" rel="noopener">%s</a>',
                 htmlspecialchars($url, \ENT_QUOTES | \ENT_HTML5),

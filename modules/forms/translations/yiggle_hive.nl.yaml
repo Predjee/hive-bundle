@@ -115,6 +115,7 @@ yiggle_hive:
       reset: 'Opnieuw beginnen'
       row_label: Rij
       row_add: 'Rij toevoegen'
+      read_consent: 'Lees het hier'
       progress: 'Voortgang: stap %current% van %count%'
       progress_label: Voortgang
       continue_elsewhere: Verder

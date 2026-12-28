@@ -3,6 +3,7 @@ import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { onSaveResult } from '../../shared/saveErrors';
 import { EmptyState, VisuallyHidden } from '../../shared/ui';
+import OwnScreenWarnings from '../overview/OwnScreenWarnings';
 import BuilderDialogs from './BuilderDialogs';
 import { ChangesWaitingNotice, MoveWarning } from './BuilderNotices';
 import { itemKey } from './builderFocus';
@@ -66,6 +67,7 @@ class StepsBuilder extends React.Component {
 
     return h('div', { className: classes.builder, 'data-hive-screen': 'builder', ref: (root) => { this.root = root; } },
       h(VisuallyHidden, { as: 'div', role: 'status' }, announcement ? h('span', { key: announcement.id }, announcement.text) : null),
+      h(OwnScreenWarnings, { formInspector: this.props.formInspector, router: this.props.router }),
       h(ChangesWaitingNotice, { store }),
       h(ProblemList, { store, builder, problems }),
       h('div', { className: classes.card },

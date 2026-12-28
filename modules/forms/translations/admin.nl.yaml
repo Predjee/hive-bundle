@@ -110,7 +110,7 @@ yiggle_hive:
       warnings:
         checkout:
           no_delivery: 'De bestelpagina vraagt niet hoe er bezorgd moet worden, dus niemand kan goederen bestellen. Voeg een "Keuze met prijs" toe met de bezorgmethoden als opties.'
-          no_terms_link: 'Klanten gaan akkoord met je voorwaarden, maar er is geen link om ze te lezen. Zet die bij de vraag.'
+          no_terms_link: 'Klanten gaan akkoord met je voorwaarden, maar er is geen link om ze te lezen. Open de vraag waarin ze akkoord gaan en vul de link in.'
           no_documents: 'De bevestiging stuurt geen bestanden mee. In veel landen moet een klant je voorwaarden kunnen bewaren: zet ze als bijlage bij een extra tekst in de mail aan de klant.'
         draft: 'Het formulier is een concept: bezoekers zien het niet.'
         no_steps: 'Het formulier heeft nog geen vragen.'
@@ -579,7 +579,7 @@ yiggle_hive:
         default: 'Standaard aantal'
       consent:
         link_url: 'Link naar privacyverklaring of voorwaarden (https://… of /pad)'
-        link_text: Linktekst
+        link_text: 'Linktekst (leeg: “Lees het hier”)'
       checkbox_with_price:
         default_checked: 'Standaard aangevinkt'
         price: Prijs

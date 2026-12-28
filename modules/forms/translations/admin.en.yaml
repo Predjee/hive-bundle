@@ -110,7 +110,7 @@ yiggle_hive:
       warnings:
         checkout:
           no_delivery: 'The checkout does not ask how to deliver, so nobody can order goods. Add a "Choice with price" whose options are the delivery methods.'
-          no_terms_link: 'Customers agree to your terms, but there is no link to read them. Add it to the question.'
+          no_terms_link: 'Customers agree to your terms, but there is no link to read them. Open the question where they agree and fill in its link.'
           no_documents: 'The confirmation carries no files. In many countries customers must get your terms to keep: attach them to an extra text of the mail to the customer.'
         draft: 'The form is a draft: visitors cannot see it.'
         no_steps: 'The form has no questions yet.'
@@ -579,7 +579,7 @@ yiggle_hive:
         default: 'Default quantity'
       consent:
         link_url: 'Link to the privacy statement or terms (https://… or /path)'
-        link_text: 'Link text'
+        link_text: 'Link text (empty: “Read it here”)'
       checkbox_with_price:
         default_checked: 'Checked by default'
         price: Price

@@ -103,3 +103,8 @@
         width: min(100%, 360px);
     }
 }
+
+/* The cart has the link for a site that puts it nowhere else. */
+body:has(.hive-withdrawal-link:not(.hive-cart__withdrawal *)) .hive-cart__withdrawal {
+    display: none;
+}

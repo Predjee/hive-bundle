@@ -5,6 +5,7 @@ import {
   TAB_VIEWS,
   isEmptyForm,
   latestSubmissionsOf,
+  ownScreenWarnings,
   registrationsOf,
   summaryGroups,
   viewOf,
@@ -80,4 +81,19 @@ test('a requested section is taken once, only by a document that shows it', () =
   assert.equal(takeOpenRequestAmong(['form.privacy']), null);
   requestOpen(null);
   assert.equal(takeOpenRequestAmong(['form.privacy']), null);
+});
+
+test('a form with tabs of its own shows its warnings above its steps, with links to its own tabs', () => {
+  const data = {
+    warnings: [
+      { key: 'yiggle_hive.form.overview.warnings.checkout.no_terms_link', tab: 'steps' },
+      { key: 'yiggle_hive.form.overview.warnings.checkout.no_documents', tab: 'emails' },
+      { key: 'yiggle_hive.form.overview.warnings.shop.not_set_up', view: 'yiggle_hive.shop_settings', attributes: { id: 'shop' } },
+      { key: 'yiggle_hive.form.overview.warnings.step_problems', tab: 'steps' },
+    ],
+  };
+
+  assert.deepEqual(ownScreenWarnings(data, 'yiggle_hive.form_edit.kind.checkout.steps').map(({ view }) => view), [null, 'yiggle_hive.form_edit.kind.checkout.email', 'yiggle_hive.shop_settings'], 'The builder says itself what is wrong with a step.');
+  assert.deepEqual(ownScreenWarnings(data, 'yiggle_hive.form_edit.steps'), [], 'Another form has its Overview for them.');
+  assert.deepEqual(ownScreenWarnings(null, 'yiggle_hive.form_edit.kind.checkout.steps'), []);
 });

@@ -2,7 +2,6 @@ import React from 'react';
 import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
-import { routeRegistry } from 'sulu-admin-bundle/services/Router';
 import { translate } from 'sulu-admin-bundle/utils';
 import { requestOpen } from '../../shared/sectionRequest';
 import { Badge, Button, Card, DashboardFrame, EmptyState, FullWidth, Icon, SectionHeader } from '../../shared/ui';
@@ -16,6 +15,8 @@ import {
   viewOf,
   warningsOf,
 } from './overviewModel';
+import WarningList, { isReachable as reachable } from './WarningList';
+import { loadOverview } from './overviewRequest';
 import RowBadge from '../../submission/inbox/RowBadge';
 import classes from './FormOverview.scss';
 import { withHelp } from '../../shared/help';
@@ -29,9 +30,6 @@ const TAB_TITLES = {
   emails: 'yiggle_hive.form.tabs.email',
   payment: 'yiggle_hive.commerce.tabs.payment',
 };
-
-// A tab the user may not open (e.g. *Payment* without payment rights) has no view, so it gets no link.
-const reachable = (view) => view !== null && Object.prototype.hasOwnProperty.call(routeRegistry.getAll(), view);
 
 const rowClass = (index) => (index === 0 ? `${classes.row} ${classes.firstRow}` : classes.row);
 
@@ -72,17 +70,7 @@ class FormOverview extends React.Component {
     }
 
     this.setLoading();
-    fetch(`/admin/api/hive/forms/${encodeURIComponent(this.formId)}/overview`, {
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        return response.json();
-      })
+    loadOverview(this.formId)
       .then((data) => this.setResult(data, false))
       .catch(() => this.setResult(null, true));
   };
@@ -113,10 +101,7 @@ class FormOverview extends React.Component {
         h(SectionHeader, { id: 'hive-overview-warnings', title: t('warnings_title') }),
         warnings.length === 0
           ? h('p', { className: classes.allClear }, h(Icon, { name: 'check' }), t('no_warnings'))
-          : h('ul', { className: classes.warnings }, warnings.map((warning) => h('li', { key: `${warning.key}-${warning.section ?? ''}`, className: classes.warning },
-            h(Icon, { name: 'alert' }),
-            h('span', { className: classes.warningText }, translate(warning.key, warning.parameters)),
-            reachable(warning.view) ? h(LinkButton, { label: t('fix'), description: translate(warning.key, warning.parameters), onClick: () => this.open(warning.view, warning.section, warning.attributes) }) : null))))));
+          : h(WarningList, { warnings, formId: this.formId, router: this.props.router }))));
   }
 
   renderRegistrations(registrations) {

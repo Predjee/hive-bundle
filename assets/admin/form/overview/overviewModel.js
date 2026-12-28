@@ -8,6 +8,32 @@ export const TAB_VIEWS = {
   payment: `${EDIT_VIEW}.payment`,
 };
 
+/** A kind with tabs of its own, such as the checkout, has them under a name of its own; without an *Overview* among them. */
+const OWN_SCREEN = /^(yiggle_hive\.form_edit\.kind\..+)\.steps$/;
+
+/** What the builder says by itself already. */
+const SAID_BY_THE_BUILDER = ['changes_waiting', 'step_problems', 'no_steps'].map((key) => `yiggle_hive.form.overview.warnings.${key}`);
+
+/** Of a form without an *Overview* tab, with links to its own tabs; one for the tab it stands on needs none. */
+export function ownScreenWarnings(data, routeName) {
+  const screen = OWN_SCREEN.exec(routeName ?? '')?.[1];
+  if (!screen) {
+    return [];
+  }
+
+  return warningsOf(data)
+    .filter((warning) => !SAID_BY_THE_BUILDER.includes(warning.key))
+    .map((warning) => {
+      if (!Object.values(TAB_VIEWS).includes(warning.view)) {
+        return warning;
+      }
+
+      return { ...warning, view: warning.view === TAB_VIEWS.steps ? null : warning.view.replace(EDIT_VIEW, screen) };
+    });
+}
+
+export const isOwnScreen = (routeName) => OWN_SCREEN.test(routeName ?? '');
+
 export const SUBMISSIONS_VIEW = `${EDIT_VIEW}.submissions`;
 
 const TAB_ORDER = ['settings', 'emails', 'payment'];
