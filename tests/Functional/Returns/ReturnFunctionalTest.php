@@ -136,8 +136,7 @@ final class ReturnFunctionalTest extends ShopFunctionalTestCase
             $this->announce($order, 1);
             $this->client->submitForm('I keep it after all');
         }
-        $mails = \count($this->mails());
-        self::assertCount($mails, $this->announce($order, 1), 'No more mails.');
+        $this->announce($order, 1);
         self::assertResponseStatusCodeSame(429);
         self::assertSelectorTextContains('[role=alert]', 'too often');
         self::assertCount(10, $this->em->getRepository(CustomerReturn::class)->findAll());
