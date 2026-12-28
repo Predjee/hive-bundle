@@ -102,6 +102,22 @@ Which modules would you like to install?
 Move with the arrows, tick with the space bar, go on with enter. What a module needs is ticked with it: a webshop brings the catalogue, payments and forms. A
 [bridge](../developer/extending/switching.md) you installed, such as to another shop, is in the same list.
 
+Then it asks **which services you work with**, when you chose something they are for:
+
+```
+Who takes your payments?
+
+ › ● Mollie
+   ○ Stripe
+
+Who makes your shipping labels?
+
+ › ○ Sendcloud: PostNL, DHL, DPD, UPS and more
+```
+
+It gets the package of each with Composer, writes its configuration and routes, and puts the names of the keys it needs in `.env`. The keys themselves go in `.env.local`. Choose none
+and add one later: `bin/console yiggle:hive:install --services=stripe`. When Composer cannot get a package, the rest goes on and it says what to run.
+
 Then it asks for your **house style**: the main colour, the corners, the logo and the font. It proposes what it finds in your own files: a
 colour such as `--color-primary` in `assets`, a `logo.svg` and fonts such as `inter-regular.woff2` and `inter-bold.woff2` in `public`. The colours
 of text on buttons and of links follow from the main colour, so they can always be read. Editors change all of it later, with a live preview.
@@ -114,7 +130,7 @@ site and steps 2 and 3 below are done. Say no when you do these in your own depl
 **Another module later?** Run it again: what you have stays ticked, and it adds the rest. Once you edited `yiggle_hive.yaml` yourself, it leaves the file
 alone and shows what to add.
 
-In a script, answer on the command line: `bin/console yiggle:hive:install --modules=shop,account --color=#0f766e`. Add `--setup` to do the rest as well. The other options are `--corners`
+In a script, answer on the command line: `bin/console yiggle:hive:install --modules=shop,account --color=#0f766e`. Add `--services=mollie,sendcloud` for the services and `--setup` to do the rest as well. The other options are `--corners`
 (`square`, `soft` or `round`), `--font` and `--logo`. `--modules=catalog` is a site that only shows its products, `--modules=picking` one that only picks orders.
 
 | It writes | Unless |

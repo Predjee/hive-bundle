@@ -38,10 +38,11 @@ final readonly class InstallChoices
 
     /**
      * @param list<string> $keys
+     * @param list<string> $services
      *
      * @throws \InvalidArgumentException naming what can be chosen
      */
-    public function plan(array $keys, HouseStyleAnswers $style = new HouseStyleAnswers()): InstallPlan
+    public function plan(array $keys, HouseStyleAnswers $style = new HouseStyleAnswers(), array $services = []): InstallPlan
     {
         $bridges = $this->bridges();
         $modules = $chosen = [];
@@ -54,6 +55,11 @@ final readonly class InstallChoices
             }
         }
 
-        return InstallPlan::of($modules, $chosen, $style);
+        return InstallPlan::of($modules, $chosen, $style, array_map(self::service(...), $services));
+    }
+
+    private static function service(string $key): Service
+    {
+        return Service::tryFrom($key) ?? throw new \InvalidArgumentException(\sprintf('--services takes %s, not "%s".', implode(', ', array_column(Service::cases(), 'value')), $key));
     }
 }

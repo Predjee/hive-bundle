@@ -35,6 +35,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **Documentation with the whole picture.** [How it all fits together](docs/user/how-it-works.md) and [Your order flow](docs/user/order-flow.md) for who runs the site,
   [What happens when](docs/developer/flows.md) and the [data model](docs/developer/data-model.md) for developers, and a diagram on every page that explains a process.
 - A withdrawal with an order number nobody knows, such as one with a typing error, is under *Shop > Withdrawal > Submissions*. It was only in the mail.
+- **The installer asks who takes your payments and who makes your labels**, and gets the package with its configuration: Mollie, Stripe or Sendcloud. Later: `--services=stripe`.
 - **An installer to tick.** `yiggle:hive:install` shows every module: tick what you want, and what it needs comes along. It asks for your house style too, and proposes the
   colour, logo and fonts it finds in your site. Run it again to add a module.
 - **No field you have no use for.** *External ID* shows only on what really comes from another system, and is not typed by hand any more.

@@ -81,7 +81,7 @@ enum Module: string
                 'For search and filters: composer require cmsig/seal-loupe-adapter',
                 'Set up product types and properties under Catalogue > Setup',
             ],
-            self::Commerce => ['Set YIGGLE_HIVE_MOLLIE_API_KEY in .env.local to take payments through Mollie, or composer require yiggle/hive-stripe; then fill in Hive settings > Business settings'],
+            self::Commerce => ['Fill in Hive settings > Business settings. To take payments, run this installer again with --services=mollie or stripe if you did not choose one'],
             self::Shop => [
                 'Put {{ hive_cart_link() }} in the header of your site and {{ hive_withdrawal_link() }} in its footer',
                 'Add a checkout under Shop > Checkout and a delivery method under Shop > Delivery',

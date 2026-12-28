@@ -18,6 +18,7 @@ use Yiggle\Hive\Shared\Infrastructure\Install\HostConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostFiles;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostInstaller;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostMessenger;
+use Yiggle\Hive\Shared\Infrastructure\Install\HostPackages;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostSetup;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallChoices;
 use Yiggle\Hive\Shared\Infrastructure\Install\SiteLooks;
@@ -56,7 +57,7 @@ final class InstallCommandTest extends TestCase
     public function testWhatIsTickedComesWithWhatItNeeds(): void
     {
         $command = $this->command();
-        $command->setInputs(['4', '', '', '', '']);
+        $command->setInputs(['4', '', '', '', '', '', '']);
         self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
 
         self::assertSame([
@@ -168,6 +169,51 @@ final class InstallCommandTest extends TestCase
         ], $this->written());
     }
 
+    public function testAServiceComesWithItsPackageConfigurationAndRoutes(): void
+    {
+        $this->composerThat('mkdir(__DIR__ . "/vendor/" . $argv[2], 0o777, true);');
+        new Filesystem()->dumpFile($this->project . '/config/bundles.php', "<?php\n\nreturn [\n];\n");
+        $command = $this->command();
+        $command->setInputs(['4', '', '1', '', '', '', '']);
+        self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
+        self::assertStringContainsString('Who makes your shipping labels?', $command->getDisplay());
+
+        self::assertSame([
+            'key' => '%env(SENDCLOUD_KEY)%',
+            'secret' => '%env(SENDCLOUD_SECRET)%',
+        ], Yaml::parseFile($this->project . '/config/packages/hive_sendcloud.yaml')['hive_sendcloud']);
+        self::assertSame('@HiveSendcloudBundle/config/routes.php', Yaml::parseFile($this->project . '/config/routes/hive_sendcloud.yaml')['hive_sendcloud']['resource']);
+        self::assertStringContainsString("Yiggle\\HiveSendcloud\\HiveSendcloudBundle::class => ['all' => true],\n];", (string) file_get_contents($this->project . '/config/bundles.php'));
+        self::assertStringContainsString("SENDCLOUD_KEY=\nSENDCLOUD_SECRET=\n", (string) file_get_contents($this->project . '/.env'));
+    }
+
+    public function testAServiceBringsWhatItWorksFor(): void
+    {
+        $this->composerThat('mkdir(__DIR__ . "/vendor/" . $argv[2], 0o777, true);');
+        $command = $this->command();
+        self::assertSame(Command::SUCCESS, $command->execute([
+            '--services' => 'stripe',
+        ]), $command->getDisplay());
+
+        self::assertTrue($this->written()['commerce']['enabled']);
+        self::assertFileExists($this->project . '/config/packages/hive_stripe.yaml');
+    }
+
+    public function testAPackageThatDoesNotComeLeavesTheSiteAsItWas(): void
+    {
+        $this->composerThat('fwrite(STDERR, "Could not find it."); exit(2);');
+        $command = $this->command();
+        self::assertSame(Command::SUCCESS, $command->execute([
+            '--modules' => 'shop',
+            '--services' => 'sendcloud',
+        ]));
+
+        self::assertStringContainsString('Could not find it.', $command->getDisplay());
+        self::assertTrue($this->written()['shop']['enabled']);
+        self::assertFileDoesNotExist($this->project . '/config/packages/hive_sendcloud.yaml');
+        self::assertFileDoesNotExist($this->project . '/.env');
+    }
+
     public function testABridgeIsOneOfTheModules(): void
     {
         $command = $this->command();
@@ -196,6 +242,9 @@ final class InstallCommandTest extends TestCase
             [[
                 '--modules' => 'sylius',
             ], 'account, outside, not "sylius"'],
+            [[
+                '--services' => 'pigeons',
+            ], '--services takes mollie, stripe, sendcloud, not "pigeons"'],
             [[
                 '--modules' => '',
             ], 'Choose at least one module'],
@@ -327,14 +376,20 @@ final class InstallCommandTest extends TestCase
         return new HostMessenger($this->project, $routing, $transports, 'async', 'failed');
     }
 
+    private function composerThat(string $does): void
+    {
+        new Filesystem()->dumpFile($this->project . '/composer', '<?php ' . $does);
+    }
+
     /**
      * @param array<string, mixed> $current
      */
     private function command(array $current = self::OFF): CommandTester
     {
         $configuration = new HostConfiguration($this->project, $current);
+        $packages = new HostPackages($this->project, [\PHP_BINARY, $this->project . '/composer']);
 
-        return new CommandTester(new InstallCommand(new HostFiles(new HostInstaller($this->project), $configuration, $this->messenger(), new HostAdminBuild($this->project)), new HostSetup($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]), new HouseStyleQuestions(new SiteLooks($this->project)), $configuration)));
+        return new CommandTester(new InstallCommand(new HostFiles(new HostInstaller($this->project), $configuration, $this->messenger(), new HostAdminBuild($this->project), $packages), new HostSetup($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]), new HouseStyleQuestions(new SiteLooks($this->project)), $configuration, $packages)));
     }
 
     /**

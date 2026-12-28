@@ -17,21 +17,25 @@ final readonly class InstallPlan
     /**
      * @param array<string, mixed> $configuration under `yiggle_hive`
      * @param list<string>         $nextSteps
+     * @param list<Service>        $services
      */
     private function __construct(
         public array $configuration,
         public array $nextSteps,
+        public array $services,
     ) {
     }
 
     /**
      * @param list<Module>                 $modules what they need comes along
      * @param list<InstallChoiceInterface> $bridges
+     * @param list<Service>                $services what they work for comes along
      *
      * @throws \InvalidArgumentException when the answers do not go together
      */
-    public static function of(array $modules, array $bridges = [], HouseStyleAnswers $style = new HouseStyleAnswers()): self
+    public static function of(array $modules, array $bridges = [], HouseStyleAnswers $style = new HouseStyleAnswers(), array $services = []): self
     {
+        $modules = [...$modules, ...array_map(static fn (Service $service): Module => $service->module(), $services)];
         if ($modules === [] && $bridges === []) {
             throw new \InvalidArgumentException('Choose at least one module.');
         }
@@ -44,7 +48,9 @@ final readonly class InstallPlan
             $steps = [...$steps, ...$bridge->nextSteps()];
         }
 
-        return new self($configuration + $style->configuration(), $steps);
+        $steps = [...$steps, ...array_map(static fn (Service $service): string => $service->nextStep(), $services)];
+
+        return new self($configuration + $style->configuration(), $steps, $services);
     }
 
     /**

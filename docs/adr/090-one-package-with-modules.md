@@ -18,7 +18,8 @@ menu ([ADR 084](084-a-site-has-the-tables-it-uses.md)). They were also never rel
 3. **The boundaries stay as they were.** `deptrac` and `SlicesTest` hold every slice to what it says it needs, and start a site for each combination.
 4. **What connects another system stays a package**, in `packages`, with a repository to install from: Stripe, Sendcloud and WooCommerce. A site needs one or none of them, and each follows an
    API that changes when it likes. They require `yiggle/hive-bundle`.
-5. **The installer switches parts on.** It gets no packages.
+5. **The installer switches parts on.** A part of Hive is never a package to get. What connects an outside service is one, so for payments and shipping labels it asks which you use, and gets that
+   package with Composer, with its configuration and routes. When Composer cannot, the site stays as it was and it says what to run.
 
 ## Consequences
 

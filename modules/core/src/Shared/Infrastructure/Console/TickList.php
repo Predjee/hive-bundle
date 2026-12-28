@@ -22,6 +22,11 @@ final readonly class TickList
     private const string STOP = "\x03";
 
     /**
+     * A terminal that types numbers cannot leave everything out in another way.
+     */
+    private const string NONE = 'None of these';
+
+    /**
      * @return list<string> the keys of what is ticked
      *
      * @throws \RuntimeException when somebody stops with Ctrl+C
@@ -87,7 +92,9 @@ final readonly class TickList
     private function askByNumber(string $question, Ticks $ticks, SymfonyStyle $io): array
     {
         $keys = array_keys($ticks->labels);
-        $asked = new ChoiceQuestion($question . ' (such as 1,2)', array_combine(range(1, \count($keys)), array_values($ticks->labels)), implode(',', array_map(static fn (string $key): int => (int) array_search($key, $keys, true) + 1, $ticks->keys())));
+        $numbers = array_map(static fn (string $key): int => (int) array_search($key, $keys, true) + 1, $ticks->keys());
+        $choices = array_combine(range(1, \count($keys)), array_values($ticks->labels));
+        $asked = new ChoiceQuestion($question . ' (such as 1,2)', $numbers === [] ? [self::NONE, ...$choices] : $choices, implode(',', $numbers ?: [0]));
         $asked->setMultiselect(true);
         $answer = $io->askQuestion($asked);
         $chosen = array_values(array_intersect_key(array_flip($ticks->labels), array_flip(\is_array($answer) ? $answer : [])));

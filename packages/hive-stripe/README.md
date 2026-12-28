@@ -15,6 +15,8 @@ Pay, iDEAL, Bancontact, SEPA direct debit, Klarna and every other method your ac
 
 ## Install
 
+`bin/console yiggle:hive:install --services=stripe` does the next steps up to the keys. By hand:
+
 ```bash
 composer require yiggle/hive-stripe
 ```

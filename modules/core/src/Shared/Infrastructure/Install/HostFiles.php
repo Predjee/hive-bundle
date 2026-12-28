@@ -18,6 +18,7 @@ final readonly class HostFiles
         private HostConfiguration $configuration,
         private HostMessenger $messenger,
         private HostAdminBuild $adminBuild,
+        private HostPackages $packages,
     ) {
     }
 
@@ -31,6 +32,7 @@ final readonly class HostFiles
         $results = [$this->installer->routes(install: true), $this->installer->controllers(install: true), $this->messenger->install(), $this->adminBuild->install()];
         if ($plan !== null) {
             $results[] = $this->configuration->apply($plan->configuration);
+            array_push($results, ...array_map($this->packages->add(...), $plan->services));
         }
         $this->installer->refresh();
 

@@ -17,6 +17,8 @@ Labels, tracking and pick-up points of PostNL, DHL, DPD, UPS and every other car
 
 ## Install
 
+`bin/console yiggle:hive:install --services=sendcloud` does the next steps up to the keys. By hand:
+
 ```bash
 composer require yiggle/hive-sendcloud
 ```
