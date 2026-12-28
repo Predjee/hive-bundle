@@ -104,6 +104,9 @@ yiggle_hive:
     form_title: "Geef het formulier een naam."
     step_title: "Geef elke stap een titel."
   processing:
+    notice:
+      waiting: '{count, plural, one {# mail, factuur of andere taak wacht} other {# mails, facturen en andere taken wachten}}, want er is al meer dan vijf minuten niets aan gedaan. Er gaat niets verloren: laat wie de site beheert weten dat de wachtrij moet draaien.'
+      failed: '{count, plural, one {# mail of andere taak is} other {# mails of andere taken zijn}} niet gelukt, dus misschien wacht iemand op een mail. Wie bij Hive-instellingen > Verwerking mag, ziet waarom en kan het opnieuw proberen.'
     failed_empty: 'Niets mislukt'
     failed_empty_next: 'Elk bericht is verwerkt. Een bericht dat mislukt, staat hier, zodat je het opnieuw kunt proberen.'
     unconfirmed_empty: 'Elke bevestiging is verstuurd'

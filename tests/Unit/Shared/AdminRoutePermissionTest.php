@@ -16,11 +16,12 @@ use Yiggle\Hive\Tests\Support\Modules\Modules;
 final class AdminRoutePermissionTest extends TestCase
 {
     /**
-     * Routes whose security context follows from what they are asked for; their controller checks it.
+     * Routes whose security context follows from what they are asked for, which their controller checks; and one that tells every editor two numbers.
      */
     private const array CHECKED_PER_REQUEST = [
         'hive_help',
         'hive_settings_schema',
+        'hive_processing_notice',
     ];
 
     public function testEveryAdminRouteRequiresAPermission(): void

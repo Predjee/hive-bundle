@@ -9,7 +9,7 @@ import { sendForJson } from '../../shared/request';
 import { withHelp } from '../../shared/help';
 import { interfaceLocale } from '../../shared/interfaceLocale';
 import { StatusBadge } from '../../shared/ui';
-import { RowMarks, Workspace, WorkspaceEmpty, WorkspaceList, WorkspacePane, WorkspaceRow, WorkspaceRows, WorkspaceSelection, emptyStateOf } from '../../shared/workspace';
+import { RowMarks, WorkStoppedNote, Workspace, WorkspaceEmpty, WorkspaceList, WorkspacePane, WorkspaceRow, WorkspaceRows, WorkspaceSelection, emptyStateOf } from '../../shared/workspace';
 import { PART } from '../../shared/workspace/rowMarksState';
 import SubmissionDetail from '../../submission/SubmissionDetail';
 import { shortMoment as moment } from '../../shared/moments';
@@ -143,7 +143,7 @@ class OrdersView extends React.Component {
     const id = selection.selectedId;
     const row = store.rows.find((one) => one.id === id);
 
-    return h(React.Fragment, null, h(Workspace, {
+    return h(React.Fragment, null, h(WorkStoppedNote), h(Workspace, {
       selection,
       screen: 'orders',
       hasRows,

@@ -104,6 +104,9 @@ yiggle_hive:
     form_title: "Give the form a name."
     step_title: "Give every step a title."
   processing:
+    notice:
+      waiting: '{count, plural, one {# mail, invoice or other task is} other {# mails, invoices and other tasks are}} waiting, as nothing has worked on them for more than five minutes. Nothing is lost: tell whoever runs the site that the queue has to run.'
+      failed: '{count, plural, one {# mail or other task} other {# mails or other tasks}} could not be done, so somebody may wait for a mail. Whoever may open Hive settings > Processing sees why, and can try again.'
     failed_empty: 'Nothing failed'
     failed_empty_next: 'Every message was handled. A message that fails is listed here, so you can retry it.'
     unconfirmed_empty: 'Every confirmation was sent'

@@ -1,5 +1,20 @@
 # Upgrading
 
+## From 0.8 in one go
+
+0.8 is the last version that was released before 1.0. Everything between them was work in progress, so you upgrade in one go:
+
+1. **Back up the database and the files that visitors uploaded.** There is no way back but that backup.
+2. **Get the new version**: `composer require yiggle/hive-bundle:^1.0 -W`. Until 1.0 is out, ask for `"yiggle/hive-bundle:^1.0@dev"`.
+3. **Migrate once**: `bin/console doctrine:migrations:migrate`. It takes every step of the versions below together. Your forms, submissions, orders,
+   invoices, credit notes and payments stay as they are, with their numbers.
+4. **Run the installer**: `bin/console yiggle:hive:install`. It keeps your settings and what you chose, adds the routes, controllers and messages of the new version, makes the
+   queue, gives editors their rights and builds the admin again.
+5. **Ask what is left**: `bin/console yiggle:hive:check`. Every problem it names comes with its fix, also templates of yours whose original changed.
+
+A site that only uses forms and payments, without templates or code of its own, is done. Did you write either? Then read what changed for them in the
+sections below, from [0.8 to 0.9](#08-to-09) up to [0.14 to 1.0](#014-to-10). You can skip the steps that migrate the database.
+
 ## 0.14 to 1.0
 
 Coming from an earlier version, do the steps of every version in between.

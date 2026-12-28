@@ -24,6 +24,11 @@ final readonly class ProductDrafts
      */
     public const string FIELD = 'draftSavedAt';
 
+    /**
+     * In the form's data, and sent back with it: what was live when it was opened, so a save tells what the editor changed from what others did meanwhile.
+     */
+    public const string OPENED = 'liveWhenOpened';
+
     public function __construct(
         private ProductDraftRepositoryInterface $drafts,
         private ProductFormData $data,
@@ -41,6 +46,7 @@ final readonly class ProductDrafts
 
         return ($draft === null ? $live : FormChanges::fromArray($draft->getChanges())->on($live)) + [
             self::FIELD => $draft?->getSavedAt()->format(\DATE_ATOM),
+            self::OPENED => $live,
         ];
     }
 
@@ -51,7 +57,7 @@ final readonly class ProductDrafts
      */
     public function keep(Product $product, string $locale, array $form): void
     {
-        unset($form['variantMaker'], $form[self::FIELD]);
+        unset($form['variantMaker'], $form[self::FIELD], $form[self::OPENED]);
         $changes = FormChanges::between($this->data->of($product, $locale), $form);
         if ($changes->isEmpty()) {
             $this->forget($product->getId(), $locale);
@@ -61,6 +67,21 @@ final readonly class ProductDrafts
         $draft = $this->drafts->get($product->getId(), $locale) ?? new ProductDraft($product->getId(), $locale, [], $this->clock->now());
         $draft->change($changes->toArray(), $this->clock->now());
         $this->drafts->save($draft);
+    }
+
+    /**
+     * The form as an editor saves it, on what is live now: a field they left alone is as somebody else saved it since, and units sold since stay sold.
+     *
+     * @param array<string, mixed> $form as an editor sends it
+     *
+     * @return array<string, mixed> as it came, when it does not say what was live
+     */
+    public function merged(Product $product, string $locale, array $form): array
+    {
+        $opened = $form[self::OPENED] ?? null;
+        unset($form['variantMaker'], $form[self::FIELD], $form[self::OPENED], $form['mayPublish']);
+
+        return \is_array($opened) ? SavedMeanwhile::merge($opened, $form, $this->data->of($product, $locale)) : $form;
     }
 
     public function forget(string $productId, string $locale): void

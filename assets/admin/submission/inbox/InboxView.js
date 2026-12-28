@@ -7,7 +7,7 @@ import { withHelp } from '../../shared/help';
 import openSignedPage from '../../shared/openSignedPage';
 import { requestOpen } from '../../shared/sectionRequest';
 import { ConsequenceDialog } from '../../shared/ui';
-import { RowMarks, Workspace, WorkspacePane, WorkspaceRows, WorkspaceSelection, nextAfterRemoval } from '../../shared/workspace';
+import { RowMarks, WorkStoppedNote, Workspace, WorkspacePane, WorkspaceRows, WorkspaceSelection, nextAfterRemoval } from '../../shared/workspace';
 import ExportDialog from '../ExportDialog';
 import SubmissionDetail from '../SubmissionDetail';
 import InboxList from './InboxList';
@@ -144,6 +144,7 @@ class InboxView extends React.Component {
     const hasRows = this.store.rows.length > 0;
 
     return h(React.Fragment, null,
+      h(WorkStoppedNote),
       h(Workspace, {
         selection: this.selection,
         screen: 'inbox',

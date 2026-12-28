@@ -13,6 +13,10 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - **Refund an order that was paid by transfer or in cash.** *Refund money…* was only there for online payments, so a business that returned something got no credit note and the VAT stayed in your
   report. You pay the money back yourself, Hive does the rest. A cancelled order of which a part had come in can be ended the same way.
+- **Saving a product undoes nothing of others.** A page that was open for an hour put the stock back to what it was then, so what had been sold since could be sold again. Now only what you
+  changed is saved, also when a colleague saved the same product. A count you change goes up or down by as many as you made it.
+- **You see it when mails and invoices do not go out.** *Orders* and the submissions of a form say so when the queue does not run or something failed; it was only on the *Processing* page.
+- **Upgrading from 0.8 is five steps**, at the top of [UPGRADE.md](UPGRADE.md): the database, the installer and the check do the rest.
 - **The month adds up for whoever does the books.** *Revenue and VAT* says how it was paid: online, by transfer or by hand, or with a gift card. By the day of the order, a cancelled order is taken
   off on the day you cancel it instead of vanishing from a month you already reported.
 - **A CSV file holds amounts below zero as numbers.** A mark against formulas stood before them, so a spreadsheet left every refund out of the sum.

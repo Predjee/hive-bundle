@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Processing;
 
+use Sulu\Component\Security\Authorization\PermissionTypes;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Domain\Model\SentMail;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
 final class ProcessingAdminFunctionalTest extends FunctionalTestCase
 {
@@ -50,6 +53,21 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
         self::assertSame('Walk', $data['_embedded']['hive_unconfirmed_submissions'][0]['form']);
         self::assertMatchesRegularExpression('/^[A-Z0-9-]{6,}$/', $data['_embedded']['hive_unconfirmed_submissions'][0]['reference']);
         self::assertArrayNotHasKey('email', $data['_embedded']['hive_unconfirmed_submissions'][0]);
+    }
+
+    public function testWhoHandlesOrdersIsToldThatWorkWaitsWithoutTheRightToTheWholePage(): void
+    {
+        $security = self::getContainer()->get(TestSecurityChecker::class);
+        self::assertInstanceOf(TestSecurityChecker::class, $security);
+        $security->deny(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+
+        $this->client->request('GET', '/admin/api/hive/processing/notice');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([
+            'waiting' => 0,
+            'failed' => 0,
+        ], $this->json());
     }
 
     public function testUnknownFailedMessageIsNotFound(): void

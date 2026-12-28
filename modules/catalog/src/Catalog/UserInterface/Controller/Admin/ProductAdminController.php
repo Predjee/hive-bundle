@@ -99,9 +99,9 @@ final class ProductAdminController extends AbstractController
     public function update(string $id, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $payload = $request->toArray();
+        $product = $this->products->get($id) ?? throw new NotFoundHttpException();
+        $payload = $this->drafts->merged($product, $locale, $request->toArray());
         if ($request->query->getString('action') === 'draft' || ! $this->publishing->isAllowed()) {
-            $product = $this->products->get($id) ?? throw new NotFoundHttpException();
             $this->drafts->keep($product, $locale, $payload);
 
             return $this->answer($product, $locale);

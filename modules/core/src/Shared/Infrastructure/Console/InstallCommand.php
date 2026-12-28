@@ -124,7 +124,8 @@ final class InstallCommand extends Command
         ];
 
         return [
-            'Set YIGGLE_HIVE_DEFAULT_FROM_EMAIL in .env.local, and DEFAULT_URI to the address of your site: links in mails start with it',
+            // An update asks for nothing that is there already.
+            ($_SERVER['YIGGLE_HIVE_DEFAULT_FROM_EMAIL'] ?? '') === '' ? 'Set YIGGLE_HIVE_DEFAULT_FROM_EMAIL in .env.local, and DEFAULT_URI to the address of your site: links in mails start with it' : 'Check that DEFAULT_URI in .env.local is the address of your site: links in mails start with it',
             ...$setUp,
             'Give the pages of the bundle the layout of your site: link asset(\'yiggle/hive-bundle/hive.css\') in templates/base.html.twig, and set yiggle_hive.theme.page_template to base.html.twig',
             ...($plan->nextSteps ?? []),

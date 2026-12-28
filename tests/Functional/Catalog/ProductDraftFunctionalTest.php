@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
+use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductPreviewInterface;
 use Yiggle\Hive\Tests\Functional\Shop\ShopFunctionalTestCase;
 
@@ -44,6 +45,41 @@ final class ProductDraftFunctionalTest extends ShopFunctionalTestCase
         $this->client->jsonRequest('DELETE', $url . '/draft?locale=en');
         self::assertResponseStatusCodeSame(204);
         self::assertSame(['Classic II', null], array_values(array_intersect_key($this->json('GET', $url . '?locale=en'), array_flip(['value_name', 'draftSavedAt']))));
+    }
+
+    /**
+     * An editor writes a text for an hour. Meanwhile the shop sells, and a colleague changes something else.
+     */
+    public function testSavingAPageThatWasOpenForLongUndoesNothingOfOthers(): void
+    {
+        $this->client->disableReboot();
+        $url = self::API . '/' . $this->shirt->getId() . '?locale=en';
+        [$small, $large] = $this->shirt->getVariants();
+        $form = $this->json('GET', $url);
+        $form['variants'][0]['stock'] = 10;
+        $form['variants'][1]['stock'] = 20;
+        $mine = $this->json('PUT', $url, $form);
+        $colleague = $this->json('GET', $url);
+
+        $stock = self::getContainer()->get(StockInterface::class);
+        self::assertInstanceOf(StockInterface::class, $stock);
+        $stock->take($small->getId(), 3);
+        $stock->take($large->getId(), 5);
+        $colleague['externalId'] = 'ERP-1';
+        $this->json('PUT', $url, $colleague);
+
+        $mine['value_name'] = 'Classic II';
+        $mine['variants'][1]['stock'] = '22';
+        $saved = $this->json('PUT', $url, $mine);
+
+        self::assertSame(['Classic II', 'ERP-1'], [$saved['value_name'], $saved['externalId']]);
+        self::assertSame([7, 17], array_column($saved['variants'], 'stock'), 'What was sold stays sold; two more were found of the other.');
+        self::assertSame([7, 17], array_column($this->json('PUT', $url, $saved)['variants'], 'stock'), 'Saving again changes nothing.');
+
+        $open = $this->json('GET', $url);
+        array_pop($saved['variants']);
+        self::assertCount(1, $this->json('PUT', $url, $saved)['variants'], 'A variant can still be taken out.');
+        self::assertCount(1, $this->json('PUT', $url, $open)['variants'], 'And stays out when somebody saves a page that still has it.');
     }
 
     /**

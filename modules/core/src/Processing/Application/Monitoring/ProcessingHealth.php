@@ -64,6 +64,14 @@ final readonly class ProcessingHealth
         return $worst;
     }
 
+    /**
+     * Work is waiting and nobody does it.
+     */
+    public function isStopped(ProcessingSnapshot $snapshot): bool
+    {
+        return $this->queueStatus($snapshot->queued, $this->isWorkerStale($snapshot)) === SignalStatus::Error;
+    }
+
     private function isWorkerStale(ProcessingSnapshot $snapshot): bool
     {
         return $snapshot->workerSeenAt === null

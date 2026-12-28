@@ -19,6 +19,9 @@ refreshes every 30 seconds and shows one status per signal:
 | Paid orders without invoice | A paid order on a form that sends invoices has none (warning) | A business detail is missing in the business settings, or issuing failed; see the log. |
 | Setup | What `yiggle:hive:check` finds about the mail sender, the mails of the last 24 hours, invoice reminders, the invoice layout and Peppol, at most 5 minutes old; one line per finding | Follow the line; `bin/console yiggle:hive:check` shows every check. |
 
+Who handles orders does not need this page to notice. When work is waiting and nothing does it, or something failed, *Orders* and the submissions of a form
+say so above the list, with how many.
+
 Below the signals, **Throughput** compares the last 24 hours with the last 7 days: submissions started, cancelled
 submissions, and mails sent per type; with payments also paid or free and still awaiting payment.
 

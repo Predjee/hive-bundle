@@ -1,4 +1,5 @@
 export { default as Workspace } from './Workspace';
+export { default as WorkStoppedNote } from './WorkStoppedNote';
 export { default as WorkspaceEmpty } from './WorkspaceEmpty';
 export { default as WorkspaceList } from './WorkspaceList';
 export { default as WorkspaceListStore } from './WorkspaceListStore';
