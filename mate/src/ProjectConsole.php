@@ -23,10 +23,10 @@ final readonly class ProjectConsole
     /**
      * @return array{ok: bool, output: string}
      */
-    public function run(string $command): array
+    public function run(string ...$command): array
     {
         // Wide, or the console breaks class names over two lines.
-        $process = new Process([\PHP_BINARY, 'bin/console', $command, '--no-ansi', '--no-interaction'], $this->projectDir, [
+        $process = new Process([\PHP_BINARY, 'bin/console', ...array_values($command), '--no-ansi', '--no-interaction'], $this->projectDir, [
             'COLUMNS' => '240',
         ], timeout: self::SECONDS);
         $process->run();

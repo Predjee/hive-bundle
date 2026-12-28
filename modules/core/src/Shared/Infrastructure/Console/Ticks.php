@@ -13,20 +13,38 @@ final class Ticks
 {
     private int $at = 0;
 
+    public private(set) bool $isOne = false;
+
     /**
      * @param array<string, string>       $labels by key
      * @param array<string, list<string>> $needs  keys by key
      * @param list<string>                $ticked
      * @param list<string>                $fixed  stay ticked
+     * @param array<string, string>       $hints  what a line gives, by key
      */
     public function __construct(
         public readonly array $labels,
         private readonly array $needs,
         private array $ticked,
         private readonly array $fixed = [],
+        public readonly array $hints = [],
     ) {
         array_walk($ticked, $this->tick(...));
         array_walk($fixed, $this->tick(...));
+    }
+
+    /**
+     * To choose one of: the line somebody stands on.
+     *
+     * @param array<string, string> $labels by key
+     */
+    public static function one(array $labels, string $chosen): self
+    {
+        $ticks = new self($labels, [], []);
+        $ticks->isOne = true;
+        $ticks->at = (int) array_search($chosen, array_keys($labels), true);
+
+        return $ticks;
     }
 
     public function move(int $lines): void
@@ -37,7 +55,9 @@ final class Ticks
     public function toggle(): void
     {
         $key = array_keys($this->labels)[$this->at];
-        $this->has($key) ? $this->untick($key) : $this->tick($key);
+        if (! $this->isOne) {
+            $this->has($key) ? $this->untick($key) : $this->tick($key);
+        }
     }
 
     public function isAt(string $key): bool
@@ -47,7 +67,7 @@ final class Ticks
 
     public function has(string $key): bool
     {
-        return \in_array($key, $this->ticked, true);
+        return $this->isOne ? $this->isAt($key) : \in_array($key, $this->ticked, true);
     }
 
     public function isFixed(string $key): bool

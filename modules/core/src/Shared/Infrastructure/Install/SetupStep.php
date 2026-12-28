@@ -25,7 +25,7 @@ final readonly class SetupStep
      * @param list<list<string>> $commands
      */
     public function __construct(
-        private string $label,
+        public string $label,
         private string $directory,
         private array $commands,
     ) {

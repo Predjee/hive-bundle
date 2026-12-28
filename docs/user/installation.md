@@ -86,18 +86,7 @@ what you can install:
 bin/console yiggle:hive:install
 ```
 
-```
-Which modules would you like to install?
-
- › ● Forms
-   ○ Product catalogue
-   ○ Commerce & payments
-   ○ Webshop
-   ○ Order picking
-   ○ Warehouse management
-   ○ CRM
-   ○ Customer accounts
-```
+![The installer: the mark of Hive, and the modules to tick with what each one gives](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/installer.png)
 
 Move with the arrows, tick with the space bar, go on with enter. What a module needs is ticked with it: a webshop brings the catalogue, payments and forms. A
 [bridge](../developer/extending/switching.md) you installed, such as to another shop, is in the same list.
@@ -107,14 +96,14 @@ Then it asks **which services you work with**, when you chose something they are
 ```
 Who takes your payments?
 
- › ● Mollie
-   ○ Stripe
+ › ● Mollie     iDEAL, cards, Bancontact, PayPal and more
+   ○ Stripe     cards, wallets, iDEAL, SEPA and more, worldwide
 
 Who makes your shipping labels?
 
- › ○ Sendcloud: PostNL, DHL, DPD, UPS and more
-   ○ MyParcel, for a shop in the Netherlands
-   ○ DHL Paket, for a shop in Germany
+ › ○ Sendcloud  PostNL, DHL, DPD, UPS and more, with one contract
+   ○ MyParcel   for a shop in the Netherlands
+   ○ DHL Paket  for a shop in Germany, with a contract of its own
 ```
 
 It gets the package of each with Composer, writes its configuration and routes, and puts the names of the keys it needs in `.env`. The keys themselves go in `.env.local`. Choose none
@@ -387,7 +376,8 @@ bin/console yiggle:hive:check
 ```
 
 The command checks the migrations, the Messenger routing, the admin build, the upload directory, the mailer and the
-payment configuration, and gives the fix for every problem it finds. With invoices it also fails when a form invoices
+payment configuration, and gives the fix for every problem it finds. What needs you comes first, and what is fine takes one line; add `-v`
+to read that too. With invoices it also fails when a form invoices
 when the order is placed but `symfony/scheduler` is missing, and warns when the invoice layout has the *Payment QR
 code* block but `bacon/bacon-qr-code` is missing. It exits non-zero on errors, so you can run it
 after every deploy.

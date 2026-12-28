@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Infrastructure\Console;
 
 use Symfony\Component\Console\Cursor;
-use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\StreamableInputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
-use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Terminal;
 
 /**
@@ -27,31 +25,36 @@ final readonly class TickList
     private const string NONE = 'None of these';
 
     /**
-     * @return list<string> the keys of what is ticked
+     * @return list<string> the keys of what is ticked, or of the one that was chosen
      *
      * @throws \RuntimeException when somebody stops with Ctrl+C
      */
-    public function ask(string $question, Ticks $ticks, InputInterface $input, OutputInterface $output): array
+    public function ask(string $question, Ticks $ticks, HiveStyle $io): array
     {
-        $stream = $input instanceof StreamableInputInterface ? $input->getStream() ?? \STDIN : \STDIN;
+        $stream = $io->asked instanceof StreamableInputInterface ? $io->asked->getStream() ?? \STDIN : \STDIN;
         if (! stream_isatty($stream) || ! Terminal::hasSttyAvailable()) {
-            return $this->askByNumber($question, $ticks, new SymfonyStyle($input, $output));
+            return $this->askByNumber($question, $ticks, $io);
         }
-        $output->writeln([$question, '<fg=gray>Arrows to move, space to tick, enter to go on.</>', '']);
+        $io->section($question);
+        $io->explain($ticks->isOne ? 'Arrows to move, enter to choose.' : 'Arrows to move, space to tick, enter to go on.');
         $before = trim((string) shell_exec('stty -g'));
         shell_exec('stty -icanon -echo -isig');
-        $cursor = new Cursor($output);
+        $cursor = new Cursor($io);
         $cursor->hide();
         try {
-            $this->show($ticks, $output);
+            $this->show($ticks, $io);
             while (self::press((string) fread($stream, 3), $ticks)) {
                 $cursor->moveUp(\count($ticks->labels));
-                $this->show($ticks, $output);
+                $this->show($ticks, $io);
             }
         } finally {
             shell_exec('stty ' . escapeshellarg($before));
             $cursor->show();
         }
+        // What was answered needs one line; the list makes room for the next question.
+        $cursor->moveUp(\count($ticks->labels) + 2);
+        $cursor->clearOutput();
+        $io->writeln('   ' . (implode(', ', array_intersect_key($ticks->labels, array_flip($ticks->keys()))) ?: '<fg=gray>' . self::NONE . '</>'));
 
         return $ticks->keys();
     }
@@ -81,17 +84,25 @@ final readonly class TickList
 
     private static function line(string $key, Ticks $ticks): string
     {
-        [$arrow, $style] = $ticks->isAt($key) ? ['<fg=green>›</>', 'options=bold'] : [' ', 'fg=default'];
+        [$arrow, $style] = $ticks->isAt($key) ? ['<fg=#f5a524>›</>', 'options=bold'] : [' ', 'fg=default'];
 
-        return \sprintf(' %s %s  <%s>%s</>%s', $arrow, $ticks->has($key) ? '<fg=green>●</>' : '<fg=gray>○</>', $style, $ticks->labels[$key], $ticks->isFixed($key) ? '  <fg=gray>installed</>' : '');
+        $label = $ticks->labels[$key] . str_repeat(' ', max(array_map(mb_strlen(...), $ticks->labels) ?: [0]) - mb_strlen($ticks->labels[$key]));
+        $hint = $ticks->isFixed($key) ? 'installed' : $ticks->hints[$key] ?? '';
+        // A line that goes on below would put the cursor on the wrong one.
+        $room = max(0, new Terminal()->getWidth() - mb_strlen($label) - 12);
+
+        return \sprintf('  %s %s  <%s>%s</>  <fg=gray>%s</>', $arrow, $ticks->has($key) ? '<fg=#f5a524>●</>' : '<fg=gray>○</>', $style, $label, mb_strlen($hint) > $room ? '' : $hint);
     }
 
     /**
      * @return list<string>
      */
-    private function askByNumber(string $question, Ticks $ticks, SymfonyStyle $io): array
+    private function askByNumber(string $question, Ticks $ticks, HiveStyle $io): array
     {
         $keys = array_keys($ticks->labels);
+        if ($ticks->isOne) {
+            return [$keys[(int) array_search($io->choice($question, array_values($ticks->labels), $ticks->labels[$ticks->keys()[0]]), array_values($ticks->labels), true)]];
+        }
         $numbers = array_map(static fn (string $key): int => (int) array_search($key, $keys, true) + 1, $ticks->keys());
         $choices = array_combine(range(1, \count($keys)), array_values($ticks->labels));
         $asked = new ChoiceQuestion($question . ' (such as 1,2)', $numbers === [] ? [self::NONE, ...$choices] : $choices, implode(',', $numbers ?: [0]));

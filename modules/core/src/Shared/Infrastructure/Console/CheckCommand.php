@@ -10,7 +10,6 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\CheckStatus;
@@ -27,6 +26,7 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
           <info>php %command.full_name%</info>            fails on errors
           <info>php %command.full_name% --strict</info>   fails on warnings too
+          <info>php %command.full_name% -v</info>         also says what is fine, and why
         HELP,
 )]
 final class CheckCommand extends Command
@@ -50,51 +50,38 @@ final class CheckCommand extends Command
     #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
-        $strict = (bool) $input->getOption('strict');
+        $io = new HiveStyle($input, $output);
+        $strict = $input->getOption('strict') === true;
+        $io->banner('Is everything set up?');
+        $results = [...$this->results()];
+        $toDo = array_values(array_filter($results, static fn (CheckResult $result): bool => $result->status->fails(true)));
+        $fine = array_values(array_filter($results, static fn (CheckResult $result): bool => $result->status === CheckStatus::Ok));
 
-        $failed = 0;
-        $warnings = 0;
-        $rows = [];
-        foreach ($this->results() as $result) {
-            $failed += $result->status->fails($strict) ? 1 : 0;
-            $warnings += $result->status === CheckStatus::Warning ? 1 : 0;
-            $rows[] = [self::badge($result), $result->label, $result->message];
+        array_walk($toDo, $io->result(...));
+        if ($output->isVerbose()) {
+            $rest = array_filter($results, static fn (CheckResult $result): bool => ! $result->status->fails(true));
+            array_walk($rest, $io->result(...));
+        } elseif ($fine !== []) {
+            $io->result(CheckResult::ok(\sprintf('%d fine', \count($fine)), implode(', ', array_column($fine, 'label')) . '. Add -v to read them.'));
         }
 
-        $io->title('Yiggle Hive setup check');
-        $io->table(['', 'Check', 'Result'], $rows);
-
-        return self::conclude($io, $failed, $warnings);
+        return self::conclude($io, $toDo, $strict);
     }
 
-    private static function conclude(SymfonyStyle $io, int $failed, int $warnings): int
+    /**
+     * @param list<CheckResult> $toDo
+     */
+    private static function conclude(HiveStyle $io, array $toDo, bool $strict): int
     {
-        if ($failed > 0) {
-            $io->error(\sprintf('%d check(s) failed.', $failed));
+        $failed = \count(array_filter($toDo, static fn (CheckResult $result): bool => $result->status->fails($strict)));
+        $io->section(match (true) {
+            $failed > 0 => \sprintf('%d to solve first', $failed),
+            $toDo !== [] => \sprintf('Hive works, with %d to look at', \count($toDo)),
+            default => 'Everything is set up',
+        });
+        $io->newLine();
 
-            return Command::FAILURE;
-        }
-
-        if ($warnings > 0) {
-            $io->warning(\sprintf('All checks passed with %d warning(s).', $warnings));
-
-            return Command::SUCCESS;
-        }
-
-        $io->success('All checks passed.');
-
-        return Command::SUCCESS;
-    }
-
-    private static function badge(CheckResult $result): string
-    {
-        return match ($result->status) {
-            CheckStatus::Ok => '<info>OK</info>',
-            CheckStatus::Skipped => '<comment>SKIP</comment>',
-            CheckStatus::Warning => '<comment>WARN</comment>',
-            CheckStatus::Error => '<error>FAIL</error>',
-        };
+        return $failed > 0 ? Command::FAILURE : Command::SUCCESS;
     }
 
     /**

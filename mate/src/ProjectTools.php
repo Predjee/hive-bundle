@@ -22,7 +22,7 @@ final readonly class ProjectTools
     #[MateTool('hive-check', 'Check the Hive setup', 'Check what Yiggle Hive needs from this project: migrations, queue, admin build, uploads, mail, payments. Changes nothing.')]
     public function check(): array
     {
-        return $this->console->run('yiggle:hive:check');
+        return $this->console->run('yiggle:hive:check', '-v');
     }
 
     /**

@@ -26,6 +26,7 @@ final readonly class HouseStyleQuestions
 
     public function __construct(
         private SiteLooks $site,
+        private TickList $list = new TickList(),
     ) {
     }
 
@@ -45,29 +46,37 @@ final readonly class HouseStyleQuestions
         );
     }
 
-    public function ask(SymfonyStyle $io): HouseStyleAnswers
+    public function ask(HiveStyle $io): HouseStyleAnswers
     {
         $io->section('Your house style');
-        $io->text('For forms, pages, mails and invoices. Editors change it later under Hive settings > House style, with a live preview.');
+        $io->explain('For forms, pages, mails and invoices. Editors change it later under Hive settings > House style, with a live preview.');
         $color = $io->ask('The main colour, such as #0f766e; "none" keeps ours', $this->site->color() ?? self::NONE, static fn (mixed $answer): ?string => self::color($answer));
         \is_string($color) && self::show($color, $io);
-        $corners = $io->choice('Corners', array_keys(HouseStyleAnswers::CORNER_PIXELS), 'soft');
+        $corners = $this->one('Which corners do you like?', array_keys(HouseStyleAnswers::CORNER_PIXELS), 'soft', $io);
         $logo = $io->ask('The logo, a file in public such as /images/logo.svg', $this->site->logo() ?? self::NONE, fn (mixed $answer): ?string => $answer === self::NONE || ! \is_string($answer) ? null : $this->existing($answer));
 
         return new HouseStyleAnswers(
             \is_string($color) ? $color : null,
-            $corners === 'soft' || ! \is_string($corners) ? null : $corners,
+            $corners === 'soft' ? null : $corners,
             $this->font($io),
             \is_string($logo) ? $logo : null,
         );
     }
 
-    private function font(SymfonyStyle $io): SiteFont|string|null
+    private function font(HiveStyle $io): SiteFont|string|null
     {
         $own = $this->site->fonts();
-        $font = $io->choice('Font', [...array_keys($own), ...array_keys(BrandFont::builtIn())], array_key_first($own) ?? BrandFont::SYSTEM);
+        $font = $this->one('Which font?', [...array_keys($own), ...array_keys(BrandFont::builtIn())], array_key_first($own) ?? BrandFont::SYSTEM, $io);
 
-        return $own[$font] ?? ($font === BrandFont::SYSTEM || ! \is_string($font) ? null : $font);
+        return $own[$font] ?? ($font === BrandFont::SYSTEM ? null : $font);
+    }
+
+    /**
+     * @param list<string> $answers
+     */
+    private function one(string $question, array $answers, string $chosen, HiveStyle $io): string
+    {
+        return $this->list->ask($question, Ticks::one(array_combine($answers, $answers), $chosen), $io)[0] ?? $chosen;
     }
 
     /**

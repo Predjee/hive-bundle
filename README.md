@@ -167,8 +167,11 @@ explains why.
    ```
 
    Tick the modules you want, choose your house style, and it writes the configuration, and adds the routes, the Stimulus
-   controllers, the queue for background messages and the admin. Run it again to add a module. In a script:
+   controllers, the queue for background messages and the admin. Say yes when it offers to set everything up, and steps 2 and 3 are done.
+   Run it again to add a module. In a script:
    `yiggle:hive:install --modules=shop,account --color=#0f766e`.
+
+   ![The installer, with the modules to tick and what each one gives](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/installer.png)
 
 2. Create the tables:
 

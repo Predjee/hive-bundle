@@ -52,13 +52,15 @@ final readonly class HostSetup
      *
      * @phpstan-impure
      *
-     * @param \Closure(CheckResult): void $tell after each step
+     * @param \Closure(string): void      $begin before each step, with its label
+     * @param \Closure(CheckResult): void $tell  after each step
      *
      * @return bool whether everything went well
      */
-    public function run(\Closure $tell): bool
+    public function run(\Closure $begin, \Closure $tell): bool
     {
         foreach ([...$this->consoleSteps(), ...$this->adminBuild()] as $step) {
+            $begin($step->label);
             $result = $step->run();
             $tell($result);
             if ($result->status === CheckStatus::Error) {

@@ -48,6 +48,9 @@ final readonly class InstallPlan
             $steps = [...$steps, ...$bridge->nextSteps()];
         }
 
+        if (\in_array(Module::Commerce, $modules, true) && ! array_any($services, static fn (Service $service): bool => $service->module() === Module::Commerce)) {
+            $steps[] = 'To take payments, run this installer again with --services=mollie or stripe, unless you have one';
+        }
         $steps = [...$steps, ...array_map(static fn (Service $service): string => $service->nextStep(), $services)];
 
         return new self($configuration + $style->configuration(), $steps, $services);

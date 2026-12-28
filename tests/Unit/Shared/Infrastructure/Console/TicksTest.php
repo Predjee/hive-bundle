@@ -34,6 +34,15 @@ final class TicksTest extends TestCase
         self::assertSame(['forms'], $ticks->keys());
     }
 
+    public function testOneOfThemIsWhereSomebodyStands(): void
+    {
+        $ticks = Ticks::one(self::LABELS, 'crm');
+        self::assertSame(['crm'], $ticks->keys());
+        $ticks->toggle();
+        $ticks->move(1);
+        self::assertSame(['account'], $ticks->keys());
+    }
+
     public function testWhatIsInstalledStays(): void
     {
         $ticks = new Ticks(self::LABELS, self::NEEDS, ['forms', 'crm'], ['crm', 'forms']);

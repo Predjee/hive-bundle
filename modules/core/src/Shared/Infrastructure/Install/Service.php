@@ -26,9 +26,20 @@ enum Service: string
         return match ($this) {
             self::Mollie => 'Mollie',
             self::Stripe => 'Stripe',
-            self::Sendcloud => 'Sendcloud: PostNL, DHL, DPD, UPS and more',
-            self::MyParcel => 'MyParcel, for a shop in the Netherlands',
-            self::Dhl => 'DHL Paket, for a shop in Germany',
+            self::Sendcloud => 'Sendcloud',
+            self::MyParcel => 'MyParcel',
+            self::Dhl => 'DHL Paket',
+        };
+    }
+
+    public function hint(): string
+    {
+        return match ($this) {
+            self::Mollie => 'iDEAL, cards, Bancontact, PayPal and more',
+            self::Stripe => 'cards, wallets, iDEAL, SEPA and more, worldwide',
+            self::Sendcloud => 'PostNL, DHL, DPD, UPS and more, with one contract',
+            self::MyParcel => 'for a shop in the Netherlands',
+            self::Dhl => 'for a shop in Germany, with a contract of its own',
         };
     }
 

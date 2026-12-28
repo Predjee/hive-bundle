@@ -42,6 +42,23 @@ enum Module: string
     }
 
     /**
+     * What somebody gets who ticks it.
+     */
+    public function hint(): string
+    {
+        return match ($this) {
+            self::Forms => 'build forms in the admin, with steps, mails and webhooks',
+            self::Catalog => 'products with variants, stock, search and filters',
+            self::Commerce => 'prices, taking payments, VAT and invoices',
+            self::Shop => 'cart, checkout, orders, delivery and returns',
+            self::Picking => 'several orders in one round past the shelves',
+            self::Warehouse => 'what lies on which shelf, and what came and went',
+            self::Crm => 'who sent and bought what, on the contacts of Sulu',
+            self::Account => 'customers log in with a link and see their orders',
+        };
+    }
+
+    /**
      * @return list<self>
      */
     public function needs(): array
@@ -81,7 +98,7 @@ enum Module: string
                 'For search and filters: composer require cmsig/seal-loupe-adapter',
                 'Set up product types and properties under Catalogue > Setup',
             ],
-            self::Commerce => ['Fill in Hive settings > Business settings. To take payments, run this installer again with --services=mollie or stripe if you did not choose one'],
+            self::Commerce => ['Fill in Hive settings > Business settings'],
             self::Shop => [
                 'Put {{ hive_cart_link() }} in the header of your site and {{ hive_withdrawal_link() }} in its footer',
                 'Add a checkout under Shop > Checkout and a delivery method under Shop > Delivery',
