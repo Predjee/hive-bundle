@@ -19,11 +19,14 @@ final readonly class FormTemplates
     public const string BLANK = 'blank';
 
     /**
-     * @param iterable<FormTemplateInterface> $templates
+     * @param iterable<FormTemplateInterface>       $templates
+     * @param iterable<FormTemplateSourceInterface> $sources
      */
     public function __construct(
         #[AutowireIterator(FormTemplateInterface::class)]
         private iterable $templates = [],
+        #[AutowireIterator(FormTemplateSourceInterface::class)]
+        private iterable $sources = [],
     ) {
     }
 
@@ -40,6 +43,11 @@ final readonly class FormTemplates
 
     public function find(string $key): ?FormTemplateInterface
     {
-        return array_find([...$this->templates], static fn (FormTemplateInterface $template): bool => $template->key() === $key);
+        $template = array_find([...$this->templates], static fn (FormTemplateInterface $template): bool => $template->key() === $key);
+        foreach ($template === null ? $this->sources : [] as $source) {
+            $template ??= $source->template($key);
+        }
+
+        return $template;
     }
 }

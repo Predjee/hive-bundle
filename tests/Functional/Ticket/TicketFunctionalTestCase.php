@@ -93,7 +93,15 @@ abstract class TicketFunctionalTestCase extends FunctionalTestCase
      */
     protected function register(array $answers): string
     {
-        $next = new WebsiteFlowWalker($this->client)->complete('park', $answers);
+        return $this->complete('park', $answers);
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $answers by step
+     */
+    protected function complete(string $form, array $answers): string
+    {
+        $next = new WebsiteFlowWalker($this->client)->complete($form, $answers);
         $this->em->clear();
 
         return $next;

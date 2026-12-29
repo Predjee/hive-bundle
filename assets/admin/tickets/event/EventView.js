@@ -14,6 +14,7 @@ import KindsCard from './KindsCard';
 import OfferCard from './OfferCard';
 import PartsCard from './PartsCard';
 import TimesOffer from './TimesOffer';
+import { minutesOff, timeOf } from './timesModel';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.event.${key}`, parameters);
@@ -21,6 +22,7 @@ const t = (key, parameters) => translate(`yiggle_hive.tickets.event.${key}`, par
 const URL = '/admin/api/hive/ticket-events';
 const LIST_VIEW = 'yiggle_hive.tickets';
 const EVENT_VIEW = 'yiggle_hive.tickets.event';
+const FORM_VIEW = 'yiggle_hive.form_edit';
 
 // What a copy starts with, on its way to the screen of a new event.
 let copied = null;
@@ -46,7 +48,7 @@ class EventView extends React.Component {
 
   componentDidMount() {
     const isNew = this.id === undefined;
-    getJson(`${URL}/${isNew ? 'new' : encodeURIComponent(this.id)}`).then((data) => !this.gone && this.setState({ about: { currency: data.currency, hasShop: data.hasShop }, event: isNew ? copied : data }, () => {
+    getJson(`${URL}/${isNew ? 'new' : encodeURIComponent(this.id)}`).then((data) => !this.gone && this.setState({ about: { currency: data.currency, hasShop: data.hasShop, clock: data.clock, isOff: minutesOff(data.clock) !== 0 }, event: isNew ? copied : data }, () => {
       copied = null;
     }), this.fail);
   }
@@ -122,6 +124,7 @@ class EventView extends React.Component {
       this.id !== undefined && h('h2', { className: styles.title }, event.title),
       this.id !== undefined && h(EventTabs, { router: this.props.router, disabled: this.state.dirty }),
       error !== null && h(Note, { tone: 'attention' }, error),
+      about.isOff && h(Note, { tone: 'attention' }, t('other_clock', { time: timeOf(about.clock) })),
       event.calledOff && h(Note, { tone: 'attention' }, t('is_off')),
       h(Card, null, h('div', { className: styles.fields },
         h('div', { className: styles.field },
@@ -134,7 +137,7 @@ class EventView extends React.Component {
       h(PartsCard, { parts: event.parts, onAdd: this.with(withNewPart), onChange: this.with(withPart), onRemove: this.with(withoutPart) }),
       h(KindsCard, { event, ...about, onAdd: this.with(withNewKind), onChange: this.with(withKind), onRemove: this.with(withoutKind) }),
       usesTimes(event) && h(TimesOffer, { event, isSaved: this.id !== undefined, onOffer: this.change }),
-      this.id !== undefined && h(OfferCard, { event }),
+      this.id !== undefined && h(OfferCard, { event, disabled: this.state.dirty, makesForms: this.props.router.route.options.makesForms, onMade: (form) => this.props.router.navigate(FORM_VIEW, { id: form.id }) }),
       this.renderRemoving()));
   }
 }

@@ -5,6 +5,16 @@ yiggle_hive:
     needs_ticket: '%ticket% only goes with a ticket. Choose a ticket too.'
     called_off: '%event% does not go on, so you cannot register any more.'
     not_for_sale: 'You cannot register for %event% at this moment.'
+    sell:
+      when: 'When do you come?'
+      which: 'Which tickets?'
+      who: 'Who is coming?'
+      details: 'How do we reach you?'
+      day: 'Day'
+      tickets: 'Tickets'
+      ticket: 'Ticket'
+      person: 'Person'
+      add_person: 'Add somebody'
     mail:
       subject: 'Your ticket for %event%|Your tickets for %event%'
       intro: 'See you there! This is your ticket.|See you there! These are your %count% tickets.'

@@ -27,7 +27,7 @@ export const Select = ({ items, value, onChange, ...rest }) => h('select', { val
 export const Tick = ({ id, label, checked, onChange }) => h('label', { class: 'tick', for: id }, h('input', { id, type: 'checkbox', checked, onChange: ({ target }) => onChange(target.checked) }), label);
 
 /** Over the page, until it is closed. The browser keeps the focus in it. */
-export function Sheet({ title, onClose, children }) {
+export function Sheet({ title, isTall = false, onClose, children }) {
   const dialog = useRef(null);
   const closed = useRef(onClose);
   closed.current = onClose;
@@ -38,7 +38,7 @@ export function Sheet({ title, onClose, children }) {
     return () => element.close();
   }, []);
 
-  return h('dialog', { ref: dialog, 'aria-labelledby': 'door-sheet', onCancel: (event) => {
+  return h('dialog', { ref: dialog, class: isTall ? 'tall' : '', 'aria-labelledby': 'door-sheet', onCancel: (event) => {
     event.preventDefault();
     closed.current();
   } }, h('h2', { id: 'door-sheet' }, title), children);

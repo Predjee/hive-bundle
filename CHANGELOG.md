@@ -20,6 +20,10 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **A form can look like what it sells.** A concert shows tickets with a number beside each, a park a calendar with what every day costs, a museum the times of a day as tiles, and a walk asks person by
   person. It is a setting of the question, works without JavaScript, and a few lines of CSS give each event a face of its own; see [Styling](docs/user/styling.md#what-is-for-sale). The overview says
   *2 × Adult* instead of a row for each. Not only for tickets: any question with prices can.
+- **From an event to a form with one press.** *Make the form* on the screen of an event gives a form that sells its tickets, with a number of each or person by person, a calendar when there are
+  times, and a confirmation that goes out. An editor whose own clock says something else than that of the site hears that, before a door opens an hour late.
+- **The camera is the screen at the door.** The answer fills it, green or red, with why and what to do; it says the time of their water park with *Come in*, starts by itself after the first time, has
+  a light, and works on its side and on a tablet. A part with times of its own can be moved at the door too.
 - **Mails that fit what somebody did.** A ticket says when and where to be, with a file for the calendar; a registration says that the place is settled, an order what was bought, a question that
   somebody reads it. That is what a mail says while you write nothing; a customer no longer gets the subject of the mail to you. The answers are a short list below it. Developers add their own with
   `MailWordingInterface`.

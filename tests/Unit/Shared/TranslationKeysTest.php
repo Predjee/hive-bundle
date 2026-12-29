@@ -19,6 +19,7 @@ final class TranslationKeysTest extends TestCase
      * Neither the key nor its last part is in the code.
      */
     private const array BUILT_AT_RUNTIME = [
+        '/^yiggle_hive\.tickets\.answer\.[a-z_]+_text$/',
         '/^yiggle_hive\.tickets\.form\.summary_[a-z]+$/',
         '/^yiggle_hive\.shop\.mails\.order_[a-z]+_(subject|text)_info$/',
         '/^yiggle_hive\.submission\.timeline\.order_[a-z_]+$/',

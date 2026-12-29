@@ -11,6 +11,7 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 use Yiggle\Hive\Ticket\Application\Admin\TicketAdminKeys;
 
@@ -73,7 +74,8 @@ final class TicketAdmin extends Admin
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::SALES_VIEW, '/ticket-events/:id/sales', TicketAdminKeys::SALES_VIEW_TYPE));
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::NEWS_VIEW, '/ticket-events/:id/news', TicketAdminKeys::NEWS_VIEW_TYPE));
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::EVENT_VIEW, '/ticket-events/:id', TicketAdminKeys::EVENT_VIEW_TYPE)
-                ->setOption('removes', $this->setsUp(PermissionTypes::DELETE)));
+                ->setOption('removes', $this->setsUp(PermissionTypes::DELETE))
+                ->setOption('makesForms', $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD)));
         }
     }
 

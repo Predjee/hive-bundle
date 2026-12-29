@@ -1,7 +1,8 @@
-import { counts, isOnce } from './counts.js';
-import { detailsOf, judged, judgedOut, mayBeOverruled, opensPart, partToCheck, ticketOf, withTicket, withVisit } from './model.js';
+import { Answer, isGood } from './answer.js';
+import { detailsOf, judged, judgedOut, mayBeOverruled, opensPart, partToCheck, ticketOf, timeToMove, withTicket, withVisit } from './model.js';
 import { OtherTime } from './other-time.js';
 import { t } from './page.js';
+import { Panel } from './panel.js';
 import { People } from './people.js';
 import { Component, h } from './vendor/preact.js';
 import { doorPart, doorQueue, doorWay } from './queue.js';
@@ -11,27 +12,18 @@ import { Scanner } from './scanner.js';
 import { signal } from './signals.js';
 import { keeper } from './store.js';
 import { DoorSync } from './sync.js';
-import { Button, Choices, Note } from './ui.js';
+import { Top } from './top.js';
 import { visitId } from './visit-id.js';
 
 const EVERY = 5000;
 
-const GOOD = ['welcome', 'goodbye'];
-
-const NOW = { return: 'door.now_inside', finish: 'door.now_on_the_way' };
-
-const WAYS = { return: { in: 'door.way_in', out: 'door.way_out' }, finish: { in: 'door.way_start', out: 'door.way_finish' } };
-
-/** Minutes. */
-const MOST_OFF = 2;
-
 const LONG_ENOUGH = 8000;
 
-const NOTHING = { moment: null, parts: [], left: null };
+const NOTHING = { moment: null, parts: [], left: null, also: [] };
 
 /** One door. It answers from its own list and tells the server after, so a bad connection does not stop the queue. */
 export class Door extends Component {
-  state = { list: null, chosen: doorPart.of(window.localStorage, this.props.id), way: doorWay.of(window.localStorage, this.props.id), offline: false, said: null, answer: null, busy: false, selling: false, moving: null };
+  state = { list: null, chosen: doorPart.of(window.localStorage, this.props.id), way: doorWay.of(window.localStorage, this.props.id), offline: false, said: null, answer: null, seen: false, busy: false, sheet: null, moving: null };
 
   componentDidMount() {
     this.keeper = keeper(this.props.id);
@@ -97,10 +89,13 @@ export class Door extends Component {
   };
 
   answer(admission, ticket, visit = null) {
-    signal(GOOD.includes(admission));
+    signal(isGood({ admission }));
     const details = ticket === null ? NOTHING : detailsOf(this.state.list, this.part, ticket, admission, new Date());
-    this.setState({ answer: { key: Date.now(), admission, ticket, visit, ...details } });
+    this.setState({ seen: false, answer: { key: Date.now(), admission, ticket, visit, ...details } });
   }
+
+  /** Not while somebody looks for a name or sells: a ticket on the table is not at the door then. */
+  show = (shown) => this.state.sheet === null && this.state.moving === null && this.scan(shown);
 
   scan = (shown) => {
     const { list } = this.state;
@@ -111,7 +106,7 @@ export class Door extends Component {
       return;
     }
     const admission = (this.isOut ? judgedOut : judged)(list, this.part, ticket, new Date());
-    GOOD.includes(admission) ? this.pass(ticket) : this.answer(admission, ticket);
+    isGood({ admission }) ? this.pass(ticket) : this.answer(admission, ticket);
   };
 
   /** In, or out at a door that looks at who goes. */
@@ -165,62 +160,60 @@ export class Door extends Component {
 
   leave = () => window.confirm(t('phone.stop_sure')) && this.sync.tell().then(() => send('DELETE', `${this.props.url}/phone`)).then(this.props.onLeft, () => this.say(t('door.needs_connection')));
 
-  renderHead(now) {
-    const { list } = this.state;
-    const sum = counts(list, this.part, now);
+  close = () => this.setState({ sheet: null, moving: null });
 
-    return h('header', null,
-      h('h1', null, list.title),
-      h('p', { class: 'sub' }, list.door.name),
-      h('p', { class: 'counter' }, t(isOnce(list, this.part) && this.part.leaving === 'free' ? 'door.counter' : 'door.counter_today', { in: sum.in, all: sum.all })),
-      this.part.leaving !== 'free' && h('p', { class: 'counter' }, t(NOW[this.part.leaving], { count: sum.now })),
-      this.sync.after !== null && h('p', { class: 'sub', role: 'status' }, t('door.loading', { count: list.tickets.length })));
-  }
+  /** From the list: the answer says it, as it does for a scan. */
+  letIn = (ticket) => {
+    this.close();
+    this.scan(ticket.id);
+  };
 
-  renderNotes() {
-    const { offline, said } = this.state;
-    const { minutesOff, queue } = this.sync;
+  move = (ticket) => this.setState({ sheet: null, moving: { ticket, part: this.part, slot: timeToMove(this.part, ticket) }, seen: true });
 
-    return [
-      offline && h(Note, { key: 'offline' }, t('door.offline', { count: queue.waiting().length })),
-      said !== null && h(Note, { key: 'said' }, said),
-      Math.abs(minutesOff) > MOST_OFF && h(Note, { key: 'clock' }, t('door.wrong_clock', { minutes: Math.abs(minutesOff) })),
-    ];
-  }
-
-  renderScanner() {
-    const { answer } = this.state;
+  renderAnswer() {
+    const { answer, seen } = this.state;
     const ticket = answer?.ticket ?? null;
 
-    return h(Scanner, {
-      answer,
+    return h(Answer, {
+      answer: seen ? null : answer,
       isOut: this.isOut,
       finishes: this.part.leaving === 'finish',
-      onScan: this.scan,
+      onNext: () => this.setState({ seen: true }),
       onUndo: ticket && (() => this.takeBack(ticket)),
       onMore: ticket && answer.admission === 'welcome' && answer.left > 0 ? () => this.pass(ticket) : null,
       onAnyway: ticket && mayBeOverruled(answer.admission) ? () => this.pass(ticket, true) : null,
+      onTime: ticket && ['too_early', 'too_late'].includes(answer.admission) && timeToMove(this.part, ticket) !== null ? () => this.move(ticket) : null,
     });
   }
 
-  render({ url }, { list, busy, selling, moving }) {
+  renderSheet(now) {
+    const { url } = this.props;
+    const { list, busy, sheet, moving } = this.state;
+    if (moving !== null) {
+      return h(OtherTime, { url, ...moving, onMoved: (tickets) => this.sold(tickets, false), onClose: this.close });
+    }
+    if (sheet === 'sale') {
+      return h(Sale, { url, opens: (kind) => opensPart(list, this.part, kind), onSold: this.sold, onClose: this.close });
+    }
+
+    return sheet === 'people' && h(People, { list, part: this.part, now, isOut: this.isOut, busy, onLetIn: this.letIn, onTakeBack: this.takeBack, onBlock: list.door.blocks ? this.block : null, onMove: this.move, onStop: this.leave, onClose: this.close });
+  }
+
+  render(props, state) {
+    const { list, answer } = state;
     if (list === null) {
       return h('p', { class: 'sub loading', role: 'status' }, t('phone.loading'));
     }
     const now = new Date();
-    const ways = Object.entries(WAYS[this.part.leaving] ?? {});
 
-    return [
-      this.renderHead(now),
-      list.parts.length > 1 && h(Choices, { name: 'door-part', legend: t('door.checks'), value: this.part.id, onChange: this.choose, choices: list.parts.map((part) => ({ value: part.id, label: part.name })) }),
-      ways.length > 0 && h(Choices, { name: 'door-way', legend: t('door.way'), value: this.isOut ? 'out' : 'in', onChange: this.turn, choices: ways.map(([value, label]) => ({ value, label: t(label) })) }),
-      this.renderNotes(),
-      this.renderScanner(),
-      list.door.sells && h(Button, { tone: 'wide', onClick: () => this.setState({ selling: true }) }, t('door.sell')),
-      h(People, { list, part: this.part, now, isOut: this.isOut, busy, onLetIn: (ticket) => this.scan(ticket.id), onTakeBack: this.takeBack, onBlock: list.door.blocks ? this.block : null, onMove: (ticket) => this.setState({ moving: ticket }) }),
-      h('footer', null, h(Button, { small: true, onClick: this.leave }, t('phone.stop'))),
-      moving !== null && h(OtherTime, { url, ticket: moving, onMoved: (tickets) => this.sold(tickets, false), onClose: () => this.setState({ moving: null }) }),
-      selling && h(Sale, { url, opens: (kind) => opensPart(list, this.part, kind), onSold: this.sold, onClose: () => this.setState({ selling: false }) }),
-    ];
+    return h('div', { class: 'door' },
+      h(Top, { list, part: this.part, now, isLoading: this.sync.after !== null }),
+      h(Scanner, { id: props.id, onScan: this.show }, (scanner) => h(Panel, {
+        list, part: this.part, isOut: this.isOut, state, sync: this.sync, scanner,
+        onPart: this.choose, onWay: this.turn, onUndo: () => this.takeBack(answer.ticket),
+        onFind: () => this.setState({ sheet: 'people' }), onSell: () => this.setState({ sheet: 'sale' }),
+      })),
+      this.renderAnswer(),
+      this.renderSheet(now));
   }
 }

@@ -45,6 +45,8 @@ final readonly class OccasionView
         $skus = $this->products?->skus($occasion) ?? [];
 
         return [
+            // An editor whose own clock says something else hears that.
+            'clock' => $this->clock->write($this->clock->now()),
             'id' => $occasion->getId(),
             'title' => $occasion->getTitle(),
             'place' => $occasion->getPlace() ?? '',

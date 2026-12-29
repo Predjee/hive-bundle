@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { counts, found, isComplete, isOnce } from '../../assets/door/counts.js';
-import { dayAt, detailsOf, isInside, judged, judgedOut, mayBeOverruled, merged, opensPart, partToCheck, ticketOf, timesLeft, withTicket, withVisit, written } from '../../assets/door/model.js';
+import { dayAt, detailsOf, isInside, judged, judgedOut, mayBeOverruled, merged, opensPart, partToCheck, ticketOf, timesElsewhere, timesLeft, timeToMove, withTicket, withVisit, written } from '../../assets/door/model.js';
 import { copyOf, openingOf, started, withNewPart, withOpening, withoutPart, withTimes } from '../../assets/admin/tickets/event/eventModel.js';
 import { weekdays } from '../../assets/admin/tickets/event/timesModel.js';
 import { dayOf, hoursText, isAllDay, momentText, moneyText, priceAt, whenText } from '../../assets/door/when.js';
@@ -170,7 +170,7 @@ test('people are found by a part of what is known, without accents', () => {
 test('the door says why not, and what is left', () => {
   const card = { ...list, kinds: [{ id: 'walker', daysValid: null, access: [{ part: 'bar', times: 3, per: 'total' }] }] };
   assert.equal(timesLeft(card, bar, jan, evening), 3);
-  assert.deepEqual(detailsOf(card, bar, jan, 'welcome', evening), { moment: null, parts: [], left: 3 });
+  assert.deepEqual(detailsOf(card, bar, jan, 'welcome', evening), { moment: null, parts: [], left: 3, also: [] });
   assert.deepEqual(detailsOf(card, walk, jan, 'not_included', evening).parts, ['Bar']);
   assert.equal(detailsOf(list, walk, mia, 'already_in', evening).moment, mia.entries[0].at);
   assert.equal(detailsOf(list, walk, mia, 'already_in', evening).left, null, 'Nobody counts one.');
@@ -329,4 +329,17 @@ test('a new door works for all of the event and only scans', () => {
   assert.deepEqual(writtenDoor({ id: '1', name: ' Gate ', part: null, until: '2027-05-21', sells: true, blocks: false, link: 'x' }), { name: 'Gate', part: null, until: '2027-05-21', sells: true, blocks: false });
   assert.equal(isScanning({ seenAt: '2027-05-21T20:00:00+02:00' }, new Date('2027-05-21T20:01:30+02:00')), true);
   assert.equal(isScanning({ seenAt: '2027-05-21T20:00:00+02:00' }, new Date('2027-05-21T20:03:00+02:00')), false);
+});
+
+test('a door tells who comes in where else they are expected, and moves only a time nobody used', () => {
+  const hall = { id: 'hall', ownTimes: false };
+  const water = { id: 'water', name: 'Water park', ownTimes: true };
+  const slot = { part: 'water', from: '2027-07-17T12:00:00+02:00', until: '2027-07-17T14:00:00+02:00' };
+  const ticket = { state: 'valid', slot: { from: 'x', until: 'y' }, partSlots: [slot], entries: [{ part: 'hall', left: null }] };
+
+  assert.deepEqual(timesElsewhere({ parts: [hall, water] }, hall, ticket), [{ name: 'Water park', slot }]);
+  assert.deepEqual(timesElsewhere({ parts: [hall, water] }, water, ticket), []);
+  assert.equal(timeToMove(hall, ticket), null, 'They came already.');
+  assert.equal(timeToMove(water, ticket), slot);
+  assert.equal(timeToMove(water, { ...ticket, state: 'blocked' }), null);
 });

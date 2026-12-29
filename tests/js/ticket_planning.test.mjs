@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { minutesOff } from '../../assets/admin/tickets/event/timesModel.js';
 import {
   hoursOfLines, hoursOn, linesOf, mondayOf, newLine, newPeriod, onlyThisWeek, otherTimes, ruleOn, savedTime, timesOf, weekNumber, weekOf, withRule,
 } from '../../assets/admin/tickets/planning/planModel.js';
@@ -51,4 +52,11 @@ test('a time of the server is found by its hours, and what is moved by hand is s
   const planned = [{ starts: '10:00', ends: '12:00' }];
   assert.equal(savedTime(times, '2027-07-12', planned[0]).id, 'a');
   assert.deepEqual(otherTimes(times, '2027-07-12', planned).map((time) => time.id), ['b']);
+});
+
+test('an editor hears it when the clock of the site is another one', () => {
+  const now = new Date(2027, 5, 1, 17, 12, 40);
+
+  assert.equal(minutesOff('2027-06-01T17:12:38', now), 0);
+  assert.equal(minutesOff('2027-06-01T16:12:38', now), -60);
 });

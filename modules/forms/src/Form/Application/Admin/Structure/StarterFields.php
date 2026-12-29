@@ -59,13 +59,31 @@ final readonly class StarterFields
         return array_find($fields, static fn (StarterField $field): bool => $field->type === CoreFieldType::EMAIL)?->name;
     }
 
+    /**
+     * The questions of a group have labels of their own.
+     *
+     * @param array<string, mixed> $config
+     *
+     * @return array<string, mixed>
+     */
+    private function inWords(array $config, string $locale): array
+    {
+        array_walk_recursive($config, function (mixed &$value, string|int $setting) use ($locale): void {
+            if (\is_string($value) && \in_array($setting, ['label', 'rowLabel', 'addLabel', 'removeLabel'], true)) {
+                $value = $this->translator->trans($value, [], self::DOMAIN, $locale);
+            }
+        });
+
+        return $config;
+    }
+
     private function field(Step $step, StarterField $starter, string $locale): StepField
     {
         $field = new Field();
         $field->rename($starter->name);
         $field->relabel($this->translator->trans($starter->label, [], self::DOMAIN, $locale));
         $field->changeType($starter->type);
-        $field->configure($starter->config);
+        $field->configure($this->inWords($starter->config, $locale));
         $placed = new StepField($step, $field)->makeRequired($starter->placement->required)->resize($starter->placement->width);
 
         return $starter->placement->shownWith === null ? $placed : $placed->showWhen(new ConditionSet(rules: [

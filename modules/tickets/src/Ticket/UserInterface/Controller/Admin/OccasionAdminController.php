@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Ticket\Application\Admin\Message\RemoveOccasion;
@@ -38,6 +39,7 @@ final readonly class OccasionAdminController
         private OccasionRepositoryInterface $occasions,
         private OccasionView $view,
         private AdminCommands $commands,
+        private SiteClock $clock,
         #[Autowire(param: 'yiggle_hive.currency')]
         private string $currency,
         private ?TicketProductsInterface $products = null,
@@ -54,6 +56,7 @@ final readonly class OccasionAdminController
         return new JsonResponse([
             'currency' => Currency::of($this->currency)->code,
             'hasShop' => $this->products !== null,
+            'clock' => $this->clock->write($this->clock->now()),
         ]);
     }
 

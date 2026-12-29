@@ -7,9 +7,9 @@ import { dayOf, hoursText } from './when.js';
 
 const failed = (error) => error.message && error.status !== undefined ? error.message : t('door.needs_connection');
 
-/** Somebody comes at another time, alone or with everybody they came with. */
-export function OtherTime({ url, ticket, onMoved, onClose }) {
-  const [day, setDay] = useState(dayOf(new Date(ticket.slot.from)));
+/** Somebody comes at another time, to the event or to a part with times of its own, alone or with everybody they came with. */
+export function OtherTime({ url, ticket, part, slot, onMoved, onClose }) {
+  const [day, setDay] = useState(dayOf(new Date(slot.from)));
   const [offer, setOffer] = useState(null);
   const [time, setTime] = useState(null);
   const [together, setTogether] = useState(true);
@@ -22,7 +22,8 @@ export function OtherTime({ url, ticket, onMoved, onClose }) {
     setOffer(null);
     setTime(null);
     if (day !== '') {
-      get(`${address}?day=${day}`).then((found) => {
+      // To a part they go on the day they come.
+      get(`${address}?${part.ownTimes ? `part=${part.id}` : `day=${day}`}`).then((found) => {
         if (!isOld) {
           setOffer(found);
           setTime(found.times[0]?.id ?? null);
@@ -33,7 +34,7 @@ export function OtherTime({ url, ticket, onMoved, onClose }) {
     return () => {
       isOld = true;
     };
-  }, [address, day]);
+  }, [address, day, part.id]);
 
   const move = () => {
     setBusy(true);
@@ -50,7 +51,7 @@ export function OtherTime({ url, ticket, onMoved, onClose }) {
 
   return h(Sheet, { title: t('time.title', { name: ticket.name ?? ticket.reference ?? ticket.label ?? '' }), onClose },
     error !== null && h(Note, null, error),
-    h(Field, { id: 'door-day', label: t('time.day') }, h('input', { id: 'door-day', type: 'date', value: day, onChange: ({ target }) => setDay(target.value) })),
+    !part.ownTimes && h(Field, { id: 'door-day', label: t('time.day') }, h('input', { id: 'door-day', type: 'date', value: day, onChange: ({ target }) => setDay(target.value) })),
     offer !== null && offer.times.length === 0 && h('p', { class: 'sub' }, t('time.none')),
     offer !== null && offer.times.length > 0 && h(Field, { id: 'door-time', label: t('time.time'), hint: dearer === 0 ? null : t(dearer > 0 ? 'time.dearer' : 'time.cheaper') },
       h(Select, { id: 'door-time', value: time, items: offer.times.map((one) => ({ value: one.id, label: hoursText(one, locale, t('time.all_day')) })), onChange: setTime })),

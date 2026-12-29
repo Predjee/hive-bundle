@@ -6,6 +6,7 @@
 | `@api` type | Role |
 |-------------|------|
 | `Form\Application\Template\FormTemplateInterface` | One example (autoconfigured). |
+| `Form\Application\Template\FormTemplateSourceInterface` | Examples made for one thing of yours, such as the tickets of an event. They are in no list: your own screen posts `{title, template}` to `/admin/api/hive/forms` with the key, and the form starts with its questions (autoconfigured). |
 | `Form\Application\Kind\StarterField` | A question it places: step, name, type, label and settings. |
 | `Form\Application\Kind\StarterPlacement` | Whether it is required, and its width in twelfths. |
 

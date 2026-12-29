@@ -5,6 +5,16 @@ yiggle_hive:
     needs_ticket: '%ticket% hoort bij een ticket. Kies er ook een ticket bij.'
     called_off: '%event% gaat niet door, dus aanmelden kan niet meer.'
     not_for_sale: 'Aanmelden voor %event% kan op dit moment niet.'
+    sell:
+      when: 'Wanneer kom je?'
+      which: 'Welke tickets?'
+      who: 'Wie komen er?'
+      details: 'Hoe bereiken we je?'
+      day: 'Dag'
+      tickets: 'Tickets'
+      ticket: 'Ticket'
+      person: 'Persoon'
+      add_person: 'Iemand toevoegen'
     mail:
       subject: 'Je ticket voor %event%|Je tickets voor %event%'
       intro: 'Tot dan! Dit is je ticket.|Tot dan! Dit zijn je %count% tickets.'

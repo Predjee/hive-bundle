@@ -52,6 +52,12 @@ export const timesLeft = (list, part, ticket, at) => freeTurns(list, part, ticke
 /** When they come to this part: at its own time, or at that of the event. */
 export const slotAt = (part, ticket) => (part.ownTimes ? (ticket.partSlots ?? []).find((slot) => slot.part === part.id) ?? null : ticket.slot);
 
+/** The time somebody can still change here: not when they used it. */
+export const timeToMove = (part, ticket) => (ticket.state === 'valid' && (part.ownTimes ? usedAt(part, ticket) : ticket.entries).length === 0 ? slotAt(part, ticket) : null);
+
+/** Where else they have to be at a time, to tell them while they come in. */
+export const timesElsewhere = (list, part, ticket) => (ticket.partSlots ?? []).filter((slot) => slot.part !== part.id).map((slot) => ({ name: list.parts.find((one) => one.id === slot.part)?.name ?? '', slot }));
+
 /** When this ticket opens the part: the hours of the part, and of the time somebody chose. */
 export function hoursOf(part, ticket) {
   const slot = part.atChosenTime ? slotAt(part, ticket) : null;
@@ -185,6 +191,7 @@ export function detailsOf(list, part, ticket, admission, at) {
     moment: admission === 'too_early' ? new Date(from).toISOString() : before,
     parts: admission === 'not_included' ? partsOf(list, ticket).map((one) => one.name) : [],
     left: isMany ? left : null,
+    also: admission === 'welcome' ? timesElsewhere(list, part, ticket) : [],
   };
 }
 

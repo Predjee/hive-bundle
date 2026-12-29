@@ -13,12 +13,19 @@ const REFUSALS = { NotAllowedError: 'camera.refused', NotFoundError: 'camera.non
 
 const stop = (stream) => stream?.getTracks().forEach((track) => track.stop());
 
-/** Reads one code after the other for as long as it is shown. */
-export function Camera({ onScan }) {
+const lampOf = (stream) => stream?.getVideoTracks().find((track) => track.getCapabilities?.().torch);
+
+/** Reads one code after the other for as long as it is shown. `onLamp` hears that this phone has one; `lamp` is null until then. */
+export function Camera({ onScan, lamp, onLamp }) {
   const video = useRef(null);
   const heard = useRef(onScan);
   const [error, setError] = useState(null);
   heard.current = onScan;
+  useEffect(() => {
+    if (lamp !== null) {
+      lampOf(video.current?.srcObject)?.applyConstraints({ advanced: [{ torch: lamp }] }).catch(() => {});
+    }
+  }, [lamp]);
 
   useEffect(() => {
     let stream = null;
@@ -51,6 +58,9 @@ export function Camera({ onScan }) {
       }
       video.current.srcObject = stream;
       await video.current.play();
+      if (lampOf(stream)) {
+        onLamp();
+      }
       look(read);
     };
     start().catch((problem) => !gone && setError(REFUSALS[problem.name] ?? 'camera.failed'));

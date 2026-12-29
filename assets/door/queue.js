@@ -57,5 +57,8 @@ const remembers = (name) => ({
 /** What this phone checks, kept for when the screen is opened again. */
 export const doorPart = remembers('part');
 
+/** Whether the camera was on: `on` or `off`. A desk with a scanner that types leaves it off. */
+export const doorCamera = remembers('camera');
+
 /** Whether it scans who comes or who goes. */
 export const doorWay = remembers('way');

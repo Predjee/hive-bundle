@@ -95,6 +95,10 @@ the door still can, with *Another time* beside their name.
 Add a question of the type *Choice with price*, and under *Options from* choose the tickets of your event. The names, prices and places come from the event, and what is sold
 out cannot be chosen. In a [group](building-forms.md) such as *Participants* everybody chooses their own, and each gets a code with their name.
 
+**The quick way:** open the event, and under *Sell them on the site* say how people choose and press *Make the form*. It asks what this event needs: a calendar when people choose a day or a time, the
+tickets with their prices, a time for each part that has its own, and who they are. The confirmation goes to their address. Look it through, choose the [look](configuration.md#a-look-for-one-event) if
+you have more, put it online and place it on a page. Everything in it can be changed, as in any form.
+
 **How do people choose?** That is a setting of the question, and the same form can look like four things:
 
 | Looks like | Set it to | For |
@@ -104,7 +108,7 @@ out cannot be chosen. In a [group](building-forms.md) such as *Participants* eve
 | Tiles | *Small tiles, such as times* | The times of one day |
 | Person by person | *Row by row*, with a name | A walk, a school that pastes its list |
 
-With a number beside each, everybody gets a ticket without a name on it. What *Comes on top of a ticket* goes on the first of the others. To make it look like your event, see
+With a number beside each, every ticket is in the name of who orders. What *Comes on top of a ticket* goes on the first of the others. To make it look like your event, see
 [Styling](styling.md#what-is-for-sale).
 
 For times, add another question with the times of the event. Asked once, the whole family comes at that time and takes a place each. When there are many days, ask for the day in an earlier
@@ -168,20 +172,22 @@ too, such as for a desk with a scanner that types.
 
 ## At the door
 
-It works on any phone with a browser. The camera needs a site with https, and asks for permission once.
+It works on any phone with a browser. The camera needs a site with https, and asks for permission once; from then on it starts by itself. The camera is the screen, with on top how many are
+in and below it what you check and the buttons.
 
 1. Is there more than one thing to check? Choose what you check. The phone remembers it.
 2. *Scan with the camera* and hold a ticket in front of it. A scanner that types works too, and so does typing the code.
-3. **Green: come in.** With a high tone, so you can look at the person instead of the screen. A card says how many times are left, and *One more* takes another.
-4. **Red: not**, with a low tone twice, and why.
-5. Nothing to scan? Type a part of the name under it, and press *Let in*.
+3. **The whole screen green: come in.** With a high tone, so you can look at the person instead of the screen. It goes away by itself, or the next ticket takes its place. It stays when there is
+   something to say, such as the time of their water park, or how many times are left on a card; *One more* takes another.
+4. **The whole screen red: not**, with a low tone twice, and why. *Another time* is there for who is too early or too late, when there is room.
+5. Nothing to scan? *Find a name*, type a part of it, and press *Let in*. *Light on* helps in the dark, on phones that have one.
 
 | It says | It means |
 |---------|----------|
-| *Already in, since 19:42* | Somebody passed the ticket on, or showed a picture of it |
-| *All used, last 3 May* | The card is full |
-| *Not for this. It is for: Friday* | A ticket for another day or door |
-| *Too early. From 14:00* | It is not open yet, or not their time yet |
+| *Already in* – since 19:42 | Somebody passed the ticket on, or showed a picture of it |
+| *All used* – last 3 May | The card is full |
+| *Not for this* – it is for: Friday | A ticket for another day or door |
+| *Too early* – from 14:00 | It is not open yet, or not their time yet |
 | *Not valid any more* | It is over, their time has passed or the card is too old |
 | *Not a ticket for this* | A ticket of another event, or no ticket at all |
 
@@ -191,7 +197,7 @@ pay: €15.00*. *Undo* takes back a scan by mistake. *Block* stops a ticket, suc
 ### Who is inside, and who is still on the way
 
 Where you scan who leaves, choose *Coming in* or *Going out*, or *Start* or *Finish*. Each phone does one of the two and remembers it. On top is how many are inside or on the way now,
-people and not tickets, and the filter under it gives their names: who to wait for before the last volunteer goes home. *Was not scanned on the way in today* is somebody who slipped through at the start;
+people and not tickets, and the filter under *Find a name* gives their names: who to wait for before the last volunteer goes home. *Was not scanned on the way in today* is somebody who slipped through at the start;
 *Let out anyway* counts them all the same.
 
 More phones can work at one entrance, or at several: each hears within five seconds who came in anywhere, and the server lets nobody in twice.
