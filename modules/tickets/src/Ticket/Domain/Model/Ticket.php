@@ -66,6 +66,12 @@ class Ticket
     #[ORM\JoinColumn(name: 'called_off_by', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?News $calledOffBy = null;
 
+    /**
+     * They come at another time than they chose first, so a correction does not put that back.
+     */
+    #[ORM\Column(name: 'time_changed', type: Types::BOOLEAN)]
+    private bool $timeChanged = false;
+
     #[ORM\Column(name: 'made_at', type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $madeAt;
 
@@ -96,10 +102,7 @@ class Ticket
     ])]
     private Collection $entries;
 
-    /**
-     * @param int $place which of the registration or the sale, from 1
-     */
-    private function __construct(
+    public function __construct(
         #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: true, onDelete: 'CASCADE')]
         private ?SubmissionInterface $submission,
@@ -115,19 +118,10 @@ class Ticket
         $this->id = Uuid::v7()->toRfc4122();
         $this->code = TicketCode::draw();
         $this->madeAt = $changedAt;
+        $this->slot = $planned->slot;
         $this->entries = new ArrayCollection();
         $this->kinds = new ArrayCollection();
         $this->follow($planned);
-    }
-
-    public static function ofRegistration(SubmissionInterface $submission, int $place, PlannedTicket $planned, \DateTimeImmutable $now): self
-    {
-        return new self($submission, null, $place, $planned, $now);
-    }
-
-    public static function soldAtTheDoor(DoorSale $sale, int $place, PlannedTicket $planned): self
-    {
-        return new self(null, $sale, $place, $planned, $sale->getSoldAt());
     }
 
     public function getId(): string
@@ -145,9 +139,6 @@ class Ticket
         return $this->occasion;
     }
 
-    /**
-     * Null when it was sold at the door.
-     */
     public function getSubmission(): ?SubmissionInterface
     {
         return $this->submission;
@@ -214,22 +205,30 @@ class Ticket
      */
     public function follow(PlannedTicket $planned): void
     {
-        $isSame = isset($this->slot) && $this->slot === $planned->slot && $this->getKinds() === $planned->kinds;
+        $slot = $this->timeChanged ? $this->slot : $planned->slot;
+        if ($this->getKinds() !== $planned->kinds || $this->slot !== $slot) {
+            $this->worthMinor = $planned->worthMinor();
+        }
         $this->occasion = $planned->occasion;
-        $this->slot = $planned->slot;
-        $this->holder = $planned->holder === null ? null : mb_substr($planned->holder, 0, self::MAX_LENGTH);
-        $this->label = $planned->label === null ? null : mb_substr($planned->label, 0, self::MAX_LENGTH);
+        $this->slot = $slot;
+        $this->nameIt($planned->holder, $planned->label);
         if ($this->getKinds() !== $planned->kinds) {
             $this->kinds->clear();
             array_map($this->kinds->add(...), $planned->kinds);
         }
-        $this->worthMinor = $isSame ? $this->worthMinor : $planned->worthMinor();
     }
 
-    public function forgetWhose(): void
+    public function comeAt(TimeSlot $slot, \DateTimeImmutable $now): void
     {
-        $this->holder = null;
-        $this->label = null;
+        $this->slot = $slot;
+        $this->timeChanged = true;
+        $this->changedAt = $now;
+    }
+
+    public function nameIt(?string $holder, ?string $label): void
+    {
+        $this->holder = $holder === null ? null : mb_substr($holder, 0, self::MAX_LENGTH);
+        $this->label = $label === null ? null : mb_substr($label, 0, self::MAX_LENGTH);
     }
 
     public function getCalledOffBy(): ?News

@@ -130,6 +130,19 @@ final class JudgementTest extends TestCase
         self::assertSame(Admission::Blocked, $ticket->show($parts['friday'], $anyway(), $at), 'Somebody stopped it on purpose.');
     }
 
+    public function testATicketKeepsWhatItCost(): void
+    {
+        [$occasion, , $kinds] = self::occasion();
+        $kinds['friday']->sell(3500, null);
+        $ticket = self::ticket($occasion, [$kinds['friday']], self::NOW);
+        $kinds['friday']->sell(5000, null);
+
+        $ticket->follow(new PlannedTicket($occasion, [$kinds['friday']], 'Somebody else'));
+        self::assertSame(3500, $ticket->getWorthMinor(), 'Only a name changed.');
+        $ticket->follow(new PlannedTicket($occasion, [$kinds['friday'], $kinds['drinks']]));
+        self::assertSame(5000, $ticket->getWorthMinor());
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -172,7 +185,7 @@ final class JudgementTest extends TestCase
      */
     private static function ticket(Occasion $occasion, array $kinds, string $madeAt, ?TimeSlot $slot = null): Ticket
     {
-        return Ticket::soldAtTheDoor(new DoorSale($kinds[0], 1, PaidWith::Cash, new \DateTimeImmutable($madeAt), null), 1, new PlannedTicket($occasion, $kinds, slot: $slot));
+        return new PlannedTicket($occasion, $kinds, slot: $slot)->soldAtTheDoor(new DoorSale($kinds[0], 1, PaidWith::Cash, new \DateTimeImmutable($madeAt), null), 1);
     }
 
     /**

@@ -20,6 +20,7 @@ final readonly class OccasionInput
     private function __construct(
         public string $title,
         public ?int $daysAhead,
+        public ?int $changeHours,
         public array $parts,
         public array $kinds,
     ) {
@@ -33,6 +34,7 @@ final readonly class OccasionInput
         return new self(
             self::text($data, 'title'),
             WholeNumber::of($data['daysAhead'] ?? null),
+            WholeNumber::of($data['changeHours'] ?? null),
             array_map(PartInput::of(...), self::records($data, 'parts')),
             array_map(KindInput::of(...), self::records($data, 'kinds')),
         );

@@ -126,7 +126,7 @@ class EventView extends React.Component {
         h(TextInput, { id: 'hive-event-title', value: event.title, maxLength: 190, autoFocus: event.title === '', onChange: ({ target }) => this.change({ title: target.value }) })),
       h(PartsCard, { parts: event.parts, onAdd: this.with(withNewPart), onChange: this.with(withPart), onRemove: this.with(withoutPart) }),
       h(KindsCard, { event, ...about, onAdd: this.with(withNewKind), onChange: this.with(withKind), onRemove: this.with(withoutKind) }),
-      usesTimes(event) && h(TimesCard, { id: this.id, currency: about.currency, daysAhead: event.daysAhead, onTell: (time) => this.props.router.navigate(NEWS_VIEW, { id: this.id, time: time.id, day: minuteOf(time.from).slice(0, 10) }), onDaysAhead: (daysAhead) => this.change({ daysAhead }) }),
+      usesTimes(event) && h(TimesCard, { id: this.id, currency: about.currency, daysAhead: event.daysAhead, onTell: (time) => this.props.router.navigate(NEWS_VIEW, { id: this.id, time: time.id, day: minuteOf(time.from).slice(0, 10) }), changeHours: event.changeHours, onOffer: this.change }),
       this.id !== undefined && h(OfferCard, { event }),
       this.renderRemoving()));
   }

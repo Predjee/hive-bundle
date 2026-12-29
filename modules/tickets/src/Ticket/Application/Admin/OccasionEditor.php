@@ -38,7 +38,7 @@ final readonly class OccasionEditor
     {
         self::check($input);
         $occasion->rename(mb_substr($input->title, 0, Occasion::MAX_LENGTH));
-        $occasion->offerTimes($input->daysAhead);
+        $occasion->offerTimes($input->daysAhead, $input->changeHours);
         $inUse = $this->tickets->inUse($occasion);
         $this->removeOthers($occasion, $input, $inUse);
         $parts = [];

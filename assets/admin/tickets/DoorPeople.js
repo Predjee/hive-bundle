@@ -5,6 +5,7 @@ import { momentOfToday } from '../shared/moments';
 import { Badge, Button, Card, PillChoices, SearchField } from '../shared/ui';
 import { counts, found, isComplete } from './doorCounts';
 import { judged, judgedOut, lastVisit } from './doorModel';
+import { whenText } from './event/timesModel';
 import styles from './Tickets.scss';
 
 const h = React.createElement;
@@ -15,14 +16,14 @@ const MOST = 50;
 
 const PASSES = { welcome: 'yiggle_hive.tickets.people.let_in', goodbye: 'yiggle_hive.tickets.people.let_out' };
 
-function Person({ list, part, ticket, now, isOut, busy, onLetIn, onTakeBack, onBlock }) {
+function Person({ list, part, ticket, now, isOut, busy, onLetIn, onTakeBack, onBlock, onMove }) {
   const verdict = (isOut ? judgedOut : judged)(list, part, ticket, now);
   const visit = lastVisit(part, ticket);
 
   return h('li', { className: styles.person },
     h('span', { className: styles.what },
       h('strong', null, ticket.name ?? ticket.reference ?? t('nameless')),
-      h('span', { className: styles.sub }, [ticket.label, ticket.reference, visit && t('last', { moment: momentOfToday(visit.at, interfaceLocale()) }), visit?.left && t('left', { moment: momentOfToday(visit.left, interfaceLocale()) })].filter(Boolean).join(' · ')),
+      h('span', { className: styles.sub }, [ticket.label, ticket.reference, ticket.slot && whenText(ticket.slot, interfaceLocale()), visit && t('last', { moment: momentOfToday(visit.at, interfaceLocale()) }), visit?.left && t('left', { moment: momentOfToday(visit.left, interfaceLocale()) })].filter(Boolean).join(' · ')),
       h('span', { className: styles.badges },
         ticket.state === 'cancelled' && h(Badge, { tone: 'danger' }, t('cancelled')),
         ticket.state === 'blocked' && h(Badge, { tone: 'danger' }, t('blocked')),
@@ -31,6 +32,7 @@ function Person({ list, part, ticket, now, isOut, busy, onLetIn, onTakeBack, onB
     h('span', { className: styles.presses },
       onLetIn && PASSES[verdict] !== undefined && h(Button, { variant: 'primary', small: true, disabled: busy, onClick: () => onLetIn(ticket) }, translate(PASSES[verdict])),
       onTakeBack && visit && ticket.state === 'valid' && h(Button, { small: true, disabled: busy, onClick: () => onTakeBack(ticket) }, t('take_back')),
+      onMove && ticket.slot !== null && ticket.state === 'valid' && ticket.entries.length === 0 && h(Button, { variant: 'ghost', small: true, disabled: busy, onClick: () => onMove(ticket) }, t('other_time')),
       onBlock && ticket.state !== 'cancelled' && h(Button, { variant: 'ghost', small: true, disabled: busy, onClick: () => onBlock(ticket) }, ticket.state === 'blocked' ? t('unblock') : t('block'))));
 }
 

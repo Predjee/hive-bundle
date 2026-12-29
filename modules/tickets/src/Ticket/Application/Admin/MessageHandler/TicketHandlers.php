@@ -8,10 +8,13 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Ticket\Application\Admin\Message\BlockTicket;
 use Yiggle\Hive\Ticket\Application\Admin\Message\LetIn;
+use Yiggle\Hive\Ticket\Application\Admin\Message\MoveTicket;
 use Yiggle\Hive\Ticket\Application\Admin\Message\TakeBackEntry;
 use Yiggle\Hive\Ticket\Application\Door\Door;
 use Yiggle\Hive\Ticket\Application\Door\DoorAnswer;
 use Yiggle\Hive\Ticket\Application\TicketNotFound;
+use Yiggle\Hive\Ticket\Application\Times\OtherTime;
+use Yiggle\Hive\Ticket\Application\Times\TimeChangedMail;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\TicketState;
@@ -24,6 +27,8 @@ final readonly class TicketHandlers
     public function __construct(
         private TicketRepositoryInterface $tickets,
         private Door $door,
+        private OtherTime $other,
+        private TimeChangedMail $mail,
         private SiteClock $clock,
     ) {
     }
@@ -43,6 +48,19 @@ final readonly class TicketHandlers
                 $ticket->takeBackLast($part, $this->clock->now());
             }
         });
+    }
+
+    /**
+     * @return list<Ticket>
+     */
+    #[AsMessageHandler(bus: 'sulu_message_bus')]
+    public function move(MoveTicket $message): array
+    {
+        $ticket = $this->tickets->find($message->ticketId) ?? throw new TicketNotFound();
+        $moved = $message->together ? $this->other->together($ticket) : [$ticket];
+        $this->mail->send($ticket, $this->other->change($moved, $message->slotId));
+
+        return $moved;
     }
 
     /**

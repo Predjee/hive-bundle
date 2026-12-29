@@ -40,7 +40,7 @@ final readonly class TicketMaker
         foreach ($planned as $index => $one) {
             $ticket = $made[$index] ?? null;
             if ($ticket === null) {
-                $this->tickets->add(Ticket::ofRegistration($submission, $index + 1, $one, $now));
+                $this->tickets->add($one->ofRegistration($submission, $index + 1, $now));
 
                 continue;
             }
@@ -69,7 +69,7 @@ final readonly class TicketMaker
     public function forgetNames(SubmissionInterface $submission): void
     {
         foreach ($this->tickets->ofSubmission($submission->getUuid()) as $ticket) {
-            $ticket->forgetWhose();
+            $ticket->nameIt(null, null);
         }
     }
 

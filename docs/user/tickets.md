@@ -68,6 +68,10 @@ Fill in the period again with *Change the times that are there already too* to c
 
 **Moving a time** moves everybody who has a ticket for it, and every door hears it. They do not know yet, so press *Tell them*.
 
+**Somebody cannot make it?** With *Hours before that people can change it themselves* on 24, they choose another time on the page with their tickets until a day before: with everybody they
+came with, when there is room and it costs the same. They get a mail with the new time, and the old places are free for somebody else. Leave it empty and they cannot; whoever stands at
+the door still can, with *Another time* beside their name.
+
 ## How people get one
 
 ### In a form
@@ -176,6 +180,7 @@ Calling off needs *Delete* on *Ticket events*, and giving money back the right t
 | You cancel the registration, or give all the money back | It does not let anybody in any more |
 | You give a part of the money back | Nothing. Block the ticket it was for |
 | You take back a sale at the door | Its tickets do not let anybody in any more, and the places are free |
+| Somebody comes at another time | The code stays, and every door knows. Correcting the registration later does not put the old time back |
 | You correct a name | The ticket has the new name. The code stays, so what was printed still works |
 | You take somebody out of the registration | Their ticket is cancelled |
 | The answers are erased after the time you keep them | The names go too. When they came stays, without a name |

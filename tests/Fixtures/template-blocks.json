@@ -672,7 +672,8 @@
         "title",
         "page_content",
         "tickets_title",
-        "ticket"
+        "ticket",
+        "ticket_change"
     ],
     "warehouse/place_labels.html.twig": [
         "hive_place_labels_styles",

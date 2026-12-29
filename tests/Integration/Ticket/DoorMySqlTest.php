@@ -12,7 +12,6 @@ use Yiggle\Hive\Ticket\Application\Door\DoorList;
 use Yiggle\Hive\Ticket\Domain\Model\DoorSale;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
-use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\PaidWith;
 use Yiggle\Hive\Ticket\Domain\Period;
 use Yiggle\Hive\Ticket\Domain\PlannedTicket;
@@ -50,7 +49,7 @@ final class DoorMySqlTest extends MySqlConcurrencyTestCase
     {
         $now = new \DateTimeImmutable();
         $sale = new DoorSale($this->kind, 1, PaidWith::Cash, $now, null);
-        $ticket = Ticket::soldAtTheDoor($sale, 1, new PlannedTicket($this->occasion, [$this->kind]));
+        $ticket = new PlannedTicket($this->occasion, [$this->kind])->soldAtTheDoor($sale, 1);
         $this->em->persist($sale);
         $this->em->persist($ticket);
         $this->em->flush();

@@ -43,7 +43,7 @@ final readonly class TicketExportAdminController
     {
         $occasion = $this->occasions->find($id) ?? throw new TicketNotFound();
         $locale = $request->getLocale();
-        $headers = array_map(fn (string $column): string => $this->translator->trans(self::LABEL . $column, [], 'admin', $locale), ['name', 'kind', 'reference', 'state', 'days', 'visits', 'first', 'last']);
+        $headers = array_map(fn (string $column): string => $this->translator->trans(self::LABEL . $column, [], 'admin', $locale), ['name', 'kind', 'time', 'reference', 'state', 'days', 'visits', 'first', 'last']);
 
         return $this->download->send('tickets', $occasion->getTitle(), $id, $headers, $this->rows($this->tickets->eachOf($id), $locale));
     }
@@ -60,6 +60,7 @@ final readonly class TicketExportAdminController
             yield [
                 $ticket->getHolder(),
                 $ticket->getLabel(),
+                $ticket->getSlot()?->getStartsAt(),
                 $ticket->getSubmission()?->getReference(),
                 $this->translator->trans('yiggle_hive.tickets.state.' . $ticket->getState()->value, [], 'admin', $locale),
                 TicketEntry::days($ticket->getEntries()),

@@ -8,6 +8,7 @@ import { Button, Note, Page, PillChoices } from '../shared/ui';
 import DoorPeople from './DoorPeople';
 import DoorSale from './DoorSale';
 import DoorScanner from './DoorScanner';
+import DoorTime from './DoorTime';
 import { counts, isOnce } from './doorCounts';
 import { detailsOf, judged, judgedOut, mayBeOverruled, opensPart, partToCheck, ticketOf, withTicket, withVisit } from './doorModel';
 import { doorPart, doorQueue, doorWay } from './doorQueue';
@@ -36,7 +37,7 @@ const NOTHING = { moment: null, parts: [], left: null };
 
 /** One door. It answers from its own list and tells the server after, so a bad connection does not stop the queue. */
 class DoorView extends React.Component {
-  state = { list: null, chosen: doorPart.of(window.localStorage, this.props.router.attributes.id), way: doorWay.of(window.localStorage, this.props.router.attributes.id), error: null, offline: false, answer: null, busy: false, selling: false };
+  state = { list: null, chosen: doorPart.of(window.localStorage, this.props.router.attributes.id), way: doorWay.of(window.localStorage, this.props.router.attributes.id), error: null, offline: false, answer: null, busy: false, selling: false, moving: null };
 
   componentDidMount() {
     this.sync = new DoorSync({
@@ -198,7 +199,7 @@ class DoorView extends React.Component {
   }
 
   render() {
-    const { list, error, offline, busy, selling } = this.state;
+    const { list, error, offline, busy, selling, moving } = this.state;
     if (error !== null) {
       return h(Page, null, h(Note, { tone: 'attention' }, error));
     }
@@ -215,10 +216,11 @@ class DoorView extends React.Component {
       offline && h(Note, { tone: 'attention' }, t('offline', { count: this.sync.queue.waiting().length })),
       letsIn && this.renderScanner(),
       sells && h('p', { className: styles.presses }, h(Button, { icon: 'banknote', onClick: () => this.setState({ selling: true }) }, t('sell'))),
-      h(DoorPeople, { list, part: this.part, now, isOut: this.isOut, busy, onLetIn: letsIn ? (ticket) => this.scan(ticket.id) : null, onTakeBack: letsIn ? this.takeBack : null, onBlock: blocks ? this.block : null }),
+      h(DoorPeople, { list, part: this.part, now, isOut: this.isOut, busy, onLetIn: letsIn ? (ticket) => this.scan(ticket.id) : null, onTakeBack: letsIn ? this.takeBack : null, onBlock: blocks ? this.block : null, onMove: letsIn ? (ticket) => this.setState({ moving: ticket }) : null }),
       h('p', { className: styles.presses },
         h(Button, { icon: 'download', small: true, href: `${this.url}/export`, download: true }, t('download')),
         sells && h(Button, { icon: 'download', small: true, href: `${this.url}/sales/export`, download: true }, translate('yiggle_hive.tickets.sales.download'))),
+      moving !== null && h(DoorTime, { url: this.url, ticket: moving, onMoved: (tickets) => this.sold(tickets, false), onClose: () => this.setState({ moving: null }) }),
       selling && h(DoorSale, { url: this.url, letsIn, opens: (kind) => opensPart(list, this.part, kind), onSold: this.sold, onClose: () => this.setState({ selling: false }) })));
   }
 }

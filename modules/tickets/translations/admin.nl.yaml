@@ -103,6 +103,7 @@ yiggle_hive:
       blocked: 'Geblokkeerd'
       let_in: 'Laat binnen'
       take_back: 'Laatste bezoek ongedaan maken'
+      other_time: 'Andere tijd'
       block: 'Blokkeer'
       unblock: 'Deblokkeer'
     state:
@@ -112,6 +113,7 @@ yiggle_hive:
     export:
       name: 'Naam'
       kind: 'Ticket'
+      time: 'Tijd'
       reference: 'Referentie'
       state: 'Status'
       days: 'Dagen geweest'
@@ -148,6 +150,15 @@ yiggle_hive:
       tickets: 'Tickets'
       amount: 'Bedrag'
       currency: 'Valuta'
+    time:
+      title: 'Een andere tijd voor {name}'
+      day: 'Dag'
+      time: 'Tijd'
+      none: 'Op deze dag is er geen plek.'
+      dearer: 'Deze tijd is duurder. Regel dat zelf met ze.'
+      cheaper: 'Deze tijd is goedkoper. Regel dat zelf met ze.'
+      together: '{count, plural, other {Alle # die samen komen}}'
+      move: 'Verzetten'
     news:
       write: 'Iedereen iets laten weten'
       write_text: 'Een mail aan wie een ticket heeft, in de stijl van het formulier waar die vandaan komt.'
@@ -283,6 +294,8 @@ yiggle_hive:
       times_first: 'Bewaar eerst het evenement, maak dan de tijden.'
       days_ahead: 'Hoeveel dagen vooruit mensen kunnen kiezen'
       days_ahead_text: 'Leeg voor zover er tijden zijn.'
+      change_hours: 'Uren van tevoren dat mensen zelf kunnen wijzigen'
+      change_hours_text: 'Ze kiezen een andere tijd op de pagina met hun tickets, zolang die evenveel kost. Leeg: dat kan niet.'
       offer: 'Verkoop ze op de site'
       offer_text: 'Voeg in een formulier een vraag toe van het type Keuze met prijs en kies {list} bij Opties uit. In een groep kiest iedereen een eigen ticket. Voor een formulier waar iedereen hetzelfde krijgt, zet je Tickets aan in de instellingen.'
       offer_times: 'Voeg voor de tijden een vraag toe met {list}. Met een lijst van dagen in een eerdere stap zie je alleen de tijden van die dag.'
@@ -312,6 +325,7 @@ yiggle_hive:
         has_tickets: 'Mensen hebben een ticket voor {name}, dus dat blijft.'
         times: 'Geef een begin en een eind, en minstens 5 minuten per keer.'
         no_times: 'In die periode is er geen tijd.'
+        time_used: 'Met dit ticket is al iemand binnen geweest.'
         news_empty: 'Schrijf een onderwerp en een tekst.'
         news_kind_off: 'Je gelast alles af, of één tijd. Wil je één soort ticket stoppen, zet die dan uit op de site.'
         news_off_already: 'Dat is al afgelast.'

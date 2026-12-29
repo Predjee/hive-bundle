@@ -32,6 +32,12 @@ class Occasion
     private ?int $daysAhead = null;
 
     /**
+     * Until how many hours before their time people can choose another one themselves, null when they cannot.
+     */
+    #[ORM\Column(name: 'change_hours', type: Types::SMALLINT, nullable: true)]
+    private ?int $changeHours = null;
+
+    /**
      * Nobody can get a ticket for it any more. Those there are, are cancelled.
      */
     #[ORM\Column(name: 'called_off_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
@@ -94,9 +100,15 @@ class Occasion
         return $this->daysAhead;
     }
 
-    public function offerTimes(?int $daysAhead): void
+    public function getChangeHours(): ?int
+    {
+        return $this->changeHours;
+    }
+
+    public function offerTimes(?int $daysAhead, ?int $changeHours = null): void
     {
         $this->daysAhead = $daysAhead;
+        $this->changeHours = $changeHours;
     }
 
     /**

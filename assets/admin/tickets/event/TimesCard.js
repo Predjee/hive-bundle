@@ -107,13 +107,14 @@ export default class TimesCard extends React.Component {
   }
 
   render() {
-    const { id, daysAhead, onDaysAhead } = this.props;
+    const { id, daysAhead, changeHours, onOffer } = this.props;
     const { error } = this.state;
 
     return h(Card, { as: 'section' },
       h(SectionHeader, { title: t('times'), help: t('times_text') }),
       error !== null && h(Note, { tone: 'attention' }, error),
       id === undefined ? h('p', { className: styles.sub }, t('times_first')) : h(React.Fragment, null, this.renderPlan(), this.renderDay()),
-      field('hive-event-ahead', t('days_ahead'), { type: 'number', min: 0, value: daysAhead ?? '', onChange: ({ target }) => onDaysAhead(numberOf(target.value)) }, t('days_ahead_text')));
+      field('hive-event-ahead', t('days_ahead'), { type: 'number', min: 0, value: daysAhead ?? '', onChange: ({ target }) => onOffer({ daysAhead: numberOf(target.value) }) }, t('days_ahead_text')),
+      field('hive-event-change', t('change_hours'), { type: 'number', min: 0, value: changeHours ?? '', onChange: ({ target }) => onOffer({ changeHours: numberOf(target.value) }) }, t('change_hours_text')));
   }
 }

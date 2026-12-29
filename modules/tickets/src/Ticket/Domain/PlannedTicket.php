@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ticket\Domain;
 
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Ticket\Domain\Model\DoorSale;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
+use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 
 /**
@@ -26,6 +29,19 @@ final readonly class PlannedTicket
         public ?string $label = null,
         public ?TimeSlot $slot = null,
     ) {
+    }
+
+    /**
+     * @param int $place which of the registration, from 1
+     */
+    public function ofRegistration(SubmissionInterface $submission, int $place, \DateTimeImmutable $now): Ticket
+    {
+        return new Ticket($submission, null, $place, $this, $now);
+    }
+
+    public function soldAtTheDoor(DoorSale $sale, int $place): Ticket
+    {
+        return new Ticket(null, $sale, $place, $this, $sale->getSoldAt());
     }
 
     public function worthMinor(): int

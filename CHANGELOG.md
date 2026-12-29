@@ -15,7 +15,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   like, at a time they chose or whenever. People choose them in a form, each participant their own, buy them as a product in the shop, or you sell them at the door. Everybody gets a code in
   the mail and on a page to show or print. Any phone is the scanner: green is come in, red says why not, and whoever stands there can let somebody in anyway. More phones work
   together, it goes on when the connection is gone, and somebody without a phone is found by name. Places count once for the site, the shop and the door. A place can scan who leaves too: a park sees how many are inside, a walk who is still on the way. A busy day can cost
-  more, an early price ends by itself, and an extra can be for who has a ticket only. You tell everybody at once that it starts later, or call it off and give
+  more, an early price ends by itself, and an extra can be for who has a ticket only. People can come at another time by themselves, until as many hours
+  before as you say. You tell everybody at once that it starts later, or call it off and give
   the money back. Off unless `tickets.enabled` is
   set; see [Tickets](docs/user/tickets.md) ([ADR 095](docs/adr/095-a-ticket-is-one-person-of-a-registration.md), [ADR 096](docs/adr/096-a-kind-of-ticket-says-what-it-opens.md),
   [ADR 097](docs/adr/097-a-visit-ends-when-somebody-looks.md)).

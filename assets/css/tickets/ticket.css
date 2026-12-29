@@ -50,6 +50,17 @@
     line-height: 1.2;
 }
 
+.hive-ticket__change summary {
+    color: var(--hive-primary-text);
+    cursor: pointer;
+}
+
+.hive-ticket__change form {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
 .hive-ticket__detail {
     color: var(--hive-muted);
 }

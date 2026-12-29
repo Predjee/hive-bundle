@@ -11,6 +11,7 @@ use Yiggle\Hive\Submission\Application\Availability\ReleasesUnitsInterface;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
 use Yiggle\Hive\Submission\Domain\Model\ReservationState;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
@@ -79,6 +80,46 @@ final readonly class TicketPlaces implements KeepsPlacesInterface, ReleasesUnits
                 $this->clock->now(),
             ));
         });
+    }
+
+    /**
+     * To another time. Both are locked, in the same order whoever does it, so nobody waits for somebody who waits for them.
+     *
+     * @throws ItemUnavailable
+     */
+    public function move(SubmissionInterface $submission, TimeSlot $from, TimeSlot $to, int $quantity): void
+    {
+        [$first, $second] = $from->getId() < $to->getId() ? [$from, $to] : [$to, $from];
+        $this->occasions->exclusively($first, fn (): mixed => $this->occasions->exclusively($second, function () use ($submission, $from, $to, $quantity): bool {
+            $this->takeMore($submission, $to, $quantity);
+            $old = $this->reservations->find($submission->getUuid(), self::reference($from->getId()));
+            $old?->releaseUnits($quantity, $this->clock->now());
+            $this->reservations->save(...array_filter([$old]));
+
+            return true;
+        }));
+    }
+
+    /**
+     * On top of what the registration has there, and paid for already.
+     *
+     * @throws ItemUnavailable
+     */
+    private function takeMore(SubmissionInterface $submission, TimeSlot $slot, int $quantity): void
+    {
+        $now = $this->clock->now();
+        $item = self::reference($slot->getId());
+        $left = $this->left->now($slot) ?? $quantity;
+        if ($left < $quantity) {
+            throw new ItemUnavailable($item, $quantity, $left);
+        }
+        $reservation = $this->reservations->find($submission->getUuid(), $item);
+        $places = $quantity + ($reservation?->isActiveAt($now) === true ? $reservation->getQuantity() : 0);
+        $until = $now->modify('+10 minutes');
+        $reservation?->hold($places, $until, $now);
+        $reservation ??= new Reservation($submission, $item, $places, $until, $now);
+        $reservation->confirm();
+        $this->reservations->save($reservation);
     }
 
     #[\Override]

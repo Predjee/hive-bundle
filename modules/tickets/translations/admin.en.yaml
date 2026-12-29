@@ -103,6 +103,7 @@ yiggle_hive:
       blocked: 'Blocked'
       let_in: 'Let in'
       take_back: 'Undo last visit'
+      other_time: 'Another time'
       block: 'Block'
       unblock: 'Unblock'
     state:
@@ -112,6 +113,7 @@ yiggle_hive:
     export:
       name: 'Name'
       kind: 'Ticket'
+      time: 'Time'
       reference: 'Reference'
       state: 'Status'
       days: 'Days here'
@@ -148,6 +150,15 @@ yiggle_hive:
       tickets: 'Tickets'
       amount: 'Amount'
       currency: 'Currency'
+    time:
+      title: 'Another time for {name}'
+      day: 'Day'
+      time: 'Time'
+      none: 'There is no room on this day.'
+      dearer: 'This time costs more. Settle that with them yourself.'
+      cheaper: 'This time costs less. Settle that with them yourself.'
+      together: '{count, plural, other {All # who come together}}'
+      move: 'Move'
     news:
       write: 'Tell everybody'
       write_text: 'A mail to who has a ticket, in the look of the form they came from.'
@@ -283,6 +294,8 @@ yiggle_hive:
       times_first: 'Save the event first, then make the times.'
       days_ahead: 'Days ahead people can choose'
       days_ahead_text: 'Empty for as far as there are times.'
+      change_hours: 'Hours before that people can change it themselves'
+      change_hours_text: 'They choose another time on the page with their tickets, as long as it costs the same. Empty: they cannot.'
       offer: 'Sell them on the site'
       offer_text: 'In a form, add a question of the type Choice with price and choose {list} under Options from. In a group each person chooses their own. For a form where everybody gets the same, switch on Tickets in its settings.'
       offer_times: 'For the times, add another with {list}. With a list of days in an earlier step, only the times of that day show.'
@@ -312,6 +325,7 @@ yiggle_hive:
         has_tickets: 'People have a ticket for {name}, so it stays.'
         times: 'Give a start and an end, and at least 5 minutes each.'
         no_times: 'There is no time in that period.'
+        time_used: 'Somebody came in with this ticket already.'
         news_empty: 'Write a subject and a text.'
         news_kind_off: 'Call off all of it or one time. To stop one kind of ticket, switch it off on the site.'
         news_off_already: 'That is called off already.'

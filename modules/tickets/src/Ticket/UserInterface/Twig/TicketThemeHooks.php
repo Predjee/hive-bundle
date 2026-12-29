@@ -25,6 +25,7 @@ final readonly class TicketThemeHooks implements ThemeHooksInterface
         'ticket_detail' => 'hive-ticket__detail',
         'ticket_picture' => 'hive-ticket__picture',
         'ticket_code' => 'hive-ticket__code',
+        'ticket_change' => 'hive-ticket__change',
         'ticket_state' => 'hive-ticket__state',
     ];
 

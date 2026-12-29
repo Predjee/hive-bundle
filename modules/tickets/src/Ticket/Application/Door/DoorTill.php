@@ -54,7 +54,7 @@ final readonly class DoorTill
         return $this->whilePlacesLast(array_values(array_filter([$kind, $slot])), $wanted->quantity, function () use ($kind, $slot, $wanted): array {
             $sale = new DoorSale($kind, $wanted->quantity, $wanted->paidWith, $this->clock->now(), $wanted->by, $slot);
             $this->sales->add($sale);
-            $sold = array_map(static fn (int $place): Ticket => Ticket::soldAtTheDoor($sale, $place, new PlannedTicket($kind->getOccasion(), [$kind], null, $kind->getName(), $slot)), range(1, $wanted->quantity));
+            $sold = array_map(static fn (int $place): Ticket => new PlannedTicket($kind->getOccasion(), [$kind], null, $kind->getName(), $slot)->soldAtTheDoor($sale, $place), range(1, $wanted->quantity));
             array_map($this->tickets->add(...), $sold);
 
             return $sold;

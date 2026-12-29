@@ -17,3 +17,6 @@ export const hoursText = (time, locale) => `${hour(time.from, locale)} – ${hou
 
 /** What one costs at a time. As the server counts it: what is free stays free, and what comes on top costs the same at any time. */
 export const priceAt = (kind, time) => (!kind?.priceMinor || kind.extra ? kind?.priceMinor ?? 0 : kind.priceMinor + (time?.surchargeMinor ?? 0));
+
+/** With its day, for who comes on another one: `Sat 12 Jun, 10:00 – 11:00`. */
+export const whenText = (time, locale) => `${new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(time.from))}, ${hoursText(time, locale)}`;

@@ -44,6 +44,7 @@ reopen settled questions without new arguments.
 | [097](097-a-visit-ends-when-somebody-looks.md) | A visit ends when somebody looks who goes | Accepted | Ticket |
 | [098](098-a-busy-time-has-a-surcharge.md) | A busy time has a surcharge | Accepted | Ticket |
 | [099](099-news-goes-to-registrations.md) | News goes to registrations, and calling off is news | Accepted | Ticket, Ordering |
+| [100](100-another-time-is-on-the-ticket.md) | Another time is on the ticket, not in the answers | Accepted | Ticket |
 | [087](087-a-package-for-every-slice.md) | A package for every slice, written from one repository | Superseded by 090 | All |
 | [088](088-stripe-is-a-package-with-a-webhook-of-its-own.md) | Stripe is a package, with a webhook of its own | Accepted | Payment |
 | [089](089-a-package-brings-its-own-texts.md) | A package brings its own texts; its screens stay in one build | Accepted | All |

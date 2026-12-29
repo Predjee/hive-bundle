@@ -49,6 +49,7 @@ final readonly class OccasionView
             'title' => $occasion->getTitle(),
             'calledOff' => $occasion->isCalledOff(),
             'daysAhead' => $occasion->getDaysAhead(),
+            'changeHours' => $occasion->getChangeHours(),
             'currency' => $this->currency->code,
             'hasShop' => $this->products !== null,
             'hasTickets' => $inUse !== [],

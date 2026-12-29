@@ -291,6 +291,10 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::SMALLINT, [
                             'notnull' => false,
                         ]],
+                    'change_hours' => [
+                        Types::SMALLINT, [
+                            'notnull' => false,
+                        ]],
                     'called_off_at' => [
                         Types::DATETIME_IMMUTABLE, [
                             'notnull' => false,
@@ -447,6 +451,7 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::STRING, [
                             'length' => 19,
                         ]],
+                    'time_changed' => [Types::BOOLEAN, []],
                     'made_at' => [Types::DATETIME_IMMUTABLE, []],
                     'holder' => [
                         Types::STRING, [
