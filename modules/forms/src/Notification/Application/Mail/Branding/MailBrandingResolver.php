@@ -39,6 +39,7 @@ final readonly class MailBrandingResolver implements SiteBrandingInterface
             BrandChannel::Mail,
             formUuid: $form->getUuid(),
             formBrand: $this->formBrands->overridesOf($form),
+            look: $this->formBrands->lookOf($form),
         ));
 
         return new ResolvedMailBranding(

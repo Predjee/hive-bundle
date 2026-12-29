@@ -8,10 +8,10 @@
 {% if brand %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
 {# The layout of your site has a main of its own. #}
 {% set page_element = hive_page_template() ? 'div' : 'main' %}
-<{{ page_element }} class="{{ hive_class('page') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% endif %}>
+<{{ page_element }} class="{{ hive_class('page') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% if brand.look|default(null) %} data-hive-look="{{ brand.look }}"{% endif %}{% endif %}>
 <turbo-frame id="hive-frame-{{ formId }}">
     {% if brand %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
-    <div class="{{ hive_class('shell') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% endif %}>
+    <div class="{{ hive_class('shell') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% if brand.look|default(null) %} data-hive-look="{{ brand.look }}"{% endif %}{% endif %}>
     <div class="{{ hive_class('page_card') }}">
         {% block later_title %}<h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.submission.later.title'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
         {% if result == 'sent' %}

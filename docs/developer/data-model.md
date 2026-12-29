@@ -53,7 +53,7 @@ erDiagram
 | `hive_steps`, `hive_step_fields`, `hive_fields` | A step; a question on it, with its width, order and rules; what the question is |
 | `hive_form_versions` | The questions as visitors got them from one moment on |
 | `hive_form_definitions` | The questions as they were answered, stored once per content, so an old submission keeps its own |
-| `hive_form_brand` | The colour and logo of one form that differ from the house style |
+| `hive_form_brand` | The look, colour and logo of one form that differ from the house style |
 | `hive_submission` | What somebody sent: `data` holds the answers per step, `status` where it stands |
 | `hive_reservations` | So many places, or units of a product, held or taken by a submission: `form:…` or `shop:…` |
 | `hive_saved_answers` | What a visitor filled in so far, sealed with the key in the link they got |

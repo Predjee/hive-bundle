@@ -37,7 +37,11 @@ final readonly class BrandResolver
             $brand = $brand->withOverrides($houseStyle->overrides($this->configured->fonts()));
         }
 
-        return $context->channel->readsTheForm() ? $brand->withOverrides($context->formBrand->forOneForm()) : $brand;
+        if (! $context->channel->readsTheForm()) {
+            return $brand;
+        }
+
+        return $brand->withOverrides($this->configured->look($context->look))->withOverrides($context->formBrand->forOneForm());
     }
 
     /**

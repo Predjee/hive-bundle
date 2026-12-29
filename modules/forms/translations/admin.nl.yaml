@@ -144,6 +144,10 @@ yiggle_hive:
         primary_color: Hoofdkleur
         logo: Logo
         summary: '{color, select, yes {{logo, select, yes {Eigen kleur en logo} other {Eigen kleur}}} other {{logo, select, yes {Eigen logo} other {Volgt de huisstijl}}}}'
+        look: 'Stijl'
+        look_help: 'Door je ontwikkelaar gemaakt voor dit soort formulier, met eigen kleuren, lettertypes en vormen. Het formulier, de tickets en de mails krijgen die. Een eigen hoofdkleur of logo komt eroverheen.'
+        look_house_style: 'De huisstijl'
+        summary_look: 'In de stijl {look}'
         invalid_color: 'Kies een kleur met de kleurkiezer.'
       add:
         title: 'Nieuw formulier'

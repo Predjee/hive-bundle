@@ -144,6 +144,10 @@ yiggle_hive:
         primary_color: 'Main colour'
         logo: Logo
         summary: '{color, select, yes {{logo, select, yes {Own colour and logo} other {Own colour}}} other {{logo, select, yes {Own logo} other {Follows the house style}}}}'
+        look: 'Look'
+        look_help: 'Made by your developer for this kind of form, with its own colours, fonts and shapes. The form, its tickets and its mails wear it. A main colour or logo of your own comes on top.'
+        look_house_style: 'The house style'
+        summary_look: 'Wears {look}'
         invalid_color: 'Choose a colour from the colour picker.'
       add:
         title: 'New form'

@@ -17,7 +17,9 @@ use Yiggle\Hive\Shared\Domain\Brand\InvalidBrand;
  * happens in the constructor, so the configuration tree builds one to fail the container build on a wrong value.
  *
  * @phpstan-type FontConfig array{family: string, fallback: string, regular: string|null, bold: string|null}
- * @phpstan-type BrandConfig array{colors: array<string, string>, fonts: array<string, FontConfig>, typography: array{body: string|null, heading: string|null}, radii: array<string, int>, logo: array{path: string|null, alt: string}}
+ * @phpstan-type BrandPart array{colors: array<string, string>, typography: array{body: string|null, heading: string|null}, radii: array<string, int>, logo: array{path: string|null, alt: string}, tokens?: array<string, string>}
+ * @phpstan-type LookConfig array{label: string|null, colors: array<string, string>, typography: array{body: string|null, heading: string|null}, radii: array<string, int>, logo: array{path: string|null, alt: string}, tokens: array<string, string>}
+ * @phpstan-type BrandConfig array{colors: array<string, string>, fonts: array<string, FontConfig>, typography: array{body: string|null, heading: string|null}, radii: array<string, int>, logo: array{path: string|null, alt: string}, tokens?: array<string, string>, looks?: array<string, LookConfig>}
  *
  * @internal
  */
@@ -31,6 +33,16 @@ final readonly class ConfiguredBrand
     private array $fonts;
 
     private BrandOverrides $overrides;
+
+    /**
+     * @var array<string, BrandOverrides>
+     */
+    private array $looks;
+
+    /**
+     * @var array<string, string>
+     */
+    private array $lookLabels;
 
     /**
      * @param BrandConfig $config
@@ -47,19 +59,34 @@ final readonly class ConfiguredBrand
         }
         $this->fonts = [...BrandFont::builtIn(), ...$hosted];
 
-        $logo = $config['logo']['path'];
-        $this->overrides = new BrandOverrides(
-            array_map(BrandColor::fromHex(...), $config['colors']),
-            $this->optionalFont($config['typography']['body']),
-            $this->optionalFont($config['typography']['heading']),
-            $config['radii'],
-            $logo === null ? null : BrandLogo::fromPath($logo, $config['logo']['alt']),
-        );
+        $this->overrides = $this->part($config);
+        $this->looks = array_map($this->part(...), $config['looks'] ?? []);
+        $labels = [];
+        foreach ($config['looks'] ?? [] as $name => $look) {
+            $labels[$name] = $look['label'] ?? ucfirst(str_replace(['_', '-'], ' ', $name));
+        }
+        $this->lookLabels = $labels;
     }
 
     public function overrides(): BrandOverrides
     {
         return $this->overrides;
+    }
+
+    /**
+     * Nothing for a look that is gone from the configuration.
+     */
+    public function look(?string $name): BrandOverrides
+    {
+        return $this->looks[$name ?? ''] ?? BrandOverrides::none();
+    }
+
+    /**
+     * @return array<string, string> what an editor reads, by name
+     */
+    public function looks(): array
+    {
+        return $this->lookLabels;
     }
 
     /**
@@ -74,6 +101,23 @@ final readonly class ConfiguredBrand
     {
         return $this->fonts[$name]
             ?? throw new InvalidBrand(\sprintf('"%s" is not a font; known fonts: %s.', $name, implode(', ', array_keys($this->fonts))));
+    }
+
+    /**
+     * @param BrandPart $config
+     */
+    private function part(array $config): BrandOverrides
+    {
+        $logo = $config['logo']['path'];
+
+        return new BrandOverrides(
+            array_map(BrandColor::fromHex(...), $config['colors']),
+            $this->optionalFont($config['typography']['body']),
+            $this->optionalFont($config['typography']['heading']),
+            $config['radii'],
+            $logo === null ? null : BrandLogo::fromPath($logo, $config['logo']['alt']),
+            $config['tokens'] ?? [],
+        );
     }
 
     private function optionalFont(?string $name): ?BrandFont

@@ -17,6 +17,11 @@ final class InMemoryFormBrands implements FormBrandRepositoryInterface
      */
     private array $brands = [];
 
+    /**
+     * @var array<string, string|null>
+     */
+    private array $looks = [];
+
     #[\Override]
     public function overridesOf(FormInterface $form): BrandOverrides
     {
@@ -24,11 +29,18 @@ final class InMemoryFormBrands implements FormBrandRepositoryInterface
     }
 
     #[\Override]
-    public function save(FormInterface $form, ?BrandColor $primaryColor, ?BrandLogo $logo): void
+    public function lookOf(FormInterface $form): ?string
+    {
+        return $this->looks[$form->getUuid()] ?? null;
+    }
+
+    #[\Override]
+    public function save(FormInterface $form, ?BrandColor $primaryColor, ?BrandLogo $logo, ?string $look = null): void
     {
         $this->brands[$form->getUuid()] = new BrandOverrides($primaryColor === null ? [] : [
             'primary' => $primaryColor,
         ], logo: $logo);
+        $this->looks[$form->getUuid()] = $look;
     }
 
     #[\Override]

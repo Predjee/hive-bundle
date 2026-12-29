@@ -34,7 +34,7 @@ final class BrandExtension extends AbstractExtension
     }
 
     /**
-     * @return array{scope: string, url: string}|null
+     * @return array{scope: string, url: string, look: string|null}|null `look` is the name in the configuration, for CSS of your own
      */
     public function brand(?FormInterface $form): ?array
     {
@@ -45,6 +45,7 @@ final class BrandExtension extends AbstractExtension
 
         return [
             'scope' => $form->getUuid(),
+            'look' => $brand['look'],
             'url' => $this->urls->generate(BrandStylesheetController::ROUTE, [
                 'id' => $form->getUuid(),
                 BrandStylesheetController::VERSION => $brand['version'],

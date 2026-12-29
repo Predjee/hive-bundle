@@ -26,6 +26,12 @@ final class FormBrand
     #[ORM\Column(name: 'logo_media_id', nullable: true)]
     private ?int $logoMediaId = null;
 
+    /**
+     * One of the looks in the configuration.
+     */
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $look = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\OneToOne(targetEntity: Form::class)]
@@ -37,6 +43,16 @@ final class FormBrand
     public function getForm(): FormInterface
     {
         return $this->form;
+    }
+
+    public function getLook(): ?string
+    {
+        return $this->look;
+    }
+
+    public function wear(?string $look): void
+    {
+        $this->look = $look;
     }
 
     public function rebrand(?BrandColor $primaryColor, ?BrandLogo $logo): void

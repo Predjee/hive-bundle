@@ -14,7 +14,15 @@ final class TestBrands
      */
     public static function resolver(array $colors = [], ?string $logoPath = null): BrandResolver
     {
-        return new BrandResolver(new ConfiguredBrand([
+        return new BrandResolver(self::configured($colors, $logoPath), new InMemoryHouseStyleRepository());
+    }
+
+    /**
+     * @param array<string, string> $colors
+     */
+    public static function configured(array $colors = [], ?string $logoPath = null): ConfiguredBrand
+    {
+        return new ConfiguredBrand([
             'colors' => $colors,
             'fonts' => [],
             'typography' => [
@@ -26,6 +34,6 @@ final class TestBrands
                 'path' => $logoPath,
                 'alt' => '',
             ],
-        ]), new InMemoryHouseStyleRepository());
+        ]);
     }
 }

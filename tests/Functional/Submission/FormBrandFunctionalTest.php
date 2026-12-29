@@ -55,6 +55,18 @@ final class FormBrandFunctionalTest extends FunctionalTestCase
         self::assertStringContainsString('--hive-primary: #0f766e;', $css);
     }
 
+    public function testALookGivesItsNameForCssOfYourOwn(): void
+    {
+        $brand = new FormBrand($this->persistForm('evening'));
+        $brand->wear('night_tide');
+        $this->em->persist($brand);
+        $this->em->flush();
+
+        $crawler = $this->client->request('GET', '/test-wizard/evening');
+
+        self::assertSame('night_tide', $crawler->filter('.hive-shell')->attr('data-hive-look'));
+    }
+
     public function testAnOldVersionGetsTheBrandAsItIsNowWithoutBeingKept(): void
     {
         $form = $this->persistForm('changed');

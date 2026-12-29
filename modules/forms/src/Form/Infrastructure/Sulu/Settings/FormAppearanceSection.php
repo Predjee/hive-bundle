@@ -15,6 +15,7 @@ use Yiggle\Hive\Form\Domain\Repository\FormBrandRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleLink;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Shared\Application\Brand\BrandResolver;
+use Yiggle\Hive\Shared\Application\Brand\ConfiguredBrand;
 use Yiggle\Hive\Shared\Domain\Brand\BrandChannel;
 use Yiggle\Hive\Shared\Domain\Brand\BrandColor;
 use Yiggle\Hive\Shared\Domain\Brand\BrandColorRole;
@@ -34,6 +35,8 @@ final readonly class FormAppearanceSection implements FormSettingsSectionInterfa
 
     private const string LOGO = 'brandLogo';
 
+    private const string LOOK = 'brandLook';
+
     private const string INHERITED_COLOR = 'brandPrimaryColorInherited';
 
     private const string HOUSE_STYLE_OPEN = 'appearanceHouseStyleOpen';
@@ -44,6 +47,7 @@ final readonly class FormAppearanceSection implements FormSettingsSectionInterfa
         private FormBrandRepositoryInterface $brands,
         private BrandResolver $houseStyle,
         private HouseStyleLink $link,
+        private ConfiguredBrand $configured,
     ) {
     }
 
@@ -56,7 +60,7 @@ final readonly class FormAppearanceSection implements FormSettingsSectionInterfa
     #[\Override]
     public static function payloadKeys(): array
     {
-        return [self::COLOR, self::LOGO];
+        return [self::LOOK, self::COLOR, self::LOGO];
     }
 
     #[\Override]
@@ -82,6 +86,13 @@ final readonly class FormAppearanceSection implements FormSettingsSectionInterfa
     {
         $section->colspan(6)->title(self::LABEL . 'title')
             ->help(self::LABEL . 'info');
+        if ($this->configured->looks() !== []) {
+            $section->singleSelect(self::LOOK, self::LABEL . 'look')
+                ->help(self::LABEL . 'look_help')
+                ->choices([
+                    '' => self::LABEL . 'look_house_style',
+                ] + $this->configured->looks());
+        }
         $section->color(self::COLOR, self::LABEL . 'primary_color')
             ->param('inherited_from', self::INHERITED_COLOR)
             ->param('inherited_source', 'yiggle_hive.brand.house_style.inherited.house_style');
@@ -95,11 +106,12 @@ final readonly class FormAppearanceSection implements FormSettingsSectionInterfa
         $own = $this->brands->overridesOf($form);
         $logo = $own->logo?->mediaId;
 
-        $houseStyle = $this->houseStyle->resolve(new BrandContext(BrandChannel::Form, formUuid: $form->getUuid()));
+        $houseStyle = $this->houseStyle->resolve(new BrandContext(BrandChannel::Form, formUuid: $form->getUuid(), look: $this->brands->lookOf($form)));
 
         return [
             self::INHERITED_COLOR => $houseStyle->colors->get(BrandColorRole::Primary)->hex,
             self::HOUSE_STYLE_OPEN => $this->link->canOpen(),
+            self::LOOK => $this->brands->lookOf($form),
             self::COLOR => ($own->colors[BrandColorRole::Primary->value] ?? null)?->hex,
             self::LOGO => $logo === null ? null : [
                 'id' => $logo,
@@ -115,13 +127,22 @@ final readonly class FormAppearanceSection implements FormSettingsSectionInterfa
         $color = $values->has(self::COLOR) ? self::color($values->string(self::COLOR)) : ($own->colors[BrandColorRole::Primary->value] ?? null);
         $logo = $values->has(self::LOGO) ? $values->object(self::LOGO)['id'] ?? null : $own->logo?->mediaId;
 
-        $this->brands->save($form, $color, \is_int($logo) && $logo > 0 ? BrandLogo::fromMedia($logo) : null);
+        $look = $values->stringOr(self::LOOK, $this->brands->lookOf($form));
+
+        $this->brands->save($form, $color, \is_int($logo) && $logo > 0 ? BrandLogo::fromMedia($logo) : null, isset($this->configured->looks()[$look ?? '']) ? $look : null);
     }
 
     #[\Override]
     public function summary(FormInterface $form): SettingsSummary
     {
         $own = $this->brands->overridesOf($form);
+
+        $look = $this->configured->looks()[$this->brands->lookOf($form) ?? ''] ?? null;
+        if ($look !== null) {
+            return new SettingsSummary(self::LABEL . 'summary_look', [
+                'look' => $look,
+            ]);
+        }
 
         return new SettingsSummary(self::LABEL . 'summary', [
             'color' => isset($own->colors[BrandColorRole::Primary->value]) ? 'yes' : 'no',

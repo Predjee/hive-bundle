@@ -17,7 +17,8 @@ one winning:
 2. `yiggle_hive.brand` in the configuration (see [Configuration](../../user/configuration.md#house-style)).
 3. The providers, from the lowest tag priority to the highest.
 4. The *House style* screen, where an editor changes what they may (permission `yiggle.hive.brand`).
-5. The form's own main colour and logo. An invoice belongs to the shop and skips this one.
+5. The [look](../../user/configuration.md#a-look-for-one-event) an editor chose for the form.
+6. The form's own main colour and logo. An invoice belongs to the shop and skips these two.
 
 Every value is checked when it is made: a colour is `#rrggbb`, a radius 0–40 whole pixels, a font file a public
 `.woff2` or `.ttf` path. A wrong value in the configuration fails the container build.
@@ -55,7 +56,7 @@ brand belongs in code only.
 ## How the form gets it
 
 The form links a small stylesheet from the site's own origin, `/_hive/brand/<form>.css`, scoped to the form's root
-element (`data-hive-brand`). It holds only the tokens that differ from `hive.css` and the `@font-face` rules of the
+element (`data-hive-brand`, with `data-hive-look` for CSS of your own). It holds only the tokens that differ from `hive.css` and the `@font-face` rules of the
 fonts in use, so it works under `style-src 'self'` and a form without a brand links nothing. The link carries the
 brand's version, so browsers keep the file until the brand changes.
 

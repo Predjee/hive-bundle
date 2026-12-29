@@ -37,7 +37,9 @@ final class BrandConfiguration
             ->append(self::fonts())
             ->append(self::typography())
             ->append(self::radii())
-            ->append(self::logo());
+            ->append(self::logo())
+            ->append(self::tokens())
+            ->append(self::looks());
         $node->validate()->always(self::validated(...));
 
         return $node;
@@ -127,6 +129,45 @@ final class BrandConfiguration
             ->scalarNode('path')->info('Logo of mails and invoices: a path from the site root or an https URL. Null shows none.')
             ->example('/images/logo.svg')->defaultNull()->end()
             ->scalarNode('alt')->info('Text read out instead of the logo.')->defaultValue('')->end();
+
+        return $node;
+    }
+
+    private static function tokens(): ArrayNodeDefinition
+    {
+        $node = self::root('tokens')
+            ->info('Any other property of the stylesheet, without "--hive-"; docs/user/styling.md lists them.')
+            ->example([
+                'offer-radius' => '0',
+            ])
+            ->useAttributeAsKey('token')
+            ->normalizeKeys(false);
+        $node->scalarPrototype()->validate()->always(static fn (mixed $value): string => \is_scalar($value) ? (string) $value : '');
+
+        return $node;
+    }
+
+    private static function looks(): ArrayNodeDefinition
+    {
+        $node = self::root('looks')
+            ->info('Looks of their own for some forms, such as one per event. Editors choose one under Appearance; the form, its tickets and its mails wear it.')
+            ->example([
+                'night_tide' => [
+                    'label' => 'Night Tide',
+                    'colors' => [
+                        'primary' => '#d7ff3e',
+                    ],
+                ],
+            ])
+            ->useAttributeAsKey('name')
+            ->normalizeKeys(false);
+        $node->arrayPrototype()->children()
+            ->scalarNode('label')->info('What editors read. Null makes it from the name.')->defaultNull()->end()
+            ->append(self::colors())
+            ->append(self::typography())
+            ->append(self::radii())
+            ->append(self::logo())
+            ->append(self::tokens());
 
         return $node;
     }

@@ -99,6 +99,7 @@ final class TicketsController extends AbstractController
     private function page(array $tickets, Request $request, ?AskedTimes $asked = null): Response
     {
         $response = $this->render('@YiggleHive/ticket/tickets.html.twig', [
+            'hiveForm' => $tickets[0]->getSubmission()?->getForm(),
             'title' => $tickets[0]->getOccasion()->getTitle(),
             'tickets' => array_map(fn (Ticket $ticket): array => $this->shown->of($ticket, $request->getLocale(), $asked), $tickets),
         ]);

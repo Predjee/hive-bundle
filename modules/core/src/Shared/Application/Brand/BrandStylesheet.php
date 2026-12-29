@@ -43,7 +43,7 @@ final class BrandStylesheet
     {
         preg_match(self::SCOPE_ID, $scope) === 1 || throw new \InvalidArgumentException(\sprintf('"%s" cannot scope a brand stylesheet.', $scope));
 
-        $properties = [...self::colors($brand), ...self::radii($brand), ...self::fonts($brand)];
+        $properties = [...self::colors($brand), ...self::radii($brand), ...self::fonts($brand), ...self::tokens($brand)];
         if ($properties === []) {
             return null;
         }
@@ -122,6 +122,19 @@ final class BrandStylesheet
             if ($font->name !== BrandFont::SYSTEM) {
                 $properties[$property] = $font->stack();
             }
+        }
+
+        return $properties;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function tokens(Brand $brand): array
+    {
+        $properties = [];
+        foreach ($brand->tokens as $name => $value) {
+            $properties['--hive-' . $name] = $value;
         }
 
         return $properties;

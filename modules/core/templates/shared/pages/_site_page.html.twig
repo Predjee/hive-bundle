@@ -1,13 +1,14 @@
 {#- The frame of a page of the bundle that belongs to no form, such as the account: your site's layout or the bundle's own, in the house
-    style. A page extends it and fills `page_content`. -#}
+    style. A page extends it and fills `page_content`. One that is about a form sets `page_brand` to
+    `hive_brand(form)` and wears its look. -#}
 {% extends '@YiggleHive/shared/pages/_layout.html.twig' %}
 
 {% block robots %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block body %}
-{% set brand = hive_site_brand() %}
+{% set brand = page_brand|default(null) ?: hive_site_brand() %}
 {% if brand.url %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
-<div class="{{ hive_class('shell') }}" data-hive-brand="{{ brand.scope }}">
+<div class="{{ hive_class('shell') }}" data-hive-brand="{{ brand.scope }}"{% if brand.look|default(null) %} data-hive-look="{{ brand.look }}"{% endif %}>
 {# The layout of your site has a main of its own. #}
 {% set page_element = hive_page_template() ? 'div' : 'main' %}
 <{{ page_element }} class="{{ hive_class('page') }}">

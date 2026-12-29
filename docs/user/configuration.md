@@ -135,6 +135,38 @@ yiggle_hive:
 | `brand.radii.<size>` | `small` 6, `medium` 12, `large` 16 | Rounder or squarer corners, 0–40 whole pixels. On the form, `medium` rounds fields and buttons, `large` the cards. |
 | `brand.logo.path`, `.alt` | none | A logo for the mails and invoices: a path from the site root or an https URL. |
 
+### A look for one event
+
+One site, but a concert that should not look like the walk of Sunday? Give it a look, with the same keys and any
+[token of the stylesheet](styling.md):
+
+```yaml
+yiggle_hive:
+    brand:
+        looks:
+            night_tide:
+                label: 'Night Tide'
+                colors:
+                    primary: '#d7ff3e'
+                    on_primary: '#0b0a12'
+                    background: '#0b0a12'
+                    surface: '#17132b'
+                    text: '#f4f1ff'
+                typography:
+                    heading: big_shoulders # one under brand.fonts
+                tokens:
+                    offer-radius: '0'
+                    offer-case: uppercase
+```
+
+Editors choose it under *Appearance* on the form's *Settings* tab. The form, its pages, its tickets and its mails wear it. What the look leaves
+out keeps the house style, and a main colour or logo of the form itself comes on top.
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `brand.looks.<name>` | none | Some forms look different from the rest. `label` is what editors read; `colors`, `typography`, `radii`, `logo` and `tokens` work as above. |
+| `brand.tokens.<token>` | none | You want to set a property of the stylesheet for every form here instead of in CSS: `offer-radius` for `--hive-offer-radius`. |
+
 A developer can add sources of their own, for example one brand per webspace: see
 [Brand](../developer/extending/brand.md).
 

@@ -25,14 +25,25 @@ final readonly class FormStylesheet
     }
 
     /**
-     * @return array{version: string, css: string}|null null for a form that looks as the stylesheet does
+     * @return array{version: string, css: string, look: string|null}|null null for a form that looks as the stylesheet does
      */
     public function of(FormInterface $form): ?array
     {
-        return BrandStylesheet::of($this->resolver->resolve(new BrandContext(
+        $look = $this->formBrands->lookOf($form);
+        $stylesheet = BrandStylesheet::of($this->resolver->resolve(new BrandContext(
             BrandChannel::Form,
             formUuid: $form->getUuid(),
             formBrand: $this->formBrands->overridesOf($form),
+            look: $look,
         )), $form->getUuid());
+        if ($stylesheet === null && $look === null) {
+            return null;
+        }
+
+        return [
+            'version' => $stylesheet['version'] ?? '0',
+            'css' => $stylesheet['css'] ?? '',
+            'look' => $look,
+        ];
     }
 }

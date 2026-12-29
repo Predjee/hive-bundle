@@ -218,7 +218,7 @@ final class SettingsFormMetadataParityTest extends TestCase
             new FormAdvancedSection(),
             new FormAfterSendingSection(),
             new FormPrivacySection(),
-            new FormAppearanceSection(new InMemoryFormBrands(), TestBrands::resolver(), new HouseStyleLink()),
+            new FormAppearanceSection(new InMemoryFormBrands(), TestBrands::resolver(), new HouseStyleLink(), TestBrands::configured()),
             new MailSenderSection(new MailSender('shop@example.test', 'Shop')),
             new CustomerMailSection($conditionFieldTypes, $feature, new AdminConditionParser()),
             new MailBrandingSection($templates, new HouseStyleLink()),

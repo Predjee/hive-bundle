@@ -12,11 +12,15 @@ namespace Yiggle\Hive\Shared\Domain\Brand;
  */
 final readonly class BrandContext
 {
+    /**
+     * @param string|null $look the one of `yiggle_hive.brand.looks` that the form wears
+     */
     public function __construct(
         public BrandChannel $channel,
         public ?string $webspace = null,
         public ?string $formUuid = null,
         public BrandOverrides $formBrand = new BrandOverrides(),
+        public ?string $look = null,
     ) {
     }
 }

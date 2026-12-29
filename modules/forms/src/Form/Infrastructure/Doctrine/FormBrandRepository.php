@@ -33,17 +33,24 @@ final class FormBrandRepository extends ServiceEntityRepository implements FormB
     }
 
     #[\Override]
-    public function save(FormInterface $form, ?BrandColor $primaryColor, ?BrandLogo $logo): void
+    public function lookOf(FormInterface $form): ?string
+    {
+        return $this->entry($form)?->getLook();
+    }
+
+    #[\Override]
+    public function save(FormInterface $form, ?BrandColor $primaryColor, ?BrandLogo $logo, ?string $look = null): void
     {
         $entry = $this->entry($form);
         if ($entry === null) {
-            if ($primaryColor === null && $logo === null) {
+            if ($primaryColor === null && $logo === null && $look === null) {
                 return;
             }
             $entry = new FormBrand(Form::of($form));
             $this->getEntityManager()->persist($entry);
         }
         $entry->rebrand($primaryColor, $logo);
+        $entry->wear($look);
     }
 
     #[\Override]

@@ -9,7 +9,7 @@
 {% if brand %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
 {# The layout of your site has a main of its own. #}
 {% set page_element = hive_page_template() ? 'div' : 'main' %}
-<{{ page_element }} class="{{ hive_class('page') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% endif %}>
+<{{ page_element }} class="{{ hive_class('page') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% if brand.look|default(null) %} data-hive-look="{{ brand.look }}"{% endif %}{% endif %}>
     {% include '@YiggleHive/submission/pages/_preview.html.twig' %}
 </{{ page_element }}>
 {% endblock %}

@@ -80,6 +80,47 @@ final class BrandResolverTest extends TestCase
         self::assertSame('#222222', $resolver->beneathTheHouseStyle(new BrandContext(BrandChannel::Form))->colors->get(BrandColorRole::Text)->hex);
     }
 
+    public function testALookComesOverTheHouseStyleAndBeneathTheFormsOwnColour(): void
+    {
+        $look = [
+            'night_tide' => [
+                'label' => null,
+                ...$this->config([
+                    'primary' => '#d7ff3e',
+                    'background' => '#0b0a12',
+                ]),
+                'tokens' => [
+                    'offer-radius' => '0',
+                ],
+            ],
+        ];
+        $configured = new ConfiguredBrand([
+            ...$this->config(),
+            'tokens' => [
+                'offer-radius' => '4px',
+                'offer-gap' => '8px',
+            ],
+            'looks' => $look,
+        ]);
+        $resolver = new BrandResolver($configured, new InMemoryHouseStyleRepository());
+        $own = new BrandOverrides(colors: [
+            'primary' => BrandColor::fromHex('#444444'),
+        ]);
+
+        $brand = $resolver->resolve(new BrandContext(BrandChannel::Form, formBrand: $own, look: 'night_tide'));
+
+        self::assertSame('#444444', $brand->colors->get(BrandColorRole::Primary)->hex);
+        self::assertSame('#0b0a12', $brand->colors->get(BrandColorRole::Background)->hex);
+        self::assertSame([
+            'offer-radius' => '0',
+            'offer-gap' => '8px',
+        ], $brand->tokens);
+        self::assertSame([
+            'night_tide' => 'Night tide',
+        ], $configured->looks());
+        self::assertSame(BrandDefaults::COLORS['background'], $resolver->resolve(new BrandContext(BrandChannel::Form, look: 'gone'))->colors->get(BrandColorRole::Background)->hex);
+    }
+
     public function testAnInvoiceSkipsWhatTheFormSet(): void
     {
         $form = new BrandOverrides(colors: [

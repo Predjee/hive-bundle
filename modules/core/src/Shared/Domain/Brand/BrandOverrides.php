@@ -14,6 +14,7 @@ final readonly class BrandOverrides
     /**
      * @param array<string, BrandColor> $colors by BrandColorRole value
      * @param array<string, int> $radii by BrandRadius value
+     * @param array<string, string> $tokens other properties of the stylesheet, such as `offer-radius`; mails and invoices have none
      */
     public function __construct(
         public array $colors = [],
@@ -21,7 +22,9 @@ final readonly class BrandOverrides
         public ?BrandFont $headingFont = null,
         public array $radii = [],
         public ?BrandLogo $logo = null,
+        public array $tokens = [],
     ) {
+        BrandTokens::checked($tokens);
         foreach (array_keys($colors) as $role) {
             BrandColorRole::tryFrom($role) !== null || throw new InvalidBrand(\sprintf('"%s" is not a brand colour.', $role));
         }

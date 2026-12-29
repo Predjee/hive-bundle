@@ -4,6 +4,8 @@
     is good for, each with `part` (null when there is one), `time` (its own, or null), `times` (null for as often as they like), `per` (`total` or `day`), `from` and `until`. -#}
 {% extends '@YiggleHive/shared/pages/_site_page.html.twig' %}
 {% trans_default_domain 'yiggle_hive' %}
+{# They look like the form they came from. #}
+{% set page_brand = hive_brand(hiveForm|default(null)) %}
 
 {% block title %}{{ 'yiggle_hive.tickets.page.title'|trans({ '%count%': tickets|length }) }} · {{ title }}{% endblock %}
 

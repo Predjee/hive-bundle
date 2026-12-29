@@ -25,6 +25,8 @@ final class BrandConfigurationTest extends TestCase
                 'path' => null,
                 'alt' => '',
             ],
+            'tokens' => [],
+            'looks' => [],
         ], $this->process([]));
     }
 
@@ -55,6 +57,33 @@ final class BrandConfigurationTest extends TestCase
                 'primary' => '#12',
             ],
         ]);
+    }
+
+    public function testATokenCannotEndTheRuleItIsIn(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('The token "offer-radius" cannot be "0; } body { display: none".');
+
+        $this->process([
+            'looks' => [
+                'night_tide' => [
+                    'tokens' => [
+                        'offer-radius' => '0; } body { display: none',
+                    ],
+                ],
+            ],
+        ]);
+    }
+
+    public function testANumberIsATokenToo(): void
+    {
+        self::assertSame([
+            'offer-radius' => '0',
+        ], $this->process([
+            'tokens' => [
+                'offer-radius' => 0,
+            ],
+        ])['tokens']);
     }
 
     public function testAnUnknownFontNamesTheKnownOnes(): void

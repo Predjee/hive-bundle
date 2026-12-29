@@ -21,7 +21,8 @@ Set the tokens in your own stylesheet:
 }
 ```
 
-To change one form only, set them on an element around it instead of `:root`.
+To change one form only, give it a [look](configuration.md#a-look-for-one-event): colours, fonts and tokens in a few lines of configuration that an
+editor chooses for a form. Its tickets and mails follow.
 
 | Token | Default | What it changes |
 |---|---|---|
@@ -56,7 +57,7 @@ Text needs a contrast of at least 4.5:1 against its background (WCAG 2.2 AA). Wh
 
 A question can show its options as cards, as small tiles, in a calendar, or with a number beside each: *How they are shown* on the
 question, or *How people fill it in* on a group. Out of the box they follow the house style. To give one event a face of its own, set
-a few tokens, on `:root` or on an element around one form:
+a few tokens, on `:root` or in the [look](configuration.md#a-look-for-one-event) of one form:
 
 | Token | Default | What it changes |
 |---|---|---|
@@ -71,19 +72,12 @@ a few tokens, on `:root` or on an element around one form:
 | `--hive-day-bg`, `--hive-day-dearer-bg` | washes of the primary colour | A day, and one that costs more than the cheapest |
 | `--hive-day-chosen-bg`, `--hive-day-chosen-text`, `--hive-day-radius` | text on card, reversed | The day somebody chose |
 
-Every card says its name in `data-offer`, so one ticket can have a colour of its own without touching a template:
+Every card says its name in `data-offer` and every page its look in `data-hive-look`, so one ticket can have a colour of its own without touching a
+template:
 
 ```css
-.night-tide {
-    --hive-offer-radius: 0;
-    --hive-offer-border: 0;
-    --hive-offer-tear: 3px dashed #0b0a12;
-    --hive-offer-size: 2.25rem;
-    --hive-offer-case: uppercase;
-}
-
-.night-tide [data-offer="floor"] { --hive-offer-bg: #d7ff3e; --hive-offer-text: #0b0a12; }
-.night-tide [data-offer="balcony"] { --hive-offer-bg: #ff8fbf; --hive-offer-text: #0b0a12; }
+[data-hive-look="night_tide"] [data-offer="floor"] { --hive-offer-bg: #d7ff3e; --hive-offer-text: #0b0a12; }
+[data-hive-look="night_tide"] [data-offer="balcony"] { --hive-offer-bg: #ff8fbf; --hive-offer-text: #0b0a12; }
 ```
 
 For other HTML, override one block of `submission/form/offers.html.twig`, such as `hive_offer_words`

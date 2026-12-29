@@ -20,6 +20,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **A form can look like what it sells.** A concert shows tickets with a number beside each, a park a calendar with what every day costs, a museum the times of a day as tiles, and a walk asks person by
   person. It is a setting of the question, works without JavaScript, and a few lines of CSS give each event a face of its own; see [Styling](docs/user/styling.md#what-is-for-sale). The overview says
   *2 × Adult* instead of a row for each. Not only for tickets: any question with prices can.
+- **An event with a look of its own.** A few lines under `yiggle_hive.brand.looks` give a concert its colours, fonts and shapes; an editor chooses the look for a form, and its tickets and
+  mails wear it too. `brand.tokens` sets any property of the stylesheet from the configuration. See [Configuration](docs/user/configuration.md#a-look-for-one-event).
 - **A ticket says where it is and what it is.** An event has a place, a kind of ticket a few words for who chooses.
 - **A planning for tickets with a time.** Say once what a usual week looks like, and only what is different for a season, a week or a single day; the shortest period counts. A calendar shows it with
   who comes. It goes on by itself, and a day you close keeps the tickets people have and shows who to tell. A part of an event can have times of its own: one ticket for the park on Saturday, with the

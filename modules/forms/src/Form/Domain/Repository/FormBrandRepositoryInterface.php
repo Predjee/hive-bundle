@@ -19,7 +19,12 @@ interface FormBrandRepositoryInterface
      */
     public function overridesOf(FormInterface $form): BrandOverrides;
 
-    public function save(FormInterface $form, ?BrandColor $primaryColor, ?BrandLogo $logo): void;
+    /**
+     * The look from the configuration that the form wears, null for the house style.
+     */
+    public function lookOf(FormInterface $form): ?string;
+
+    public function save(FormInterface $form, ?BrandColor $primaryColor, ?BrandLogo $logo, ?string $look = null): void;
 
     /**
      * Forms that set a main colour of their own instead of the house style's.

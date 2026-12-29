@@ -12,11 +12,15 @@ namespace Yiggle\Hive\Shared\Domain\Brand;
  */
 final readonly class Brand
 {
+    /**
+     * @param array<string, string> $tokens other properties of the stylesheet, by name without `--hive-`
+     */
     public function __construct(
         public BrandColors $colors,
         public BrandTypography $typography,
         public BrandRadii $radii,
         public ?BrandLogo $logo = null,
+        public array $tokens = [],
     ) {
     }
 
@@ -27,6 +31,7 @@ final readonly class Brand
             $this->typography->with($overrides->bodyFont, $overrides->headingFont),
             $this->radii->with($overrides->radii),
             $overrides->logo ?? $this->logo,
+            [...$this->tokens, ...$overrides->tokens],
         );
     }
 }
