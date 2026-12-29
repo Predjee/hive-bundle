@@ -79,7 +79,7 @@ final class InstallCommandTest extends TestCase
         $command = $this->command();
         $command->setInputs(['4', '', '', '', '', '', '', '']);
         self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
-        self::assertStringContainsString('pages such as /products and /pay', $command->getDisplay());
+        self::assertStringContainsString('pages such as /continue and /products', $command->getDisplay());
         $pages = $this->written()['pages'];
         self::assertIsArray($pages);
         self::assertSame([
@@ -107,7 +107,7 @@ final class InstallCommandTest extends TestCase
             new Filesystem()->dumpFile($this->project . '/bin/' . $name, $console);
         }
         $command = $this->command();
-        $command->setInputs(['1', '', '', '', '', 'yes']);
+        $command->setInputs(['1', '', '', '', '', 'no', 'yes']);
         self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
         self::assertSame(['console cache:clear', 'websiteconsole cache:clear', 'console doctrine:migrations:migrate', 'console messenger:setup-transports', 'adminconsole yiggle:hive:grant-rights'], file($this->project . '/ran.txt', \FILE_IGNORE_NEW_LINES));
         self::assertStringNotContainsString('Run bin/console doctrine:migrations:migrate', $command->getDisplay());
@@ -127,7 +127,7 @@ final class InstallCommandTest extends TestCase
     public function testASiteWithFormsOnlyNeedsNoFile(): void
     {
         $command = $this->command();
-        $command->setInputs(['', '', '', '', '']);
+        $command->setInputs(['', '', '', '', '', 'no']);
         self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
 
         self::assertFileDoesNotExist($this->project . '/' . HostConfiguration::FILE);
@@ -160,7 +160,7 @@ final class InstallCommandTest extends TestCase
         $files->dumpFile($this->project . '/public/images/logo.svg', '<svg/>');
 
         $command = $this->command();
-        $command->setInputs(['1', '', 'round', '', '']);
+        $command->setInputs(['1', '', 'round', '', '', 'no']);
         self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
 
         self::assertSame([

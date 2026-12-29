@@ -28,6 +28,7 @@ The key is what comes after the language: `/_hive/nl/cart` is `cart`. Everything
 | Paying again, an invoice | `pay`, `invoice` |
 | Tickets, the door that scans them | `tickets`, `door` |
 | Which mails somebody wants | `mail-consent` |
+| Going on with a form later | `continue` |
 
 ## Languages and webspaces
 

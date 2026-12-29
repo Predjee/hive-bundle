@@ -13,6 +13,9 @@ namespace Yiggle\Hive\Shared\Infrastructure\Install;
 final class OwnAddresses
 {
     private const array PAGES = [
+        'forms' => [
+            'continue' => ['/continue', '/verder'],
+        ],
         'catalog' => [
             'catalog/search' => ['/products', '/producten'],
         ],

@@ -42,7 +42,7 @@ final class ContinueLaterFunctionalTest extends FunctionalTestCase
         self::assertSelectorTextContains('[role=status]', 'on its way to ann@example.test');
         $mail = self::getMailerMessage();
         self::assertNotNull($mail);
-        self::assertSame(1, preg_match('#/_hive/form/long/continue/[0-9a-f]{64}#', (string) quoted_printable_decode($mail->toString()), $link));
+        self::assertSame(1, preg_match('#/_hive/en/continue/long/[0-9a-f]{64}#', (string) quoted_printable_decode($mail->toString()), $link));
 
         $saved = $this->em->getRepository(SavedAnswers::class)->findAll();
         self::assertCount(1, $saved);

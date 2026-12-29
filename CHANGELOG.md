@@ -11,8 +11,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
-- **Addresses of your site from the start.** The installer proposes `/cart`, `/my-account` or `/winkelwagen` in place of `/_hive/en/cart`, also with `--addresses`. The link to pay, an invoice and
-  the page to stop mails can have one too; links in mails that were sent before keep working.
+- **Addresses of your site from the start.** The installer proposes `/cart`, `/my-account` or `/winkelwagen` in place of `/_hive/en/cart`, also with `--addresses`. The link to pay, an invoice, going
+  on with a form later and the page to stop mails can have one too; links in mails that were sent before keep working.
 - **Tickets and money say the same.** A ticket whose money you gave back opens nothing any more, also when the rest of the order stays, and its place is free when you say so. Who pays after an event
   was called off gets no ticket but the news, and the money back. A refund the payment provider refuses days later shows with the event, and can be tried again. A product in the shop that is a ticket is
   sold out when the places are, and when the event is called off. That also holds for whoever pays at the very moment it is called off.

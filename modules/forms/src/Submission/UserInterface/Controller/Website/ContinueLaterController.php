@@ -12,6 +12,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Publishing\LiveForm;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
+use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shared\UserInterface\Http\SameSite;
 use Yiggle\Hive\Submission\Application\Later\AnswersForLater;
 use Yiggle\Hive\Submission\Application\Later\LaterMailerInterface;
@@ -69,7 +70,12 @@ final class ContinueLaterController extends AbstractController
     /**
      * Puts the answers back where they were, and shows the page the form was on. The link can be opened again until it is too old.
      */
-    #[Route('/_hive/form/{id}/continue/{key}', name: 'hive_form_continue', requirements: [
+    #[Route('/_hive/{_locale}/continue/{id}/{key}', name: 'hive_form_continue', requirements: [
+        '_locale' => PageRoute::LOCALE,
+        'key' => '[0-9a-f]{64}',
+    ], methods: ['GET'])]
+    // In mails that were sent before.
+    #[Route('/_hive/form/{id}/continue/{key}', name: 'hive_form_continue_before', requirements: [
         'key' => '[0-9a-f]{64}',
     ], methods: ['GET'])]
     public function continue(Request $request, string $id, string $key): Response
