@@ -73,7 +73,9 @@ final class PlanningFunctionalTest extends TicketFunctionalTestCase
             ]),
             self::period($this->day, $this->day, null),
         ]);
-        self::assertSame(365, $plan['added'], 'A year ahead, without the day it is closed.');
+        // Today counts until it closes.
+        $today = new \DateTimeImmutable() < new \DateTimeImmutable('18:00') ? 1 : 0;
+        self::assertSame(364 + $today, $plan['added'], 'A year ahead, without the day it is closed.');
 
         self::assertSame([], $this->on($this->day));
         self::assertEquals(['10:00', 100, 0], $this->on($this->next)[0]);
