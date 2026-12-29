@@ -91,6 +91,16 @@ final readonly class HostConfiguration
         return array_values(array_filter(array_column(Module::cases(), 'value'), fn (string $module): bool => \is_array($this->current[$module] ?? null) && ($this->current[$module]['enabled'] ?? false) === true));
     }
 
+    /**
+     * Whether the pages of the bundle have the layout of the site.
+     */
+    public function hasLayout(): bool
+    {
+        $theme = $this->current['theme'] ?? null;
+
+        return \is_array($theme) && ($theme['page_template'] ?? null) !== null;
+    }
+
     public function hasHouseStyle(): bool
     {
         $brand = $this->current['brand'] ?? null;

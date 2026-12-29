@@ -31,10 +31,11 @@ final readonly class InstallPlan
      * @param list<InstallChoiceInterface> $bridges
      * @param list<Service>                $services what they work for comes along
      * @param bool                         $ownAddresses `/cart` in place of `/_hive/en/cart`
+     * @param list<Module>                 $has what the site used already, so there is nothing left to do for it
      *
      * @throws \InvalidArgumentException when the answers do not go together
      */
-    public static function of(array $modules, array $bridges = [], HouseStyleAnswers $style = new HouseStyleAnswers(), array $services = [], bool $ownAddresses = false): self
+    public static function of(array $modules, array $bridges = [], HouseStyleAnswers $style = new HouseStyleAnswers(), array $services = [], bool $ownAddresses = false, array $has = []): self
     {
         $modules = [...$modules, ...array_map(static fn (Service $service): Module => $service->module(), $services)];
         if ($modules === [] && $bridges === []) {
@@ -42,14 +43,15 @@ final readonly class InstallPlan
         }
         $modules = Module::withNeeds($modules);
         $configuration = self::switches($modules);
-        $steps = array_merge(...array_map(static fn (Module $module): array => $module->nextSteps(), $modules));
+        $new = array_values(array_filter($modules, static fn (Module $module): bool => ! \in_array($module, $has, true)));
+        $steps = array_merge(...array_map(static fn (Module $module): array => $module->nextSteps($modules), $new));
         foreach ($bridges as $bridge) {
             self::requireOne($bridge, $modules);
             $configuration = array_replace_recursive($configuration, $bridge->configuration());
             $steps = [...$steps, ...$bridge->nextSteps()];
         }
 
-        if (\in_array(Module::Commerce, $modules, true) && ! array_any($services, static fn (Service $service): bool => $service->module() === Module::Commerce)) {
+        if (\in_array(Module::Commerce, $new, true) && ! array_any($services, static fn (Service $service): bool => $service->module() === Module::Commerce)) {
             $steps[] = 'To take payments, run this installer again with --services=mollie or stripe, unless you have one';
         }
         $steps = [...$steps, ...array_map(static fn (Service $service): string => $service->nextStep(), $services)];

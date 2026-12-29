@@ -324,6 +324,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - **Editors can set up an event right after installing.** The right *Ticket events* had no *View*, so a role that got its rights from the installer or `yiggle:hive:grant-rights` saw *New event*
   and then a refusal. Did you use the version before? Tick *View* at *Ticket events* under *Settings > User roles*.
+- **The installer says only what is still left to do.** Run again to add the shop, it asked once more for the layout, the search and the payment provider the site had already.
 - **A site for a region, such as `en_gb` or `nl_be`, shows its pages.** With the layout of the site around them, tickets, the cart and paying ended in an error as soon as that layout linked to a page.
 - **A new Sulu project shows its stylesheets.** AssetMapper read the admin's `node_modules` too and stopped at the first import it could not follow, so the site lost its CSS while you built it. The
   bundle leaves `assets/admin` out of it; the lines in `asset_mapper.yaml` are no longer needed.

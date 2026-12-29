@@ -11,6 +11,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Yiggle\Hive\Shared\Domain\Brand\BrandFont;
 use Yiggle\Hive\Shared\Domain\Brand\InvalidBrand;
+use Yiggle\Hive\Shared\Infrastructure\Install\HostConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostFiles;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostSetup;
 use Yiggle\Hive\Shared\Infrastructure\Install\HouseStyleAnswers;
@@ -49,6 +50,7 @@ final class InstallCommand extends Command
         private readonly HostFiles $files,
         private readonly HostSetup $setup,
         private readonly InstallQuestions $questions,
+        private readonly HostConfiguration $configuration,
     ) {
         parent::__construct();
     }
@@ -82,7 +84,7 @@ final class InstallCommand extends Command
         $isFine = $this->files->connect($plan, $io->busy(...), $io->result(...));
         $isSetUp = $sets && $isFine && $this->setup->run($io->busy(...), $io->result(...));
         $io->section($isSetUp ? 'Hive is ready. What is left for you' : 'Next steps');
-        $io->steps(self::nextSteps($plan, $isSetUp));
+        $io->steps($this->nextSteps($plan, $isSetUp));
 
         return $isFine && $isSetUp === $sets ? Command::SUCCESS : Command::FAILURE;
     }
@@ -114,7 +116,7 @@ final class InstallCommand extends Command
     /**
      * @return list<string>
      */
-    private static function nextSteps(?InstallPlan $plan, bool $isSetUp): array
+    private function nextSteps(?InstallPlan $plan, bool $isSetUp): array
     {
         $setUp = $isSetUp ? ['Keep bin/console messenger:consume async running'] : [
             'Outside development, clear both caches: bin/adminconsole cache:clear and bin/websiteconsole cache:clear',
@@ -128,7 +130,7 @@ final class InstallCommand extends Command
             // An update asks for nothing that is there already.
             ($_SERVER['YIGGLE_HIVE_DEFAULT_FROM_EMAIL'] ?? '') === '' ? 'Set YIGGLE_HIVE_DEFAULT_FROM_EMAIL in .env.local, and DEFAULT_URI to the address of your site: links in mails start with it' : 'Check that DEFAULT_URI in .env.local is the address of your site: links in mails start with it',
             ...$setUp,
-            'Give the pages of the bundle the layout of your site: link asset(\'yiggle/hive-bundle/hive.css\') in templates/base.html.twig, and set yiggle_hive.theme.page_template to base.html.twig',
+            ...($this->configuration->hasLayout() ? [] : ['Give the pages of the bundle the layout of your site: link asset(\'yiggle/hive-bundle/hive.css\') in templates/base.html.twig, and set yiggle_hive.theme.page_template to base.html.twig']),
             ...($plan->nextSteps ?? []),
             'Run bin/console yiggle:hive:check: every problem comes with its fix',
         ];

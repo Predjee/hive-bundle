@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shared\Infrastructure\Install;
 
+use Composer\InstalledVersions;
+
 /**
  * A part of Hive somebody can tick. The value is its option under `yiggle_hive`.
  *
@@ -92,14 +94,16 @@ enum Module: string
     }
 
     /**
+     * @param list<self> $with everything the site uses
+     *
      * @return list<string> what is left to do by hand
      */
-    public function nextSteps(): array
+    public function nextSteps(array $with): array
     {
         return match ($this) {
             self::Forms => [],
             self::Catalog => [
-                'For search and filters: composer require cmsig/seal-loupe-adapter',
+                ...(InstalledVersions::isInstalled('cmsig/seal-loupe-adapter') ? [] : ['For search and filters: composer require cmsig/seal-loupe-adapter']),
                 'Set up product types and properties under Catalogue > Setup',
             ],
             self::Commerce => ['Fill in Hive settings > Business settings'],
@@ -107,7 +111,7 @@ enum Module: string
                 'Put {{ hive_cart_link() }} in the header of your site and {{ hive_withdrawal_link() }} in its footer',
                 'Add a checkout under Shop > Checkout and a delivery method under Shop > Delivery',
             ],
-            self::Picking => ['Orders come from the shop of this site, or from another one: connect it with yiggle/hive-woocommerce, or your own OrdersToPickInterface'],
+            self::Picking => \in_array(self::Shop, $with, true) ? [] : ['Orders come from the shop of this site, or from another one: connect it with yiggle/hive-woocommerce, or your own OrdersToPickInterface'],
             self::Warehouse => ['Add your places under Catalogue > Warehouse, a whole row at once, and print the stickers'],
             self::Tickets => ['Open Tickets and set up an event, then choose its tickets in a form. Give whoever stands at the door a role with the permission yiggle.hive.tickets'],
             self::Crm => ['Say in your privacy statement that you keep who sent what, then bin/console yiggle:hive:link-contacts for what was sent before'],

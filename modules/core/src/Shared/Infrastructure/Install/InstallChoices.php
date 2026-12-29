@@ -39,10 +39,11 @@ final readonly class InstallChoices
     /**
      * @param list<string> $keys
      * @param list<string> $services
+     * @param list<string> $has the modules the site used already
      *
      * @throws \InvalidArgumentException naming what can be chosen
      */
-    public function plan(array $keys, HouseStyleAnswers $style = new HouseStyleAnswers(), array $services = [], bool $ownAddresses = false): InstallPlan
+    public function plan(array $keys, HouseStyleAnswers $style = new HouseStyleAnswers(), array $services = [], bool $ownAddresses = false, array $has = []): InstallPlan
     {
         $bridges = $this->bridges();
         $modules = $chosen = [];
@@ -55,7 +56,7 @@ final readonly class InstallChoices
             }
         }
 
-        return InstallPlan::of($modules, $chosen, $style, array_map(self::service(...), $services), $ownAddresses);
+        return InstallPlan::of($modules, $chosen, $style, array_map(self::service(...), $services), $ownAddresses, array_values(array_filter(array_map(Module::tryFrom(...), $has))));
     }
 
     private static function service(string $key): Service

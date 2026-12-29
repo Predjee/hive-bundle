@@ -304,12 +304,18 @@ final class InstallCommandTest extends TestCase
                     'primary' => '#0f766e',
                 ],
             ],
+            'theme' => [
+                'page_template' => 'base.html.twig',
+            ],
         ] + self::OFF);
         $command->setInputs(['8', 'no']);
         self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
 
         self::assertSame(['catalog', 'brand', 'crm'], array_keys($this->written()));
         self::assertStringNotContainsString('Your house style', $command->getDisplay());
+        self::assertStringContainsString('link-contacts', $command->getDisplay());
+        self::assertStringNotContainsString('Catalogue > Setup', $command->getDisplay(), 'Nothing to do for what was there.');
+        self::assertStringNotContainsString('page_template', $command->getDisplay(), 'It has the layout of the site.');
     }
 
     public function testAFileSomebodyEditedStays(): void
@@ -411,7 +417,7 @@ final class InstallCommandTest extends TestCase
         $configuration = new HostConfiguration($this->project, $current);
         $packages = new HostPackages($this->project, [\PHP_BINARY, $this->project . '/composer']);
 
-        return new CommandTester(new InstallCommand(new HostFiles(new HostInstaller($this->project), $configuration, $this->messenger(), new HostAdminBuild($this->project), $packages), new HostSetup($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]), new HouseStyleQuestions(new SiteLooks($this->project)), $configuration, $packages)));
+        return new CommandTester(new InstallCommand(new HostFiles(new HostInstaller($this->project), $configuration, $this->messenger(), new HostAdminBuild($this->project), $packages), new HostSetup($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]), new HouseStyleQuestions(new SiteLooks($this->project)), $configuration, $packages), $configuration));
     }
 
     /**

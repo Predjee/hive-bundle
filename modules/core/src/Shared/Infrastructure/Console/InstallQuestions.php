@@ -45,7 +45,7 @@ final readonly class InstallQuestions
         $modules = self::listed($input, self::MODULES);
         $services = self::listed($input, self::SERVICES);
 
-        return $modules === null && $services === null ? null : $this->choices->plan($modules ?? $this->configuration->modules(), $this->style->fromOptions($input), $services ?? [], $input->getOption(self::ADDRESSES) === true);
+        return $modules === null && $services === null ? null : $this->choices->plan($modules ?? $this->configuration->modules(), $this->style->fromOptions($input), $services ?? [], $input->getOption(self::ADDRESSES) === true, $this->has());
     }
 
     /**
@@ -66,8 +66,8 @@ final readonly class InstallQuestions
     public function ask(HiveStyle $io): InstallPlan
     {
         $bridges = $this->choices->bridges();
-        $isNew = $this->configuration->file() === null;
-        $has = $isNew ? [] : $this->configuration->modules();
+        $has = $this->has();
+        $isNew = $has === [];
         $labels = array_combine(array_column(Module::cases(), 'value'), array_map(static fn (Module $module): string => $module->label(), Module::cases()));
         $needs = array_combine(array_keys($labels), array_map(static fn (Module $module): array => array_column($module->needs(), 'value'), Module::cases()));
         $hints = array_combine(array_keys($labels), array_map(static fn (Module $module): string => $module->hint(), Module::cases()));
@@ -77,7 +77,15 @@ final readonly class InstallQuestions
 
         $style = $this->configuration->hasHouseStyle() ? new HouseStyleAnswers() : $this->style->ask($io);
 
-        return $this->choices->plan($keys, $style, $services, $this->wantsAddresses($keys, $io));
+        return $this->choices->plan($keys, $style, $services, $this->wantsAddresses($keys, $io), $has);
+    }
+
+    /**
+     * @return list<string> the modules the site used already
+     */
+    private function has(): array
+    {
+        return $this->configuration->file() === null ? [] : $this->configuration->modules();
     }
 
     /**
