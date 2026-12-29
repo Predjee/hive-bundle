@@ -60,7 +60,7 @@ final readonly class TillAdminController
             'sale' => $sale->getId(),
             'page' => $page,
             'picture' => 'data:image/svg+xml;base64,' . base64_encode($this->picture->svg($page)),
-            'tickets' => $this->list->rows($tickets, $request->getLocale()),
+            'tickets' => $this->list->rows(array_map(static fn (Ticket $ticket): string => $ticket->getId(), $tickets), $request->getLocale()),
         ], Response::HTTP_CREATED);
     }
 

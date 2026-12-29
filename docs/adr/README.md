@@ -41,6 +41,7 @@ reopen settled questions without new arguments.
 | [086](086-places-and-stock-are-two-numbers.md) | Places and stock are two numbers | Accepted | Warehouse, Catalog, Shop, Picking |
 | [095](095-a-ticket-is-one-person-of-a-registration.md) | A ticket is one person of a registration | Accepted | Ticket, Submission |
 | [096](096-a-kind-of-ticket-says-what-it-opens.md) | A kind of ticket says what it opens | Accepted | Ticket, Submission |
+| [097](097-a-visit-ends-when-somebody-looks.md) | A visit ends when somebody looks who goes | Accepted | Ticket |
 | [087](087-a-package-for-every-slice.md) | A package for every slice, written from one repository | Superseded by 090 | All |
 | [088](088-stripe-is-a-package-with-a-webhook-of-its-own.md) | Stripe is a package, with a webhook of its own | Accepted | Payment |
 | [089](089-a-package-brings-its-own-texts.md) | A package brings its own texts; its screens stay in one build | Accepted | All |

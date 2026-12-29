@@ -3,11 +3,13 @@
     "day": "2027-05-21",
     "nextDay": "2027-05-22T05:00:00+02:00",
     "parts": [
-        { "id": "friday", "name": "Friday", "from": "2027-05-21T17:00:00+02:00", "until": "2027-05-22T02:00:00+02:00", "atChosenTime": false, "minutesEarly": 0, "goal": null },
-        { "id": "saturday", "name": "Saturday", "from": "2027-05-22T17:00:00+02:00", "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null },
-        { "id": "pool", "name": "Pool", "from": null, "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null },
-        { "id": "slide", "name": "Slide", "from": null, "until": null, "atChosenTime": true, "minutesEarly": 15, "goal": null },
-        { "id": "bar", "name": "Bar", "from": null, "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null }
+        { "id": "friday", "name": "Friday", "from": "2027-05-21T17:00:00+02:00", "until": "2027-05-22T02:00:00+02:00", "atChosenTime": false, "minutesEarly": 0, "goal": null, "leaving": "free" },
+        { "id": "saturday", "name": "Saturday", "from": "2027-05-22T17:00:00+02:00", "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null, "leaving": "free" },
+        { "id": "pool", "name": "Pool", "from": null, "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null, "leaving": "free" },
+        { "id": "slide", "name": "Slide", "from": null, "until": null, "atChosenTime": true, "minutesEarly": 15, "goal": null, "leaving": "free" },
+        { "id": "bar", "name": "Bar", "from": null, "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null, "leaving": "free" },
+        { "id": "park", "name": "Park", "from": null, "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null, "leaving": "return" },
+        { "id": "walk", "name": "Walk", "from": null, "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null, "leaving": "finish" }
     ],
     "kinds": [
         { "id": "friday", "daysValid": null, "access": [{ "part": "friday", "times": 1, "per": "total" }] },
@@ -15,9 +17,25 @@
         { "id": "ten", "daysValid": 365, "access": [{ "part": "pool", "times": 3, "per": "total" }] },
         { "id": "season", "daysValid": 30, "access": [{ "part": "pool", "times": null, "per": "total" }] },
         { "id": "time", "daysValid": null, "access": [{ "part": "slide", "times": 1, "per": "total" }] },
-        { "id": "drinks", "daysValid": null, "access": [{ "part": "bar", "times": 2, "per": "total" }] }
+        { "id": "drinks", "daysValid": null, "access": [{ "part": "bar", "times": 2, "per": "total" }] },
+        { "id": "visitor", "daysValid": null, "access": [{ "part": "park", "times": 1, "per": "total" }, { "part": "walk", "times": 1, "per": "day" }] },
+        { "id": "pass", "daysValid": null, "access": [{ "part": "park", "times": null, "per": "total" }, { "part": "walk", "times": null, "per": "total" }] }
     ],
     "cases": [
+        { "name": "who is inside does not come in twice", "part": "park", "kinds": ["visitor"], "used": ["#1"], "answer": "already_in" },
+        { "name": "who went out comes back", "part": "park", "kinds": ["visitor"], "left": ["#1"], "answer": "welcome", "entries": 1 },
+        { "name": "going out", "part": "park", "kinds": ["visitor"], "used": ["#1"], "out": true, "answer": "goodbye", "entries": 1 },
+        { "name": "going out twice", "part": "park", "kinds": ["visitor"], "left": ["#1"], "out": true, "answer": "not_in", "entries": 1 },
+        { "name": "going out without having come in", "part": "park", "kinds": ["visitor"], "out": true, "answer": "not_in", "entries": 0 },
+        { "name": "a blocked ticket still gets out", "part": "park", "kinds": ["visitor"], "state": "blocked", "used": ["#1"], "out": true, "answer": "goodbye", "entries": 1 },
+        { "name": "a blocked ticket does not come back", "part": "park", "kinds": ["visitor"], "state": "blocked", "left": ["#1"], "answer": "blocked" },
+        { "name": "a pass handed over the fence", "part": "park", "kinds": ["pass"], "used": ["free a"], "answer": "already_in" },
+        { "name": "a pass that comes back", "part": "park", "kinds": ["pass"], "left": ["free a"], "answer": "welcome", "entries": 1 },
+        { "name": "a pass on another day", "part": "park", "kinds": ["pass"], "used": ["free a"], "at": "2027-05-22T12:00:00+02:00", "answer": "welcome" },
+        { "name": "a finish", "part": "walk", "kinds": ["visitor"], "used": ["2027-05-21#1"], "out": true, "answer": "goodbye", "entries": 1 },
+        { "name": "who finished does not start again", "part": "walk", "kinds": ["visitor"], "left": ["2027-05-21#1"], "answer": "already_in" },
+        { "name": "nor with a pass", "part": "walk", "kinds": ["pass"], "left": ["free a"], "answer": "already_in" },
+        { "name": "the next evening", "part": "walk", "kinds": ["visitor"], "left": ["2027-05-21#1"], "at": "2027-05-22T19:00:00+02:00", "answer": "welcome", "turn": "2027-05-22#1" },
         { "name": "once", "part": "friday", "kinds": ["friday"], "answer": "welcome", "turn": "#1" },
         { "name": "once is once", "part": "friday", "kinds": ["friday"], "used": ["#1"], "answer": "already_in" },
         { "name": "a Friday ticket on Saturday", "part": "saturday", "kinds": ["friday"], "at": "2027-05-22T20:00:00+02:00", "answer": "not_included" },

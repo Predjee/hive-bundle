@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Ticket\Domain\Model;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Yiggle\Hive\Ticket\Domain\Leaving;
 use Yiggle\Hive\Ticket\Domain\Visit;
 
 /**
@@ -30,6 +31,15 @@ class TicketEntry
 
     #[ORM\Column(name: 'let_in_by', type: Types::INTEGER, nullable: true)]
     private ?int $by;
+
+    #[ORM\Column(name: 'left_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $leftAt = null;
+
+    /**
+     * The last time they went out or came back, as a phone may send it twice.
+     */
+    #[ORM\Column(name: 'moved_by', length: 36, nullable: true)]
+    private ?string $movedBy = null;
 
     /**
      * @param string $turn which of the times the ticket is good for
@@ -90,5 +100,56 @@ class TicketEntry
     public function getBy(): ?int
     {
         return $this->by;
+    }
+
+    /**
+     * Null while they are in, or when nobody looks who goes.
+     */
+    public function getLeftAt(): ?\DateTimeImmutable
+    {
+        return $this->leftAt;
+    }
+
+    public function getMovedBy(): ?string
+    {
+        return $this->movedBy;
+    }
+
+    public function isAt(Part $part, string $day): bool
+    {
+        return $this->part === $part && $this->day === $day;
+    }
+
+    public function isOf(Visit $visit): bool
+    {
+        return $visit->id === $this->id || $visit->id === $this->movedBy;
+    }
+
+    /**
+     * Who did not finish did not walk that day.
+     */
+    public function counts(): bool
+    {
+        return $this->part->getLeaving() !== Leaving::Finish || $this->leftAt !== null;
+    }
+
+    public function goOut(Visit $visit): void
+    {
+        $this->leftAt = $visit->at;
+        $this->movedBy = $visit->id;
+    }
+
+    public function comeBack(Visit $visit): void
+    {
+        $this->leftAt = null;
+        $this->movedBy = $visit->id;
+    }
+
+    /**
+     * Going out was a mistake: they are still in.
+     */
+    public function stay(): void
+    {
+        $this->leftAt = null;
     }
 }

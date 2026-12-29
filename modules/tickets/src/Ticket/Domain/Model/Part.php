@@ -8,6 +8,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Ticket\Domain\Admission;
+use Yiggle\Hive\Ticket\Domain\Leaving;
 
 /**
  * Something of an occasion that is checked by itself: the entrance, the Saturday, backstage, a drink.
@@ -42,6 +43,9 @@ class Part
 
     #[ORM\Column(name: 'goal', type: Types::SMALLINT, nullable: true)]
     private ?int $goal = null;
+
+    #[ORM\Column(name: 'leaving', length: 10, enumType: Leaving::class)]
+    private Leaving $leaving = Leaving::Free;
 
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Occasion::class, inversedBy: 'parts')]
@@ -103,6 +107,11 @@ class Part
         return $this->goal;
     }
 
+    public function getLeaving(): Leaving
+    {
+        return $this->leaving;
+    }
+
     public function rename(string $name, int $position): void
     {
         $this->name = $name;
@@ -127,6 +136,11 @@ class Part
     public function completeAfter(?int $days): void
     {
         $this->goal = $days !== null && $days > 1 ? $days : null;
+    }
+
+    public function watchWhoLeaves(Leaving $leaving): void
+    {
+        $this->leaving = $leaving;
     }
 
     /**

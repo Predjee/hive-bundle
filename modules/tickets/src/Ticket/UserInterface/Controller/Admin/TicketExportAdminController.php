@@ -44,15 +44,15 @@ final readonly class TicketExportAdminController
         $locale = $request->getLocale();
         $headers = array_map(fn (string $column): string => $this->translator->trans(self::LABEL . $column, [], 'admin', $locale), ['name', 'kind', 'reference', 'state', 'days', 'visits', 'first', 'last']);
 
-        return $this->download->send('tickets', $occasion->getTitle(), $id, $headers, $this->rows($this->tickets->ofOccasion($id), $locale));
+        return $this->download->send('tickets', $occasion->getTitle(), $id, $headers, $this->rows($this->tickets->eachOf($id), $locale));
     }
 
     /**
-     * @param list<Ticket> $tickets
+     * @param iterable<Ticket> $tickets
      *
      * @return \Generator<int, list<string|int|\DateTimeInterface|null>>
      */
-    private function rows(array $tickets, string $locale): \Generator
+    private function rows(iterable $tickets, string $locale): \Generator
     {
         foreach ($tickets as $ticket) {
             $entries = $ticket->getEntries();

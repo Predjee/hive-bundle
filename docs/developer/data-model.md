@@ -215,7 +215,7 @@ erDiagram
 | `hive_ticket_forms`, `hive_ticket_products` | This form gives everybody that kind; this item of the shop is that kind |
 | `hive_ticket_sales` | So many were sold at the door, and how they were paid |
 | `hive_tickets`, `hive_ticket_has_kind` | One person of a registration, an order or a sale, with the code, whether it still counts and what it is |
-| `hive_ticket_entries` | Somebody came in, once per ticket, part and `turn`: `#1` of a card, `2027-05-18#1` of a day |
+| `hive_ticket_entries` | Somebody came in, once per ticket, part and `turn`: `#1` of a card, `2027-05-18#1` of a day. `left_at` when they were scanned on the way out |
 
 Places that are taken are rows of `hive_reservations`, as for any form, with `ticket:` and the id of the kind or the time.
 

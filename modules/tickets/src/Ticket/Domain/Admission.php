@@ -14,6 +14,16 @@ enum Admission: string
     case Welcome = 'welcome';
 
     /**
+     * They went out, or finished.
+     */
+    case Goodbye = 'goodbye';
+
+    /**
+     * Shown on the way out, by somebody who was not in.
+     */
+    case NotIn = 'not_in';
+
+    /**
      * Their one time, or their one time today.
      */
     case AlreadyIn = 'already_in';
@@ -42,10 +52,10 @@ enum Admission: string
     case Unknown = 'unknown';
 
     /**
-     * Whoever stands at the door may let somebody in all the same. Not with a ticket that somebody stopped on purpose.
+     * Whoever stands at the door may let somebody pass all the same. Not with a ticket that somebody stopped on purpose.
      */
     public function mayBeOverruled(): bool
     {
-        return \in_array($this, [self::AlreadyIn, self::UsedUp, self::NotIncluded, self::TooEarly, self::TooLate], true);
+        return \in_array($this, [self::NotIn, self::AlreadyIn, self::UsedUp, self::NotIncluded, self::TooEarly, self::TooLate], true);
     }
 }

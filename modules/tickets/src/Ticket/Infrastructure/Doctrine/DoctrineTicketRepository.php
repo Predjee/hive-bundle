@@ -17,6 +17,8 @@ use Yiggle\Hive\Ticket\Domain\TicketState;
  */
 final readonly class DoctrineTicketRepository implements TicketRepositoryInterface
 {
+    private const int PART = 500;
+
     public function __construct(
         private EntityManagerInterface $em,
     ) {
@@ -57,26 +59,35 @@ final readonly class DoctrineTicketRepository implements TicketRepositoryInterfa
     }
 
     #[\Override]
-    public function ofOccasion(string $occasionId, ?\DateTimeImmutable $changedSince = null): array
+    public function eachOf(string $occasionId): iterable
     {
-        $query = $this->em->createQueryBuilder()
-            ->select('ticket', 'entry', 'slot', 'submission')
-            ->from(Ticket::class, 'ticket')
-            ->leftJoin('ticket.entries', 'entry')
-            ->leftJoin('ticket.slot', 'slot')
-            ->leftJoin('ticket.submission', 'submission')
-            ->where('ticket.occasion = :occasion')
-            ->orderBy('ticket.holder')
-            ->addOrderBy('ticket.id')
-            ->setParameter('occasion', $occasionId);
-        if ($changedSince !== null) {
-            $query->andWhere('ticket.changedAt >= :since')->setParameter('since', $changedSince);
-        }
-        /** @var list<Ticket> $tickets */
-        $tickets = $query->getQuery()->getResult();
-        $this->readKinds($tickets);
-
-        return $tickets;
+        $after = '';
+        do {
+            /** @var list<Ticket> $tickets */
+            $tickets = $this->em->createQueryBuilder()
+                ->select('ticket', 'submission')
+                ->from(Ticket::class, 'ticket')
+                ->leftJoin('ticket.submission', 'submission')
+                ->where('ticket.occasion = :occasion')
+                ->andWhere('ticket.id > :after')
+                ->orderBy('ticket.id')
+                ->setMaxResults(self::PART)
+                ->setParameter('occasion', $occasionId)
+                ->setParameter('after', $after)
+                ->getQuery()
+                ->getResult();
+            $this->em->createQueryBuilder()
+                ->select('ticket', 'entry')
+                ->from(Ticket::class, 'ticket')
+                ->leftJoin('ticket.entries', 'entry')
+                ->where('ticket IN (:tickets)')
+                ->setParameter('tickets', $tickets)
+                ->getQuery()
+                ->getResult();
+            yield from $tickets;
+            $after = array_last($tickets)?->getId() ?? '';
+            $this->em->clear();
+        } while (\count($tickets) === self::PART);
     }
 
     #[\Override]
@@ -106,13 +117,16 @@ final readonly class DoctrineTicketRepository implements TicketRepositoryInterfa
     public function soldAtTheDoor(Occasion $occasion): array
     {
         $sold = [];
-        foreach (['kind.id', 'IDENTITY(ticket.slot)'] as $what) {
-            /** @var list<array{id: string|null, sold: int|string}> $rows */
-            $rows = $this->em->createQuery('SELECT ' . $what . ' AS id, COUNT(ticket.id) AS sold FROM ' . Ticket::class . ' ticket JOIN ticket.kinds kind WHERE ticket.occasion = :occasion AND ticket.sale IS NOT NULL AND ticket.state <> :cancelled GROUP BY ' . ($what === 'kind.id' ? $what : 'ticket.slot'))
+        foreach ([
+            'SELECT kind.id AS id, COUNT(ticket.id) AS sold FROM ' . Ticket::class . ' ticket JOIN ticket.kinds kind WHERE ticket.occasion = :occasion AND ticket.sale IS NOT NULL AND ticket.state <> :cancelled GROUP BY kind.id',
+            'SELECT IDENTITY(ticket.slot) AS id, COUNT(ticket.id) AS sold FROM ' . Ticket::class . ' ticket WHERE ticket.occasion = :occasion AND ticket.sale IS NOT NULL AND ticket.state <> :cancelled AND ticket.slot IS NOT NULL GROUP BY ticket.slot',
+        ] as $query) {
+            /** @var list<array{id: string, sold: int|string}> $rows */
+            $rows = $this->em->createQuery($query)
                 ->setParameter('occasion', $occasion)
                 ->setParameter('cancelled', TicketState::Cancelled)
                 ->getResult();
-            $sold += array_map(intval(...), array_column(array_filter($rows, static fn (array $row): bool => $row['id'] !== null), 'sold', 'id'));
+            $sold += array_map(intval(...), array_column($rows, 'sold', 'id'));
         }
 
         return $sold;
@@ -133,25 +147,6 @@ final readonly class DoctrineTicketRepository implements TicketRepositoryInterfa
         }
 
         return $ids;
-    }
-
-    /**
-     * In one query, as a door asks for everybody.
-     *
-     * @param list<Ticket> $tickets
-     */
-    private function readKinds(array $tickets): void
-    {
-        foreach (array_chunk($tickets, 500) as $some) {
-            $this->em->createQueryBuilder()
-                ->select('ticket', 'kind')
-                ->from(Ticket::class, 'ticket')
-                ->leftJoin('ticket.kinds', 'kind')
-                ->where('ticket IN (:tickets)')
-                ->setParameter('tickets', $some)
-                ->getQuery()
-                ->getResult();
-        }
     }
 
     #[\Override]

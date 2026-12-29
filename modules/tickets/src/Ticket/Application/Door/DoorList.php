@@ -11,10 +11,6 @@ use Yiggle\Hive\Ticket\Domain\Model\Access;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
 use Yiggle\Hive\Ticket\Domain\Model\Part;
-use Yiggle\Hive\Ticket\Domain\Model\Ticket;
-use Yiggle\Hive\Ticket\Domain\Model\TicketEntry;
-use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
-use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
 
 /**
  * Everything a door has to know, so it can go on when the connection does not.
@@ -24,10 +20,15 @@ use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
 final readonly class DoorList
 {
     /**
+     * More at once takes more memory than a server gives one request.
+     */
+    public const int PAGE = 2000;
+
+    /**
      * @param iterable<DoorNotesInterface> $notes
      */
     public function __construct(
-        private TicketRepositoryInterface $tickets,
+        private DoorRowsInterface $rows,
         private EventDay $day,
         private SiteClock $clock,
         #[AutowireIterator(DoorNotesInterface::class)]
@@ -36,13 +37,18 @@ final readonly class DoorList
     }
 
     /**
+     * What is checked, which tickets there are and the first page of who can come today. Others are asked for when they show up.
+     *
+     * @param string                  $after `next` of the page before
      * @param \DateTimeImmutable|null $since only the tickets that changed after it
      *
      * @return array<string, mixed>
      */
-    public function of(Occasion $occasion, string $locale, ?\DateTimeImmutable $since = null): array
+    public function of(Occasion $occasion, string $locale, string $after = '', ?\DateTimeImmutable $since = null): array
     {
         $now = $this->clock->now();
+        $ends = $this->day->nextAfter($now);
+        $ids = $this->rows->page(new DoorPage($occasion->getId(), $ends->modify('-1 day'), $ends, $after, $since), self::PAGE);
 
         return [
             'id' => $occasion->getId(),
@@ -50,9 +56,10 @@ final readonly class DoorList
             'parts' => array_map(self::part(...), $occasion->getParts()),
             'kinds' => array_map(self::kind(...), $occasion->getKinds()),
             'day' => $this->day->of($now),
-            'nextDay' => $this->day->nextAfter($now)->format(\DATE_ATOM),
+            'nextDay' => $ends->format(\DATE_ATOM),
             'now' => $now->format(\DATE_ATOM),
-            'tickets' => $this->rows($this->tickets->ofOccasion($occasion->getId(), $since), $locale),
+            'tickets' => $this->rows($ids, $locale),
+            'next' => \count($ids) === self::PAGE ? array_last($ids) : null,
         ];
     }
 
@@ -69,6 +76,7 @@ final readonly class DoorList
             'atChosenTime' => $part->isAtChosenTime(),
             'minutesEarly' => $part->getMinutesEarly(),
             'goal' => $part->getGoal(),
+            'leaving' => $part->getLeaving()->value,
         ];
     }
 
@@ -90,13 +98,44 @@ final readonly class DoorList
     }
 
     /**
-     * @param list<Ticket> $tickets
+     * @param list<string> $ids of tickets
      *
      * @return list<array<string, mixed>>
      */
-    public function rows(array $tickets, string $locale): array
+    public function rows(array $ids, string $locale): array
     {
-        $submissions = array_values(array_unique(array_filter(array_map(static fn (Ticket $ticket): ?string => $ticket->getSubmission()?->getUuid(), $tickets))));
+        $tickets = $this->rows->of($ids, $this->day->of($this->clock->now()));
+        $notes = $this->notes(array_values(array_unique(array_filter(array_column($tickets, 'submission')))), $locale);
+
+        return array_map(static fn (array $ticket): array => [
+            'id' => $ticket['id'],
+            'code' => $ticket['code'],
+            'name' => $ticket['name'],
+            'label' => $ticket['label'],
+            'state' => $ticket['state'],
+            'reference' => $ticket['reference'],
+            'madeAt' => $ticket['madeAt']->format(\DATE_ATOM),
+            'kinds' => $ticket['kinds'],
+            'slot' => $ticket['from'] === null || $ticket['until'] === null ? null : [
+                'from' => $ticket['from']->format(\DATE_ATOM),
+                'until' => $ticket['until']->format(\DATE_ATOM),
+            ],
+            'notes' => $notes[$ticket['submission'] ?? ''] ?? [],
+            'entries' => array_map(static fn (array $entry): array => [
+                ...$entry,
+                'at' => $entry['at']->format(\DATE_ATOM),
+                'left' => $entry['left']?->format(\DATE_ATOM),
+            ], $ticket['entries']),
+        ], $tickets);
+    }
+
+    /**
+     * @param list<string> $submissions
+     *
+     * @return array<string, list<string>>
+     */
+    private function notes(array $submissions, string $locale): array
+    {
         $notes = [];
         foreach ($submissions === [] ? [] : $this->notes as $source) {
             foreach ($source->notes($submissions, $locale) as $submission => $note) {
@@ -104,35 +143,6 @@ final readonly class DoorList
             }
         }
 
-        return array_map(static fn (Ticket $ticket): array => [
-            'id' => $ticket->getId(),
-            'code' => $ticket->getCode(),
-            'name' => $ticket->getHolder(),
-            'label' => $ticket->getLabel(),
-            'state' => $ticket->getState()->value,
-            'reference' => $ticket->getSubmission()?->getReference(),
-            'madeAt' => $ticket->getMadeAt()->format(\DATE_ATOM),
-            'kinds' => array_map(static fn (Kind $kind): string => $kind->getId(), $ticket->getKinds()),
-            'slot' => self::slot($ticket->getSlot()),
-            'notes' => $notes[$ticket->getSubmission()?->getUuid() ?? ''] ?? [],
-            'entries' => array_map(static fn (TicketEntry $entry): array => [
-                'id' => $entry->getId(),
-                'part' => $entry->getPart()->getId(),
-                'turn' => $entry->getTurn(),
-                'day' => $entry->getDay(),
-                'at' => $entry->getAt()->format(\DATE_ATOM),
-            ], $ticket->getEntries()),
-        ], $tickets);
-    }
-
-    /**
-     * @return array{from: string, until: string}|null
-     */
-    private static function slot(?TimeSlot $slot): ?array
-    {
-        return $slot === null ? null : [
-            'from' => $slot->getStartsAt()->format(\DATE_ATOM),
-            'until' => $slot->getEndsAt()->format(\DATE_ATOM),
-        ];
+        return $notes;
     }
 }

@@ -91,6 +91,7 @@ final readonly class OccasionEditor
         $part->rename($name, $position);
         $part->expectAtChosenTime($input->atChosenTime, $input->minutesEarly);
         $part->completeAfter($input->goal);
+        $part->watchWhoLeaves($input->leaving);
         try {
             $part->open($this->clock->read($input->from), $this->clock->read($input->until));
         } catch (\InvalidArgumentException) {

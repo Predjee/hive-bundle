@@ -8,6 +8,7 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 use Yiggle\Hive\Ticket\Application\Door\Door;
+use Yiggle\Hive\Ticket\Application\Door\DoorList;
 use Yiggle\Hive\Ticket\Application\Door\DoorTill;
 
 /**
@@ -26,6 +27,7 @@ final class MySqlTicketTestKernel extends TicketTestKernel
     {
         parent::configureContainer($container, $loader);
         $container->setAlias('test.door', Door::class)->setPublic(true);
+        $container->setAlias('test.list', DoorList::class)->setPublic(true);
         $container->setAlias('test.till', DoorTill::class)->setPublic(true);
         $container->loadFromExtension('doctrine', [
             'dbal' => [

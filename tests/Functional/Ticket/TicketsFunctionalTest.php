@@ -18,7 +18,10 @@ use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
 use Yiggle\Hive\Ticket\Application\Message\MakeTicketsOfForm;
 use Yiggle\Hive\Ticket\Application\MessageHandler\MakeTicketsOfFormHandler;
 use Yiggle\Hive\Ticket\Application\OccasionStart;
+use Yiggle\Hive\Ticket\Domain\Leaving;
+use Yiggle\Hive\Ticket\Domain\Model\Occasion;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
+use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 use Yiggle\Hive\Ticket\Domain\Pattern;
 use Yiggle\Hive\Ticket\Domain\Repository\FormTicketsRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\TicketState;
@@ -124,6 +127,54 @@ final class TicketsFunctionalTest extends FunctionalTestCase
         self::assertSame('welcome', $this->letIn($this->tickets()[1]->getCode())['admission']);
     }
 
+    public function testADoorKnowsWhoIsInside(): void
+    {
+        $occasion = $this->walk(Pattern::Daily, 1);
+        $occasion?->getParts()[0]->watchWhoLeaves(Leaving::Finish);
+        $this->em->flush();
+        $this->register(['Jan'], ['5km']);
+        $code = $this->tickets()[0]->getCode();
+
+        self::assertSame('not_in', $this->letIn($code, out: true)['admission']);
+        self::assertNull($this->letIn($code)['ticket']['entries'][0]['left']);
+        $finished = $this->letIn($code, out: true);
+        self::assertSame('goodbye', $finished['admission']);
+        self::assertNotNull($finished['ticket']['entries'][0]['left']);
+        self::assertSame('already_in', $this->letIn($code)['admission']);
+        self::assertSame('finish', $this->json('GET', $this->door)['parts'][0]['leaving']);
+    }
+
+    public function testADoorKeepsWhatMattersToday(): void
+    {
+        $occasion = $this->walk(Pattern::Daily) ?? self::fail();
+        $this->register(['Jan', 'Mia', 'Lea'], ['5km', '5km', '5km']);
+        $this->letIn($this->tickets()[0]->getCode());
+        $occasion = $this->em->find(Occasion::class, $occasion->getId()) ?? self::fail();
+        $slots = array_map(static fn (string $day): TimeSlot => new TimeSlot($occasion, new \DateTimeImmutable($day), new \DateTimeImmutable($day . ' +1 hour'), null), ['-3 days', '+3 days']);
+        array_map($this->em->persist(...), $slots);
+        $this->em->flush();
+        [$jan, $mia, $lea] = $this->tickets();
+        $db = $this->em->getConnection();
+        $db->executeStatement("UPDATE hive_tickets SET changed_at = '2020-01-01 00:00:00'");
+        $db->executeStatement("UPDATE hive_ticket_entries SET day = '2020-01-01', turn = '2020-01-01#1'");
+        $db->update('hive_tickets', [
+            'slot_id' => $slots[0]->getId(),
+        ], [
+            'id' => $mia->getId(),
+        ]);
+        $db->update('hive_tickets', [
+            'slot_id' => $slots[1]->getId(),
+        ], [
+            'id' => $lea->getId(),
+        ]);
+
+        $list = $this->json('GET', $this->door);
+        self::assertSame([[$jan->getId(), []]], array_map(static fn (array $ticket): array => [$ticket['id'], $ticket['entries']], $list['tickets']), 'Not who comes another day, nor how often somebody came last year.');
+        self::assertNull($list['next']);
+        self::assertSame([], $this->json('GET', $this->door . '?after=' . $jan->getId())['tickets']);
+        self::assertSame('welcome', $this->letIn($lea->getCode())['admission'], 'Who shows up all the same is looked up.');
+    }
+
     public function testATicketFollowsItsRegistration(): void
     {
         $this->walk(Pattern::Once);
@@ -189,7 +240,7 @@ final class TicketsFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
     }
 
-    private function walk(?Pattern $pattern, ?int $goal = null): void
+    private function walk(?Pattern $pattern, ?int $goal = null): ?Occasion
     {
         $form = new Form('walk');
         $form->rename('Evening Walk');
@@ -238,6 +289,8 @@ final class TicketsFunctionalTest extends FunctionalTestCase
             $this->entrance = $occasion->getParts()[0]->getId();
         }
         $this->em->flush();
+
+        return $occasion ?? null;
     }
 
     /**
@@ -275,13 +328,14 @@ final class TicketsFunctionalTest extends FunctionalTestCase
     /**
      * @return array{admission: string, ticket: array<string, mixed>}
      */
-    private function letIn(string $shown, ?string $at = null): array
+    private function letIn(string $shown, ?string $at = null, bool $out = false): array
     {
         /** @var array{admission: string, ticket: array<string, mixed>} */
         return $this->json('POST', $this->door . '/entries', [
             'ticket' => $shown,
             'part' => $this->entrance,
             'at' => $at,
+            'out' => $out,
         ]);
     }
 

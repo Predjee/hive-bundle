@@ -49,6 +49,10 @@ midnight belongs to the day it started, as a new day begins at five in the morni
 | A backstage pass | Check *Backstage*, and open it with one kind of ticket |
 | Not more than 60 on the balcony | *How many there are* on that ticket. It counts the site, the shop and the door together |
 
+**Do you want to know who left?** With *Scan who leaves too?* a phone at that place scans in or out. *They may come back in that day* is for a park or a festival: who goes for a sandwich
+comes back on the same ticket, and a season pass that is inside brings in nobody else. *It has a start and a finish* is for a walk: who started and has not finished shows as *On the way*,
+and a day counts for the medal when somebody finished it.
+
 A change counts for tickets people have too, so a Friday that starts an hour later needs no new tickets. What somebody has a ticket for cannot be removed; switch it off on the site
 instead.
 
@@ -119,6 +123,12 @@ Open *Tickets* and press *Open the door*. It works on any phone with a browser; 
 You decide: *Let in anyway* is there for each of these except the last. Not for a ticket that somebody blocked or cancelled. Something to know shows with the name, such as *Still to
 pay: €15.00*. *Undo* takes back a scan by mistake. *Block* stops a ticket, such as of somebody who does not come after all.
 
+### Who is inside, and who is still on the way
+
+Where you scan who leaves, choose *Coming in* or *Going out*, or *Start* or *Finish*. Each phone does one of the two and remembers it. On top is how many are inside or on the way now,
+people and not tickets, and the filter under it gives their names: who to wait for before the last volunteer goes home. *Was not scanned on the way in today* is somebody who slipped through at the start;
+*Let in anyway* counts them all the same.
+
 More phones can work at one entrance, or at several: each hears within five seconds who came in anywhere, and the server lets nobody in twice.
 
 ### No connection
@@ -126,7 +136,8 @@ More phones can work at one entrance, or at several: each hears within five seco
 Go on scanning. The phone has the list and judges by itself, and tells the server when the connection is back, also after you closed the screen. In that time another door
 does not know who came in here. When somebody did get in twice that way, the screen tells you afterwards who. Selling needs a connection.
 
-Open the door screen before the queue starts, while there is a connection.
+Open the door screen before the queue starts, while there is a connection. It keeps who can come today. With thousands of tickets it says that it is still loading the list; scanning works
+from the start. Whoever shows up on another day than they chose is looked up, which needs the connection.
 
 ## Afterwards
 
@@ -155,7 +166,7 @@ The first is enough for a volunteer: they see names, tickets and who is in, and 
 
 ## What it is not
 
-It has no turnstiles and no seats with numbers, people cannot pass a ticket on by themselves, and it does not know who left again. The names of tickets are in one language.
+It has no turnstiles and no seats with numbers, and people cannot pass a ticket on by themselves. The names of tickets are in one language.
 
 ## See also
 

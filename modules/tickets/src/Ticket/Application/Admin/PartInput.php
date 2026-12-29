@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ticket\Application\Admin;
 
 use Yiggle\Hive\Shared\Domain\WholeNumber;
+use Yiggle\Hive\Ticket\Domain\Leaving;
 
 /**
  * @internal
@@ -25,6 +26,8 @@ final readonly class PartInput
 
     public ?int $goal;
 
+    public Leaving $leaving;
+
     /**
      * @param array<mixed> $data
      */
@@ -37,6 +40,7 @@ final readonly class PartInput
         $this->atChosenTime = ($data['atChosenTime'] ?? false) === true;
         $this->minutesEarly = WholeNumber::of($data['minutesEarly'] ?? null) ?? 0;
         $this->goal = WholeNumber::of($data['goal'] ?? null);
+        $this->leaving = Leaving::tryFrom(OccasionInput::text($data, 'leaving')) ?? Leaving::Free;
     }
 
     /**

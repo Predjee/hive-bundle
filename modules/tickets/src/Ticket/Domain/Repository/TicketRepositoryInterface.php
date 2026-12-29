@@ -30,11 +30,11 @@ interface TicketRepositoryInterface
     public function ofSale(string $saleId): array;
 
     /**
-     * With their entries.
+     * All of them, with their entries. Read a part at a time, and forgotten after: change nothing in between.
      *
-     * @return list<Ticket>
+     * @return iterable<Ticket>
      */
-    public function ofOccasion(string $occasionId, ?\DateTimeImmutable $changedSince = null): array;
+    public function eachOf(string $occasionId): iterable;
 
     /**
      * @param string $day such as `2027-05-18`

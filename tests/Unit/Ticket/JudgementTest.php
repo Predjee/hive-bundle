@@ -11,6 +11,7 @@ use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Tests\Support\Shared\FixedTimeZone;
 use Yiggle\Hive\Ticket\Application\EventDay;
 use Yiggle\Hive\Ticket\Domain\Admission;
+use Yiggle\Hive\Ticket\Domain\Leaving;
 use Yiggle\Hive\Ticket\Domain\Model\DoorSale;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
@@ -42,14 +43,15 @@ final class JudgementTest extends TestCase
         $ticket = self::ticket($occasion, array_values(array_map(static fn (string $id): Kind => $kinds[$id], $case['kinds'])), $case['madeAt'] ?? self::NOW, $slot);
         $part = $parts[$case['part']];
         self::use($ticket, $part, $case['used'] ?? []);
+        self::use($ticket, $part, $case['left'] ?? [], true);
         $ticket->moveTo(TicketState::from($case['state'] ?? 'valid'), new \DateTimeImmutable(self::NOW));
 
         $at = new \DateTimeImmutable($case['at'] ?? self::NOW);
         $before = \count($ticket->getEntries());
-        $admission = $ticket->comeIn($part, new Visit($at, self::day($at)), $at);
+        $admission = $ticket->show($part, new Visit($at, self::day($at), out: $case['out'] ?? false), $at);
 
         self::assertSame($case['answer'], $admission->value);
-        self::assertCount($before + ($admission === Admission::Welcome ? 1 : 0), $ticket->getEntries());
+        self::assertCount($case['entries'] ?? $before + ($admission === Admission::Welcome ? 1 : 0), $ticket->getEntries());
         if (isset($case['turn'])) {
             self::assertSame($case['turn'], array_last($ticket->getEntries())?->getTurn());
         }
@@ -72,9 +74,45 @@ final class JudgementTest extends TestCase
         $at = new \DateTimeImmutable(self::NOW);
         $visit = new Visit($at, self::day($at), id: Uuid::v4()->toRfc4122());
 
-        self::assertSame(Admission::Welcome, $ticket->comeIn($parts['pool'], $visit, $at));
-        self::assertSame(Admission::Welcome, $ticket->comeIn($parts['pool'], $visit, $at));
+        self::assertSame(Admission::Welcome, $ticket->show($parts['pool'], $visit, $at));
+        self::assertSame(Admission::Welcome, $ticket->show($parts['pool'], $visit, $at));
         self::assertCount(1, $ticket->getEntries());
+    }
+
+    public function testGoingOutAndComingBackThatIsSentTwiceCountsOnce(): void
+    {
+        [$occasion, $parts, $kinds] = self::occasion();
+        $ticket = self::ticket($occasion, [$kinds['visitor']], self::NOW);
+        $at = new \DateTimeImmutable(self::NOW);
+        $visit = static fn (bool $out): Visit => new Visit($at, self::day($at), id: Uuid::v4()->toRfc4122(), out: $out);
+        $ticket->show($parts['park'], $visit(false), $at);
+
+        foreach ([true, false] as $out) {
+            $sent = $visit($out);
+            $answer = $out ? Admission::Goodbye : Admission::Welcome;
+            self::assertSame([$answer, $answer], [$ticket->show($parts['park'], $sent, $at), $ticket->show($parts['park'], $sent, $at)]);
+            self::assertSame($out, $ticket->getEntries()[0]->getLeftAt() !== null);
+        }
+        self::assertCount(1, $ticket->getEntries());
+    }
+
+    public function testOnlyWhoFinishedWalkedThatDay(): void
+    {
+        [$occasion, $parts, $kinds] = self::occasion();
+        $ticket = self::ticket($occasion, [$kinds['visitor']], self::NOW);
+        $at = new \DateTimeImmutable(self::NOW);
+        $ticket->show($parts['walk'], new Visit($at, self::day($at)), $at);
+        self::assertSame(0, $ticket->days());
+
+        $ticket->show($parts['walk'], new Visit($at, self::day($at), out: true), $at);
+        self::assertSame(1, $ticket->days());
+        $ticket->takeBackLast($parts['walk'], $at);
+        self::assertSame(0, $ticket->days(), 'The finish was a mistake, the start was not.');
+        self::assertCount(1, $ticket->getEntries());
+
+        $other = self::ticket($occasion, [$kinds['visitor']], self::NOW);
+        $other->show($parts['walk'], new Visit($at, self::day($at), anyway: true, out: true), $at);
+        self::assertSame(1, $other->days(), 'Nobody scanned them at the start.');
     }
 
     public function testWhoStandsAtTheDoorDecides(): void
@@ -84,12 +122,12 @@ final class JudgementTest extends TestCase
         $at = new \DateTimeImmutable(self::NOW);
         $anyway = static fn (): Visit => new Visit($at, self::day($at), anyway: true);
 
-        self::assertSame(Admission::Welcome, $ticket->comeIn($parts['saturday'], $anyway(), $at));
+        self::assertSame(Admission::Welcome, $ticket->show($parts['saturday'], $anyway(), $at));
         self::assertStringStartsWith('anyway ', (string) array_last($ticket->getEntries())?->getTurn());
-        self::assertSame(Admission::Welcome, $ticket->comeIn($parts['friday'], new Visit($at, self::day($at)), $at), 'Their own time is still there.');
+        self::assertSame(Admission::Welcome, $ticket->show($parts['friday'], new Visit($at, self::day($at)), $at), 'Their own time is still there.');
 
         $ticket->moveTo(TicketState::Blocked, $at);
-        self::assertSame(Admission::Blocked, $ticket->comeIn($parts['friday'], $anyway(), $at), 'Somebody stopped it on purpose.');
+        self::assertSame(Admission::Blocked, $ticket->show($parts['friday'], $anyway(), $at), 'Somebody stopped it on purpose.');
     }
 
     /**
@@ -113,6 +151,7 @@ final class JudgementTest extends TestCase
             $part = $occasion->addPart($row['name']);
             $part->open($moment($row['from']), $moment($row['until']));
             $part->expectAtChosenTime($row['atChosenTime'], $row['minutesEarly']);
+            $part->watchWhoLeaves(Leaving::from($row['leaving']));
             $parts[$row['id']] = $part;
         }
         $kinds = [];
@@ -139,12 +178,14 @@ final class JudgementTest extends TestCase
     /**
      * @param list<string> $turns
      */
-    private static function use(Ticket $ticket, Part $part, array $turns): void
+    private static function use(Ticket $ticket, Part $part, array $turns, bool $left = false): void
     {
         $entries = new \ReflectionProperty(Ticket::class, 'entries')->getValue($ticket);
         foreach ($turns as $turn) {
             $at = new \DateTimeImmutable('2027-05-21T18:00:00+02:00');
-            $entries->add(new TicketEntry($ticket, $part, new Visit($at, '2027-05-21'), $turn));
+            $entry = new TicketEntry($ticket, $part, new Visit($at, '2027-05-21'), $turn);
+            $left ? $entry->goOut(new Visit($at, '2027-05-21', out: true)) : null;
+            $entries->add($entry);
         }
     }
 

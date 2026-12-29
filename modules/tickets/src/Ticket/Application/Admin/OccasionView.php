@@ -93,6 +93,7 @@ final readonly class OccasionView
             'atChosenTime' => $part->isAtChosenTime(),
             'minutesEarly' => $part->getMinutesEarly(),
             'goal' => $part->getGoal(),
+            'leaving' => $part->getLeaving()->value,
             'inUse' => $inUse,
         ];
     }

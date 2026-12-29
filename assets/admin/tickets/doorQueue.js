@@ -39,20 +39,23 @@ export function doorQueue(storage, event) {
   };
 }
 
-const PART = `${KEY}part.`;
-
-/** What this phone checks, kept for when the screen is opened again. */
-export const doorPart = {
+const remembers = (name) => ({
   of: (storage, event) => {
     try {
-      return storage.getItem(PART + event);
+      return storage.getItem(`${KEY}${name}.${event}`);
     } catch {
       return null;
     }
   },
-  keep: (storage, event, part) => {
+  keep: (storage, event, value) => {
     try {
-      storage.setItem(PART + event, part);
+      storage.setItem(`${KEY}${name}.${event}`, value);
     } catch { /* full, or not allowed */ }
   },
-};
+});
+
+/** What this phone checks, kept for when the screen is opened again. */
+export const doorPart = remembers('part');
+
+/** Whether it scans who comes or who goes. */
+export const doorWay = remembers('way');

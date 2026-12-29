@@ -70,6 +70,15 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::INTEGER, [
                             'notnull' => false,
                         ]],
+                    'left_at' => [
+                        Types::DATETIME_IMMUTABLE, [
+                            'notnull' => false,
+                        ]],
+                    'moved_by' => [
+                        Types::STRING, [
+                            'length' => 36,
+                            'notnull' => false,
+                        ]],
                     'turn' => [
                         Types::STRING, [
                             'length' => 50,
@@ -220,6 +229,10 @@ final class Version20280501120000 extends TablesOfASlice
                     'goal' => [
                         Types::SMALLINT, [
                             'notnull' => false,
+                        ]],
+                    'leaving' => [
+                        Types::STRING, [
+                            'length' => 10,
                         ]],
                     'name' => [
                         Types::STRING, [
@@ -380,6 +393,7 @@ final class Version20280501120000 extends TablesOfASlice
                     'hive_tickets_place' => ['submission_uuid', 'place'],
                 ],
                 'indexes' => [
+                    'hive_tickets_page' => ['occasion_id', 'id'],
                     'hive_tickets_changed' => ['occasion_id', 'changed_at'],
                     'idx_d69de6f04034998f' => ['occasion_id'],
                     'idx_d69de6f059e5119c' => ['slot_id'],

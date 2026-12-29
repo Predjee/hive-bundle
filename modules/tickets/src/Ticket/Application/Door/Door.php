@@ -44,8 +44,8 @@ final readonly class Door
         $now = $this->clock->now();
         $at = $shown->visit->at;
         $came = $at !== null && $at < $now && $at > $now->modify(self::LATE) ? $at->setTimezone($now->getTimezone()) : $now;
-        $visit = new Visit($came, $this->day->of($came), $shown->visit->by, $shown->visit->id, $shown->visit->anyway);
+        $visit = new Visit($came, $this->day->of($came), $shown->visit->by, $shown->visit->id, $shown->visit->anyway, $shown->visit->out);
 
-        return $this->tickets->change($ticket, static fn (Ticket $ticket): DoorAnswer => new DoorAnswer($ticket->comeIn($part, $visit, $now), $ticket));
+        return $this->tickets->change($ticket, static fn (Ticket $ticket): DoorAnswer => new DoorAnswer($ticket->show($part, $visit, $now), $ticket));
     }
 }

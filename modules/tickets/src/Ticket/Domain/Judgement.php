@@ -17,20 +17,27 @@ use Yiggle\Hive\Ticket\Domain\Model\TicketEntry;
 final readonly class Judgement
 {
     /**
-     * @param string|null $turn which of its times this is, null when it does not let them in
+     * @param string|null      $turn  which of its times this is, null when it does not let them in
+     * @param TicketEntry|null $entry of today, when they go out or come back
      */
     private function __construct(
         public Admission $admission,
-        public ?string $turn,
+        public ?string $turn = null,
+        public ?TicketEntry $entry = null,
     ) {
     }
 
     public static function of(Ticket $ticket, Part $part, Visit $visit): self
     {
+        $away = $part->getLeaving() === Leaving::Return && $ticket->getState() === TicketState::Valid ? self::today($ticket, $part, $visit->day, true) : null;
+        if ($away !== null) {
+            return new self(Admission::Welcome, entry: $away);
+        }
         $rights = self::rights($ticket, $part, $visit->at);
         $turns = Turns::of($rights);
         $turn = $turns->next($visit, self::used($ticket, $part));
         $admission = self::refusal($ticket, $part, $visit->at, $rights !== []) ?? match (true) {
+            $turns->isEndless() && self::isStillIn($ticket, $part, $visit->day) => Admission::AlreadyIn,
             $turn !== null => Admission::Welcome,
             $turns->isOne() => Admission::AlreadyIn,
             default => Admission::UsedUp,
@@ -40,6 +47,25 @@ final readonly class Judgement
         }
 
         return new self($admission, $admission === Admission::Welcome ? $turn : null);
+    }
+
+    /**
+     * Whatever the ticket says: who is in has to get out.
+     */
+    public static function ofWhoGoes(Ticket $ticket, Part $part, Visit $visit): self
+    {
+        $inside = self::today($ticket, $part, $visit->day, false);
+
+        // Without that entry nobody scanned them when they came.
+        return $inside === null && ! $visit->anyway ? new self(Admission::NotIn) : new self(Admission::Goodbye, 'anyway ' . $visit->id, $inside);
+    }
+
+    /**
+     * The first of that day that went out, or that did not.
+     */
+    private static function today(Ticket $ticket, Part $part, string $day, bool $left): ?TicketEntry
+    {
+        return array_find($ticket->getEntries(), static fn (TicketEntry $entry): bool => $entry->isAt($part, $day) && ($entry->getLeftAt() !== null) === $left);
     }
 
     private static function refusal(Ticket $ticket, Part $part, \DateTimeImmutable $at, bool $isValid): ?Admission
@@ -54,6 +80,14 @@ final readonly class Judgement
             $moment !== Admission::Welcome => $moment,
             default => null,
         };
+    }
+
+    /**
+     * Where it is looked at who goes, a pass for as often as they like does not bring in a second one.
+     */
+    private static function isStillIn(Ticket $ticket, Part $part, string $day): bool
+    {
+        return $part->getLeaving() !== Leaving::Free && (self::today($ticket, $part, $day, false) !== null || ($part->getLeaving() === Leaving::Finish && self::today($ticket, $part, $day, true) !== null));
     }
 
     /**

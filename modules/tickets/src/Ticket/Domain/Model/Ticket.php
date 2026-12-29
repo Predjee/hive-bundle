@@ -26,6 +26,7 @@ use Yiggle\Hive\Ticket\Domain\Visit;
 #[ORM\Table(name: 'hive_tickets')]
 #[ORM\UniqueConstraint(name: 'hive_tickets_code', columns: ['code'])]
 #[ORM\UniqueConstraint(name: 'hive_tickets_place', columns: ['submission_uuid', 'place'])]
+#[ORM\Index(name: 'hive_tickets_page', columns: ['occasion_id', 'id'])]
 #[ORM\Index(name: 'hive_tickets_changed', columns: ['occasion_id', 'changed_at'])]
 class Ticket
 {
@@ -222,28 +223,37 @@ class Ticket
         $this->changedAt = $now;
     }
 
-    public function comeIn(Part $part, Visit $visit, \DateTimeImmutable $now): Admission
+    public function show(Part $part, Visit $visit, \DateTimeImmutable $now): Admission
     {
-        if (array_any($this->getEntries(), static fn (TicketEntry $entry): bool => $entry->getId() === $visit->id)) {
-            return Admission::Welcome;
+        if (array_any($this->getEntries(), static fn (TicketEntry $entry): bool => $entry->isOf($visit))) {
+            return $visit->out ? Admission::Goodbye : Admission::Welcome;
         }
-        $judgement = Judgement::of($this, $part, $visit);
-        if ($judgement->turn !== null) {
-            $this->entries->add(new TicketEntry($this, $part, $visit, $judgement->turn));
+        $judgement = $visit->out ? Judgement::ofWhoGoes($this, $part, $visit) : Judgement::of($this, $part, $visit);
+        $entry = $judgement->entry ?? ($judgement->turn === null ? null : $this->enter($part, $visit, $judgement->turn));
+        if ($entry !== null) {
+            $visit->out ? $entry->goOut($visit) : $entry->comeBack($visit);
             $this->changedAt = $now;
         }
 
         return $judgement->admission;
     }
 
+    private function enter(Part $part, Visit $visit, string $turn): TicketEntry
+    {
+        $entry = new TicketEntry($this, $part, $visit, $turn);
+        $this->entries->add($entry);
+
+        return $entry;
+    }
+
     /**
      * Scanned by mistake.
      */
-    public function takeBackLastEntry(Part $part, \DateTimeImmutable $now): void
+    public function takeBackLast(Part $part, \DateTimeImmutable $now): void
     {
         $last = array_last(array_filter($this->getEntries(), static fn (TicketEntry $entry): bool => $entry->getPart() === $part));
         if ($last !== null) {
-            $this->entries->removeElement($last);
+            $last->getLeftAt() === null ? $this->entries->removeElement($last) : $last->stay();
             $this->changedAt = $now;
         }
     }
@@ -253,6 +263,6 @@ class Ticket
      */
     public function days(): int
     {
-        return \count(array_unique(array_map(static fn (TicketEntry $entry): string => $entry->getDay(), $this->getEntries())));
+        return \count(array_unique(array_map(static fn (TicketEntry $entry): string => $entry->getDay(), array_filter($this->getEntries(), static fn (TicketEntry $entry): bool => $entry->counts()))));
     }
 }

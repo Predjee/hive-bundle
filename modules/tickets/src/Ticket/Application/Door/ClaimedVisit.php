@@ -19,6 +19,7 @@ final readonly class ClaimedVisit
         public ?int $by,
         public ?string $id = null,
         public bool $anyway = false,
+        public bool $out = false,
     ) {
     }
 }

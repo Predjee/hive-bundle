@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { counts, dayAt, detailsOf, found, isComplete, isOnce, judged, mayBeOverruled, merged, opensPart, partToCheck, ticketOf, timesLeft, withTicket, withVisit, written } from '../../assets/admin/tickets/doorModel.js';
+import { counts, found, isComplete, isOnce } from '../../assets/admin/tickets/doorCounts.js';
+import { dayAt, detailsOf, isInside, judged, judgedOut, mayBeOverruled, merged, opensPart, partToCheck, ticketOf, timesLeft, withTicket, withVisit, written } from '../../assets/admin/tickets/doorModel.js';
 import { copyOf, openingOf, started, withNewPart, withOpening, withoutPart, withTimes } from '../../assets/admin/tickets/event/eventModel.js';
 import { dayOf, weekdays } from '../../assets/admin/tickets/event/timesModel.js';
 import { momentOfToday } from '../../assets/admin/shared/moments.js';
 import { doorPart, doorQueue } from '../../assets/admin/tickets/doorQueue.js';
+import { DoorSync } from '../../assets/admin/tickets/doorSync.js';
 import { visitId } from '../../assets/admin/tickets/visitId.js';
 
 const cases = JSON.parse(readFileSync(new URL('../Fixtures/door-cases.json', import.meta.url), 'utf8'));
@@ -16,22 +18,27 @@ for (const one of cases.cases) {
     const part = cases.parts.find((row) => row.id === one.part);
     const ticket = {
       id: 'ticket', state: one.state ?? 'valid', madeAt: one.madeAt ?? NOW, kinds: one.kinds, slot: one.slot ? { from: one.slot[0], until: one.slot[1] } : null,
-      entries: (one.used ?? []).map((turn, index) => ({ id: String(index), part: part.id, turn, day: '2027-05-21', at: NOW })),
+      entries: [...(one.used ?? []).map((turn) => [turn, null]), ...(one.left ?? []).map((turn) => [turn, NOW])].map(([turn, left], index) => ({ id: String(index), part: part.id, turn, day: '2027-05-21', at: NOW, left, movedBy: null })),
     };
     const list = { ...cases, tickets: [ticket] };
     const at = new Date(one.at ?? NOW);
 
-    assert.equal(judged(list, part, ticket, at), one.answer);
+    assert.equal((one.out ? judgedOut : judged)(list, part, ticket, at), one.answer);
+    if (one.entries && ['welcome', 'goodbye'].includes(one.answer)) {
+      const [after] = withVisit(list, ticket, { visit: 'v', part: part.id, at: at.toISOString(), out: one.out ?? false }).tickets;
+      assert.equal(after.entries.length, one.entries);
+      assert.equal(after.entries[0].left !== null, one.out ?? false);
+    }
     if (one.turn) {
       assert.equal(withVisit(list, ticket, { visit: 'v', part: part.id, at: at.toISOString() }).tickets[0].entries.at(-1).turn, one.turn);
     }
   });
 }
 
-const walk = { id: 'walk', name: 'Walk', from: null, until: null, atChosenTime: false, minutesEarly: 0, goal: 2 };
+const walk = { id: 'walk', name: 'Walk', from: null, until: null, atChosenTime: false, minutesEarly: 0, goal: 2, leaving: 'free' };
 const bar = { ...walk, id: 'bar', name: 'Bar', goal: null };
 const jan = { id: '1', code: 'K7M4-Q2XP-9HTR-3WBA', name: 'Jan de Vries', label: '5 km', reference: 'AAAA-BBBB', state: 'valid', notes: [], madeAt: '2027-05-01T12:00:00+02:00', kinds: ['walker'], slot: null, entries: [] };
-const mia = { ...jan, id: '2', code: '22M4-Q2XP-9HTR-3WBA', name: 'Mía Bakker', label: '10 km', entries: [{ id: 'e1', part: 'walk', turn: '2027-05-18#1', day: '2027-05-18', at: '2027-05-18T19:42:00+02:00' }] };
+const mia = { ...jan, id: '2', code: '22M4-Q2XP-9HTR-3WBA', name: 'Mía Bakker', label: '10 km', entries: [{ id: 'e1', part: 'walk', turn: '2027-05-18#1', day: '2027-05-18', at: '2027-05-18T19:42:00+02:00', left: null, movedBy: null }] };
 const list = { parts: [walk, bar], kinds: [{ id: 'walker', daysValid: null, access: [{ part: 'walk', times: 1, per: 'day' }] }], day: '2027-05-18', nextDay: '2027-05-19T05:00:00+02:00', now: '2027-05-18T20:00:00+02:00', tickets: [jan, mia] };
 const evening = new Date('2027-05-18T20:00:00+02:00');
 const tomorrow = new Date('2027-05-19T19:00:00+02:00');
@@ -71,13 +78,77 @@ test('a visit counts once, also when it is remembered and comes back from the se
 });
 
 test('it counts who is in, and who did all of it', () => {
-  assert.deepEqual(counts(list, walk, evening), { all: 2, in: 1, out: 1, complete: 0 });
-  assert.deepEqual(counts(list, bar, evening), { all: 0, in: 0, out: 0, complete: 0 }, 'Nobody has a ticket for the bar.');
+  assert.deepEqual(counts(list, walk, evening), { all: 2, in: 1, out: 1, now: 1, complete: 0 });
+  assert.deepEqual(counts(list, bar, evening), { all: 0, in: 0, out: 0, now: 0, complete: 0 }, 'Nobody has a ticket for the bar.');
   assert.equal(counts(list, walk, tomorrow).in, 0);
   const second = withVisit(list, mia, visit(tomorrow));
   assert.equal(isComplete(second, walk, ticketOf(second, '2')), true);
   assert.equal(counts(second, walk, tomorrow).complete, 1);
   assert.equal(isOnce(list, walk), false);
+});
+
+test('who starts is on the way until the finish, and only then walked that day', () => {
+  const route = { ...walk, goal: 1, leaving: 'finish' };
+  const day = { ...list, parts: [route] };
+  assert.equal(counts(day, route, evening).now, 1);
+  assert.equal(isComplete(day, route, mia), false);
+  const home = withVisit(day, mia, visit(evening, { out: true }));
+  assert.equal(isInside(home, route, ticketOf(home, '2'), evening), false);
+  assert.equal(isComplete(home, route, ticketOf(home, '2')), true);
+  assert.deepEqual(found(day, route, '', 'now', evening), [mia]);
+  const missed = withVisit(day, jan, visit(evening, { out: true, anyway: true }));
+  assert.equal(isComplete(missed, route, ticketOf(missed, '1')), true, 'Nobody scanned them at the start.');
+});
+
+test('a ticket for another day is not expected today', () => {
+  const slot = (day) => ({ from: `2027-05-${day}T10:00:00+02:00`, until: `2027-05-${day}T11:00:00+02:00` });
+  const times = { ...list, tickets: [{ ...jan, slot: slot(18) }, { ...jan, id: '3', slot: slot(19) }] };
+  assert.equal(counts(times, walk, evening).all, 1);
+  assert.equal(counts(times, walk, tomorrow).all, 1);
+  assert.equal(found(times, walk, '', 'all', evening).length, 2);
+});
+
+/** A server with these answers, in order, and a door that listens to it. */
+function door(answers, waiting = []) {
+  const asked = [];
+  const queue = doorQueue({ getItem: () => JSON.stringify(waiting), setItem: () => {}, removeItem: () => {} }, 'event');
+  const answer = (path) => {
+    asked.push(path);
+    const next = answers.shift();
+    if (next instanceof Error) {
+      throw next;
+    }
+
+    return next;
+  };
+  const one = { asked, list: null, wrong: [] };
+  one.sync = new DoorSync({ url: 'door', get: async (path) => answer(path), send: async (method, path) => answer(path), queue, change: (next) => { one.list = next(one.list); }, contradicted: (admission) => one.wrong.push(admission) });
+
+  return one;
+}
+
+test('a door gets a long list a page at a time, and goes on where the connection stopped', async () => {
+  globalThis.document = { hidden: false };
+  const lea = { ...jan, id: '3' };
+  const news = { ...list, now: 'later', next: null, tickets: [{ ...jan, state: 'blocked' }] };
+  const here = door([{ ...list, next: '1', tickets: [jan] }, new Error('gone'), { next: null, tickets: [mia, lea] }, news], []);
+  await here.sync.open();
+  assert.equal(here.list.tickets.length, 1);
+  await assert.rejects(here.sync.round());
+  await here.sync.round();
+  assert.deepEqual(here.asked, ['door', 'door?after=1', 'door?after=1', `door?since=${encodeURIComponent(list.now)}&after=`]);
+  assert.deepEqual(here.list.tickets.map((ticket) => [ticket.id, ticket.state]), [['1', 'blocked'], ['2', 'valid'], ['3', 'valid']]);
+  assert.equal(here.sync.now, 'later');
+});
+
+test('a door tells what it did first, hears what was wrong, and starts over on a new day', async () => {
+  const sent = { visit: 'v1', ticket: '2', part: 'walk', at: evening.toISOString() };
+  const here = door([{ ...list, next: '1', tickets: [jan] }, { admission: 'already_in', ticket: mia }, { next: null, tickets: [mia] }, { ...list, day: '2027-05-19', next: null, tickets: [] }, { ...list, day: '2027-05-19', next: null }], [sent]);
+  await here.sync.open();
+  await here.sync.round();
+  assert.deepEqual(here.wrong, ['already_in']);
+  assert.equal(here.asked.at(-1), 'door');
+  assert.equal(here.sync.day, '2027-05-19');
 });
 
 test('people are found by a part of what is known, without accents', () => {

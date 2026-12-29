@@ -44,7 +44,7 @@ final readonly class DoorAdminController
     }
 
     /**
-     * With `?since=`, the `now` of the answer before: only what changed.
+     * With `?after=`, the `next` of the answer before: the page after it. With `?since=`, the `now` of an answer before: only what changed.
      */
     #[Route(self::PATH, name: 'hive_ticket_door', methods: ['GET'])]
     #[RequiresPermission(TicketAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
@@ -52,12 +52,13 @@ final readonly class DoorAdminController
     {
         $occasion = $this->occasions->find($id) ?? throw new TicketNotFound();
 
-        return new JsonResponse($this->list->of($occasion, $request->getLocale(), $this->clock->read($request->query->getString('since'))));
+        return new JsonResponse($this->list->of($occasion, $request->getLocale(), $request->query->getString('after'), $this->clock->read($request->query->getString('since'))));
     }
 
     /**
-     * `{ticket, part, at, visit, anyway}`: a code or the id of a ticket, what it is shown for, when that was if it is not now, an id the phone gave the
-     * visit so it counts once, and whether to let them in whatever the ticket says.
+     * `{ticket, part, at, visit, anyway, out}`: a code or the id of a ticket, what it is shown for, when that was if it is not now, an id the phone gave the
+     * visit so it counts once, and whether to let them in whatever
+     * the ticket says, and whether they go instead of come.
      */
     #[Route(self::PATH . '/entries', name: 'hive_ticket_let_in', methods: ['POST'])]
     #[RequiresPermission(TicketAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
@@ -68,7 +69,7 @@ final readonly class DoorAdminController
             $id,
             $data->getString('part'),
             $data->getString('ticket'),
-            new ClaimedVisit($this->clock->read($data->getString('at')), $this->editors->current(), $data->getString('visit') ?: null, $data->getBoolean('anyway')),
+            new ClaimedVisit($this->clock->read($data->getString('at')), $this->editors->current(), $data->getString('visit') ?: null, $data->getBoolean('anyway'), $data->getBoolean('out')),
         ), DoorAnswer::class);
 
         return new JsonResponse([
@@ -96,6 +97,6 @@ final readonly class DoorAdminController
      */
     private function row(Ticket $ticket, Request $request): array
     {
-        return $this->list->rows([$ticket], $request->getLocale())[0];
+        return $this->list->rows([$ticket->getId()], $request->getLocale())[0];
     }
 }

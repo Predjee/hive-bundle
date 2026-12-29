@@ -45,6 +45,11 @@ final readonly class Turns
         return array_find($this->all($visit->day), static fn (string $turn): bool => ! \in_array($turn, $used, true));
     }
 
+    public function isEndless(): bool
+    {
+        return $this->endless;
+    }
+
     public function isOne(): bool
     {
         return $this->daily + $this->total === 1;

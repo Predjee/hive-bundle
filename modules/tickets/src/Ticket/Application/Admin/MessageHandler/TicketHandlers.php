@@ -40,7 +40,7 @@ final readonly class TicketHandlers
         return $this->change($message->ticketId, function (Ticket $ticket) use ($message): void {
             $part = $ticket->getOccasion()->part($message->partId);
             if ($part !== null) {
-                $ticket->takeBackLastEntry($part, $this->clock->now());
+                $ticket->takeBackLast($part, $this->clock->now());
             }
         });
     }

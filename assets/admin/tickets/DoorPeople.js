@@ -3,7 +3,8 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { interfaceLocale } from '../shared/interfaceLocale';
 import { momentOfToday } from '../shared/moments';
 import { Badge, Button, Card, PillChoices, SearchField } from '../shared/ui';
-import { counts, found, isComplete, judged, lastVisit } from './doorModel';
+import { counts, found, isComplete } from './doorCounts';
+import { judged, judgedOut, lastVisit } from './doorModel';
 import styles from './Tickets.scss';
 
 const h = React.createElement;
@@ -12,24 +13,28 @@ const t = (key, parameters) => translate(`yiggle_hive.tickets.people.${key}`, pa
 // Somebody who looks for more types another letter.
 const MOST = 50;
 
-function Person({ list, part, ticket, now, busy, onLetIn, onTakeBack, onBlock }) {
-  const verdict = judged(list, part, ticket, now);
+const PASSES = { welcome: 'yiggle_hive.tickets.people.let_in', goodbye: 'yiggle_hive.tickets.people.let_out' };
+
+function Person({ list, part, ticket, now, isOut, busy, onLetIn, onTakeBack, onBlock }) {
+  const verdict = (isOut ? judgedOut : judged)(list, part, ticket, now);
   const visit = lastVisit(part, ticket);
 
   return h('li', { className: styles.person },
     h('span', { className: styles.what },
       h('strong', null, ticket.name ?? ticket.reference ?? t('nameless')),
-      h('span', { className: styles.sub }, [ticket.label, ticket.reference, visit && t('last', { moment: momentOfToday(visit.at, interfaceLocale()) })].filter(Boolean).join(' · ')),
+      h('span', { className: styles.sub }, [ticket.label, ticket.reference, visit && t('last', { moment: momentOfToday(visit.at, interfaceLocale()) }), visit?.left && t('left', { moment: momentOfToday(visit.left, interfaceLocale()) })].filter(Boolean).join(' · ')),
       h('span', { className: styles.badges },
         ticket.state === 'cancelled' && h(Badge, { tone: 'danger' }, t('cancelled')),
         ticket.state === 'blocked' && h(Badge, { tone: 'danger' }, t('blocked')),
         isComplete(list, part, ticket) && h(Badge, { tone: 'success', icon: 'check' }, t('did_it')),
         ticket.notes.map((note) => h(Badge, { key: note, tone: 'warning', wrap: true }, note)))),
     h('span', { className: styles.presses },
-      onLetIn && verdict === 'welcome' && h(Button, { variant: 'primary', small: true, disabled: busy, onClick: () => onLetIn(ticket) }, t('let_in')),
+      onLetIn && PASSES[verdict] !== undefined && h(Button, { variant: 'primary', small: true, disabled: busy, onClick: () => onLetIn(ticket) }, translate(PASSES[verdict])),
       onTakeBack && visit && ticket.state === 'valid' && h(Button, { small: true, disabled: busy, onClick: () => onTakeBack(ticket) }, t('take_back')),
       onBlock && ticket.state !== 'cancelled' && h(Button, { variant: 'ghost', small: true, disabled: busy, onClick: () => onBlock(ticket) }, ticket.state === 'blocked' ? t('unblock') : t('block'))));
 }
+
+const NOW = { return: 'yiggle_hive.tickets.people.inside', finish: 'yiggle_hive.tickets.people.on_the_way' };
 
 /** Everybody with a ticket: to find who forgot it, and to see who is still to come. */
 export default function DoorPeople({ list, part, now, ...actions }) {
@@ -45,6 +50,7 @@ export default function DoorPeople({ list, part, now, ...actions }) {
         { value: 'all', label: t('all', { count: sum.all }) },
         { value: 'out', label: t('out', { count: sum.out }) },
         { value: 'in', label: t('in', { count: sum.in }) },
+        ...(part.leaving === 'free' ? [] : [{ value: 'now', label: translate(NOW[part.leaving], { count: sum.now }) }]),
         ...(part.goal === null ? [] : [{ value: 'complete', label: t('complete', { count: sum.complete }) }]),
       ] })),
     people.length === 0 && h('p', { className: styles.sub, role: 'status' }, t('nobody')),

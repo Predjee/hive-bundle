@@ -4,10 +4,14 @@
 /** However it was typed or scanned: `abcd 2345…` is `ABCD-2345-…`. */
 export const written = (code) => (String(code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').match(/.{1,4}/g) ?? []).join('-');
 
-export const ticketOf = (list, shown) => list.tickets.find((ticket) => ticket.code === written(shown) || ticket.id === shown) ?? null;
+export function ticketOf(list, shown) {
+  const code = written(shown);
+
+  return list.tickets.find((ticket) => ticket.code === code || ticket.id === shown) ?? null;
+}
 
 const MINUTE = 60 * 1000;
-const DAY = 24 * 60 * MINUTE;
+export const DAY = 24 * 60 * MINUTE;
 
 /** The day it is at the door, which starts in the early morning. A phone without a connection goes on counting. */
 export function dayAt(list, at) {
@@ -20,11 +24,11 @@ const kindsOf = (list, ticket) => list.kinds.filter((kind) => ticket.kinds.inclu
 
 const isOver = (kind, ticket, at) => kind.daysValid !== null && at.getTime() > Date.parse(ticket.madeAt) + kind.daysValid * DAY;
 
-const accessTo = (kind, part) => kind.access.filter((access) => access.part === part.id);
+export const accessTo = (kind, part) => kind.access.filter((access) => access.part === part.id);
 
 const rightsTo = (list, part, ticket, at) => kindsOf(list, ticket).filter((kind) => !isOver(kind, ticket, at)).flatMap((kind) => accessTo(kind, part));
 
-const usedAt = (part, ticket) => ticket.entries.filter((entry) => entry.part === part.id);
+export const usedAt = (part, ticket) => ticket.entries.filter((entry) => entry.part === part.id);
 
 /** The times a ticket is good for at a part, each with its name; those of today first, as they are gone tomorrow. Null when it has no end. */
 function turnsOf(rights, day) {
@@ -65,6 +69,26 @@ function momentOf(part, ticket, at) {
   return at.getTime() > until ? 'too_late' : null;
 }
 
+/** The first of today that went out, or that did not. */
+const entryOf = (list, part, ticket, at, left) => {
+  const day = dayAt(list, at);
+
+  return usedAt(part, ticket).find((entry) => entry.day === day && (entry.left !== null) === left);
+};
+
+/** Where it is looked at who goes: in, or on the way, now. */
+export const isInside = (list, part, ticket, at) => entryOf(list, part, ticket, at, false) !== undefined;
+
+const comesBack = (list, part, ticket, at) => part.leaving === 'return' && entryOf(list, part, ticket, at, true) !== undefined;
+
+/** A pass for as often as they like does not bring in a second one. */
+const isStillIn = (list, part, ticket, at) => part.leaving !== 'free' && (isInside(list, part, ticket, at) || (part.leaving === 'finish' && entryOf(list, part, ticket, at, true) !== undefined));
+
+/** What the door says to somebody who goes. */
+export const judgedOut = (list, part, ticket, at) => (ticket === null ? 'unknown' : isInside(list, part, ticket, at) ? 'goodbye' : 'not_in');
+
+const usedUp = (list, rights, at) => (turnsOf(rights, dayAt(list, at)).length === 1 ? 'already_in' : 'used_up');
+
 /** @returns {'welcome'|'already_in'|'used_up'|'not_included'|'blocked'|'cancelled'|'too_early'|'too_late'|'unknown'} */
 export function judged(list, part, ticket, at) {
   if (ticket === null) {
@@ -72,6 +96,9 @@ export function judged(list, part, ticket, at) {
   }
   if (ticket.state !== 'valid') {
     return ticket.state;
+  }
+  if (comesBack(list, part, ticket, at)) {
+    return 'welcome';
   }
   if (!kindsOf(list, ticket).some((kind) => accessTo(kind, part).length > 0)) {
     return 'not_included';
@@ -82,12 +109,14 @@ export function judged(list, part, ticket, at) {
   }
   const free = freeTurns(list, part, ticket, at);
 
-  return momentOf(part, ticket, at) ?? (free === null || free.length > 0 ? 'welcome' : turnsOf(rights, dayAt(list, at)).length === 1 ? 'already_in' : 'used_up');
+  const good = free === null ? !isStillIn(list, part, ticket, at) : free.length > 0;
+
+  return momentOf(part, ticket, at) ?? (good ? 'welcome' : free === null ? 'already_in' : usedUp(list, rights, at));
 }
 
-const OVERRULED = ['already_in', 'used_up', 'not_included', 'too_early', 'too_late'];
+const OVERRULED = ['not_in', 'already_in', 'used_up', 'not_included', 'too_early', 'too_late'];
 
-/** Whoever stands there may let somebody in all the same, but not with a ticket that somebody stopped on purpose. */
+/** Whoever stands there may let somebody pass all the same, but not with a ticket that somebody stopped on purpose. */
 export const mayBeOverruled = (admission) => OVERRULED.includes(admission);
 
 /** Whether a kind of ticket opens this part. */
@@ -105,19 +134,31 @@ export const withTicket = (list, ticket) => (ticket === null ? list : replaced(l
 export function withVisit(list, ticket, visit) {
   const part = list.parts.find((one) => one.id === visit.part);
   const at = new Date(visit.at);
-  if (part === undefined || ticket.entries.some((entry) => entry.id === visit.visit)) {
+  if (part === undefined || ticket.entries.some((entry) => entry.id === visit.visit || entry.movedBy === visit.visit)) {
     return list;
+  }
+  const left = visit.out ? visit.at : null;
+  const moved = visit.out ? entryOf(list, part, ticket, at, false) : part.leaving === 'return' ? entryOf(list, part, ticket, at, true) : undefined;
+  if (moved !== undefined) {
+    return replaced(list, { ...ticket, entries: ticket.entries.map((entry) => (entry === moved ? { ...entry, left, movedBy: visit.visit } : entry)) });
   }
   const turn = visit.anyway ? null : freeTurns(list, part, ticket, at)?.[0];
 
-  return replaced(list, { ...ticket, entries: [...ticket.entries, { id: visit.visit, part: part.id, turn: turn ?? `free ${visit.visit}`, day: dayAt(list, at), at: visit.at }] });
+  return replaced(list, { ...ticket, entries: [...ticket.entries, { id: visit.visit, part: part.id, turn: turn ?? `free ${visit.visit}`, day: dayAt(list, at), at: visit.at, left, movedBy: null }] });
 }
 
 /** What changed on the server, on what this door had; what it let in itself and has not sent yet stays. */
 export function merged(list, news, waiting = []) {
   const unsent = new Set(waiting.map((visit) => visit.ticket));
+  const fresh = new Map(news.tickets.filter((ticket) => !unsent.has(ticket.id)).map((ticket) => [ticket.id, ticket]));
+  const known = fresh.size === 0 ? list.tickets : list.tickets.map((ticket) => {
+    const now = fresh.get(ticket.id);
+    fresh.delete(ticket.id);
 
-  return news.tickets.filter((ticket) => !unsent.has(ticket.id)).reduce(withTicket, { ...news, tickets: list.tickets });
+    return now ?? ticket;
+  });
+
+  return { ...news, tickets: fresh.size === 0 ? known : [...known, ...fresh.values()] };
 }
 
 export function isIn(list, part, ticket, at) {
@@ -127,39 +168,12 @@ export function isIn(list, part, ticket, at) {
   return used.some((entry) => entry.day === day) || (used.length > 0 && freeTurns(list, part, ticket, at)?.length === 0);
 }
 
-/** Came on as many days as it takes, such as all four evenings. */
-export const isComplete = (list, part, ticket) => part.goal !== null && new Set(usedAt(part, ticket).map((entry) => entry.day)).size >= part.goal;
-
-/** Whether people come here once, so "in" is in for good. */
-export const isOnce = (list, part) => list.kinds.flatMap((kind) => accessTo(kind, part)).every((access) => access.times === 1 && access.per === 'total');
-
-export function counts(list, part, at) {
-  const expected = list.tickets.filter((ticket) => ticket.state !== 'cancelled' && partsOf(list, ticket).includes(part));
-  const inside = expected.filter((ticket) => isIn(list, part, ticket, at)).length;
-
-  return { all: expected.length, in: inside, out: expected.length - inside, complete: expected.filter((ticket) => isComplete(list, part, ticket)).length };
-}
-
-const SHOWS = { all: () => true, in: isIn, out: (list, part, ticket, at) => ticket.state !== 'cancelled' && partsOf(list, ticket).includes(part) && !isIn(list, part, ticket, at), complete: isComplete };
-
-const plain = (text) => String(text ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
-/** The people a name, a kind, a reference or a code finds; every word has to be there. */
-export function found(list, part, text, show, at) {
-  const words = plain(text).split(/\s+/).filter(Boolean);
-
-  return list.tickets.filter((ticket) => {
-    const said = plain([ticket.name, ticket.label, ticket.reference, ticket.code].join(' '));
-
-    return SHOWS[show](list, part, ticket, at) && words.every((word) => said.includes(word));
-  });
-}
-
 export const lastVisit = (part, ticket) => usedAt(part, ticket).at(-1) ?? null;
 
 /** What the door says besides yes or no: when it was used or when it starts, what it is for instead, and how often it still works. */
 export function detailsOf(list, part, ticket, admission, at) {
-  const before = lastVisit(part, ticket)?.at ?? null;
+  const last = lastVisit(part, ticket);
+  const before = (admission === 'not_in' ? last?.left : null) ?? last?.at ?? null;
   const { from } = hoursOf(part, ticket);
   const left = timesLeft(list, part, ticket, at);
   const isMany = rightsTo(list, part, ticket, at).some((right) => right.times !== 1);

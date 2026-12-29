@@ -9,7 +9,7 @@ const newId = () => {
   return `new-${lastNew}`;
 };
 
-const PART = { from: null, until: null, atChosenTime: false, minutesEarly: 0, goal: null, inUse: false };
+const PART = { from: null, until: null, atChosenTime: false, minutesEarly: 0, goal: null, leaving: 'free', inUse: false };
 const KIND = { price: null, places: null, daysValid: null, extra: false, onSale: true, access: [], skus: [], inUse: false, taken: 0 };
 
 export const newPart = (values) => ({ ...PART, id: newId(), ...values });
@@ -32,7 +32,7 @@ export const STARTS = {
 
     return { parts: days, kinds: [...days.map((day) => newKind({ name: day.name, access: [once(day)] })), newKind({ name: names.all, access: days.map(once) })] };
   },
-  daily: (names) => withOne(names, { goal: 4 }, { per: 'day' }),
+  daily: (names) => withOne(names, { goal: 4, leaving: 'finish' }, { per: 'day' }),
   card: (names) => withOne(names, {}, { times: 10 }, { name: names.card, daysValid: 365 }),
   season: (names) => withOne(names, {}, { times: null }, { name: names.season, daysValid: 365 }),
   times: (names) => withOne(names, { atChosenTime: true, minutesEarly: 15 }, {}),

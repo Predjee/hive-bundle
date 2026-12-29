@@ -1,11 +1,17 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Button, Card, FieldLabel, Hint, SectionHeader, SwitchRow, TextInput } from '../../shared/ui';
+import { Button, Card, FieldLabel, Hint, SectionHeader, Select, SwitchRow, TextInput } from '../../shared/ui';
 import styles from '../Tickets.scss';
 import { numberOf } from './eventModel';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.event.${key}`, parameters);
+
+const LEAVING = {
+  free: 'yiggle_hive.tickets.event.leaving_free',
+  return: 'yiggle_hive.tickets.event.leaving_return',
+  finish: 'yiggle_hive.tickets.event.leaving_finish',
+};
 
 /** `2027-05-18T17:00:00` for a field that takes no seconds. */
 const minuteOf = (moment) => (moment ?? '').slice(0, 16);
@@ -30,6 +36,10 @@ function Part({ part, canGo, onChange, onRemove }) {
       h('div', { className: styles.field },
         h(SwitchRow, { id: `${id}-times`, label: t('part_times'), checked: part.atChosenTime, onChange: (atChosenTime) => change({ atChosenTime, minutesEarly: atChosenTime ? part.minutesEarly || 15 : part.minutesEarly }) })),
       part.atChosenTime && h(Field, { id: `${id}-early`, label: t('part_early'), type: 'number', min: 0, value: part.minutesEarly, onChange: ({ target }) => change({ minutesEarly: numberOf(target.value) ?? 0 }) }),
+      h('div', { className: styles.field },
+        h(FieldLabel, { htmlFor: `${id}-leaving` }, t('leaving')),
+        h(Select, { id: `${id}-leaving`, value: part.leaving, items: Object.entries(LEAVING).map(([value, label]) => ({ value, label: translate(label) })), onChange: (leaving) => change({ leaving }) }),
+        h(Hint, null, t('leaving_text'))),
       h(Field, { id: `${id}-goal`, label: t('part_goal'), hint: t('part_goal_text'), type: 'number', min: 2, value: part.goal ?? '', onChange: ({ target }) => change({ goal: numberOf(target.value) }) })),
     canGo && !part.inUse && h(Button, { small: true, variant: 'ghost', icon: 'trash', onClick: () => onRemove(part.id) }, t('part_remove', { name: part.name })));
 }
