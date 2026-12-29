@@ -56,6 +56,8 @@ final readonly class FormEditTabs implements FormViewConfiguratorInterface
                     PermissionTypes::ADD => 'yiggle_hive.copy_form',
                     PermissionTypes::DELETE => 'sulu_admin.delete',
                 ]), new ToolbarAction('yiggle_hive.form_preview')])
+                // What can be chosen depends on the questions of the form, such as a place or a ticket for each participant.
+                ->setOption('routerAttributesToFormMetadata', ['id'])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
     }

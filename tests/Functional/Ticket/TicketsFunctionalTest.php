@@ -226,6 +226,11 @@ final class TicketsFunctionalTest extends FunctionalTestCase
         self::assertSame('One ticket, 0 used.', $contributor->sections($submission, 'en')[0]->toArray()['text']);
 
         $section->write($form, [
+            'givesTickets' => true,
+            'ticketQuestion' => '',
+        ]);
+        self::assertSame('walkers', $section->read($form)['ticketQuestion'], 'Nothing chosen changes nothing.');
+        $section->write($form, [
             'givesTickets' => false,
         ]);
         $this->em->flush();

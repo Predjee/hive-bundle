@@ -82,6 +82,7 @@ final class PaymentAdmin extends Admin
                 ->setOption('tabTitle', 'yiggle_hive.commerce.tabs.payment')
                 ->setOption('tabOrder', FormAdminKeys::TAB_PAYMENT)
                 ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
+                ->setOption('routerAttributesToFormMetadata', ['id'])
                 ->setOption('formKey', FormSettingsTab::formKey(FormSettingsTab::PAYMENT))
                 ->setOption('toolbarActions', [
                     new ToolbarAction('sulu_admin.save'),

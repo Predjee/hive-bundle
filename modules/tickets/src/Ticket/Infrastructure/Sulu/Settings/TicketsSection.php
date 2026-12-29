@@ -144,9 +144,10 @@ final readonly class TicketsSection implements FormSettingsSectionInterface, For
         [$occasion, $kind] = $values->has(self::WHAT) || $tickets === null ? $this->chosen($form, $values) : [$tickets->getOccasion(), $tickets->getKind()];
         $tickets ??= $this->tickets->start($form, $occasion);
         $tickets->give($occasion, $kind);
-        if ($values->has(self::QUESTION)) {
-            $question = $values->string(self::QUESTION);
-            $tickets->giveOnePer(\in_array($question, [null, '', TicketQuestionValuesProvider::REGISTRATION], true) ? null : $question);
+        $question = $values->string(self::QUESTION) ?? '';
+        // Nothing chosen says nothing, or everybody but the first would lose their ticket.
+        if ($question !== '') {
+            $tickets->giveOnePer($question === TicketQuestionValuesProvider::REGISTRATION ? null : $question);
         }
         if ($before !== [$tickets->getKind(), $tickets->getQuestion()]) {
             // Once this is stored: it makes the tickets of those who registered already.

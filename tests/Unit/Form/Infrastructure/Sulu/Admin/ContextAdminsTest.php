@@ -204,7 +204,10 @@ final class ContextAdminsTest extends TestCase
         self::assertSame(HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[FormAdminKeys::EDIT_VIEW . '.details']->getType());
         self::assertSame('/details', $views[FormAdminKeys::EDIT_VIEW . '.details']->getPath());
         self::assertSame(HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[FormAdminKeys::EDIT_VIEW . '.email']->getType());
-        self::assertSame(['id'], $views[FormAdminKeys::EDIT_VIEW . '.email']->getOption('routerAttributesToFormMetadata'));
+        // What can be chosen in a setting, such as a ticket for each participant, comes from the questions of the form.
+        foreach ([FormAdminKeys::EDIT_VIEW . '.details', FormAdminKeys::EDIT_VIEW . '.email', PaymentAdminKeys::PAYMENT_VIEW] as $tab) {
+            self::assertSame(['id'], $views[$tab]->getOption('routerAttributesToFormMetadata'), $tab);
+        }
     }
 
     public function testThePermissionsTabNeedsTheSecurityPermissionOnForms(): void
