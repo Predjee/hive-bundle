@@ -16,6 +16,8 @@ use Yiggle\Hive\Ordering\Application\Connection\ConnectedOrdersInterface;
 use Yiggle\Hive\Ordering\Application\Connection\OrderRefused;
 use Yiggle\Hive\Ordering\Application\Connection\OutgoingBuyer;
 use Yiggle\Hive\Ordering\Application\Connection\OutgoingOrder;
+use Yiggle\Hive\Ordering\Application\Handover\OutgoingOrders;
+use Yiggle\Hive\Ordering\Domain\Model\DeliveryAddress;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -153,6 +155,14 @@ final class WooCommerceFunctionalTest extends ShopFunctionalTestCase
         self::assertSame(2250, $this->onlyOrder()->getTotal()->minor);
         $order = $this->inWooCommerce();
         self::assertSame(['22.50', '3.90', 2], [$order['total'], $order['total_tax'], \count($order['fee_lines'])]);
+
+        // WooCommerce works out the VAT again when an address changes.
+        $this->onlyOrder()->deliverTo(new DeliveryAddress('Jan Bakker', 'Markt 2', '3511 AA', 'Utrecht', 'NL'));
+        $this->em->flush();
+        $this->tell((string) $order['id'], 0);
+        $corrected = $this->inWooCommerce();
+        self::assertSame(['Markt 2', '22.50', '3.90'], [$corrected['shipping']['address_1'], $corrected['total'], $corrected['total_tax']]);
+
         $this->tell((string) $order['id'], 2250);
         self::assertSame('refunded', $this->inWooCommerce()['status']);
     }
@@ -218,7 +228,10 @@ final class WooCommerceFunctionalTest extends ShopFunctionalTestCase
     {
         $order = $this->onlyOrder();
 
-        return $this->orders()->tell(new OutgoingOrder($order, new OutgoingBuyer(name: 'Jan Bakker', email: 'jan@example.test'), new Money($refunded, 'EUR')), $reference)->reference;
+        $outgoing = self::getContainer()->get('test.outgoing_orders');
+        self::assertInstanceOf(OutgoingOrders::class, $outgoing);
+
+        return $this->orders()->tell(new OutgoingOrder($order, $outgoing->of($order)->buyer, new Money($refunded, 'EUR')), $reference)->reference;
     }
 
     private function orders(): ConnectedOrdersInterface

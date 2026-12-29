@@ -10,6 +10,7 @@ use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
+use Yiggle\Hive\Ordering\Application\Handover\OutgoingOrders;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\HiveWooCommerce\Feed\WooCommerceFeed;
 use Yiggle\HiveWooCommerce\HiveWooCommerceBundle;
@@ -56,6 +57,7 @@ final class WooCommerceTestKernel extends ShopTestKernel
                 ],
             ]]);
         $container->setAlias('test.woocommerce_feed', WooCommerceFeed::class)->setPublic(true);
+        $container->setAlias('test.outgoing_orders', OutgoingOrders::class)->setPublic(true);
         $container->setAlias('test.woocommerce_orders', WooCommerceOrders::class)->setPublic(true);
         foreach ([StockInterface::class, FulfilmentRepositoryInterface::class] as $id) {
             $container->setAlias('test.' . $id, $id)->setPublic(true);
