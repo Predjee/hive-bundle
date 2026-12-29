@@ -86,6 +86,23 @@ final readonly class DoctrineNewsRepository implements NewsRepositoryInterface
     }
 
     #[\Override]
+    public function thatCalledOff(Ticket $ticket): ?News
+    {
+        return array_find($this->ofOccasion($ticket->getOccasion()), static fn (News $news): bool => $news->callsOff() && ($news->getSlot() === null || $news->getSlot() === $ticket->getSlot()));
+    }
+
+    #[\Override]
+    public function include(Ticket $ticket, ?News $news, \DateTimeImmutable $now): void
+    {
+        $ticket->moveTo(TicketState::Cancelled, $now, $news);
+        $submission = $ticket->getSubmission();
+        if ($news !== null && $submission !== null && $this->receiver($news->getId(), $submission->getUuid()) === null) {
+            $this->em->persist(new NewsReceiver($news, $submission));
+        }
+        $this->em->flush();
+    }
+
+    #[\Override]
     public function waiting(News $news): array
     {
         /** @var list<string> */
@@ -103,6 +120,12 @@ final readonly class DoctrineNewsRepository implements NewsRepositoryInterface
             'news' => $newsId,
             'submission' => $submissionUuid,
         ]);
+    }
+
+    #[\Override]
+    public function receiverById(string $id): ?NewsReceiver
+    {
+        return $this->em->find(NewsReceiver::class, $id);
     }
 
     #[\Override]

@@ -75,6 +75,17 @@ final readonly class PlacesLeft
     }
 
     /**
+     * Without what somebody is paying for now, for who counts that by themselves.
+     */
+    public function unsold(Kind $kind): ?int
+    {
+        $left = $this->ofKinds($kind->getOccasion())[$kind->getId()];
+        $reference = TicketPlaces::reference($kind->getId())->value;
+
+        return $left === null ? null : $left + ($this->reservations->waitingByItem($reference, $this->clock->now())[$reference] ?? 0);
+    }
+
+    /**
      * @param list<array{string, int|null}> $limits
      *
      * @return array<string, int|null>

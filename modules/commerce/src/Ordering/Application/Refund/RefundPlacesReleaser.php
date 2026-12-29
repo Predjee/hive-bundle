@@ -27,19 +27,21 @@ final readonly class RefundPlacesReleaser
     public function __invoke(OrderRefundedEvent $event): void
     {
         if (Refund::of($event->refund)->releasesPlaces()) {
-            $this->reservations->releaseUnits($event->order->getSubmission(), self::units($event->order, $event->refund));
+            $this->reservations->releaseUnits($event->order->getSubmission(), self::units($event->order, $event->refund, $this->reservations->itemsOfOptions($event->order->getSubmission())));
         }
     }
 
     /**
+     * @param array<string, string> $options what an option of the form keeps, by its value
+     *
      * @return array<string, positive-int> refunded units by item reference
      */
-    private static function units(OrderInterface $order, RefundInterface $refund): array
+    private static function units(OrderInterface $order, RefundInterface $refund, array $options): array
     {
         $quantities = $refund->getQuantities();
         $units = [];
         foreach ($order->getLines() as $line) {
-            $reference = $line->getItemReference();
+            $reference = $line->getItemReference() ?? $options[(string) $line->getSourceOption()] ?? null;
             $quantity = $quantities[(int) $line->getId()] ?? 0;
             if ($reference !== null && $quantity > 0) {
                 $units[$reference] = ($units[$reference] ?? 0) + $quantity;

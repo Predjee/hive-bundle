@@ -28,6 +28,7 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Ordering\Domain\Event\OrderCancelledEvent` | Once per order, when its registration is cancelled before any money came in | `order` |
 | `Ordering\Domain\Event\OrderAddressChangedEvent` | Each time an editor corrects where an order goes, before it is sent | `order` |
 | `Ordering\Domain\Event\OrderRefundedEvent` | Once per refund, when money goes back to the customer, all or part of it | `order`, `refundKey`, `refund` |
+| `Ordering\Domain\Event\OrderRefundFailedEvent` | Once per refund that the payment provider refuses, at once or days later; the customer has no money yet | `order`, `refund` |
 | `Ordering\Domain\Event\OrderPaymentReceivedEvent` | Once per amount an editor records as received for an order paid outside the site, before `OrderPaidEvent` when it pays the order in full; not for a settled difference or money paid back | `order`, `paymentId`, `amount`, `receivedOn` |
 | `Ordering\Domain\Event\ExtraPaymentReceivedEvent` | Once per payment that completes on a paid order or a cancelled registration | `order`, `payment` |
 | `Shop\Domain\Event\OrderFulfilmentChangedEvent` | Each time an editor sends the goods of an order, gets them ready, hands them over or puts that back | `order`, `way`, `state`, `changedAt`, `trackingUrl` |

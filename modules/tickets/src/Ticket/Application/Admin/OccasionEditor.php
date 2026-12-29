@@ -7,11 +7,11 @@ namespace Yiggle\Hive\Ticket\Application\Admin;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Ticket\Application\Places\InUse;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
 use Yiggle\Hive\Ticket\Domain\Model\Part;
 use Yiggle\Hive\Ticket\Domain\OccasionNotChanged;
-use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
 
 /**
  * Makes an event what the screen says. What somebody has a ticket for stays, so their ticket keeps its meaning.
@@ -23,7 +23,7 @@ final readonly class OccasionEditor
     private Currency $currency;
 
     public function __construct(
-        private TicketRepositoryInterface $tickets,
+        private InUse $inUse,
         private SiteClock $clock,
         #[Autowire(param: 'yiggle_hive.currency')]
         string $currency,
@@ -39,7 +39,7 @@ final readonly class OccasionEditor
         self::check($input);
         $occasion->rename(mb_substr($input->title, 0, Occasion::MAX_LENGTH));
         $occasion->offerTimes($input->daysAhead, $input->changeHours);
-        $inUse = $this->tickets->inUse($occasion);
+        $inUse = $this->inUse->of($occasion);
         $this->removeOthers($occasion, $input, $inUse);
         $parts = [];
         foreach ($input->parts as $position => $one) {

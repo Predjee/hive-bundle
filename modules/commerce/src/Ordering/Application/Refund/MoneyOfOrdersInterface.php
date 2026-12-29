@@ -41,7 +41,7 @@ interface MoneyOfOrdersInterface
 
     /**
      * @param array<int, int> $units by position
-     * @param string          $key   the same for the same reason, so it is never paid twice; at most 64 letters, digits and dashes
+     * @param string          $key   the same for the same reason, so it is never paid twice; at most 60 letters, digits and dashes. After the payment provider refused it, the same key tries again
      *
      * @return bool whether the money is back already; false while the payment provider works on it
      *

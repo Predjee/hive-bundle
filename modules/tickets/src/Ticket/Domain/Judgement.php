@@ -61,6 +61,14 @@ final readonly class Judgement
     }
 
     /**
+     * The one that is there, else a new one when they may come in.
+     */
+    public function entryOf(Ticket $ticket, Part $part, Visit $visit): ?TicketEntry
+    {
+        return $this->entry ?? ($this->turn === null ? null : new TicketEntry($ticket, $part, $visit, $this->turn));
+    }
+
+    /**
      * The first of that day that went out, or that did not.
      */
     private static function today(Ticket $ticket, Part $part, string $day, bool $left): ?TicketEntry

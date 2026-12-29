@@ -32,6 +32,13 @@ interface OccasionRepositoryInterface
     public function slots(Occasion $occasion, \DateTimeImmutable $after, ?\DateTimeImmutable $before = null): array;
 
     /**
+     * @param list<string> $ids of kinds and times of any occasion
+     *
+     * @return list<string> those of this one
+     */
+    public function ofThese(Occasion $occasion, array $ids): array;
+
+    /**
      * Stored with the next flush.
      */
     public function add(Occasion|TimeSlot $record): void;

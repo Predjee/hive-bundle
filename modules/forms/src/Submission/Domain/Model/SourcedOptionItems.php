@@ -60,6 +60,24 @@ final readonly class SourcedOptionItems
     }
 
     /**
+     * What each option keeps, by its value.
+     *
+     * @return array<string, string> item references
+     */
+    public function byOption(): array
+    {
+        $items = [];
+        foreach ($this->sourcedFields() as $field) {
+            $settings = FieldConfig::of($field->getConfig());
+            foreach ([$settings, ...array_map(FieldConfig::of(...), $settings->rowFields())] as $asked) {
+                $items += self::namesItems($asked) ? array_filter(array_column($asked->options(), 'itemReference', 'value')) : [];
+            }
+        }
+
+        return $items;
+    }
+
+    /**
      * @param array<mixed> $stepAnswers
      *
      * @return list<ItemReference>

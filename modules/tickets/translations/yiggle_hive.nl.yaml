@@ -3,6 +3,8 @@ yiggle_hive:
     all_day: 'Hele dag'
     surcharge: '%amount% toeslag per ticket'
     needs_ticket: '%ticket% hoort bij een ticket. Kies er ook een ticket bij.'
+    called_off: '%event% gaat niet door, dus aanmelden kan niet meer.'
+    not_for_sale: 'Aanmelden voor %event% kan op dit moment niet.'
     mail:
       time_subject: 'Een andere tijd voor %event%'
       time_text: 'Je komt nu op deze tijd: %time%.'

@@ -60,6 +60,11 @@ interface RefundInterface
      */
     public function getQuantities(): array;
 
+    /**
+     * Whoever made it wanted the places it was for to go to somebody else.
+     */
+    public function releasesPlaces(): bool;
+
     public function getStatus(): RefundStatus;
 
     public function getProviderReference(): ?string;

@@ -8,6 +8,7 @@ use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\News;
 use Yiggle\Hive\Ticket\Domain\Model\NewsReceiver;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
+use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 use Yiggle\Hive\Ticket\Domain\MoneyBack;
 use Yiggle\Hive\Ticket\Domain\Reach;
@@ -38,11 +39,23 @@ interface NewsRepositoryInterface
     public function add(News $news): void;
 
     /**
+     * What said that it does not go on, all of it or its time.
+     */
+    public function thatCalledOff(Ticket $ticket): ?News;
+
+    /**
+     * A ticket somebody got after that: it opens nothing, and the news is for them too.
+     */
+    public function include(Ticket $ticket, ?News $news, \DateTimeImmutable $now): void;
+
+    /**
      * @return list<string> the uuids of registrations that did not hear it yet, or whose money did not go back
      */
     public function waiting(News $news): array;
 
     public function receiver(string $newsId, string $submissionUuid): ?NewsReceiver;
+
+    public function receiverById(string $id): ?NewsReceiver;
 
     /**
      * One at a time per registration.

@@ -22,6 +22,8 @@ use Yiggle\Hive\Ticket\Domain\Model\Ticket;
  */
 abstract class TicketFunctionalTestCase extends FunctionalTestCase
 {
+    use KeepsMails;
+
     protected const string EVENTS = '/admin/api/hive/ticket-events';
 
     #[\Override]
@@ -29,6 +31,7 @@ abstract class TicketFunctionalTestCase extends FunctionalTestCase
     {
         parent::setUp();
         $this->client->disableReboot();
+        $this->keepMails();
     }
 
     /**
@@ -57,9 +60,9 @@ abstract class TicketFunctionalTestCase extends FunctionalTestCase
     /**
      * @param array<string, array<string, array{string, array<string, mixed>}>> $steps type and settings, by field, by step
      */
-    protected function form(array $steps): void
+    protected function form(array $steps, string $uuid = 'park'): void
     {
-        $form = new Form('park');
+        $form = new Form($uuid);
         $form->rename('Park');
         foreach ($steps as $name => $fields) {
             $step = new Step($name);

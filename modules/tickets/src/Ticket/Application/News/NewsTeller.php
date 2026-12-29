@@ -18,6 +18,11 @@ use Yiggle\Hive\Ticket\Domain\ToldState;
  */
 final readonly class NewsTeller
 {
+    /**
+     * How a refund names what it is for; the id of the receiver follows.
+     */
+    public const string REFUND = 'called-off-';
+
     public function __construct(
         private NewsRepositoryInterface $news,
         private TicketRepositoryInterface $tickets,
@@ -52,6 +57,6 @@ final readonly class NewsTeller
         $submission = $receiver->getSubmission();
         $tickets = array_values(array_filter($this->tickets->ofSubmission($submission->getUuid()), static fn (Ticket $ticket): bool => $ticket->getCalledOffBy() === $receiver->getNews()));
 
-        return $this->money?->giveBack($submission, $tickets, 'called-off-' . $receiver->getId()) ?? [MoneyBack::Nothing, 0];
+        return $this->money?->giveBack($submission, $tickets, self::REFUND . $receiver->getId()) ?? [MoneyBack::Nothing, 0];
     }
 }

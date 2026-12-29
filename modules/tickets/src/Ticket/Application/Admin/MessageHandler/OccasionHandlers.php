@@ -13,12 +13,12 @@ use Yiggle\Hive\Ticket\Application\Admin\Message\SaveOccasion;
 use Yiggle\Hive\Ticket\Application\Admin\OccasionEditor;
 use Yiggle\Hive\Ticket\Application\Admin\TicketProductsInterface;
 use Yiggle\Hive\Ticket\Application\Admin\TimeMaker;
+use Yiggle\Hive\Ticket\Application\Places\InUse;
 use Yiggle\Hive\Ticket\Application\TicketNotFound;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
 use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 use Yiggle\Hive\Ticket\Domain\OccasionNotChanged;
 use Yiggle\Hive\Ticket\Domain\Repository\OccasionRepositoryInterface;
-use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
 
 /**
  * @internal
@@ -27,7 +27,7 @@ final readonly class OccasionHandlers
 {
     public function __construct(
         private OccasionRepositoryInterface $occasions,
-        private TicketRepositoryInterface $tickets,
+        private InUse $inUse,
         private OccasionEditor $editor,
         private TimeMaker $times,
         private ?TicketProductsInterface $products = null,
@@ -53,7 +53,7 @@ final readonly class OccasionHandlers
     public function remove(RemoveOccasion $message): void
     {
         $occasion = $this->occasion($message->id);
-        if ($this->tickets->inUse($occasion) !== []) {
+        if ($this->inUse->of($occasion) !== []) {
             throw OccasionNotChanged::because('has_tickets', $occasion->getTitle());
         }
         $this->occasions->remove($occasion);
@@ -81,7 +81,7 @@ final readonly class OccasionHandlers
     public function removeTimes(RemoveTimes $message): int
     {
         $occasion = $this->occasion($message->occasionId);
-        $inUse = $this->tickets->inUse($occasion);
+        $inUse = $this->inUse->of($occasion);
         $gone = 0;
         foreach ($message->slotIds as $id) {
             $slot = isset($inUse[$id]) ? null : $this->occasions->slot($id);

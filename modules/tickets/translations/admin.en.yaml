@@ -42,6 +42,8 @@ yiggle_hive:
       counter: '{in} of {all} are in'
       counter_today: '{in} of {all} came today'
       offline: 'No connection. Go on scanning: {count, plural, =0 {the others hear it later} one {# visit is sent later} other {# visits are sent later}}. Another door does not know who came in here until then.'
+      signed_out: 'You are signed out. Sign in again in another tab, and this one goes on by itself. {count, plural, =0 {Nothing is waiting} one {# visit is sent then} other {# visits are sent then}}.'
+      wrong_clock: 'The clock of this device is {minutes} minutes off, so it says too early or too late when that is not so. Set it right.'
       contradicted: '{name} was let in here, but should not have been: another door was first, or the ticket was cancelled.'
       needs_connection: 'That needs a connection. Try again in a moment.'
       camera_on: 'Scan with the camera'
@@ -64,6 +66,7 @@ yiggle_hive:
       undo: 'Undo'
       download: 'Download the list'
       to_pay: 'Still to pay: %amount%'
+      taken_back: 'Their bank took the payment back'
     camera:
       label: 'What the camera sees. Hold a ticket in front of it.'
       refused: 'The browser may not use the camera. Allow it in the settings of the browser for this site, and open this screen again.'

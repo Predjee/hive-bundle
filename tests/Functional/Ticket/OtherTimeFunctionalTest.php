@@ -94,14 +94,14 @@ final class OtherTimeFunctionalTest extends TicketFunctionalTestCase
             'day' => $this->day,
         ]);
         self::assertSame([$this->times[1]], $page->filter('.hive-ticket__change option')->extract(['value']), 'Not the one they have, nor the one that costs more.');
-        $before = \count(self::getMailerMessages());
+        $before = \count($this->mails);
 
         $this->client->submit($page->filter('.hive-ticket__change form')->last()->form());
 
         self::assertResponseStatusCodeSame(303);
         self::assertSame([$this->times[1], $this->times[1]], $this->chosen());
         self::assertSame([0, 2, 0], $this->taken());
-        $mail = \array_slice(self::getMailerMessages(), $before)[0] ?? null;
+        $mail = \array_slice($this->mails, $before)[0] ?? null;
         self::assertInstanceOf(Email::class, $mail);
         self::assertStringContainsString('Another time for Park', (string) $mail->getSubject());
 

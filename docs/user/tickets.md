@@ -176,6 +176,9 @@ Under *Told before* you see who heard it, how much went back, and what is left f
 | *Pay back €30.00 by bank or in cash* | They paid by bank or at the desk, so no payment provider can send it back |
 | *The money did not go back* | The payment provider did not answer. *Try again*; nobody gets a second mail or their money twice |
 
+Somebody who was still paying at that moment, or whose transfer arrives a week later, gets no ticket: they get the same mail, and their money back when you chose that. A payment provider
+can take some days over it; the list says *on its way* until it is done, and tells you when it did not work after all.
+
 Calling off needs *Delete* on *Ticket events*, and giving money back the right to refund orders. You cannot take it back: for a new date, *Copy* the event.
 
 ## How the sale goes
@@ -188,7 +191,8 @@ tickets do not count. What came in on the bank, with discounts and fees, is unde
 | What happens | What the ticket does |
 |--------------|----------------------|
 | You cancel the registration, or give all the money back | It does not let anybody in any more |
-| You give a part of the money back | Nothing. Block the ticket it was for |
+| You give the money of one of their tickets back | That ticket is blocked. With three of the same kind it cannot know who does not come: block that one at the door |
+| Their bank takes the payment back | Nothing. The door says so with their name, and you decide |
 | You take back a sale at the door | Its tickets do not let anybody in any more, and the places are free |
 | Somebody comes at another time | The code stays, and every door knows. Correcting the registration later does not put the old time back |
 | You correct a name | The ticket has the new name. The code stays, so what was printed still works |

@@ -46,24 +46,47 @@ final readonly class MoneyOfOrders implements MoneyOfOrdersInterface
     #[\Override]
     public function sendBack(OrderInterface $order, array $units, string $key): bool
     {
-        $repeated = $this->made($order, $key) !== null;
-        $refund = $this->refunds->refund($order, $this->lines->selection($order, $units), $key);
+        $attempt = $this->attempt($order, $key);
+        $repeated = $this->made($order, $attempt) !== null;
+        $refund = $this->refunds->refund($order, $this->lines->selection($order, $units), $attempt);
         if (! $repeated) {
             $this->log?->record(OrderingActivity::refunded($refund));
         }
 
-        return $refund->getStatus() === RefundStatus::Refunded;
+        return self::isBack($refund);
     }
 
     #[\Override]
     public function resume(OrderInterface $order, string $key): ?SentBack
     {
-        if ($this->made($order, $key) === null) {
+        $attempt = $this->attempt($order, $key);
+        if ($this->made($order, $attempt) === null) {
             return null;
         }
-        $refund = $this->refunds->refund($order, null, $key);
+        $refund = $this->refunds->refund($order, null, $attempt);
 
-        return new SentBack(new Money($refund->getAmountMinor(), $order->getCurrency()), $refund->getStatus() === RefundStatus::Refunded);
+        return new SentBack(new Money($refund->getAmountMinor(), $order->getCurrency()), self::isBack($refund));
+    }
+
+    /**
+     * What the payment provider refused is asked again as another refund, as it answers the same to the same key.
+     */
+    private function attempt(OrderInterface $order, string $key): string
+    {
+        $attempt = $key;
+        for ($number = 2; $this->made($order, $attempt)?->getStatus() === RefundStatus::Failed; ++$number) {
+            $attempt = $key . '-' . $number;
+        }
+
+        return $attempt;
+    }
+
+    /**
+     * @throws RefundNotPossible
+     */
+    private static function isBack(RefundInterface $refund): bool
+    {
+        return $refund->getStatus() === RefundStatus::Failed ? throw RefundNotPossible::because(RefundNotPossible::PROVIDER_FAILED) : $refund->getStatus() === RefundStatus::Refunded;
     }
 
     private function made(OrderInterface $order, string $key): ?RefundInterface

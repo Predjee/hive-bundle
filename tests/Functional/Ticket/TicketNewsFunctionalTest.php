@@ -228,10 +228,10 @@ final class TicketNewsFunctionalTest extends TicketFunctionalTestCase
      */
     private function mailsOf(\Closure $do): array
     {
-        $before = \count(self::getMailerMessages());
+        $before = \count($this->mails);
         $do();
         $mails = [];
-        foreach (\array_slice(self::getMailerMessages(), $before) as $mail) {
+        foreach (\array_slice($this->mails, $before) as $mail) {
             self::assertInstanceOf(Email::class, $mail);
             $mails[$mail->getTo()[0]->getAddress()] = $mail;
         }

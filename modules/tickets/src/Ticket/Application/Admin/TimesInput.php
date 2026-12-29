@@ -53,6 +53,24 @@ final readonly class TimesInput
     }
 
     /**
+     * As long as from the first moment to the last.
+     */
+    public function isOneADay(): bool
+    {
+        return self::minuteOf($this->ends) - self::minuteOf($this->starts) === $this->minutes;
+    }
+
+    /**
+     * @param string $time such as `18:30`
+     */
+    private static function minuteOf(string $time): int
+    {
+        [$hour, $minute] = [...explode(':', $time), '0'];
+
+        return 60 * (int) $hour + (int) $minute;
+    }
+
+    /**
      * @param array<mixed> $data
      */
     public static function of(array $data): self

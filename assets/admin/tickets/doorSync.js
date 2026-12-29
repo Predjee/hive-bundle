@@ -9,6 +9,9 @@ export class DoorSync {
 
   stopped = false;
 
+  /** How many minutes the clock of this device is behind that of the server; it judges who is too early by its own. */
+  minutesOff = 0;
+
   /**
    * @param {{url: string, get: Function, send: Function, queue: object, change: Function, contradicted: Function}} door `change` gets a function
    *   from the list to the next one; `contradicted` hears about somebody who was let in here and should not have been.
@@ -23,7 +26,12 @@ export class DoorSync {
     this.after = page.next;
     this.day = page.day;
     this.now = page.now;
+    this.compare(page.clock);
     this.change(() => this.remembered(page));
+  }
+
+  compare(clock) {
+    this.minutesOff = clock ? Math.round((Date.parse(clock) - Date.now()) / 60000) : 0;
   }
 
   stop() {
@@ -94,7 +102,10 @@ export class DoorSync {
 
         return;
       }
-      first ??= page;
+      if (first === null) {
+        first = page;
+        this.compare(page.clock);
+      }
       after = page.next;
       this.change((list) => merged(list, page, this.queue.waiting()));
     }

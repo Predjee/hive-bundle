@@ -141,15 +141,12 @@ class TicketEntry
         return $this->part->getLeaving() !== Leaving::Finish || $this->leftAt !== null;
     }
 
-    public function goOut(Visit $visit): void
+    /**
+     * Out, or in again.
+     */
+    public function follow(Visit $visit): void
     {
-        $this->leftAt = $visit->at;
-        $this->movedBy = $visit->id;
-    }
-
-    public function comeBack(Visit $visit): void
-    {
-        $this->leftAt = null;
+        $this->leftAt = $visit->out ? $visit->at : null;
         $this->movedBy = $visit->id;
     }
 

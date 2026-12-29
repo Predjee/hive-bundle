@@ -33,6 +33,8 @@ use Yiggle\Hive\Ticket\Infrastructure\Sulu\Settings\TicketsSection;
  */
 final class TicketsFunctionalTest extends FunctionalTestCase
 {
+    use KeepsMails;
+
     private string $door = '';
 
     private string $entrance = '';
@@ -42,6 +44,7 @@ final class TicketsFunctionalTest extends FunctionalTestCase
     {
         parent::setUp();
         $this->client->disableReboot();
+        $this->keepMails();
     }
 
     public function testEverybodyInARegistrationGetsATicketInTheMailAndOnAPage(): void
@@ -52,7 +55,7 @@ final class TicketsFunctionalTest extends FunctionalTestCase
         self::assertSame([['Jan de Vries', '5 km'], ['Mia de Vries', '10 km']], array_map(static fn (Ticket $ticket): array => [$ticket->getHolder(), $ticket->getLabel()], $this->tickets()));
         $this->client->followRedirect();
         self::assertSelectorTextSame('.hive-success-card a.hive-btn-primary', 'Open your 2 tickets', 'Without waiting for the mail.');
-        $mail = self::getMailerMessages()[0] ?? null;
+        $mail = $this->mails[0] ?? null;
         self::assertInstanceOf(Email::class, $mail);
         self::assertSame(['image/png', 'image/png'], array_map(static fn (DataPart $file): string => $file->getContentType(), $mail->getAttachments()));
         self::assertStringContainsString('Open your 2 tickets', (string) $mail->getTextBody());

@@ -141,6 +141,12 @@ test('a door gets a long list a page at a time, and goes on where the connection
   assert.equal(here.sync.now, 'later');
 });
 
+test('a door knows how far its clock is off', async () => {
+  const here = door([{ ...list, next: null, tickets: [], clock: new Date(Date.now() + 12 * 60000).toISOString() }], []);
+  await here.sync.open();
+  assert.equal(here.sync.minutesOff, 12);
+});
+
 test('a door tells what it did first, hears what was wrong, and starts over on a new day', async () => {
   const sent = { visit: 'v1', ticket: '2', part: 'walk', at: evening.toISOString() };
   const here = door([{ ...list, next: '1', tickets: [jan] }, { admission: 'already_in', ticket: mia }, { next: null, tickets: [mia] }, { ...list, day: '2027-05-19', next: null, tickets: [] }, { ...list, day: '2027-05-19', next: null }], [sent]);

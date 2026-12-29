@@ -38,6 +38,13 @@ interface SubmissionHoldsInterface
     public function releaseUnits(SubmissionInterface $submission, array $units): void;
 
     /**
+     * What the options of its form keep, such as a ticket or a product somebody chooses in it.
+     *
+     * @return array<string, string> item references by the value of the option
+     */
+    public function itemsOfOptions(SubmissionInterface $submission): array;
+
+    /**
      * The largest quantity of one of its items, so a registration with a place on the form and on an option counts
      * once.
      */

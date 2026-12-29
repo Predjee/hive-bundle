@@ -69,6 +69,18 @@ final readonly class DoctrineOccasionRepository implements OccasionRepositoryInt
     }
 
     #[\Override]
+    public function ofThese(Occasion $occasion, array $ids): array
+    {
+        /** @var list<string> $slots */
+        $slots = $ids === [] ? [] : $this->em->createQuery('SELECT slot.id FROM ' . TimeSlot::class . ' slot WHERE slot.occasion = :occasion AND slot.id IN (:ids)')
+            ->setParameter('occasion', $occasion)
+            ->setParameter('ids', $ids)
+            ->getSingleColumnResult();
+
+        return [...$slots, ...array_values(array_intersect(array_map(static fn (Kind $kind): string => $kind->getId(), $occasion->getKinds()), $ids))];
+    }
+
+    #[\Override]
     public function add(Occasion|TimeSlot $record): void
     {
         $this->em->persist($record);

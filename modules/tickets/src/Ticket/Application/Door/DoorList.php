@@ -25,6 +25,11 @@ final readonly class DoorList
     public const int PAGE = 2000;
 
     /**
+     * What changed just before somebody asked may be stored just after it, such as thousands of tickets that are called off at once.
+     */
+    private const string OVERLAP = '-30 seconds';
+
+    /**
      * @param iterable<DoorNotesInterface> $notes
      */
     public function __construct(
@@ -57,7 +62,8 @@ final readonly class DoorList
             'kinds' => array_map(self::kind(...), $occasion->getKinds()),
             'day' => $this->day->of($now),
             'nextDay' => $ends->format(\DATE_ATOM),
-            'now' => $now->format(\DATE_ATOM),
+            'clock' => $now->format(\DATE_ATOM),
+            'now' => $now->modify(self::OVERLAP)->format(\DATE_ATOM),
             'tickets' => $this->rows($ids, $locale),
             'next' => \count($ids) === self::PAGE ? array_last($ids) : null,
         ];

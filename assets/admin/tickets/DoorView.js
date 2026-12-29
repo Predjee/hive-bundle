@@ -33,11 +33,16 @@ const WAYS = {
   finish: { in: 'yiggle_hive.tickets.door.way_start', out: 'yiggle_hive.tickets.door.way_finish' },
 };
 
+const TROUBLE = { offline: 'yiggle_hive.tickets.door.offline', signed_out: 'yiggle_hive.tickets.door.signed_out' };
+
+/** Minutes. */
+const MOST_OFF = 2;
+
 const NOTHING = { moment: null, parts: [], left: null };
 
 /** One door. It answers from its own list and tells the server after, so a bad connection does not stop the queue. */
 class DoorView extends React.Component {
-  state = { list: null, chosen: doorPart.of(window.localStorage, this.props.router.attributes.id), way: doorWay.of(window.localStorage, this.props.router.attributes.id), error: null, offline: false, answer: null, busy: false, selling: false, moving: null };
+  state = { list: null, chosen: doorPart.of(window.localStorage, this.props.router.attributes.id), way: doorWay.of(window.localStorage, this.props.router.attributes.id), error: null, trouble: null, answer: null, busy: false, selling: false, moving: null };
 
   componentDidMount() {
     this.sync = new DoorSync({
@@ -79,9 +84,9 @@ class DoorView extends React.Component {
 
   tick = () => {
     window.clearTimeout(this.timer);
-    this.sync.round().then(() => false, () => true).then((offline) => {
+    this.sync.round().then(() => null, (error) => (error.status === 401 ? 'signed_out' : 'offline')).then((trouble) => {
       if (!this.gone) {
-        this.setState({ offline });
+        this.setState({ trouble });
         this.timer = window.setTimeout(this.tick, EVERY);
       }
     });
@@ -131,7 +136,7 @@ class DoorView extends React.Component {
   ask(shown) {
     sendForJson('POST', `${this.url}/entries`, { ticket: shown, part: this.part.id, visit: visitId(), out: this.isOut }).then(({ admission, ticket }) => {
       if (!this.gone) {
-        this.setState(({ list }) => ({ list: withTicket(list, ticket), offline: false }), () => this.answer(admission, ticket));
+        this.setState(({ list }) => ({ list: withTicket(list, ticket), trouble: null }), () => this.answer(admission, ticket));
       }
     }, () => !this.gone && this.answer('no_connection', null));
   }
@@ -200,7 +205,7 @@ class DoorView extends React.Component {
   }
 
   render() {
-    const { list, error, offline, busy, selling, moving } = this.state;
+    const { list, error, trouble, busy, selling, moving } = this.state;
     if (error !== null) {
       return h(Page, null, h(Note, { tone: 'attention' }, error));
     }
@@ -214,7 +219,8 @@ class DoorView extends React.Component {
       this.renderHead(now),
       list.parts.length > 1 && h(PillChoices, { name: 'hive-door-part', legend: t('checks'), value: this.part.id, onChange: this.choose, choices: list.parts.map((part) => ({ value: part.id, label: part.name })) }),
       this.part.leaving !== 'free' && this.renderWay(),
-      offline && h(Note, { tone: 'attention' }, t('offline', { count: this.sync.queue.waiting().length })),
+      trouble !== null && h(Note, { tone: 'attention' }, translate(TROUBLE[trouble], { count: this.sync.queue.waiting().length })),
+      Math.abs(this.sync.minutesOff) > MOST_OFF && h(Note, { tone: 'attention' }, t('wrong_clock', { minutes: Math.abs(this.sync.minutesOff) })),
       letsIn && this.renderScanner(),
       sells && h('p', { className: styles.presses }, h(Button, { icon: 'banknote', onClick: () => this.setState({ selling: true }) }, t('sell'))),
       h(DoorPeople, { list, part: this.part, now, isOut: this.isOut, busy, onLetIn: letsIn ? (ticket) => this.scan(ticket.id) : null, onTakeBack: letsIn ? this.takeBack : null, onBlock: blocks ? this.block : null, onMove: letsIn ? (ticket) => this.setState({ moving: ticket }) : null }),

@@ -15,6 +15,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
+use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 use Yiggle\Hive\Ticket\Domain\Repository\OccasionRepositoryInterface;
 
@@ -144,6 +145,20 @@ final readonly class TicketPlaces implements KeepsPlacesInterface, ReleasesUnits
             if ($reservation->getItem()->equals($item)) {
                 $reservation->releaseUnits($quantity, $this->clock->now());
             }
+        });
+    }
+
+    /**
+     * What nobody has a good ticket for goes to somebody else.
+     *
+     * @param list<Ticket> $tickets that are good, of this registration
+     */
+    public function keepOnly(SubmissionInterface $submission, array $tickets): void
+    {
+        $needed = array_count_values(array_merge(...array_map(static fn (Ticket $ticket): array => array_filter([$ticket->getSlot()?->getId(), ...array_map(static fn (Kind $kind): string => $kind->getId(), $ticket->getKinds())]), $tickets)));
+        $this->each($submission->getUuid(), function (Reservation $reservation) use ($needed): void {
+            $surplus = $reservation->getQuantity() - ($needed[substr($reservation->getItem()->value, \strlen(self::PREFIX))] ?? 0);
+            $surplus > 0 ? $reservation->releaseUnits($surplus, $this->clock->now()) : null;
         });
     }
 

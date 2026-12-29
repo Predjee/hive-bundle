@@ -8,6 +8,7 @@ use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
+use Yiggle\Hive\Ordering\Domain\Event\OrderRefundFailedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
@@ -43,6 +44,7 @@ final readonly class RefundSettlement
             $this->logger->warning('Yiggle Hive: the payment provider did not make refund {refund}.', [
                 'refund' => $refund->getId(),
             ]);
+            $this->events->dispatch(new OrderRefundFailedEvent($refund->getOrder(), $refund));
         }
         $this->tell($refund);
     }

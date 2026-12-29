@@ -12,6 +12,7 @@ use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
+use Yiggle\Hive\Submission\Domain\Model\SourcedOptionItems;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
@@ -112,6 +113,12 @@ final readonly class SubmissionReservations implements SubmissionHoldsInterface
                 }
             }
         }
+    }
+
+    #[\Override]
+    public function itemsOfOptions(SubmissionInterface $submission): array
+    {
+        return SourcedOptionItems::of($submission->answeredForm())->byOption();
     }
 
     /**

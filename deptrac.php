@@ -63,7 +63,7 @@ return static function (DeptracConfig $config): void {
         // Keeps what lies where; nothing uses it.
         'Warehouse' => ['Shared', 'Catalog', 'Ordering', 'Shop', 'Picking'],
         // Lets in who registered or bought; nothing uses it.
-        'Ticket' => [...$core, 'Ordering', 'Catalog', 'Shop'],
+        'Ticket' => [...$core, 'Payment', 'Ordering', 'Catalog', 'Shop'],
         // Takes back what the shop sent; nothing uses it.
         'Returns' => [...$core, ...$money, 'Catalog', 'Shop'],
         // Reads who sent and bought what; nothing uses the CRM.

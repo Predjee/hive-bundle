@@ -81,6 +81,14 @@ class NewsReceiver
         return $this->news->givesBack() && \in_array($this->money, [null, MoneyBack::Failed], true);
     }
 
+    /**
+     * There was nothing to give back, and now there is.
+     */
+    public function lookAgain(): void
+    {
+        $this->money = null;
+    }
+
     public function getMoney(): ?MoneyBack
     {
         return $this->money;

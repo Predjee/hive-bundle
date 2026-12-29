@@ -197,7 +197,7 @@ final class JudgementTest extends TestCase
         foreach ($turns as $turn) {
             $at = new \DateTimeImmutable('2027-05-21T18:00:00+02:00');
             $entry = new TicketEntry($ticket, $part, new Visit($at, '2027-05-21'), $turn);
-            $left ? $entry->goOut(new Visit($at, '2027-05-21', out: true)) : null;
+            $left ? $entry->follow(new Visit($at, '2027-05-21', out: true)) : null;
             $entries->add($entry);
         }
     }

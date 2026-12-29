@@ -225,6 +225,11 @@ class Ticket
         $this->changedAt = $now;
     }
 
+    public function isTimeChanged(): bool
+    {
+        return $this->timeChanged;
+    }
+
     public function nameIt(?string $holder, ?string $label): void
     {
         $this->holder = $holder === null ? null : mb_substr($holder, 0, self::MAX_LENGTH);
@@ -236,8 +241,9 @@ class Ticket
         return $this->calledOffBy;
     }
 
-    public function moveTo(TicketState $state, \DateTimeImmutable $now): void
+    public function moveTo(TicketState $state, \DateTimeImmutable $now, ?News $calledOffBy = null): void
     {
+        $this->calledOffBy = $calledOffBy ?? $this->calledOffBy;
         $this->state = $state;
         $this->changedAt = $now;
     }
@@ -248,21 +254,14 @@ class Ticket
             return $visit->out ? Admission::Goodbye : Admission::Welcome;
         }
         $judgement = $visit->out ? Judgement::ofWhoGoes($this, $part, $visit) : Judgement::of($this, $part, $visit);
-        $entry = $judgement->entry ?? ($judgement->turn === null ? null : $this->enter($part, $visit, $judgement->turn));
+        $entry = $judgement->entryOf($this, $part, $visit);
         if ($entry !== null) {
-            $visit->out ? $entry->goOut($visit) : $entry->comeBack($visit);
+            $this->entries->contains($entry) || $this->entries->add($entry);
+            $entry->follow($visit);
             $this->changedAt = $now;
         }
 
         return $judgement->admission;
-    }
-
-    private function enter(Part $part, Visit $visit, string $turn): TicketEntry
-    {
-        $entry = new TicketEntry($this, $part, $visit, $turn);
-        $this->entries->add($entry);
-
-        return $entry;
     }
 
     /**

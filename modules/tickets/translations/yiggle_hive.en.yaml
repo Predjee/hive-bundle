@@ -3,6 +3,8 @@ yiggle_hive:
     all_day: 'All day'
     surcharge: '%amount% more per ticket'
     needs_ticket: '%ticket% only goes with a ticket. Choose a ticket too.'
+    called_off: '%event% does not go on, so you cannot register any more.'
+    not_for_sale: 'You cannot register for %event% at this moment.'
     mail:
       time_subject: 'Another time for %event%'
       time_text: 'You come at this time now: %time%.'

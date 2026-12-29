@@ -42,6 +42,8 @@ yiggle_hive:
       counter: '{in} van {all} zijn binnen'
       counter_today: '{in} van {all} kwamen vandaag'
       offline: 'Geen verbinding. Scan gerust door: {count, plural, =0 {de anderen horen het later} one {# bezoek wordt later doorgegeven} other {# bezoeken worden later doorgegeven}}. Een andere deur weet tot die tijd niet wie hier binnenkwam.'
+      signed_out: 'Je bent uitgelogd. Log opnieuw in op een ander tabblad, dan gaat dit scherm vanzelf verder. {count, plural, =0 {Er wacht niets} one {# bezoek wordt dan verstuurd} other {# bezoeken worden dan verstuurd}}.'
+      wrong_clock: 'De klok van dit apparaat loopt {minutes} minuten verkeerd, dus het zegt te vroeg of te laat terwijl dat niet klopt. Zet hem goed.'
       contradicted: '{name} is hier binnengelaten, maar dat had niet gemoeten: een andere deur was eerder, of het ticket was geannuleerd.'
       needs_connection: 'Daar is verbinding voor nodig. Probeer het zo nog eens.'
       camera_on: 'Scan met de camera'
@@ -64,6 +66,7 @@ yiggle_hive:
       undo: 'Ongedaan maken'
       download: 'Download de lijst'
       to_pay: 'Nog te betalen: %amount%'
+      taken_back: 'De bank heeft de betaling teruggehaald'
     camera:
       label: 'Wat de camera ziet. Houd er een ticket voor.'
       refused: 'De browser mag de camera niet gebruiken. Sta dat toe in de instellingen van de browser voor deze site, en open dit scherm opnieuw.'

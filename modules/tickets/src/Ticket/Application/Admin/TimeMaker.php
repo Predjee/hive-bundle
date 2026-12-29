@@ -115,6 +115,14 @@ final readonly class TimeMaker
     {
         $times = [];
         $last = $this->moment($day, $input->ends);
+        if ($input->isOneADay()) {
+            // By the clock on the wall, as a day is an hour shorter or longer when the clock changes.
+            $starts = $this->moment($day, $input->starts);
+
+            return [
+                self::key($starts, $last) => [$starts, $last],
+            ];
+        }
         for ($starts = $this->moment($day, $input->starts); ($ends = $starts->modify(\sprintf('+%d minutes', $input->minutes))) <= $last; $starts = $ends) {
             $times[self::key($starts, $ends)] = [$starts, $ends];
         }

@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Ticket\Application;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Ticket\Application\News\LateTickets;
 use Yiggle\Hive\Ticket\Application\Plan\TicketPlan;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
@@ -23,6 +24,7 @@ final readonly class TicketMaker
         private TicketPlan $plan,
         private TicketRepositoryInterface $tickets,
         private SiteClock $clock,
+        private LateTickets $late,
     ) {
     }
 
@@ -37,10 +39,11 @@ final readonly class TicketMaker
         }
         $now = $this->clock->now();
         $planned = $this->plan->of($submission);
+        $new = [];
         foreach ($planned as $index => $one) {
             $ticket = $made[$index] ?? null;
             if ($ticket === null) {
-                $this->tickets->add($one->ofRegistration($submission, $index + 1, $now));
+                $this->tickets->add($new[] = $one->ofRegistration($submission, $index + 1, $now));
 
                 continue;
             }
@@ -51,6 +54,7 @@ final readonly class TicketMaker
             $surplus->moveTo(TicketState::Cancelled, $now);
         }
         $this->tickets->flush();
+        $this->late->tell($new);
     }
 
     /**
@@ -78,7 +82,7 @@ final readonly class TicketMaker
      */
     private static function stateAgain(Ticket $ticket): TicketState
     {
-        return $ticket->getState() === TicketState::Cancelled && $ticket->getCalledOffBy() === null ? TicketState::Valid : $ticket->getState();
+        return $ticket->getState() === TicketState::Cancelled && $ticket->getCalledOffBy() === null && ! LateTickets::isOff($ticket) ? TicketState::Valid : $ticket->getState();
     }
 
     /**

@@ -9,7 +9,9 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 /**
  * So an export batch costs one query.
  *
- * @internal
+ * @api
+ *
+ * @use-only
  */
 interface LatestPaymentStatusesInterface
 {

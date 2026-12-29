@@ -28,5 +28,5 @@ final readonly class CourseCancelled
 - `itemsOf()` gives what was paid for, with the units whose money did not go back yet. A position is one line of the receipt.
 - `worth()` says what the customer would get, and refunds nothing.
 - `sendBack()` takes a key of yours. The same key never pays twice, so repeat a call that failed as it was. It returns `false` while the payment provider works on it; listen to
-  `OrderRefundedEvent` to know when the money went.
+  `OrderRefundedEvent` to know when the money went, and to `OrderRefundFailedEvent` for when the provider refuses it later. The same key then tries again, as a new refund.
 - The customer gets the refund mail and a credit note as with any refund. `RefundNotPossible` says why not, in a sentence for an editor.

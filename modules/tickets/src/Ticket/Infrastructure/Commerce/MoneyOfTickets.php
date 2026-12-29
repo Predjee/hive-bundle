@@ -58,7 +58,7 @@ final readonly class MoneyOfTickets implements MoneyOfTicketsInterface
         if ($earlier !== null) {
             return [self::outcome($order, $earlier->isBack), $earlier->amount->minor];
         }
-        $units = $order->getState()->hasRefundableMoney() ? $this->unitsOf($order, $tickets) : [];
+        $units = $order->getState()->hasRefundableMoney() ? $this->lines->of($order, $tickets) : [];
         if ($units === []) {
             return [MoneyBack::Nothing, 0];
         }
@@ -74,22 +74,5 @@ final readonly class MoneyOfTickets implements MoneyOfTicketsInterface
             $isBack => MoneyBack::Done,
             default => MoneyBack::OnItsWay,
         };
-    }
-
-    /**
-     * @param list<Ticket> $tickets
-     *
-     * @return array<int, int> units by position
-     */
-    private function unitsOf(OrderInterface $order, array $tickets): array
-    {
-        $left = [];
-        foreach ($this->money->itemsOf($order) as $item) {
-            if ($item->left > 0 && $item->paid->minor > 0) {
-                $left[$item->position] = $item->left;
-            }
-        }
-
-        return $this->lines->of($order, $tickets, $left);
     }
 }

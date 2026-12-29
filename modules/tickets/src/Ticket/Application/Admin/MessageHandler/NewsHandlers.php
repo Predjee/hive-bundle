@@ -55,6 +55,7 @@ final readonly class NewsHandlers
     {
         $reason = match (true) {
             $input->subject === '' || $input->text === '' => 'news_empty',
+            $slot !== null && $slot->getOccasion() !== $occasion => 'no_times',
             $input->callsOff && $input->kind !== null => 'news_kind_off',
             $input->callsOff && ($occasion->isCalledOff() || $slot?->isCalledOff() === true) => 'news_off_already',
             default => null,

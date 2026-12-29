@@ -48,7 +48,9 @@ final readonly class TicketPersonalData implements PersonalDataSectionInterface
             'name' => $ticket->getHolder(),
             'kind' => $ticket->getLabel(),
             'state' => $ticket->getState()->value,
+            'time' => $ticket->getSlot()?->getStartsAt()->format(\DATE_ATOM),
             'cameInAt' => array_map(static fn (TicketEntry $entry): string => $entry->getAt()->format(\DATE_ATOM), $ticket->getEntries()),
+            'wentOutAt' => array_values(array_filter(array_map(static fn (TicketEntry $entry): ?string => $entry->getLeftAt()?->format(\DATE_ATOM), $ticket->getEntries()))),
         ], $this->tickets->ofSubmission($submission->getUuid()));
     }
 }
