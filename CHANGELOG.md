@@ -321,6 +321,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- **The finder wears the house style on every page.** On a page of the site itself, `hive_finder()` had the green of the bundle in place of your own colour.
 - **The CSS of your site for its own top and bottom stays there.** A site with `footer { background: … }` coloured the row of buttons of a form too. The bundle has no `<header>` or `<footer>` of its
   own on your pages any more; a template or selector of yours that looks for one uses the class instead.
 - **A page at an address of your own takes what its own form sends.** With `/en/tickets` in place of `/_hive/en/tickets`, choosing another time on a ticket gave an error page.

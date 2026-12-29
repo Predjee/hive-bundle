@@ -183,7 +183,7 @@ final class FitFunctionalTest extends CatalogFunctionalTestCase
             'HTTP_TURBO_FRAME' => 'hive-finder-fits',
         ]);
 
-        self::assertStringStartsWith('<turbo-frame id="hive-finder-fits"', trim((string) $this->client->getResponse()->getContent()));
+        self::assertStringStartsWith('<turbo-frame id="hive-finder-fits" data-hive-brand="site"', trim((string) $this->client->getResponse()->getContent()), 'It wears the house style on a page of the site too.');
     }
 
     public function testACategoryShowsWhatFits(): void
