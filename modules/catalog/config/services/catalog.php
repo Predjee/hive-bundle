@@ -102,7 +102,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Catalog/Application/Bulk/Message/',
             __DIR__ . '/../../src/Catalog/Application/Job/Message/',
             __DIR__ . '/../../src/Catalog/UserInterface/Admin/',
-            __DIR__ . '/../../src/Catalog/Application/Fit/FinderResult.php',
             __DIR__ . '/../../src/Catalog/Application/Transfer/Message/',
             __DIR__ . '/../../src/Catalog/Application/Transfer/MessageHandler/',
             __DIR__ . '/../../src/Catalog/Application/Bulk/MessageHandler/StartBulkEditMessageHandler.php',

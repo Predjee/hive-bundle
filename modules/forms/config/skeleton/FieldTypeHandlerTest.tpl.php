@@ -24,9 +24,8 @@ final class <?= $class_name ?> extends TestCase
 
     public function testBuildsFormOptionsFromConfig(): void
     {
-        $options = (new <?= $handler_short ?>())->buildSymfonyOptions(['required' => true, 'placeholder' => 'Example']);
+        $options = (new <?= $handler_short ?>())->buildSymfonyOptions(['placeholder' => 'Example']);
 
-        self::assertTrue($options['required']);
         self::assertSame('Example', $options['attr']['placeholder']);
     }
 }

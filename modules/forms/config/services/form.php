@@ -147,7 +147,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Form\\', '../../src/Form/')
         ->exclude([
             __DIR__ . '/../../src/Form/Application/Admin/',
-            __DIR__ . '/../../src/Form/Application/FieldType/AsFieldType.php',
             __DIR__ . '/../../src/Form/Infrastructure/Maker/',
             __DIR__ . '/../../src/Form/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Form/Infrastructure/Symfony/DependencyInjection/',

@@ -22,7 +22,7 @@ use Symfony\Component\Console\Input\InputOption;
  */
 final class MakeFieldType extends AbstractMaker
 {
-    private const string SKELETON = __DIR__ . '/../../../config/skeleton/';
+    private const string SKELETON = __DIR__ . '/../../../../config/skeleton/';
 
     private const string LOCALE_OPTION = 'locale';
 
