@@ -60,9 +60,10 @@ final readonly class KindOptions implements OptionListsInterface, FollowsAnswers
         $slot = $chosen === null ? null : $this->occasions->slot($chosen);
         $slot = $slot?->getOccasion() === $occasion ? $slot : null;
         $now = $this->clock->now();
+        $days = $this->days($occasion?->getKinds() ?? []);
 
-        return array_map(function (Kind $kind) use ($left, $slot, $now): SourceOption {
-            $option = $this->option($kind, $slot)->withLeft($left[$kind->getId()]);
+        return array_map(function (Kind $kind) use ($left, $slot, $now, $days): SourceOption {
+            $option = $this->option($kind, $slot, $days[$kind->getId()] ?? null)->withLeft($left[$kind->getId()]);
             if (! $kind->isOnSale() || ! $kind->isForSaleAt($now)) {
                 return $option->notOffered();
             }
@@ -71,11 +72,27 @@ final readonly class KindOptions implements OptionListsInterface, FollowsAnswers
         }, $occasion?->getKinds() ?? []);
     }
 
-    private function option(Kind $kind, ?TimeSlot $slot): SourceOption
+    /**
+     * The day of each, when they are not all the same: a concert of one evening does not say it with every ticket.
+     *
+     * @param list<Kind> $kinds
+     *
+     * @return array<string, string|null> by the id of the kind
+     */
+    private function days(array $kinds): array
+    {
+        $days = [];
+        foreach ($kinds as $kind) {
+            $days[$kind->getId()] = $this->texts->day($kind);
+        }
+
+        return \count(array_unique($days)) > 1 ? $days : [];
+    }
+
+    private function option(Kind $kind, ?TimeSlot $slot, ?string $day): SourceOption
     {
         $option = new SourceOption($kind->getId(), mb_strcut($kind->getName(), 0, SourceOption::MAX_LENGTH), $kind->priceAt($slot), itemReference: TicketPlaces::reference($kind->getId())->value)
             ->describedAs($this->texts->description($kind));
-        $day = $this->texts->day($kind);
         $option = $day === null ? $option : $option->onDay($day);
 
         return $kind->isExtra() ? $option->onTop() : $option;

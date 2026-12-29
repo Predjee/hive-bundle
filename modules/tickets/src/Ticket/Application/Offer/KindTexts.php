@@ -21,18 +21,19 @@ final readonly class KindTexts
     }
 
     /**
-     * In the words of the organiser, else what it opens.
+     * In the words of the organiser, else what it opens when the name alone does not say it.
      */
     public function description(Kind $kind): string
     {
         if ($kind->getDescription() !== null) {
             return $kind->getDescription();
         }
-        if (\count($kind->getOccasion()->getParts()) < 2) {
+        $access = $kind->getAccess();
+        if (\count($access) === 1 && (int) $access[0]->getTimes() <= 1) {
             return '';
         }
 
-        return implode(', ', array_filter(array_map(static fn (Access $access): string => ($access->getTimes() > 1 ? $access->getTimes() . '× ' : '') . $access->getPart()->getName(), $kind->getAccess()), static fn (string $opens): bool => $opens !== $kind->getName()));
+        return implode(', ', array_filter(array_map(static fn (Access $access): string => ($access->getTimes() > 1 ? $access->getTimes() . '× ' : '') . $access->getPart()->getName(), $access), static fn (string $opens): bool => $opens !== $kind->getName()));
     }
 
     /**

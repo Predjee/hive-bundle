@@ -69,3 +69,24 @@
         flex-basis: 62px;
     }
 }
+
+/* No room for the words beside the date and the buttons: the stub goes below, and tears off there. */
+@container hive-offers (max-width: 460px) {
+    .hive-shell .hive-offer:has(.hive-count) {
+        flex-wrap: wrap;
+    }
+
+    .hive-shell .hive-offer:has(.hive-count) .hive-offer__words {
+        flex: 1 1 0;
+    }
+
+    .hive-shell .hive-offer:has(.hive-count) .hive-offer__stub {
+        display: flex;
+        flex: 1 0 100%;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 14px;
+        border-inline-start: 0;
+        border-top: var(--hive-offer-tear, 2px dashed var(--hive-border));
+    }
+}

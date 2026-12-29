@@ -2,6 +2,7 @@
 
 .hive-shell .hive-offers {
     --hive-offer-line: 1px solid var(--hive-border);
+    container: hive-offers / inline-size;
     display: grid;
     gap: var(--hive-offer-gap, 12px);
     margin: 0;
@@ -63,7 +64,7 @@
     align-content: center;
     min-width: 0;
     padding: 16px 18px;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 
 .hive-shell .hive-offer__name {

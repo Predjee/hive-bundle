@@ -94,7 +94,7 @@ final class OffersFunctionalTest extends TicketFunctionalTestCase
     public function testNumbersBecomeATicketEach(): void
     {
         $page = $this->next($this->day(2));
-        self::assertSame(['Adult From 13 years Only 3 left', 'Child Park', 'Ride Karts'], $page->filter('.hive-offer__words')->each(static fn (Crawler $words): string => $words->text()));
+        self::assertSame(['Adult From 13 years Only 3 left', 'Child', 'Ride'], $page->filter('.hive-offer__words')->each(static fn (Crawler $words): string => $words->text()));
         $form = $page->filter('button[name$="[finish]"]')->form();
         $this->client->submit($form, [
             'hive_flow[who][people][counts][' . $this->kind('Adult') . ']' => '1',
