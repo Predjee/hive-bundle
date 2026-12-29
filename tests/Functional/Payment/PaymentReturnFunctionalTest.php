@@ -34,7 +34,7 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
         $provider->status = $status;
 
         $this->client->request('GET', $this->returnUrl($submission));
-        self::assertResponseRedirects('http://localhost/test-wizard/payment-wizard#hive-frame-payment-wizard');
+        self::assertMatchesRegularExpression('~^http://localhost/test-wizard/payment-wizard\?hive_sent=\w{8}#hive-frame-payment-wizard$~', (string) $this->client->getResponse()->headers->get('Location'), 'An address the browser has no copy of.');
         $this->client->followRedirect();
 
         self::assertResponseIsSuccessful();

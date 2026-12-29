@@ -50,7 +50,7 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(303);
 
         $this->client->followRedirect();
-        self::assertResponseRedirects('http://localhost/_hive/form/priced#hive-frame-priced');
+        self::assertMatchesRegularExpression('~^http://localhost/_hive/form/priced\?hive_sent=\w{8}#hive-frame-priced$~', (string) $this->client->getResponse()->headers->get('Location'));
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('button[name$="[finish]"]');

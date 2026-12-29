@@ -9,6 +9,7 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Yiggle\Hive\Form\Application\Url\FreshPage;
 use Yiggle\Hive\Form\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Payment\Application\PaymentCompletionGate;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStateInterface;
@@ -53,7 +54,7 @@ final readonly class PaymentReturnListener
         }
         $this->completionState->markHeldResult($submission->getForm()->getUuid(), $submission->getUuid(), $status);
 
-        $event->setResponse(new RedirectResponse($this->withoutReturnParameters($request) . '#hive-frame-' . rawurlencode($submission->getForm()->getUuid())));
+        $event->setResponse(new RedirectResponse(FreshPage::of($this->withoutReturnParameters($request)) . '#hive-frame-' . rawurlencode($submission->getForm()->getUuid())));
     }
 
     private function returningSubmission(Request $request): ?SubmissionInterface

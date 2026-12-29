@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
 use Symfony\Component\HttpFoundation\Request;
+use Yiggle\Hive\Form\Application\Url\FreshPage;
 use Yiggle\Hive\Form\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Shared\UserInterface\Http\SiteOrigin;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
@@ -66,19 +67,11 @@ final readonly class FlowReturnUrl
         );
     }
 
-    /**
-     * Sulu lets a browser keep a page for minutes, so the plain address could show the empty form it still has in place of the thank-you.
-     */
     public function afterFinishing(Request $request, string $formId): string
     {
         $url = $this->of($request, $formId) ?? $request->getSchemeAndHttpHost() . $request->getPathInfo();
-        if (parse_url($url, \PHP_URL_PATH) === $request->getPathInfo()) {
-            return $url;
-        }
-        $anchor = (string) strstr($url, '#');
-        $page = $anchor === '' ? $url : (string) strstr($url, '#', true);
 
-        return $page . (str_contains($page, '?') ? '&' : '?') . SubmissionFlowQuery::SENT . '=' . bin2hex(random_bytes(4)) . $anchor;
+        return parse_url($url, \PHP_URL_PATH) === $request->getPathInfo() ? $url : FreshPage::of($url);
     }
 
     private static function requested(Request $request): ?string
