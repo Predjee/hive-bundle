@@ -106,6 +106,18 @@ final class FieldValueMapperTest extends TestCase
             'value' => 'p, q',
             'width' => 12,
         ]]];
+        yield 'several options in a row by their labels' => [[[
+            'first' => 'Mia',
+            'size' => ['m', 'gone'],
+        ]], [], [], self::ROWS, [[[
+            'label' => 'First name',
+            'value' => 'Mia',
+            'width' => 6,
+        ], [
+            'label' => 'Size',
+            'value' => 'Medium, gone',
+            'width' => 12,
+        ]]]];
         yield 'rows, a scalar entry kept' => [[[
             'first' => 'Bo',
             'size' => [

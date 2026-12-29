@@ -150,12 +150,13 @@ final readonly class FieldValueMapper
     private function rowValue(array $rowField, mixed $value): mixed
     {
         $display = $this->displayType($rowField['type'] ?? null);
+        $options = OptionLabels::of(\is_array($rowField['options'] ?? null) ? $rowField['options'] : []);
 
         return match (true) {
             $display !== null => $display->displayValue($rowField, $value),
-            \is_array($value) => self::flatten($value),
+            \is_array($value) => array_is_list($value) && array_all($value, static fn (mixed $one): bool => \is_scalar($one)) ? self::list($value, $options) : self::flatten($value),
             $value === null || $value === '' => $value,
-            default => $this->scalar($value, $rowField, OptionLabels::of(\is_array($rowField['options'] ?? null) ? $rowField['options'] : [])),
+            default => $this->scalar($value, $rowField, $options),
         };
     }
 

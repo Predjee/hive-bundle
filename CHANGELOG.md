@@ -304,6 +304,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- **Several choices of one participant read as they were chosen.** In mails, the inbox and exports the tickets somebody ticked for a participant showed as their internal ids.
 - **A refund for one of three participants no longer gives away the places of the other two.** With *Release the places* on, a part of the money released everything the registration held on the form.
 - **Settings that depend on the questions of a form show them again.** *A place for* and *One ticket for* on the settings of a form only offered the whole registration, not each participant.
 - **Money that came in is never half done.** What was interrupted after a payment or refund, by a listener of your own or a server that stopped, is finished by the next webhook or by the worker, once.
