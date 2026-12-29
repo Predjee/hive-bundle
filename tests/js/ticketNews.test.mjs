@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { dayText, widest } from '../../assets/admin/tickets/sales/salesModel.js';
-import { isBusy, isReady, mayTryAgain, newNews, outcomesOf, reachOf, sentAs } from '../../assets/admin/tickets/news/newsModel.js';
+import { isBusy, isReady, mayTryAgain, newNews, outcomesOf, reachOf, sentAs, timesFor } from '../../assets/admin/tickets/news/newsModel.js';
 
 const about = { mayGiveBack: true };
 
@@ -38,4 +38,12 @@ test('it says what came of it, and leaves out what did not happen', () => {
 test('the busiest day is the widest bar', () => {
   assert.equal(widest([{ site: 3, door: 1 }, { site: 2, door: 0 }]), 4);
   assert.match(dayText('2027-06-12', 'en-GB'), /12 Jun 2027/);
+});
+
+test('a time of one part gets a message, and is not called off by itself', () => {
+  const times = [{ id: 'day', part: null }, { id: 'swim', part: 'water' }];
+
+  assert.deepEqual(timesFor(times, false), times);
+  assert.deepEqual(timesFor(times, true), [times[0]]);
+  assert.deepEqual(timesFor(null, true), []);
 });

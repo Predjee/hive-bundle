@@ -30,12 +30,16 @@
 }
 
 .hive-shell .hive-repeatable-row-title {
+    flex: 1 1 auto;
+    min-width: 0;
     font-weight: 800;
     color: var(--hive-text);
     font-size: 14px;
 }
 
 .hive-shell .hive-btn-remove {
+    flex: 0 0 auto;
+    width: auto;
     appearance: none;
     -webkit-appearance: none;
     border: 1px solid transparent;

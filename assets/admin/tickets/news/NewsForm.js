@@ -6,7 +6,7 @@ import { Button, Card, ConsequenceDialog, FieldLabel, formatMoney, Hint, PillCho
 import { dayOf } from '../event/timesModel';
 import { hoursOf } from '../event/hours';
 import styles from '../Tickets.scss';
-import { isReady, newNews, reachOf, sentAs } from './newsModel';
+import { isReady, newNews, reachOf, sentAs, timesFor } from './newsModel';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.news.${key}`, parameters);
@@ -85,7 +85,7 @@ export default class NewsForm extends React.Component {
           h(TextInput, { id: 'hive-news-day', type: 'date', value: day, onChange: ({ target }) => this.look(target.value) })),
         h('div', { className: styles.field },
           h(FieldLabel, { htmlFor: 'hive-news-time' }, translate('yiggle_hive.tickets.time.time')),
-          h(Select, { id: 'hive-news-time', value: news.time, items: (times ?? []).map((time) => ({ value: time.id, label: hoursOf(time) })), onChange: (time) => this.aim({ time }) }))));
+          h(Select, { id: 'hive-news-time', value: news.time, items: timesFor(times, news.callsOff).map((time) => ({ value: time.id, label: [time.partName, hoursOf(time)].filter(Boolean).join(': ') })), onChange: (time) => this.aim({ time }) }))));
   }
 
   renderOff() {
@@ -93,7 +93,7 @@ export default class NewsForm extends React.Component {
     const { about } = this.props;
 
     return about.mayCallOff && !about.calledOff && h('div', { className: styles.stack },
-      h(SwitchRow, { id: 'hive-news-off', label: news.to === 'time' ? t('off_time') : t('off'), describedBy: 'hive-news-off-hint', checked: news.callsOff, onChange: (callsOff) => this.aim({ callsOff, to: news.to === 'kind' ? 'all' : news.to }) }),
+      h(SwitchRow, { id: 'hive-news-off', label: news.to === 'time' ? t('off_time') : t('off'), describedBy: 'hive-news-off-hint', checked: news.callsOff, onChange: (callsOff) => this.aim({ callsOff, to: news.to === 'kind' ? 'all' : news.to, time: callsOff && this.state.times !== null && !timesFor(this.state.times, true).some((time) => time.id === news.time) ? null : news.time }) }),
       h(Hint, { id: 'hive-news-off-hint' }, t('off_text')),
       news.callsOff && about.mayGiveBack && h(SwitchRow, { id: 'hive-news-back', label: t('give_back'), describedBy: 'hive-news-back-hint', checked: news.givesBack, onChange: (givesBack) => this.change({ givesBack }) }),
       news.callsOff && h(Hint, { id: 'hive-news-back-hint' }, about.mayGiveBack ? t('give_back_text') : t('give_back_no')));

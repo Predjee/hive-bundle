@@ -3,6 +3,9 @@
 /** What somebody writes: to everybody, to one kind of ticket or to one time. */
 export const newNews = (time) => ({ to: time ? 'time' : 'all', kind: null, time: time ?? null, subject: '', text: '', callsOff: false, givesBack: true });
 
+/** Those of a day to write to. One time of a part cannot be called off, as that ticket opens the rest too. */
+export const timesFor = (times, callsOff) => (times ?? []).filter((time) => !callsOff || !time.part);
+
 /** As the server takes it. */
 export const sentAs = ({ to, kind, time, subject, text, callsOff, givesBack }, { mayGiveBack }) => ({
   subject, text, callsOff,

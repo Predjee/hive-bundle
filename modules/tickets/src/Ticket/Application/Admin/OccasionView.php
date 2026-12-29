@@ -82,6 +82,7 @@ final readonly class OccasionView
             'until' => $this->clock->write($slot->getEndsAt()),
             'places' => $slot->getPlaces(),
             'part' => $slot->getPart()?->getId(),
+            'partName' => $slot->getPart()?->getName(),
             'closed' => $slot->isClosed(),
             'calledOff' => $slot->isCalledOff(),
             'surcharge' => (float) $this->currency->toDecimal($slot->getSurchargeMinor()),
