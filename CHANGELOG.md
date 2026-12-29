@@ -321,6 +321,10 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- **The thank-you shows on a page that browsers keep.** Sulu lets a browser keep a page for four minutes. Whoever sent a form without a payment within that time got the empty form from their own
+  browser back, as if nothing had happened. The way back has `?hive_sent=…` now.
+- **Files right after paying.** The page after an order has a button to the downloads, not only the mail, and that mail no longer waits for a parcel when there is none. For developers:
+  `KindMailWordingInterface`.
 - **A required choice that appears later no longer offers *None of these*.** A choice with prices that only shows after another answer had it chosen from the start, next to its star.
 - **Good news is green, whatever your own colour.** With a red house style *Available* and *Fits your car* looked like mistakes. They have tokens of their own, `--hive-success` and
   `--hive-success-bg`.

@@ -128,6 +128,8 @@ Pages with a form work behind Symfony HttpCache (`SuluHttpCache`) and Varnish
 - **What may be cached.** Only a visitor's first view of a form, requested without a query string and without a
   session cookie. That view starts no session. Everything after it (posted steps, prefill and `return_to` links,
   the thank-you, payment and result views) uses the session, and Symfony sends it private.
+- **After sending.** Sulu also lets the browser of a visitor keep a page, four minutes unless you say otherwise. The way back to your
+  page after sending therefore has `?hive_sent=…`, so the browser asks for it again and shows the thank-you.
 - **CSRF token.** Use Symfony's stateless `submit` token, the default in the Symfony 7.2+ recipe:
 
   ```yaml

@@ -9,6 +9,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindMailsInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\KindMailWordingInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailWordingInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -36,7 +37,7 @@ final readonly class MailWords
         $settings = $form->getMailSettings();
         $words = $isAdmin
             ? [$settings->adminMail()->subject(), $this->trans($kind?->organisationMailSubject())]
-            : [$settings->customerMail()->subject(), $this->trans($kind?->customerMailSubject()), $this->wording($form, $submission)?->subject];
+            : [$settings->customerMail()->subject(), $this->wording($form, $submission, $kind !== null)?->subject, $this->trans($kind?->customerMailSubject())];
 
         return array_find($words, static fn (?string $subject): bool => $subject !== null && $subject !== '') ?? $form->getTitle();
     }
@@ -53,18 +54,18 @@ final readonly class MailWords
         }
 
         $kind = $this->kindOf($form);
-        $text = $kind === null ? (string) $this->wording($form, $submission)?->text : $this->trans($kind->customerMailText());
+        $text = $this->wording($form, $submission, $kind !== null)->text ?? $this->trans($kind?->customerMailText());
 
         return $text === '' ? null : '<p>' . htmlspecialchars($text) . '</p>';
     }
 
-    private function wording(FormInterface $form, ?SubmissionInterface $submission): ?MailWording
+    private function wording(FormInterface $form, ?SubmissionInterface $submission, bool $ofKind): ?MailWording
     {
         if ($submission === null) {
             return null;
         }
         foreach ($this->wordings as $source) {
-            $wording = $source->wording($form, $submission);
+            $wording = $ofKind && ! $source instanceof KindMailWordingInterface ? null : $source->wording($form, $submission);
             if ($wording !== null) {
                 return $wording;
             }

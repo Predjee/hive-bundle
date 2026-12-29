@@ -381,6 +381,9 @@
         "cart_offer_price",
         "cart_offer_button"
     ],
+    "shop/_downloads.html.twig": [
+        "downloads_button"
+    ],
     "shop/_order.html.twig": [
         "order_units",
         "order_text",

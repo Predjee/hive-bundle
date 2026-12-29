@@ -179,6 +179,7 @@ deleting it. Implement `RemovalGuardInterface` when an editor may not delete it 
 | `hive_account_part(part)` | A part of the account on a page of your own: `login`, `orders`, `sent`, `details` or a section you added. The page can stay cached; see [Customer account](extending/account.md#make-it-your-own). |
 | `hive_account_url(slug = null, item = null)` | The address of the account, of one of its pages or of one thing on it, such as `hive_account_url('orders', reference)`. |
 | `hive_paid_with_card(submissionUuid)` | The gift card that paid an order (`card`) and how much of it (`minor`), or null. |
+| `hive_downloads_url(submissionUuid, locale)` | Where the customer of a paid order gets the files they bought, or null. |
 | `hive_cart_url()`, `hive_cart_change_url()` | The addresses of the cart and of its form, for a template of your own. |
 | `hive_product_url(id)`, `hive_category_url(id)` | The page of a product or category in the current language, or `null`. |
 | `hive_brand(form)` | The stylesheet of a form with a look of its own, or `null`. |

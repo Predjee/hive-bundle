@@ -216,7 +216,8 @@ final readonly class MembershipWording implements MailWordingInterface
 }
 ```
 
-A [form kind](form-kinds.md) with mails of its own comes before it.
+A [form kind](form-kinds.md) with mails of its own comes before it, such as the checkout. Implement `KindMailWordingInterface` in its place to have a say there
+too: that is how an order of nothing but files says that they are ready, in place of when the parcel leaves.
 
 ## Mail templates
 

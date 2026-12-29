@@ -18,11 +18,16 @@ final class SubmissionFlowQuery
     public const string SIGNATURE = 'hive_sig';
 
     /**
+     * On the way back to the page of the site, so that a browser asks for it again.
+     */
+    public const string SENT = 'hive_sent';
+
+    /**
      * Named by Symfony's UriSigner.
      */
     public const string EXPIRATION = '_expiration';
 
-    public const array RESERVED = [self::RETURN_TO, self::SUBMISSION, self::FORM_ID, self::SIGNATURE, self::EXPIRATION, 'id'];
+    public const array RESERVED = [self::RETURN_TO, self::SUBMISSION, self::FORM_ID, self::SIGNATURE, self::EXPIRATION, self::SENT, 'id'];
 
     private function __construct()
     {

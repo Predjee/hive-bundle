@@ -19,8 +19,11 @@ use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductFiles;
 use Yiggle\Hive\Catalog\UserInterface\Http\SoldFilesStayClosed;
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailWords;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shop\Application\Download\DownloadLink;
+use Yiggle\Hive\Shop\Domain\Model\Terms;
 
 /**
  * An e-book: only for who paid.
@@ -46,9 +49,19 @@ final class DownloadFunctionalTest extends ShopFunctionalTestCase
         self::assertNull($link->of($this->onlyOrder(), 'en'), 'Not before it is paid.');
         $this->pay('Paid');
 
+        $words = self::getContainer()->get(MailWords::class);
+        self::assertInstanceOf(MailWords::class, $words);
+        $submission = $this->onlyOrder()->getSubmission();
+        self::assertSame('<p>Thank you for your order. Your files are ready: download them below, as often as you like.</p>', $words->text($submission->getForm(), false, $submission));
+
         $path = $link->of($this->onlyOrder(), 'en');
         self::assertNotNull($path);
-        $this->client->request('GET', $path);
+        while ($this->client->getResponse()->isRedirection()) {
+            $this->client->followRedirect();
+        }
+        $button = $this->client->getCrawler()->filter('.hive-success-actions a')->first();
+        self::assertSame('Download your files', trim($button->text()), 'Without waiting for the mail.');
+        $this->client->request('GET', (string) $button->attr('href'));
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.hive-downloads', 'Baking bread');
         self::assertSelectorCount(2, '.hive-downloads__file');
@@ -144,6 +157,9 @@ final class DownloadFunctionalTest extends ShopFunctionalTestCase
                 'reference_id' => (string) $media,
             ]);
         }
+        $terms = new Terms($book->getId(), $book->getId());
+        $terms->supply(SupplyKind::Digital);
+        $this->em->persist($terms);
         $this->price($book->getId(), 900);
 
         return $this->bookId = $book->getId();

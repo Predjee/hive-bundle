@@ -23,6 +23,8 @@ yiggle_hive:
     download:
       title: 'Je downloads'
       open: 'Download je bestanden'
+      mail_subject: 'Je bestanden staan klaar {{reference}}'
+      mail_text: 'Bedankt voor je bestelling. Je bestanden staan klaar: download ze hieronder, zo vaak als je wilt.'
       nothing: 'Er is hier niets te downloaden. Misschien is de link te oud: in je account staat altijd een nieuwe.'
       button: 'Downloaden'
       file: '%name% downloaden'

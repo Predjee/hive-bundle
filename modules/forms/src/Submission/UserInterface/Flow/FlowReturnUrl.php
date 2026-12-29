@@ -66,9 +66,19 @@ final readonly class FlowReturnUrl
         );
     }
 
+    /**
+     * Sulu lets a browser keep a page for minutes, so the plain address could show the empty form it still has in place of the thank-you.
+     */
     public function afterFinishing(Request $request, string $formId): string
     {
-        return $this->of($request, $formId) ?? $request->getSchemeAndHttpHost() . $request->getPathInfo();
+        $url = $this->of($request, $formId) ?? $request->getSchemeAndHttpHost() . $request->getPathInfo();
+        if (parse_url($url, \PHP_URL_PATH) === $request->getPathInfo()) {
+            return $url;
+        }
+        $anchor = (string) strstr($url, '#');
+        $page = $anchor === '' ? $url : (string) strstr($url, '#', true);
+
+        return $page . (str_contains($page, '?') ? '&' : '?') . SubmissionFlowQuery::SENT . '=' . bin2hex(random_bytes(4)) . $anchor;
     }
 
     private static function requested(Request $request): ?string

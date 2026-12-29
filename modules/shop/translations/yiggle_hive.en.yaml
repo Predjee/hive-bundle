@@ -23,6 +23,8 @@ yiggle_hive:
     download:
       title: 'Your downloads'
       open: 'Download your files'
+      mail_subject: 'Your files are ready {{reference}}'
+      mail_text: 'Thank you for your order. Your files are ready: download them below, as often as you like.'
       nothing: 'There is nothing to download here. The link may be too old: your account always has a new one.'
       button: 'Download'
       file: 'Download %name%'
