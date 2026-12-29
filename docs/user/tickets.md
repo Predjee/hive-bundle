@@ -259,7 +259,7 @@ tickets do not count. What came in on the bank, with discounts and fees, is unde
 | Permission | For |
 |------------|-----|
 | *Tickets* (`yiggle.hive.tickets`) | *View* sees the events and downloads who came. *Edit* makes doors and connects phones; *Add* lets them sell, *Delete* lets them block |
-| *Ticket events* (`yiggle.hive.ticket_events`) | Setting up events, their tickets and times |
+| *Ticket events* (`yiggle.hive.ticket_events`) | Setting up events, their tickets and times: *View* and *Edit* together, *Delete* to remove or call one off |
 
 A volunteer needs neither: their phone is connected with a code.
 

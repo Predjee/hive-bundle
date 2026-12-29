@@ -86,7 +86,7 @@ final class TicketAdmin extends Admin
             'Sulu' => [
                 HiveAdminKeys::SECURITY_GROUP => [
                     TicketAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::ADD, PermissionTypes::EDIT, PermissionTypes::DELETE],
-                    TicketAdminKeys::EVENTS_CONTEXT => [PermissionTypes::EDIT, PermissionTypes::DELETE],
+                    TicketAdminKeys::EVENTS_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
                 ],
             ],
         ];
