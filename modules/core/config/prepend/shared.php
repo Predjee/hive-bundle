@@ -61,6 +61,9 @@ return static function (ContainerBuilder $builder): void {
                     $assets . '/styles' => 'yiggle/hive-bundle',
                     $assets . '/controllers' => 'yiggle/hive-bundle/controllers',
                 ],
+                // In a Sulu project `assets` also holds the build of the admin, with a node_modules the site has no use
+                // for: one import AssetMapper cannot follow there, and no stylesheet of the site loads any more.
+                'excluded_patterns' => ['*/assets/admin/*'],
             ],
         ]);
     }

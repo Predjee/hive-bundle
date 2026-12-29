@@ -47,17 +47,7 @@ before `</body>`) and add it only when it is missing, as Twig refuses a second b
 ```
 
 AssetMapper maps the whole `assets/` directory, and in a Sulu project that holds the admin build with its
-`node_modules`. Leave it out, or `bin/console asset-map:compile` stops at the first Sulu admin file:
-
-```yaml
-# config/packages/asset_mapper.yaml
-framework:
-    asset_mapper:
-        paths:
-            - assets/
-        excluded_patterns:
-            - '*/assets/admin/*'
-```
+`node_modules`. The bundle leaves `assets/admin` out of it, so you have nothing to set.
 
 The form needs no inline scripts or styles, so it runs under a strict Content Security Policy
 (`script-src 'self'; style-src 'self'`). The importmap itself is an inline script: give it a nonce, for example

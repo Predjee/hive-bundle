@@ -11,6 +11,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Yiggle\Hive\Shared\Application\Locale\KnownLocale;
+use Yiggle\Hive\Shared\Application\Locale\SiteLocalesInterface;
 
 /**
  * The bundle's own pages have no Sulu page behind them, so Sulu translates them in the webspace's default language. An
@@ -24,6 +25,7 @@ final readonly class PageLocaleListener
 {
     public function __construct(
         private LocaleSwitcher $locales,
+        private SiteLocalesInterface $site,
     ) {
     }
 
@@ -37,6 +39,7 @@ final readonly class PageLocaleListener
         $locale = $request->attributes->get('_locale') ?? $this->asked($request);
         if (\is_string($locale)) {
             KnownLocale::is($locale) || throw new NotFoundHttpException(\sprintf('There is no language "%s".', $locale));
+            $locale = $this->site->asWritten($locale);
             $request->setLocale($locale);
             $this->locales->setLocale($locale);
         }

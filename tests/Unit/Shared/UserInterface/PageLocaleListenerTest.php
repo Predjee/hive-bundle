@@ -11,6 +11,9 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Component\Translation\Translator;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\PlaceLocales;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\SitePlace;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\SitePlacesInterface;
 use Yiggle\Hive\Shared\UserInterface\Http\PageLocaleListener;
 
 final class PageLocaleListenerTest extends TestCase
@@ -44,10 +47,41 @@ final class PageLocaleListenerTest extends TestCase
         }
 
         $locales = new LocaleSwitcher('en', [$translator]);
-        new PageLocaleListener($locales)(new RequestEvent(self::createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST));
+        new PageLocaleListener($locales, self::places('en'))(new RequestEvent(self::createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST));
 
         self::assertSame($expected, $translator->getLocale());
         self::assertSame($expected, $locales->getLocale(), 'What a template reads as app.locale.');
         self::assertSame($expected === 'nl', $request->getLocale() === 'nl');
+    }
+
+    public function testARegionIsWrittenAsTheSiteDoes(): void
+    {
+        $request = Request::create('/_hive/ticket/abc?_locale=en_GB');
+        $locales = new LocaleSwitcher('en_gb', []);
+        new PageLocaleListener($locales, self::places('en_gb'))(new RequestEvent(self::createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST));
+
+        self::assertSame('en_gb', $locales->getLocale(), 'What Sulu looks the address of a page up with.');
+    }
+
+    private static function places(string $locale): PlaceLocales
+    {
+        return new PlaceLocales(new readonly class($locale) implements SitePlacesInterface {
+            public function __construct(
+                private string $locale,
+            ) {
+            }
+
+            #[\Override]
+            public function all(): array
+            {
+                return [new SitePlace('website', $this->locale, '')];
+            }
+
+            #[\Override]
+            public function current(Request $request): ?SitePlace
+            {
+                return null;
+            }
+        });
     }
 }

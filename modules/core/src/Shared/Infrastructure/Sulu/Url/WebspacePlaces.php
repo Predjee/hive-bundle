@@ -54,7 +54,7 @@ final readonly class WebspacePlaces implements SitePlacesInterface
     {
         $places = array_filter($this->all(), static fn (SitePlace $place): bool => $place->webspace === $webspace);
 
-        return array_find($places, static fn (SitePlace $place): bool => $place->locale === $locale) ?? array_first($places);
+        return array_find($places, static fn (SitePlace $place): bool => \is_string($locale) && strcasecmp($place->locale, $locale) === 0) ?? array_first($places);
     }
 
     /**
