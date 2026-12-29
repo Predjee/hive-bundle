@@ -19,6 +19,8 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Application\Availability\AvailabilityInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\Reservation;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Ordering\RefundFixtures;
 use Yiggle\Hive\Tests\Support\Submission\InMemoryCapacityCounter;
@@ -43,6 +45,24 @@ final class RefundPlacesReleaserTest extends TestCase
         $availability = new RecordingAvailability();
 
         $this->releaser($availability)(new OrderRefundedEvent(...$this->refunded(releasePlaces: false)));
+
+        self::assertSame([], $availability->calls);
+    }
+
+    public function testAPartOfARegistrationOfThreeDoesNotGiveAwayThePlacesOfTheOthers(): void
+    {
+        $availability = new RecordingAvailability();
+        [$order, $payment] = $this->shirtsAndCap();
+        $submission = Submission::of($order->getSubmission());
+        $held = new Reservation($submission, ItemReference::form('walk'), 3, new \DateTimeImmutable('+1 hour'), new \DateTimeImmutable());
+        $held->confirm();
+
+        $this->releaser($availability, $held)($this->refundOf($order, $payment, [[
+            'line' => (int) $order->getLines()[0]->getId(),
+            'quantity' => 1,
+            'grossMinor' => 1000,
+            'taxMinor' => 174,
+        ]]));
 
         self::assertSame([], $availability->calls);
     }
@@ -104,9 +124,12 @@ final class RefundPlacesReleaserTest extends TestCase
         return new OrderRefundedEvent($order, 'refund:' . $refund->getId(), $refund);
     }
 
-    private function releaser(AvailabilityInterface $availability): RefundPlacesReleaser
+    private function releaser(AvailabilityInterface $availability, Reservation ...$held): RefundPlacesReleaser
     {
-        return new RefundPlacesReleaser(new SubmissionReservations(new CapacityService(new InMemoryCapacityCounter()), new InMemoryReservations(), [$availability]));
+        $reservations = new InMemoryReservations();
+        $reservations->save(...$held);
+
+        return new RefundPlacesReleaser(new SubmissionReservations(new CapacityService(new InMemoryCapacityCounter()), $reservations, [$availability]));
     }
 
     /**

@@ -30,12 +30,13 @@ interface SubmissionHoldsInterface
     public function release(SubmissionInterface $submission): void;
 
     /**
-     * Gives back these units where the availability keeps count of them, and everything the submission holds where it
-     * does not.
+     * Gives back these units where the availability keeps count of them. Where it does not, such as the places of a form, everything the submission holds
+     * goes back at once: when nothing is left of it, or when it was one place.
      *
      * @param array<string, positive-int> $units by item reference
+     * @param bool                        $isAll whether nothing is left of it now
      */
-    public function releaseUnits(SubmissionInterface $submission, array $units): void;
+    public function releaseUnits(SubmissionInterface $submission, array $units, bool $isAll = false): void;
 
     /**
      * What the options of its form keep, such as a ticket or a product somebody chooses in it.

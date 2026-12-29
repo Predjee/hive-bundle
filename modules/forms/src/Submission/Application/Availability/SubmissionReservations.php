@@ -93,24 +93,34 @@ final readonly class SubmissionReservations implements SubmissionHoldsInterface
     }
 
     /**
-     * Gives back these units where the availability keeps count of them, and everything the submission holds where it
-     * does not.
+     * Gives back these units where the availability keeps count of them. Where it does not, such as the places of a form, everything the submission holds
+     * goes back at once: when nothing is left of it, or when it was one place.
      *
      * @param array<string, positive-int> $units by item reference
+     * @param bool                        $isAll whether nothing is left of it now
      */
     #[\Override]
-    public function releaseUnits(SubmissionInterface $submission, array $units): void
+    public function releaseUnits(SubmissionInterface $submission, array $units, bool $isAll = false): void
     {
+        $goesBack = $isAll || $this->heldPlaces($submission) <= 1;
         foreach ($this->availabilities as $availability) {
-            if (! $availability instanceof ReleasesUnitsInterface) {
+            if ($availability instanceof ReleasesUnitsInterface) {
+                self::releaseFrom($availability, $submission, $units);
+            } elseif ($goesBack) {
                 $availability->release($submission->getUuid());
-                continue;
             }
-            foreach ($units as $reference => $quantity) {
-                $item = new ItemReference((string) $reference);
-                if ($availability->supports($item)) {
-                    $availability->releaseUnits($item, $quantity, $submission->getUuid());
-                }
+        }
+    }
+
+    /**
+     * @param array<string, positive-int> $units
+     */
+    private static function releaseFrom(ReleasesUnitsInterface $availability, SubmissionInterface $submission, array $units): void
+    {
+        foreach ($units as $reference => $quantity) {
+            $item = new ItemReference((string) $reference);
+            if ($availability->supports($item)) {
+                $availability->releaseUnits($item, $quantity, $submission->getUuid());
             }
         }
     }
