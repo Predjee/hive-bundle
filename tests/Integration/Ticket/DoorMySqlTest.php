@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Integration\Ticket;
 
 use Symfony\Component\Uid\Uuid;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Kernel\MySqlTicketTestKernel;
 use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
@@ -12,6 +14,8 @@ use Yiggle\Hive\Ticket\Application\Door\DoorList;
 use Yiggle\Hive\Ticket\Domain\Model\DoorSale;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
+use Yiggle\Hive\Ticket\Domain\Model\Ticket;
+use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 use Yiggle\Hive\Ticket\Domain\PaidWith;
 use Yiggle\Hive\Ticket\Domain\Period;
 use Yiggle\Hive\Ticket\Domain\PlannedTicket;
@@ -58,6 +62,51 @@ final class DoorMySqlTest extends MySqlConcurrencyTestCase
         self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM hive_ticket_entries'));
     }
 
+    public function testTheLastPlaceOfAnotherTimeGoesToOne(): void
+    {
+        [$from, $to] = $this->slots(null, 1);
+        $tickets = [$this->registration($from), $this->registration($from)];
+        $this->em->flush();
+
+        self::assertSame(['gone', 'moved'], ParallelProcesses::run(self::REQUEST, array_map(fn (Ticket $ticket): array => ['move', $this->occasion->getId(), $ticket->getId(), $to->getId()], $tickets), ['moved', 'gone']));
+        self::assertSame(1, (int) $this->connection->fetchOne("SELECT SUM(quantity) FROM hive_reservations WHERE state = 'confirmed' AND item_reference = ?", ['ticket:' . $to->getId()]));
+    }
+
+    public function testTwoWhoSwapDoNotWaitForEachOther(): void
+    {
+        [$first, $second] = $this->slots(5, 5);
+        $moves = [[$this->registration($first), $second], [$this->registration($second), $first]];
+        $this->em->flush();
+
+        self::assertSame(['moved', 'moved'], ParallelProcesses::run(self::REQUEST, array_map(fn (array $move): array => ['move', $this->occasion->getId(), $move[0]->getId(), $move[1]->getId()], $moves), ['moved', 'gone']));
+    }
+
+    /**
+     * @return array{TimeSlot, TimeSlot}
+     */
+    private function slots(?int $places, ?int $others): array
+    {
+        $slots = [
+            new TimeSlot($this->occasion, new \DateTimeImmutable('+2 days 10:00'), new \DateTimeImmutable('+2 days 11:00'), $places),
+            new TimeSlot($this->occasion, new \DateTimeImmutable('+2 days 11:00'), new \DateTimeImmutable('+2 days 12:00'), $others),
+        ];
+        array_map($this->em->persist(...), $slots);
+
+        return $slots;
+    }
+
+    private function registration(TimeSlot $slot): Ticket
+    {
+        $form = $this->em->find(Form::class, 'swap') ?? new Form('swap');
+        $this->em->persist($form);
+        $submission = new Submission($form);
+        $this->em->persist($submission);
+        $ticket = new PlannedTicket($this->occasion, [$this->kind], slot: $slot)->ofRegistration($submission, 1, new \DateTimeImmutable());
+        $this->em->persist($ticket);
+
+        return $ticket;
+    }
+
     /**
      * A park has a hundred thousand of them, and a request has 128 MB.
      */
@@ -72,6 +121,8 @@ final class DoorMySqlTest extends MySqlConcurrencyTestCase
                     'code' => \sprintf('T%018d', $number),
                     'holder' => 'Person ' . $number,
                     'state' => 'valid',
+                    'worth_minor' => 0,
+                    'time_changed' => 0,
                     'place' => 1,
                     'made_at' => '2026-01-01',
                     'changed_at' => '2026-01-01',

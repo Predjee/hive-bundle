@@ -2,14 +2,17 @@
 
 declare(strict_types=1);
 
-// For DoorMySqlTest: sells one ticket of a kind, or shows a ticket. Prints "sold" or "gone", or what the door says.
+// For DoorMySqlTest: sells one ticket of a kind, moves one to another time, or shows it. Prints "sold", "moved" or "gone", or what the door says.
 
+use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Tests\Kernel\MySqlTicketTestKernel;
 use Yiggle\Hive\Ticket\Application\Admin\Message\LetIn;
 use Yiggle\Hive\Ticket\Application\Admin\Message\SellAtDoor;
 use Yiggle\Hive\Ticket\Application\Door\ClaimedVisit;
 use Yiggle\Hive\Ticket\Application\Door\Door;
 use Yiggle\Hive\Ticket\Application\Door\DoorTill;
+use Yiggle\Hive\Ticket\Application\Times\OtherTime;
+use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\OccasionNotChanged;
 use Yiggle\Hive\Ticket\Domain\PaidWith;
 
@@ -29,6 +32,18 @@ if ($action === 'sell') {
     try {
         $till->sell(new SellAtDoor($occasionId, $id, null, 1, PaidWith::Cash, null));
         echo 'sold';
+    } catch (OccasionNotChanged) {
+        echo 'gone';
+    }
+} elseif ($action === 'move') {
+    $other = $kernel->getContainer()->get('test.other_time');
+    $em = $kernel->getContainer()->get('doctrine.orm.entity_manager');
+    assert($em instanceof EntityManagerInterface);
+    $ticket = $em->find(Ticket::class, $id);
+    assert($other instanceof OtherTime && $ticket instanceof Ticket);
+    try {
+        $other->change([$ticket], $partId);
+        echo 'moved';
     } catch (OccasionNotChanged) {
         echo 'gone';
     }

@@ -10,6 +10,8 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 use Yiggle\Hive\Ticket\Application\Door\Door;
 use Yiggle\Hive\Ticket\Application\Door\DoorList;
 use Yiggle\Hive\Ticket\Application\Door\DoorTill;
+use Yiggle\Hive\Ticket\Application\Times\OtherTime;
+use Yiggle\Hive\Ticket\Domain\Repository\NewsRepositoryInterface;
 
 /**
  * Tickets on MySQL, for their concurrency tests.
@@ -27,6 +29,8 @@ final class MySqlTicketTestKernel extends TicketTestKernel
     {
         parent::configureContainer($container, $loader);
         $container->setAlias('test.door', Door::class)->setPublic(true);
+        $container->setAlias('test.news', NewsRepositoryInterface::class)->setPublic(true);
+        $container->setAlias('test.other_time', OtherTime::class)->setPublic(true);
         $container->setAlias('test.list', DoorList::class)->setPublic(true);
         $container->setAlias('test.till', DoorTill::class)->setPublic(true);
         $container->loadFromExtension('doctrine', [
