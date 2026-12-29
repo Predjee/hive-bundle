@@ -155,6 +155,24 @@ final class TicketNewsFunctionalTest extends TicketFunctionalTestCase
         self::assertCount(0, $this->client->request('GET', '/_hive/form/park')->filter('option[value="' . $this->event['kinds'][0]['id'] . '"]'));
     }
 
+    public function testTheOverviewCountsWhatWasSoldAndNotWhatWasCalledOff(): void
+    {
+        $this->json('POST', '/admin/api/hive/tickets/' . $this->event['id'] . '/sales', [
+            'kind' => $this->event['kinds'][0]['id'],
+            'time' => $this->times[1],
+        ]);
+        $sales = $this->json('GET', self::EVENTS . '/' . $this->event['id'] . '/sales');
+        self::assertSame([3, 7250], [$sales['tickets'], $sales['worthMinor']]);
+        self::assertSame([[2, 1]], array_map(static fn (array $day): array => [$day['site'], $day['door']], $sales['days']));
+        self::assertSame([2, 1], array_column($sales['kinds'], 'tickets'));
+
+        $this->tell([
+            'time' => $this->times[0],
+            'callsOff' => true,
+        ]);
+        self::assertSame([1, 1], array_column($this->json('GET', self::EVENTS . '/' . $this->event['id'] . '/sales')['kinds'], 'tickets'));
+    }
+
     public function testNewsHasToSaySomething(): void
     {
         foreach ([[

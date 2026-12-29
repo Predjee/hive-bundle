@@ -124,6 +124,15 @@ yiggle_hive:
       step_announcement: 'Step %current% of %count%: %title%'
       error_summary: 'Please check these answers'
       remove_row: 'Remove row'
+      list: 'Do you have a list?'
+      list_help: 'Copy it from your spreadsheet, or choose a file with commas or semicolons (CSV). One person per line, in this order: %columns%. With these names in the first line, any order works.'
+      list_text: 'The list'
+      list_file: 'Or a file'
+      list_take: 'Add them'
+      list_added: 'Added: %count%. Check them before you go on.'
+      list_none: 'There is nobody in this list.'
+      list_too_many: '%count% did not fit: there can be %most% at once. Register the others after this.'
+      list_unknown: 'These choices are not there, so choose yourself:'
       summary:
         title: Summary
         reference: 'Your order number:'

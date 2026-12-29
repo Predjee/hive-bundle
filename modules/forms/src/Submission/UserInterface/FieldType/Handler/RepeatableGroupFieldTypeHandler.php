@@ -26,6 +26,11 @@ final class RepeatableGroupFieldTypeHandler extends AbstractFieldTypeHandler imp
 {
     public const string KEY = CoreFieldType::REPEATABLE_GROUP;
 
+    /**
+     * Of the rest of a step.
+     */
+    private const int OTHER_INPUTS = 100;
+
     public function __construct(
         private readonly FieldTypeRegistry $registry,
         private readonly TranslatorInterface $translator,
@@ -62,6 +67,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractFieldTypeHandler imp
         return FieldSetting::list(
             FieldSetting::number('minRows', 'yiggle_hive.form.field.repeatable_group.min_rows')->colspan(6)->min('0')->step('1'),
             FieldSetting::number('maxRows', 'yiggle_hive.form.field.repeatable_group.max_rows')->colspan(6)->min('0')->step('1'),
+            FieldSetting::toggle('takesList', 'yiggle_hive.form.field.repeatable_group.takes_list'),
             FieldSetting::textLine('rowLabel', 'yiggle_hive.form.field.repeatable_group.row_label'),
             FieldSetting::textLine('addLabel', 'yiggle_hive.form.field.repeatable_group.add_label')->colspan(6),
             FieldSetting::textLine('removeLabel', 'yiggle_hive.form.field.repeatable_group.remove_label')->colspan(6),
@@ -74,6 +80,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractFieldTypeHandler imp
     {
         return [
             'fields_config' => $config,
+            'most_rows' => $this->maximum(FieldConfig::of($config)),
             'label' => FieldConfig::of($config)->nullableString('label'),
             'required' => FieldConfig::of($config)->bool('required'),
             'translation_domain' => 'yiggle_hive',
@@ -86,17 +93,35 @@ final class RepeatableGroupFieldTypeHandler extends AbstractFieldTypeHandler imp
     public function getConstraints(array $config): array
     {
         $settings = FieldConfig::of($config);
-        $configuredMaximum = $settings->int('maxRows', 0);
-        $globalMaximum = max(1, $this->maxRepeatableRows);
         $message = fn (string $key): string => $this->translator->trans($key, [], 'yiggle_hive');
 
         return [...parent::getConstraints($config), new Assert\Count(
             min: max(0, $settings->int('minRows', 0)),
-            max: $configuredMaximum > 0 ? min($configuredMaximum, $globalMaximum) : $globalMaximum,
+            max: $this->maximum($settings),
             exactMessage: $message('yiggle_hive.form.validation.repeatable_group.exact_rows'),
             minMessage: $message('yiggle_hive.form.validation.repeatable_group.min_rows'),
             maxMessage: $message('yiggle_hive.form.validation.repeatable_group.max_rows'),
         )];
+    }
+
+    /**
+     * @return int<1, max>
+     */
+    private function maximum(FieldConfig $settings): int
+    {
+        $configured = $settings->int('maxRows', 0);
+
+        return max(1, min($configured > 0 ? $configured : \PHP_INT_MAX, $this->maxRepeatableRows, self::fitting(\count($settings->rowFields()))));
+    }
+
+    /**
+     * PHP drops what a request has beyond `max_input_vars` without a word, and the last people of a list with it.
+     */
+    private static function fitting(int $fields): int
+    {
+        $most = (int) \ini_get('max_input_vars');
+
+        return $most < 1 ? \PHP_INT_MAX : intdiv($most - self::OTHER_INPUTS, max(1, $fields));
     }
 
     #[\Override]

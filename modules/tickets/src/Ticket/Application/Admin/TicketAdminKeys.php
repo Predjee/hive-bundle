@@ -20,6 +20,8 @@ final class TicketAdminKeys
 
     public const string NEW_VIEW = 'yiggle_hive.tickets.new';
 
+    public const string SALES_VIEW = 'yiggle_hive.tickets.sales';
+
     public const string NEWS_VIEW = 'yiggle_hive.tickets.news';
 
     public const string LIST_VIEW = 'yiggle_hive.tickets';
@@ -31,6 +33,8 @@ final class TicketAdminKeys
     public const string DOOR_VIEW_TYPE = 'yiggle_hive.ticket_door';
 
     public const string EVENT_VIEW_TYPE = 'yiggle_hive.ticket_event';
+
+    public const string SALES_VIEW_TYPE = 'yiggle_hive.ticket_sales';
 
     public const string NEWS_VIEW_TYPE = 'yiggle_hive.ticket_news';
 

@@ -124,6 +124,15 @@ yiggle_hive:
       step_announcement: 'Stap %current% van %count%: %title%'
       error_summary: 'Controleer deze antwoorden'
       remove_row: 'Verwijder rij'
+      list: 'Heb je een lijst?'
+      list_help: 'Kopieer die uit je spreadsheet, of kies een bestand met komma’s of puntkomma’s (CSV). Eén persoon per regel, in deze volgorde: %columns%. Staan deze namen in de eerste regel, dan maakt de volgorde niet uit.'
+      list_text: 'De lijst'
+      list_file: 'Of een bestand'
+      list_take: 'Toevoegen'
+      list_added: 'Toegevoegd: %count%. Kijk ze na voordat je verdergaat.'
+      list_none: 'In deze lijst staat niemand.'
+      list_too_many: '%count% pasten er niet bij: er kunnen er %most% tegelijk. Meld de anderen hierna aan.'
+      list_unknown: 'Deze keuzes bestaan niet, dus kies zelf:'
       summary:
         title: Samenvatting
         reference: 'Je bestelnummer:'

@@ -13,6 +13,7 @@ use Yiggle\Hive\Ticket\Application\Admin\NewsRightsInterface;
 use Yiggle\Hive\Ticket\Application\Admin\NewsView;
 use Yiggle\Hive\Ticket\Application\Admin\OccasionEditor;
 use Yiggle\Hive\Ticket\Application\Admin\OccasionView;
+use Yiggle\Hive\Ticket\Application\Admin\SalesView;
 use Yiggle\Hive\Ticket\Application\Admin\TicketProductsInterface;
 use Yiggle\Hive\Ticket\Application\Admin\TimeMaker;
 use Yiggle\Hive\Ticket\Application\Message\MakeTicketsOfForm;
@@ -60,7 +61,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Ticket\\Application\\Admin\\MessageHandler\\', '../../src/Ticket/Application/Admin/MessageHandler/');
         $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Sulu\\', '../../src/Ticket/Infrastructure/Sulu/');
-        foreach ([NewsView::class, OccasionEditor::class, OccasionView::class, TimeMaker::class] as $service) {
+        foreach ([NewsView::class, OccasionEditor::class, OccasionView::class, SalesView::class, TimeMaker::class] as $service) {
             $services->set($service);
         }
         $services->alias(NewsRightsInterface::class, NewsRights::class);

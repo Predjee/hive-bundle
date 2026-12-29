@@ -4,7 +4,7 @@ import { interfaceLocale } from '../../shared/interfaceLocale';
 import { Badge, Button, FieldLabel, Hint, MoneyInput, TextInput } from '../../shared/ui';
 import styles from '../Tickets.scss';
 import { minuteOf, numberOf } from './eventModel';
-import { hoursText } from './timesModel';
+import { hoursOf } from './hours';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.event.${key}`, parameters);
@@ -13,7 +13,7 @@ const t = (key, parameters) => translate(`yiggle_hive.tickets.event.${key}`, par
 export default function TimeRow({ time, currency, onChange, onMove, onRemove, onTell }) {
   const [moved, setMoved] = useState({ from: minuteOf(time.from), until: minuteOf(time.until) });
   const id = `hive-time-${time.id}`;
-  const hours = hoursText(time, interfaceLocale());
+  const hours = hoursOf(time);
   const isMoved = moved.from !== minuteOf(time.from) || moved.until !== minuteOf(time.until);
   const field = (key, label, input) => h('div', { className: styles.field }, h(FieldLabel, { htmlFor: `${id}-${key}` }, label), input);
   const moment = (key, label) => field(key, label, h(TextInput, { id: `${id}-${key}`, type: 'datetime-local', value: moved[key], onChange: ({ target }) => setMoved({ ...moved, [key]: target.value }) }));

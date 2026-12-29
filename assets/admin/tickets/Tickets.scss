@@ -296,6 +296,10 @@
         border-top: 0;
     }
 
+    .field {
+        flex-basis: 230px;
+    }
+
     summary {
         padding: $space-m 0;
         cursor: pointer;
@@ -321,4 +325,39 @@
 .outcomes {
     margin: 0;
     padding-left: $space-l;
+}
+
+.day {
+    display: grid;
+    grid-template-columns: 132px minmax(60px, 1fr);
+    gap: $space-xs $space-m;
+    align-items: center;
+    padding: $space-s 0;
+
+    > .sub {
+        grid-column: 2;
+    }
+}
+
+.track {
+    display: block;
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+    appearance: none;
+    background: $color-line;
+    border: 0;
+    border-radius: $radius-pill;
+
+    &::-webkit-progress-bar {
+        background: $color-line;
+    }
+
+    &::-webkit-progress-value {
+        background: $color-ok;
+    }
+
+    &::-moz-progress-bar {
+        background: $color-ok;
+    }
 }

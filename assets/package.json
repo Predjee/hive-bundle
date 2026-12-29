@@ -48,6 +48,12 @@
         "fetch": "lazy",
         "enabled": true
       },
+      "row-list": {
+        "main": "controllers/list/row_list_controller.js",
+        "name": "yiggle/hive-bundle/row-list",
+        "fetch": "lazy",
+        "enabled": true
+      },
       "step-focus": {
         "main": "controllers/submission/step_focus_controller.js",
         "name": "yiggle/hive-bundle/step-focus",

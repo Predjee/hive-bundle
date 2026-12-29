@@ -205,10 +205,28 @@
             <div class="{{ hive_class('repeatable_actions') }}">
                 <button type="submit" name="{{ rowsButton }}" value="{{ groupName }}" formnovalidate class="{{ hive_class('button_add') }}" data-hive-repeatable-target="button" data-action="click->hive-repeatable#addRow">{{ addLabel }}</button>
             </div>
+            {%- if config.takesList|default(false) -%}{{- block('hive_repeatable_list') -}}{%- endif -%}
         </div>
 
         {{- form_errors(form) -}}
     </div>
+{%- endblock -%}
+
+{#- A list from a spreadsheet, for who registers a class. Read in the browser, which is why it is hidden without JavaScript. -#}
+{%- block hive_repeatable_list -%}
+    {%- set listId = form.vars.id ~ '_list' -%}
+    <details class="{{ hive_class('repeatable_list') }}" data-controller="yiggle--hive-bundle--row-list" data-yiggle--hive-bundle--row-list-columns-value="{{ form.vars.columns|json_encode|e('html_attr') }}" data-yiggle--hive-bundle--row-list-most-value="{{ form.vars.most_rows }}" hidden>
+        <summary>{{ 'yiggle_hive.submission.flow.list'|trans }}</summary>
+        <p id="{{ listId }}_help">{{ 'yiggle_hive.submission.flow.list_help'|trans({ '%columns%': form.vars.columns|map(column => column.label)|join(', ') }) }}</p>
+        <label class="{{ hive_class('label') }}" for="{{ listId }}">{{ 'yiggle_hive.submission.flow.list_text'|trans }}</label>
+        <textarea class="{{ hive_class('input') }}" id="{{ listId }}" rows="6" aria-describedby="{{ listId }}_help" data-yiggle--hive-bundle--row-list-target="text"></textarea>
+        <label class="{{ hive_class('label') }}" for="{{ listId }}_file">{{ 'yiggle_hive.submission.flow.list_file'|trans }}</label>
+        <input class="{{ hive_class('input') }}" id="{{ listId }}_file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" data-action="change->yiggle--hive-bundle--row-list#readFile">
+        <button type="button" class="{{ hive_class('button_add') }}" data-action="click->yiggle--hive-bundle--row-list#take">{{ 'yiggle_hive.submission.flow.list_take'|trans }}</button>
+        <p role="status" data-yiggle--hive-bundle--row-list-target="said"
+           data-added="{{ 'yiggle_hive.submission.flow.list_added'|trans }}" data-none="{{ 'yiggle_hive.submission.flow.list_none'|trans }}"
+           data-too-many="{{ 'yiggle_hive.submission.flow.list_too_many'|trans }}" data-unknown="{{ 'yiggle_hive.submission.flow.list_unknown'|trans }}"></p>
+    </details>
 {%- endblock -%}
 
 {%- block hive_repeatable_row -%}

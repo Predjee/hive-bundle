@@ -75,6 +75,14 @@ class TimeSlot
         $this->calledOffAt ??= $now;
     }
 
+    /**
+     * Such as of a park, where people choose a day and not an hour.
+     */
+    public function isAllDay(): bool
+    {
+        return $this->endsAt->getTimestamp() - $this->startsAt->getTimestamp() >= 23 * 3600;
+    }
+
     public function getPlaces(): ?int
     {
         return $this->places;

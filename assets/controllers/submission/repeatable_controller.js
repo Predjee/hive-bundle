@@ -23,6 +23,12 @@ export default class extends Controller {
   }
 
   addRow() {
+    this.insertRow()
+    this.dispatch("change")
+  }
+
+  // A list calls it for each line, and says once that something changed.
+  insertRow() {
     if (!this.hasPrototypeTarget) return
 
     const index = this.nextIndex()
@@ -39,8 +45,6 @@ export default class extends Controller {
       this.clearRowErrors(newRow)
       this.refreshTitles()
     }
-
-    this.dispatch("change")
   }
 
   removeRow(event) {

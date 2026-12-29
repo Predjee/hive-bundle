@@ -16,6 +16,8 @@ const MOST = 50;
 
 const PASSES = { welcome: 'yiggle_hive.tickets.people.let_in', goodbye: 'yiggle_hive.tickets.people.let_out' };
 
+const WALKS = { welcome: 'yiggle_hive.tickets.door.way_start', goodbye: 'yiggle_hive.tickets.door.way_finish' };
+
 function Person({ list, part, ticket, now, isOut, busy, onLetIn, onTakeBack, onBlock, onMove }) {
   const verdict = (isOut ? judgedOut : judged)(list, part, ticket, now);
   const visit = lastVisit(part, ticket);
@@ -30,7 +32,7 @@ function Person({ list, part, ticket, now, isOut, busy, onLetIn, onTakeBack, onB
         isComplete(list, part, ticket) && h(Badge, { tone: 'success', icon: 'check' }, t('did_it')),
         ticket.notes.map((note) => h(Badge, { key: note, tone: 'warning', wrap: true }, note)))),
     h('span', { className: styles.presses },
-      onLetIn && PASSES[verdict] !== undefined && h(Button, { variant: 'primary', small: true, disabled: busy, onClick: () => onLetIn(ticket) }, translate(PASSES[verdict])),
+      onLetIn && PASSES[verdict] !== undefined && h(Button, { variant: 'primary', small: true, disabled: busy, onClick: () => onLetIn(ticket) }, translate((part.leaving === 'finish' ? WALKS : PASSES)[verdict])),
       onTakeBack && visit && ticket.state === 'valid' && h(Button, { small: true, disabled: busy, onClick: () => onTakeBack(ticket) }, t('take_back')),
       onMove && ticket.slot !== null && ticket.state === 'valid' && ticket.entries.length === 0 && h(Button, { variant: 'ghost', small: true, disabled: busy, onClick: () => onMove(ticket) }, t('other_time')),
       onBlock && ticket.state !== 'cancelled' && h(Button, { variant: 'ghost', small: true, disabled: busy, onClick: () => onBlock(ticket) }, ticket.state === 'blocked' ? t('unblock') : t('block'))));

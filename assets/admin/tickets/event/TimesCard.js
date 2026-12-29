@@ -7,7 +7,7 @@ import { Button, Card, FieldLabel, Hint, MoneyInput, Note, PillChoices, SectionH
 import styles from '../Tickets.scss';
 import { numberOf } from './eventModel';
 import TimeRow from './TimeRow';
-import { dayOf, weekdays } from './timesModel';
+import { ALL_DAY, dayOf, weekdays } from './timesModel';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.event.${key}`, parameters);
@@ -18,7 +18,7 @@ const field = (id, label, input, hint = null) => h('div', { className: styles.fi
 export default class TimesCard extends React.Component {
   state = {
     day: dayOf(new Date()), times: null, error: null, busy: false,
-    plan: { from: dayOf(new Date()), until: dayOf(new Date()), weekdays: [], starts: '10:00', ends: '17:00', minutes: 60, places: 20, surcharge: null, changesOthers: false },
+    plan: { from: dayOf(new Date()), until: dayOf(new Date()), weekdays: [], starts: '10:00', ends: '17:00', minutes: 60, places: 20, surcharge: null, changesOthers: false, allDay: false },
   };
 
   componentDidMount() {
@@ -53,7 +53,7 @@ export default class TimesCard extends React.Component {
   make = () => {
     const { plan } = this.state;
     this.setState({ busy: true, error: null });
-    sendForJson('POST', this.url, plan).then(({ added }) => {
+    sendForJson('POST', this.url, plan.allDay ? { ...plan, ...ALL_DAY } : plan).then(({ added }) => {
       snackbarStore.add({ type: 'success', text: t('times_made', { count: added }) }, 4000);
       this.setState({ busy: false });
       this.load(plan.from);
@@ -87,7 +87,8 @@ export default class TimesCard extends React.Component {
     return h('div', { className: styles.record },
       h('div', { className: styles.fields }, text('from', t('times_from'), 'date'), text('until', t('times_until'), 'date')),
       h(PillChoices, { name: 'hive-times-weekdays', legend: t('times_weekdays'), multiple: true, value: plan.weekdays, onChange: (days) => this.plan({ weekdays: days }), choices: weekdays(interfaceLocale()) }),
-      h('div', { className: styles.fields }, text('starts', t('times_starts'), 'time'), text('ends', t('times_ends'), 'time'), number('minutes', t('times_minutes')), number('places', t('times_places')),
+      h(SwitchRow, { id: 'hive-times-all-day', label: t('times_whole_day'), checked: plan.allDay, onChange: (allDay) => this.plan({ allDay }) }),
+      h('div', { className: styles.fields }, ...(plan.allDay ? [] : [text('starts', t('times_starts'), 'time'), text('ends', t('times_ends'), 'time'), number('minutes', t('times_minutes'))]), number('places', t('times_places')),
         h('div', { className: styles.field },
           h(FieldLabel, { htmlFor: 'hive-times-surcharge' }, t('times_surcharge')),
           h(MoneyInput, { id: 'hive-times-surcharge', value: plan.surcharge ?? undefined, currency: this.props.currency, locale: interfaceLocale(), onChange: (surcharge) => this.plan({ surcharge: surcharge ?? null }) }),

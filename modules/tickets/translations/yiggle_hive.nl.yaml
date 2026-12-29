@@ -1,6 +1,7 @@
 yiggle_hive:
   tickets:
-    surcharge: '+ %amount% per ticket'
+    all_day: 'Hele dag'
+    surcharge: '%amount% toeslag per ticket'
     needs_ticket: '%ticket% hoort bij een ticket. Kies er ook een ticket bij.'
     mail:
       time_subject: 'Een andere tijd voor %event%'

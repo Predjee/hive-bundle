@@ -38,6 +38,10 @@ final readonly class TimeTexts
 
     public function time(TimeSlot $slot, string $locale): string
     {
+        if ($slot->isAllDay()) {
+            return $this->translator->trans('yiggle_hive.tickets.all_day', [], 'yiggle_hive', $locale);
+        }
+
         return $this->clock->text($slot->getStartsAt(), 'jmm', $locale) . ' – ' . $this->clock->text($slot->getEndsAt(), 'jmm', $locale);
     }
 
@@ -53,6 +57,6 @@ final readonly class TimeTexts
 
     public function full(TimeSlot $slot, string $locale): string
     {
-        return $this->day($slot, $locale) . ', ' . $this->time($slot, $locale);
+        return $slot->isAllDay() ? $this->day($slot, $locale) : $this->day($slot, $locale) . ', ' . $this->time($slot, $locale);
     }
 }

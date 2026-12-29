@@ -24,7 +24,7 @@ const TEXTS = {
 };
 
 /** Big enough to see from the corner of an eye. `moment` is when it was used, or when it starts; `left` is null for a ticket that is for once. */
-export default function DoorAnswer({ answer, finishes, onUndo, onMore, onAnyway }) {
+export default function DoorAnswer({ answer, isOut, finishes, onUndo, onMore, onAnyway }) {
   if (answer === null) {
     return h('div', { className: styles.answer, role: 'status' }, h('p', { className: styles.waiting }, translate('yiggle_hive.tickets.answer.waiting')));
   }
@@ -42,6 +42,6 @@ export default function DoorAnswer({ answer, finishes, onUndo, onMore, onAnyway 
       ticket?.notes.map((note) => h('span', { key: note, className: styles.toKnow }, note))),
     h('div', { className: styles.presses },
       onMore && h(Button, { small: true, onClick: onMore }, translate('yiggle_hive.tickets.door.one_more')),
-      onAnyway && h(Button, { small: true, onClick: onAnyway }, translate('yiggle_hive.tickets.door.anyway')),
+      onAnyway && h(Button, { small: true, onClick: onAnyway }, isOut ? translate('yiggle_hive.tickets.door.anyway_out') : translate('yiggle_hive.tickets.door.anyway')),
       isGood && onUndo && h(Button, { small: true, onClick: onUndo }, translate('yiggle_hive.tickets.door.undo'))));
 }

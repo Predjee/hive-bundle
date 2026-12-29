@@ -3,7 +3,8 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { interfaceLocale } from '../../shared/interfaceLocale';
 import { getJson } from '../../shared/request';
 import { Button, Card, ConsequenceDialog, FieldLabel, formatMoney, Hint, PillChoices, SectionHeader, Select, SwitchRow, TextArea, TextInput } from '../../shared/ui';
-import { dayOf, hoursText } from '../event/timesModel';
+import { dayOf } from '../event/timesModel';
+import { hoursOf } from '../event/hours';
 import styles from '../Tickets.scss';
 import { isReady, newNews, reachOf, sentAs } from './newsModel';
 
@@ -63,8 +64,8 @@ export default class NewsForm extends React.Component {
     return [
       t('will_tell', { count: reach.registrations }),
       reach.unknown > 0 && t('will_not_tell', { count: reach.unknown }),
-      news.callsOff && t('will_cancel', { count: reach.tickets }),
-      news.callsOff && (sentAs(news, about).givesBack ? t('will_give_back', { amount: money }) : t('will_not_give_back')),
+      news.callsOff && reach.tickets > 0 && t('will_cancel', { count: reach.tickets }),
+      news.callsOff && reach.worthMinor > 0 && (sentAs(news, about).givesBack ? t('will_give_back', { amount: money }) : t('will_not_give_back')),
     ].filter(Boolean);
   }
 
@@ -83,8 +84,8 @@ export default class NewsForm extends React.Component {
           h(FieldLabel, { htmlFor: 'hive-news-day' }, t('day')),
           h(TextInput, { id: 'hive-news-day', type: 'date', value: day, onChange: ({ target }) => this.look(target.value) })),
         h('div', { className: styles.field },
-          h(FieldLabel, { htmlFor: 'hive-news-time' }, t('to_time')),
-          h(Select, { id: 'hive-news-time', value: news.time, items: (times ?? []).map((time) => ({ value: time.id, label: hoursText(time, interfaceLocale()) })), onChange: (time) => this.aim({ time }) }))));
+          h(FieldLabel, { htmlFor: 'hive-news-time' }, translate('yiggle_hive.tickets.time.time')),
+          h(Select, { id: 'hive-news-time', value: news.time, items: (times ?? []).map((time) => ({ value: time.id, label: hoursOf(time) })), onChange: (time) => this.aim({ time }) }))));
   }
 
   renderOff() {

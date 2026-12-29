@@ -40,6 +40,27 @@ final class RepeatableGroupType extends AbstractType
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
         $view->vars['fields_config'] = $options['fields_config'];
+        $view->vars['most_rows'] = $options['most_rows'];
+        $view->vars['columns'] = self::columns(FieldConfig::of($options['fields_config']));
+    }
+
+    /**
+     * What a list has per line.
+     *
+     * @return list<array{name: string, label: string}>
+     */
+    private static function columns(FieldConfig $config): array
+    {
+        $columns = [];
+        foreach ($config->namedRowFields() as $name => $field) {
+            $label = \is_string($field['label'] ?? null) ? trim($field['label']) : '';
+            $columns[] = [
+                'name' => $name,
+                'label' => $label === '' ? $name : $label,
+            ];
+        }
+
+        return $columns;
     }
 
     #[\Override]
@@ -57,6 +78,7 @@ final class RepeatableGroupType extends AbstractType
             'data_class' => null,
             'compound' => true,
             'empty_data' => static fn (): array => [[]],
+            'most_rows' => null,
             'condition_context' => null,
             'condition_step' => null,
             'full_options' => [],

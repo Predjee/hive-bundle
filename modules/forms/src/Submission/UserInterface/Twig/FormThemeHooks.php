@@ -62,6 +62,7 @@ final readonly class FormThemeHooks implements ThemeHooksInterface
         'actions_end' => 'hive-actions-right',
         'reset' => 'hive-reset-wrapper',
         'repeatable' => 'hive-repeatable-field',
+        'repeatable_list' => 'hive-repeatable-list',
         'repeatable_group' => 'hive-repeatable-group',
         'repeatable_rows' => 'hive-repeatable-container',
         'repeatable_row' => 'hive-repeatable-row',

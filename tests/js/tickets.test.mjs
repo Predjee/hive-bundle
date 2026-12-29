@@ -4,7 +4,7 @@ import test from 'node:test';
 import { counts, found, isComplete, isOnce } from '../../assets/admin/tickets/doorCounts.js';
 import { dayAt, detailsOf, isInside, judged, judgedOut, mayBeOverruled, merged, opensPart, partToCheck, ticketOf, timesLeft, withTicket, withVisit, written } from '../../assets/admin/tickets/doorModel.js';
 import { copyOf, openingOf, started, withNewPart, withOpening, withoutPart, withTimes } from '../../assets/admin/tickets/event/eventModel.js';
-import { dayOf, priceAt, weekdays } from '../../assets/admin/tickets/event/timesModel.js';
+import { dayOf, hoursText, isAllDay, priceAt, weekdays, whenText } from '../../assets/admin/tickets/event/timesModel.js';
 import { momentOfToday } from '../../assets/admin/shared/moments.js';
 import { doorPart, doorQueue } from '../../assets/admin/tickets/doorQueue.js';
 import { DoorSync } from '../../assets/admin/tickets/doorSync.js';
@@ -246,6 +246,16 @@ test('a busy time costs more, except for what is free or comes on top', () => {
   assert.equal(priceAt({ priceMinor: 0, extra: false }, busy), 0);
   assert.equal(priceAt({ priceMinor: 3000, extra: false }, undefined), 3000);
   assert.equal(priceAt(undefined, busy), 0);
+});
+
+test('a time that takes the whole day is a day', () => {
+  const day = { from: '2027-06-12T00:00:00', until: '2027-06-12T23:59:00' };
+  const hour = { from: '2027-06-12T10:00:00', until: '2027-06-12T11:00:00' };
+  assert.deepEqual([isAllDay(day), isAllDay(hour)], [true, false]);
+  assert.equal(hoursText(day, 'en-GB', 'All day'), 'All day');
+  assert.equal(hoursText(hour, 'en-GB', 'All day'), '10:00 – 11:00');
+  assert.doesNotMatch(whenText(day, 'en-GB'), /:/);
+  assert.match(whenText(hour, 'en-GB'), /12 Jun, 10:00 – 11:00/);
 });
 
 test('days are those of the editor, and the week starts on Monday', () => {

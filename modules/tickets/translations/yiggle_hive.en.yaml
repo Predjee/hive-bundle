@@ -1,6 +1,7 @@
 yiggle_hive:
   tickets:
-    surcharge: '+ %amount% per ticket'
+    all_day: 'All day'
+    surcharge: '%amount% more per ticket'
     needs_ticket: '%ticket% only goes with a ticket. Choose a ticket too.'
     mail:
       time_subject: 'Another time for %event%'

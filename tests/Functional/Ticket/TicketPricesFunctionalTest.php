@@ -38,7 +38,7 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
         ]);
         $this->client->getCookieJar()->clear();
         $page = $this->client->request('GET', '/_hive/form/park');
-        self::assertStringContainsString('+ €7.50 per ticket', $page->filter('option[value="' . $busy . '"]')->text());
+        self::assertStringContainsString('€7.50 more per ticket', $page->filter('option[value="' . $busy . '"]')->text());
         self::assertStringNotContainsString('per ticket', $page->filter('option[value="' . $quiet . '"]')->text());
 
         foreach ([$quiet, $busy] as $time) {
@@ -109,6 +109,24 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
+    public function testAParkSellsADay(): void
+    {
+        $event = $this->park();
+        $this->json('POST', self::EVENTS . '/' . $event['id'] . '/times', [
+            'from' => new \DateTimeImmutable('+1 day')->format('Y-m-d'),
+            'starts' => '00:00',
+            'ends' => '23:59',
+            'minutes' => 1439,
+        ]);
+        $this->form([
+            'step' => [
+                'day' => self::choiceOf('ticket_times:' . $event['id']),
+            ],
+        ]);
+
+        self::assertStringEndsWith(new \DateTimeImmutable('+1 day')->format('Y'), $this->client->request('GET', '/_hive/form/park')->filter('select option')->last()->text(), 'Without hours.');
+    }
+
     public function testAnExtraOnlyGoesWithATicket(): void
     {
         $event = $this->event([[
@@ -150,6 +168,48 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
         self::assertSame([], $this->tickets());
         $this->register($answers('Day', 'Water'));
         self::assertSame(['Day, Water'], array_map(static fn (Ticket $ticket): ?string => $ticket->getLabel(), $this->tickets()), 'Both on one code.');
+    }
+
+    public function testASchoolRegistersEverybodyAtOnce(): void
+    {
+        $event = $this->event([[
+            'id' => 'walk',
+            'name' => 'Walk',
+        ]], [[
+            'name' => 'Five',
+            'opens' => ['walk'],
+        ]]);
+        $this->form([
+            'step' => [
+                'people' => ['repeatable_group', [
+                    'takesList' => true,
+                    'rowFields' => [[
+                        'type' => 'text',
+                        'name' => 'name',
+                        'label' => 'Name',
+                    ], [
+                        'type' => 'choice_with_price',
+                        'name' => 'ticket',
+                        'label' => 'Distance',
+                        'optionSource' => 'tickets:' . $event['id'],
+                    ]],
+                ]],
+            ],
+        ]);
+        $list = $this->client->request('GET', '/_hive/form/park')->filter('[data-controller="yiggle--hive-bundle--row-list"]');
+        self::assertStringContainsString('in this order: Name, Distance.', $list->text());
+        self::assertSame('200', $list->attr('data-yiggle--hive-bundle--row-list-most-value'));
+        self::assertNotNull($list->attr('hidden'), 'Without JavaScript it does nothing.');
+
+        $this->register([
+            'step' => [
+                'people' => array_map(static fn (int $number): array => [
+                    'name' => 'Pupil ' . $number,
+                    'ticket' => self::kindOf($event, 'Five'),
+                ], range(1, 120)),
+            ],
+        ]);
+        self::assertCount(120, $this->tickets());
     }
 
     public function testAnEarlyPriceEnds(): void

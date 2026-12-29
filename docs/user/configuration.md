@@ -197,7 +197,7 @@ Make sure PHP's `upload_max_filesize` and `post_max_size` are at least as large 
 
 | Option | Default | Change it when |
 |--------|---------|----------------|
-| `limits.max_repeatable_rows` | `50` | A repeatable group legitimately needs more rows, for example a school registering a whole class. Editors can only choose a lower maximum. |
+| `limits.max_repeatable_rows` | `200` | A repeatable group needs more rows, such as a school that registers all its classes. Editors can only choose a lower maximum. PHP itself takes `max_input_vars` answers in one request, 1000 unless your server says more: with four questions per row that is 225 rows, and Hive then says so instead of losing the rest. |
 
 ## Background processing
 

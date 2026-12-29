@@ -9,6 +9,7 @@ import { gzipSync } from 'node:zlib';
 const CART_ONLY = ['shop/cart_controller.js', 'shop/cart_fit_controller.js'];
 const BUDGETS = {
   form: { uses: (file) => ['submission', 'pricing'].includes(folderOf(file)), bytes: 15 * 1024 },
+  list: { uses: (file) => folderOf(file) === 'list', bytes: 3 * 1024 },
   catalogue: { uses: (file) => ['catalog', 'shop'].includes(folderOf(file)) && !CART_ONLY.includes(file), bytes: 8 * 1024 },
   cart: { uses: (file) => [...CART_ONLY, 'shop/cart_count_controller.js', 'shop/cart_units.js', 'catalog/live_search.js', 'catalog/fit_memory.js'].includes(file), bytes: 4 * 1024 },
 };

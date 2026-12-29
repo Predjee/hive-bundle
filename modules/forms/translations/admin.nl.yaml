@@ -600,6 +600,7 @@ yiggle_hive:
       repeatable_group:
         min_rows: 'Minimum aantal rijen'
         max_rows: 'Maximum aantal rijen'
+        takes_list: 'Mensen kunnen een lijst plakken'
         row_label: 'Wat er één is, zoals Wandelaar'
         add_label: "Label knop 'Toevoegen'"
         remove_label: "Label knop 'Verwijderen'"

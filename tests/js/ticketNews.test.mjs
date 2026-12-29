@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { dayText, widest } from '../../assets/admin/tickets/sales/salesModel.js';
 import { isBusy, isReady, mayTryAgain, newNews, outcomesOf, reachOf, sentAs } from '../../assets/admin/tickets/news/newsModel.js';
 
 const about = { mayGiveBack: true };
@@ -32,4 +33,9 @@ test('it says what came of it, and leaves out what did not happen', () => {
   assert.deepEqual(outcomesOf(news), [{ state: 'told', count: 4 }, { state: 'waiting', count: 1 }, { state: 'done', count: 3, minor: 9000 }]);
   assert.equal(isBusy([news]), true);
   assert.equal(mayTryAgain({ ...news, told: { ...news.told, waiting: 0 } }), false);
+});
+
+test('the busiest day is the widest bar', () => {
+  assert.equal(widest([{ site: 3, door: 1 }, { site: 2, door: 0 }]), 4);
+  assert.match(dayText('2027-06-12', 'en-GB'), /12 Jun 2027/);
 });

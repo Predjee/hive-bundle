@@ -1014,6 +1014,19 @@ a.hive-btn-secondary {
 .hive-shell .hive-repeatable-row ul li {
     color: var(--hive-danger);
 }
+
+.hive-repeatable-list {
+    margin-top: 16px;
+}
+
+.hive-repeatable-list > summary {
+    color: var(--hive-primary-text);
+    cursor: pointer;
+}
+
+.hive-repeatable-list > * + * {
+    margin-top: 12px;
+}
 }
 
 @layer yiggle.components {

@@ -3,7 +3,8 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { interfaceLocale } from '../shared/interfaceLocale';
 import { getJson, sendForJson, sendJson } from '../shared/request';
 import { Button, Dialog, FieldLabel, formatMoney, Hint, Note, PillChoices, Select, SwitchRow, TextInput } from '../shared/ui';
-import { hoursText, priceAt } from './event/timesModel';
+import { priceAt } from './event/timesModel';
+import { hoursOf } from './event/hours';
 import styles from './Tickets.scss';
 
 const h = React.createElement;
@@ -74,7 +75,7 @@ export default class DoorSale extends React.Component {
         h(Select, { id: 'hive-sale-kind', value: kind, items: till.kinds.map((one) => ({ value: one.id, label: withLeft(`${one.name} (${this.money(one.priceMinor)})`, one.left), disabled: one.left === 0 })), onChange: (value) => this.setState({ kind: value }) })),
       till.times.length > 0 && h('div', null,
         h(FieldLabel, { htmlFor: 'hive-sale-time' }, t('time')),
-        h(Select, { id: 'hive-sale-time', value: time, items: till.times.map((one) => ({ value: one.id, label: withLeft([hoursText(one, interfaceLocale()), one.surchargeMinor > 0 && `+ ${this.money(one.surchargeMinor)}`].filter(Boolean).join(' '), one.left), disabled: one.left === 0 })), onChange: (value) => this.setState({ time: value }) })),
+        h(Select, { id: 'hive-sale-time', value: time, items: till.times.map((one) => ({ value: one.id, label: withLeft([hoursOf(one), one.surchargeMinor > 0 && `+ ${this.money(one.surchargeMinor)}`].filter(Boolean).join(' '), one.left), disabled: one.left === 0 })), onChange: (value) => this.setState({ time: value }) })),
       h('div', null,
         h(FieldLabel, { htmlFor: 'hive-sale-quantity' }, t('quantity')),
         h(TextInput, { id: 'hive-sale-quantity', type: 'number', min: 1, max: 50, inputMode: 'numeric', value: quantity || '', onChange: ({ target }) => this.setState({ quantity: Number.parseInt(target.value, 10) || 0 }) })),

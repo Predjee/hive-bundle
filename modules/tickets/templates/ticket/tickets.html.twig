@@ -36,7 +36,7 @@
                         {% if ticket.change %}{% block ticket_change %}
                             <details class="{{ hive_class('ticket_change') }}"{% if ticket.change.times is not null %} open{% endif %}>
                                 <summary>{{ 'yiggle_hive.tickets.page.change'|trans({ '%count%': ticket.change.people }) }}</summary>
-                                <form method="post">
+                                <form method="post" data-turbo="false">
                                     <input type="hidden" name="ticket" value="{{ ticket.change.ticket }}">
                                     <label class="{{ hive_class('label') }}" for="day-{{ ticket.change.ticket }}">{{ 'yiggle_hive.tickets.page.day'|trans }}</label>
                                     <input class="{{ hive_class('input') }}" id="day-{{ ticket.change.ticket }}" type="date" name="day" value="{{ ticket.change.day }}" required>
@@ -45,7 +45,7 @@
                                 {% if ticket.change.times is not null and ticket.change.times is empty %}
                                     <p role="status">{{ 'yiggle_hive.tickets.page.no_times'|trans }}</p>
                                 {% elseif ticket.change.times %}
-                                    <form method="post">
+                                    <form method="post" data-turbo="false">
                                         <input type="hidden" name="ticket" value="{{ ticket.change.ticket }}">
                                         <input type="hidden" name="day" value="{{ ticket.change.day }}">
                                         <label class="{{ hive_class('label') }}" for="time-{{ ticket.change.ticket }}">{{ 'yiggle_hive.tickets.page.time'|trans }}</label>

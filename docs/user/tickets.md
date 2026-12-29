@@ -63,6 +63,8 @@ instead.
 With *Only at the time they chose* on something you check, *Times* appears. Make them for a whole period at once, such as every Saturday and Sunday in June from 10:00 to 17:00, an hour
 each, for 40 people. Look at a day and open a time to change its places, to move it, or to remove it when nobody chose it. *Minutes early* is how long before their time the door lets people in.
 
+**A park, where the hour does not matter?** Switch on *People choose a day, not an hour*. Each day is then one time, with its own places.
+
 **A busy day costs more?** Give its times an *Extra per ticket*, such as 7.50 in the holidays. Everybody of a family pays it; what is free stays free, and an extra costs the same on any day.
 Fill in the period again with *Change the times that are there already too* to change a season at once.
 
@@ -81,6 +83,9 @@ out cannot be chosen. In a [group](building-forms.md) such as *Participants* eve
 
 For times, add another question with the times of the event. Asked once, the whole family comes at that time and takes a place each. When there are many days, ask for the day in an earlier
 step with the list of days; the times then are only those of that day. Do some times cost more? Ask for the time in a step before the tickets, so people see what each ticket costs then.
+
+**A school or a club with a list?** Open the group and switch on *People can paste a list*. Whoever registers copies the rows from a spreadsheet, or chooses a CSV file, and everybody gets a ticket
+of their own. You can do it for them: under the submissions of the form, *Fill in for somebody*. A guest list goes the same way.
 
 Does everybody get the same? Then there is nothing to choose: open the form, go to *Settings* and switch on *Give tickets*.
 
@@ -138,7 +143,7 @@ pay: €15.00*. *Undo* takes back a scan by mistake. *Block* stops a ticket, suc
 
 Where you scan who leaves, choose *Coming in* or *Going out*, or *Start* or *Finish*. Each phone does one of the two and remembers it. On top is how many are inside or on the way now,
 people and not tickets, and the filter under it gives their names: who to wait for before the last volunteer goes home. *Was not scanned on the way in today* is somebody who slipped through at the start;
-*Let in anyway* counts them all the same.
+*Let out anyway* counts them all the same.
 
 More phones can work at one entrance, or at several: each hears within five seconds who came in anywhere, and the server lets nobody in twice.
 
@@ -172,6 +177,11 @@ Under *Told before* you see who heard it, how much went back, and what is left f
 | *The money did not go back* | The payment provider did not answer. *Try again*; nobody gets a second mail or their money twice |
 
 Calling off needs *Delete* on *Ticket events*, and giving money back the right to refund orders. You cannot take it back: for a new date, *Copy* the event.
+
+## How the sale goes
+
+Open the event and press *Sales*: how many tickets there are and what they cost, per kind with how many are left and how many came, and per day with what was sold at the door beside it. Cancelled
+tickets do not count. What came in on the bank, with discounts and fees, is under *Revenue and VAT*.
 
 ## When something changes
 

@@ -21,6 +21,7 @@ const URL = '/admin/api/hive/ticket-events';
 const LIST_VIEW = 'yiggle_hive.tickets';
 const EVENT_VIEW = 'yiggle_hive.tickets.event';
 const NEWS_VIEW = 'yiggle_hive.tickets.news';
+const SALES_VIEW = 'yiggle_hive.tickets.sales';
 
 // What a copy starts with, on its way to the screen of a new event.
 let copied = null;
@@ -140,6 +141,7 @@ export default withHelp(EventView, function () {
     backButton: { onClick: () => this.props.router.navigate(LIST_VIEW) },
     items: !shown ? [] : [
       { type: 'button', label: t('save'), icon: 'su-save', primary: true, loading: busy, disabled: !dirty, onClick: this.save },
+      isSaved && tells && { type: 'button', label: t('sales'), icon: 'su-chart', disabled: dirty, onClick: () => this.props.router.navigate(SALES_VIEW, { id: this.id }) },
       isSaved && tells && { type: 'button', label: t('tell'), icon: 'su-envelope', disabled: dirty, onClick: () => this.props.router.navigate(NEWS_VIEW, { id: this.id }) },
       isSaved && { type: 'button', label: t('copy'), icon: 'su-copy', disabled: dirty, onClick: this.copy },
       isSaved && this.props.router.route.options.removes && { type: 'button', label: t('remove'), icon: 'su-trash-alt', onClick: () => this.setState({ removing: true }) },

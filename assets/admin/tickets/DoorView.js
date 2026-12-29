@@ -173,7 +173,7 @@ class DoorView extends React.Component {
 
     return h('header', { className: styles.head },
       h('h2', { className: styles.title }, list.title),
-      h('p', { className: styles.counter }, t(isOnce(list, this.part) ? 'counter' : 'counter_today', { in: sum.in, all: sum.all })),
+      h('p', { className: styles.counter }, t(isOnce(list, this.part) && this.part.leaving === 'free' ? 'counter' : 'counter_today', { in: sum.in, all: sum.all })),
       this.part.leaving !== 'free' && h('p', { className: styles.counter }, translate(NOW[this.part.leaving], { count: sum.now })),
       this.sync.after !== null && h('p', { className: styles.sub, role: 'status' }, t('loading', { count: list.tickets.length })));
   }
@@ -190,6 +190,7 @@ class DoorView extends React.Component {
 
     return h(DoorScanner, {
       answer,
+      isOut: this.isOut,
       finishes: this.part.leaving === 'finish',
       onScan: this.scan,
       onUndo: ticket && (() => this.takeBack(ticket)),
