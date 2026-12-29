@@ -13,10 +13,11 @@ final readonly class ClaimedVisit
 {
     /**
      * @param \DateTimeImmutable|null $at when, for a phone that could not say so at once
+     * @param string|null             $by who holds the phone
      */
     public function __construct(
         public ?\DateTimeImmutable $at,
-        public ?int $by,
+        public ?string $by,
         public ?string $id = null,
         public bool $anyway = false,
         public bool $out = false,

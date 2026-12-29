@@ -22,7 +22,9 @@ final class AdminInputSwitchesTest extends TestCase
         'CategorySeoInput::seoNoIndex',
         'CopyProductInput::withVariants',
         'CopyProductLanguageInput::overwrite',
-        // KindInput and PartInput read what the screen sent themselves, with a default.
+        // GateInput, KindInput and PartInput read what the screen sent themselves, with a default.
+        'GateInput::blocks',
+        'GateInput::sells',
         'KindInput::extra',
         'KindInput::needsTicket',
         'KindInput::onSale',

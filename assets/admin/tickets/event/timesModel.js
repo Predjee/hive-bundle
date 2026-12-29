@@ -23,11 +23,3 @@ export const ALL_DAY = { starts: '00:00', ends: '23:59', minutes: 23 * 60 + 59 }
 
 /** `10:00 – 11:00`, or `allDay` in the words of whoever asks. */
 export const hoursText = (time, locale, allDay) => (isAllDay(time) ? allDay : `${hour(time.from, locale)} – ${hour(time.until, locale)}`);
-
-/** What one costs at a time. As the server counts it: what is free stays free, and what comes on top costs the same at any time. */
-export const priceAt = (kind, time) => (!kind?.priceMinor || kind.extra ? kind?.priceMinor ?? 0 : kind.priceMinor + (time?.surchargeMinor ?? 0));
-
-const dayText = (time, locale) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(time.from));
-
-/** With its day, for who comes on another one: `Sat 12 Jun, 10:00 – 11:00`. */
-export const whenText = (time, locale) => `${dayText(time, locale)}${isAllDay(time) ? '' : `, ${hoursText(time, locale)}`}`;

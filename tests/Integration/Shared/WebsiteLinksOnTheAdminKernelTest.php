@@ -38,12 +38,14 @@ final class WebsiteLinksOnTheAdminKernelTest extends KernelTestCase
         $paths = self::getContainer()->get(WebsitePathsInterface::class);
         self::assertInstanceOf(WebsitePathsInterface::class, $paths);
 
-        self::assertSame('/_hive/invoice/inv-1?order=ord-1', $paths->path('hive_invoice', [
+        self::assertSame('/_hive/en/invoice/inv-1?order=ord-1', $paths->path('hive_invoice', [
             'invoice' => 'inv-1',
             'order' => 'ord-1',
+            '_locale' => 'en',
         ]));
-        self::assertSame('/_hive/pay/sub-1', $paths->path('hive_pay', [
+        self::assertSame('/_hive/en/pay/sub-1', $paths->path('hive_pay', [
             'submission' => 'sub-1',
+            '_locale' => 'en',
         ]));
     }
 
@@ -54,7 +56,7 @@ final class WebsiteLinksOnTheAdminKernelTest extends KernelTestCase
         $submission = new Submission(new Form('admin-kernel'), 'sub-admin');
         $submission->returnTo('https://example.com/inschrijven');
 
-        self::assertStringStartsWith('https://example.com/_hive/pay/sub-admin?', (string) $generator->generate($submission));
+        self::assertStringStartsWith('https://example.com/_hive/en/pay/sub-admin?', (string) $generator->generate($submission));
     }
 
     public function testASignedLinkFromTheAdminKernelOpensOnTheWebsite(): void
@@ -66,9 +68,10 @@ final class WebsiteLinksOnTheAdminKernelTest extends KernelTestCase
 
         $link = $signer->sign('https://example.com' . $paths->path('hive_pay', [
             'submission' => 'sub-1',
+            '_locale' => 'en',
         ]));
 
-        self::assertStringStartsWith('https://example.com/_hive/pay/sub-1?', $link);
+        self::assertStringStartsWith('https://example.com/_hive/en/pay/sub-1?', $link);
         self::assertTrue($signer->check($link));
     }
 }

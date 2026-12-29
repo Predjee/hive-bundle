@@ -30,10 +30,11 @@ final readonly class InstallPlan
      * @param list<Module>                 $modules what they need comes along
      * @param list<InstallChoiceInterface> $bridges
      * @param list<Service>                $services what they work for comes along
+     * @param bool                         $ownAddresses `/cart` in place of `/_hive/en/cart`
      *
      * @throws \InvalidArgumentException when the answers do not go together
      */
-    public static function of(array $modules, array $bridges = [], HouseStyleAnswers $style = new HouseStyleAnswers(), array $services = []): self
+    public static function of(array $modules, array $bridges = [], HouseStyleAnswers $style = new HouseStyleAnswers(), array $services = [], bool $ownAddresses = false): self
     {
         $modules = [...$modules, ...array_map(static fn (Service $service): Module => $service->module(), $services)];
         if ($modules === [] && $bridges === []) {
@@ -53,7 +54,11 @@ final readonly class InstallPlan
         }
         $steps = [...$steps, ...array_map(static fn (Service $service): string => $service->nextStep(), $services)];
 
-        return new self($configuration + $style->configuration(), $steps, $services);
+        $pages = $ownAddresses ? OwnAddresses::of($modules) : [];
+
+        return new self($configuration + $style->configuration() + array_filter([
+            'pages' => $pages,
+        ]), $steps, $services);
     }
 
     /**

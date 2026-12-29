@@ -103,7 +103,7 @@ product has no time to choose; sell those with a form.
 
 ### At the door
 
-Press *Sell* on the door. Choose the ticket, how many and how they paid, and let them in right away. For a ticket they need again, such as a card of ten, they scan the code on your
+Switch on *Sells tickets* for a door, and its phones have a button *Sell*. Choose the ticket, how many and how they paid, and let them in right away. For a ticket they need again, such as a card of ten, they scan the code on your
 screen with their own phone and keep the page.
 
 The money goes in your cash box, or through your own card machine first: Hive does not talk to it. It counts what came in today, and *Download the sales* gives every sale for the
@@ -117,11 +117,29 @@ opens, to hold up on a phone or to print. The link works for as long as the regi
 
 Somebody lost the mail? Send the confirmation again, or find the name at the door.
 
+## Connect the phones
+
+Whoever scans needs no account. Open *Tickets*, press *Scan* at the event and make a **door**: its name, the last day it works, and what it checks if that is always the same. A code
+appears. Your volunteer scans it with the camera of their own phone, types their name, and that phone is a scanner from then on. Not there yet? *Copy the link* and send it.
+
+| At a door you decide | |
+|---|---|
+| *What is checked* | One thing, such as backstage, or let whoever scans choose |
+| *Works until* | It stops by itself after that night, on every phone |
+| *Sells tickets* | Off unless you want it. *Download the sales* says who sold what |
+| *Blocks tickets* | Off unless you want it |
+
+Under the door you see whose phones are connected and when each was last there. A phone is lost, or somebody leaves early? Press *Disconnect*: it stops within seconds and forgets the list. The
+link went to the wrong person? *Make a new link*: the old one stops working and connected phones go on.
+
+A phone sees the names and tickets of this one event and nothing else of your site: no addresses, no answers, no other events. *Scan with this device* makes the computer you are at a door
+too, such as for a desk with a scanner that types.
+
 ## At the door
 
-Open *Tickets* and press *Open the door*. It works on any phone with a browser; the camera needs a site with https, and asks for permission once.
+It works on any phone with a browser. The camera needs a site with https, and asks for permission once.
 
-1. Is there more than one thing to check? Choose which one this door is. The phone remembers it.
+1. Is there more than one thing to check? Choose what you check. The phone remembers it.
 2. *Scan with the camera* and hold a ticket in front of it. A scanner that types works too, and so does typing the code.
 3. **Green: come in.** With a high tone, so you can look at the person instead of the screen. A card says how many times are left, and *One more* takes another.
 4. **Red: not**, with a low tone twice, and why.
@@ -149,10 +167,10 @@ More phones can work at one entrance, or at several: each hears within five seco
 
 ### No connection
 
-Go on scanning. The phone has the list and judges by itself, and tells the server when the connection is back, also after you closed the screen. In that time another door
-does not know who came in here. When somebody did get in twice that way, the screen tells you afterwards who. Selling needs a connection.
+Go on scanning. The phone has the list and judges by itself, and tells the server when the connection is back. You can close the screen and open it again, also without a connection. In that
+time another door does not know who came in here. When somebody did get in twice that way, the screen tells you afterwards who. Selling needs a connection.
 
-Open the door screen before the queue starts, while there is a connection. It keeps who can come today. With thousands of tickets it says that it is still loading the list; scanning works
+Open it before the queue starts, while there is a connection. It keeps who can come today. With thousands of tickets it says that it is still loading the list; scanning works
 from the start. Whoever shows up on another day than they chose is looked up, which needs the connection.
 
 ## Afterwards
@@ -203,10 +221,10 @@ tickets do not count. What came in on the bank, with discounts and fees, is unde
 
 | Permission | For |
 |------------|-----|
-| *Tickets* (`yiggle.hive.tickets`) | The door. *View* looks, *Edit* lets in, *Add* sells, *Delete* blocks |
+| *Tickets* (`yiggle.hive.tickets`) | *View* sees the events and downloads who came. *Edit* makes doors and connects phones; *Add* lets them sell, *Delete* lets them block |
 | *Ticket events* (`yiggle.hive.ticket_events`) | Setting up events, their tickets and times |
 
-The first is enough for a volunteer: they see names, tickets and who is in, and no other answers or addresses. Give them a role with only that.
+A volunteer needs neither: their phone is connected with a code.
 
 ## What it is not
 

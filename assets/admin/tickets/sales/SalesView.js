@@ -64,7 +64,7 @@ class SalesView extends React.Component {
         h(SectionHeader, { title: t('kinds') }),
         h('ul', { className: styles.list }, sales.kinds.map((kind) => h(Kind, { key: kind.id, kind })))),
       sales.days.length > 0 && this.renderDays(sales),
-      h('p', { className: styles.presses }, h(Button, { icon: 'download', small: true, href: `/admin/api/hive/tickets/${encodeURIComponent(this.props.router.attributes.id)}/export`, download: true }, translate('yiggle_hive.tickets.door.download')))));
+      h('p', { className: styles.presses }, h(Button, { icon: 'download', small: true, href: `/admin/api/hive/tickets/${encodeURIComponent(this.props.router.attributes.id)}/export`, download: true }, translate('yiggle_hive.tickets.doors.download')))));
   }
 }
 

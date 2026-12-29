@@ -57,7 +57,7 @@ final class InstallCommandTest extends TestCase
     public function testWhatIsTickedComesWithWhatItNeeds(): void
     {
         $command = $this->command();
-        $command->setInputs(['4', '', '', '', '', '', '']);
+        $command->setInputs(['4', '', '', '', '', '', '', 'no']);
         self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
 
         self::assertSame([
@@ -72,6 +72,28 @@ final class InstallCommandTest extends TestCase
             ],
         ], $this->written());
         self::assertStringContainsString('hive_cart_link()', $command->getDisplay());
+    }
+
+    public function testThePagesGetAddressesOfTheSite(): void
+    {
+        $command = $this->command();
+        $command->setInputs(['4', '', '', '', '', '', '', '']);
+        self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
+        self::assertStringContainsString('pages such as /products and /pay', $command->getDisplay());
+        $pages = $this->written()['pages'];
+        self::assertIsArray($pages);
+        self::assertSame([
+            '*' => '/cart',
+            'nl' => '/winkelwagen',
+        ], $pages['cart']);
+        self::assertArrayNotHasKey('door', $pages, 'Of a module that is not there.');
+
+        new Filesystem()->remove($this->project . '/config');
+        self::assertSame(Command::SUCCESS, $this->command()->execute([
+            '--modules' => 'tickets',
+            '--addresses' => true,
+        ]));
+        self::assertSame('/deur', $this->written()['pages']['door']['nl'] ?? null);
     }
 
     public function testItSetsUpTheRestWhenSomebodyWantsThat(): void
@@ -174,7 +196,7 @@ final class InstallCommandTest extends TestCase
         $this->composerThat('mkdir(__DIR__ . "/vendor/" . strtok($argv[2], ":"), 0o777, true);');
         new Filesystem()->dumpFile($this->project . '/config/bundles.php', "<?php\n\nreturn [\n];\n");
         $command = $this->command();
-        $command->setInputs(['4', '', '1', '', '', '', '']);
+        $command->setInputs(['4', '', '1', '', '', '', '', 'no']);
         self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
         self::assertStringContainsString('Who makes your shipping labels?', $command->getDisplay());
 
@@ -283,7 +305,7 @@ final class InstallCommandTest extends TestCase
                 ],
             ],
         ] + self::OFF);
-        $command->setInputs(['8']);
+        $command->setInputs(['8', 'no']);
         self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
 
         self::assertSame(['catalog', 'brand', 'crm'], array_keys($this->written()));

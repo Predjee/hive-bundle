@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { counts, found, isComplete, isOnce } from '../../assets/admin/tickets/doorCounts.js';
-import { dayAt, detailsOf, isInside, judged, judgedOut, mayBeOverruled, merged, opensPart, partToCheck, ticketOf, timesLeft, withTicket, withVisit, written } from '../../assets/admin/tickets/doorModel.js';
+import { counts, found, isComplete, isOnce } from '../../assets/door/counts.js';
+import { dayAt, detailsOf, isInside, judged, judgedOut, mayBeOverruled, merged, opensPart, partToCheck, ticketOf, timesLeft, withTicket, withVisit, written } from '../../assets/door/model.js';
 import { copyOf, openingOf, started, withNewPart, withOpening, withoutPart, withTimes } from '../../assets/admin/tickets/event/eventModel.js';
-import { dayOf, hoursText, isAllDay, priceAt, weekdays, whenText } from '../../assets/admin/tickets/event/timesModel.js';
-import { momentOfToday } from '../../assets/admin/shared/moments.js';
-import { doorPart, doorQueue } from '../../assets/admin/tickets/doorQueue.js';
-import { DoorSync } from '../../assets/admin/tickets/doorSync.js';
-import { visitId } from '../../assets/admin/tickets/visitId.js';
+import { weekdays } from '../../assets/admin/tickets/event/timesModel.js';
+import { dayOf, hoursText, isAllDay, momentText, moneyText, priceAt, whenText } from '../../assets/door/when.js';
+import { filled } from '../../assets/door/texts.js';
+import { isScanning, newDoor, written as writtenDoor } from '../../assets/admin/tickets/doors/doorsModel.js';
+import { doorPart, doorQueue } from '../../assets/door/queue.js';
+import { DoorSync } from '../../assets/door/sync.js';
+import { visitId } from '../../assets/door/visit-id.js';
 
 const cases = JSON.parse(readFileSync(new URL('../Fixtures/door-cases.json', import.meta.url), 'utf8'));
 const NOW = '2027-05-21T20:00:00+02:00';
@@ -136,7 +138,7 @@ test('a door gets a long list a page at a time, and goes on where the connection
   assert.equal(here.list.tickets.length, 1);
   await assert.rejects(here.sync.round());
   await here.sync.round();
-  assert.deepEqual(here.asked, ['door', 'door?after=1', 'door?after=1', `door?since=${encodeURIComponent(list.now)}&after=`]);
+  assert.deepEqual(here.asked, ['door/list', 'door/list?after=1', 'door/list?after=1', `door/list?since=${encodeURIComponent(list.now)}&after=`]);
   assert.deepEqual(here.list.tickets.map((ticket) => [ticket.id, ticket.state]), [['1', 'blocked'], ['2', 'valid'], ['3', 'valid']]);
   assert.equal(here.sync.now, 'later');
 });
@@ -153,7 +155,7 @@ test('a door tells what it did first, hears what was wrong, and starts over on a
   await here.sync.open();
   await here.sync.round();
   assert.deepEqual(here.wrong, ['already_in']);
-  assert.equal(here.asked.at(-1), 'door');
+  assert.equal(here.asked.at(-1), 'door/list');
   assert.equal(here.sync.day, '2027-05-19');
 });
 
@@ -207,8 +209,8 @@ test('the queue outlives a reload, and does without storage', () => {
 });
 
 test('today only shows the time', () => {
-  assert.equal(momentOfToday('2027-05-18T19:42:00', 'en-GB', new Date('2027-05-18T20:00:00')), '19:42');
-  assert.match(momentOfToday('2027-05-17T19:42:00', 'en-GB', new Date('2027-05-18T20:00:00')), /17 May/);
+  assert.equal(momentText('2027-05-18T19:42:00', 'en-GB', new Date('2027-05-18T20:00:00')), '19:42');
+  assert.match(momentText('2027-05-17T19:42:00', 'en-GB', new Date('2027-05-18T20:00:00')), /17 May/);
 });
 
 const names = { entrance: 'Entrance', ticket: 'Ticket', day: (number) => `Day ${number}`, all: 'All days', card: 'Card', season: 'Season' };
@@ -267,4 +269,63 @@ test('a time that takes the whole day is a day', () => {
 test('days are those of the editor, and the week starts on Monday', () => {
   assert.equal(dayOf(new Date(2027, 5, 2)), '2027-06-02');
   assert.deepEqual(weekdays('en').map((day) => day.label), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+});
+
+test('the texts of the door read as those of the admin', () => {
+  const visits = 'Go on: {count, plural, =0 {the others hear it later} one {# visit is sent} other {# visits of {name} are sent}}.';
+  assert.equal(filled(visits, { count: 0 }), 'Go on: the others hear it later.');
+  assert.equal(filled(visits, { count: 1 }), 'Go on: 1 visit is sent.');
+  assert.equal(filled(visits, { count: 1200, name: 'Jan' }), 'Go on: 1,200 visits of Jan are sent.');
+  assert.equal(filled('{in} of {all}', { in: 2, all: 0 }), '2 of 0');
+  assert.equal(filled('Nothing to fill in'), 'Nothing to fill in');
+});
+
+test('an amount at the door has the decimals of its currency', () => {
+  assert.equal(moneyText(2450, 'EUR', 'en'), '€24.50');
+  assert.equal(moneyText(2450, 'JPY', 'en'), '¥2,450');
+});
+
+test('a phone opens without a connection from what it kept, and hears what it missed', async () => {
+  const asked = [];
+  const page = (rest) => ({ id: 'e', title: 'Walk', parts: [], kinds: [], day: '2027-05-21', nextDay: NOW, now: 'later', next: null, tickets: [], ...rest });
+  let isOffline = true;
+  let list = null;
+  const sync = new DoorSync({
+    url: '/door', send: async () => ({}), queue: { waiting: () => [] }, contradicted: () => {},
+    get: async (url) => {
+      asked.push(url);
+      if (isOffline) {
+        throw new TypeError('Failed to fetch');
+      }
+
+      return page({ tickets: [{ id: '2', name: 'Mia' }] });
+    },
+    change: (next) => {
+      list = next(list);
+    },
+  });
+  globalThis.document ??= { hidden: false };
+
+  await sync.open({ list: page({ tickets: [{ id: '1', name: 'Jan' }] }), after: null, now: 'before' });
+  assert.deepEqual(list.tickets.map(({ name }) => name), ['Jan']);
+  await assert.rejects(() => sync.round(), TypeError);
+  isOffline = false;
+  await sync.round();
+  assert.deepEqual(list.tickets.map(({ name }) => name), ['Jan', 'Mia']);
+  assert.equal(asked.at(-1), '/door/list?since=before&after=');
+  assert.deepEqual(sync.state(list), { list, after: null, now: 'later' });
+});
+
+test('a phone that is refused does not go on from what it kept', async () => {
+  const sync = new DoorSync({ url: '/door', get: () => Promise.reject(Object.assign(new Error(), { status: 401 })), send: null, queue: null, change: () => assert.fail(), contradicted: null });
+
+  await assert.rejects(() => sync.open({ list: {}, after: null, now: '' }), { status: 401 });
+});
+
+test('a new door works for all of the event and only scans', () => {
+  assert.deepEqual(newDoor({ lastDay: '2027-05-21', doors: [] }, 'Entrance'), { id: null, name: 'Entrance', part: null, until: '2027-05-21', sells: false, blocks: false });
+  assert.equal(newDoor({ lastDay: '2027-05-21', doors: [{}] }, 'Entrance').name, '');
+  assert.deepEqual(writtenDoor({ id: '1', name: ' Gate ', part: null, until: '2027-05-21', sells: true, blocks: false, link: 'x' }), { name: 'Gate', part: null, until: '2027-05-21', sells: true, blocks: false });
+  assert.equal(isScanning({ seenAt: '2027-05-21T20:00:00+02:00' }, new Date('2027-05-21T20:01:30+02:00')), true);
+  assert.equal(isScanning({ seenAt: '2027-05-21T20:00:00+02:00' }, new Date('2027-05-21T20:03:00+02:00')), false);
 });

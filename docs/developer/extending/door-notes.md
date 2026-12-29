@@ -28,7 +28,7 @@ final readonly class SideEntrance implements DoorNotesInterface
 A door asks for everybody at once when it opens and then only for what changed, so look them up in one query. Keep it to a few words, and out of it what a volunteer has no need to
 know, such as a diagnosis: the note is on the screen while others wait.
 
-A note never stops anybody. To stop a ticket, block it in the admin, or cancel the registration.
+A note never stops anybody. To stop a ticket, block it at a door that may, or cancel the registration.
 
 ## See also
 

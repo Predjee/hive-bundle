@@ -1,0 +1,17 @@
+{# The app of the door. Not a page of the site: it opens without a connection, so it needs nothing of the site. #}
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#111827">
+    <title>{{ 'yiggle_hive.tickets.phone.title'|trans({}, 'admin') }}</title>
+    <link rel="stylesheet" href="{{ path('hive_door_file', { version: version, file: 'door.css' }) }}">
+</head>
+<body>
+<main id="door"></main>
+<noscript><p>{{ 'yiggle_hive.tickets.phone.no_script'|trans({}, 'admin') }}</p></noscript>
+<script type="application/json" id="door-data">{{ door|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}</script>
+<script type="module" src="{{ path('hive_door_file', { version: version, file: 'app.js' }) }}"></script>
+</body>
+</html>

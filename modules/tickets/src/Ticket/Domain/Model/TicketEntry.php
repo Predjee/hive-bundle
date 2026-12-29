@@ -29,8 +29,8 @@ class TicketEntry
     #[ORM\Column(name: 'came_at', type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $at;
 
-    #[ORM\Column(name: 'let_in_by', type: Types::INTEGER, nullable: true)]
-    private ?int $by;
+    #[ORM\Column(name: 'let_in_by', length: Gate::MAX_LENGTH, nullable: true)]
+    private ?string $by;
 
     #[ORM\Column(name: 'left_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $leftAt = null;
@@ -95,9 +95,9 @@ class TicketEntry
     }
 
     /**
-     * The user who stood at the door.
+     * Who stood at the door, as they called themselves.
      */
-    public function getBy(): ?int
+    public function getBy(): ?string
     {
         return $this->by;
     }

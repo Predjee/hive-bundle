@@ -49,13 +49,14 @@ final readonly class SalesExportAdminController
         $text = fn (string $key): string => $this->translator->trans(self::LABEL . $key, [], 'admin', $locale);
         $currency = Currency::of($this->currency);
 
-        return $this->download->send('sales', $occasion->getTitle(), $id, array_map($text, ['when', 'kind', 'tickets', 'amount', 'currency', 'paid_with', 'taken_back']), array_map(static fn (DoorSale $sale): array => [
+        return $this->download->send('sales', $occasion->getTitle(), $id, array_map($text, ['when', 'kind', 'tickets', 'amount', 'currency', 'paid_with', 'by', 'taken_back']), array_map(static fn (DoorSale $sale): array => [
             $sale->getSoldAt(),
             $sale->getKind()->getName(),
             $sale->getQuantity(),
             (float) $currency->toDecimal($sale->getAmountMinor()),
             $currency->code,
             $text($sale->getPaidWith()->value),
+            $sale->getSoldBy(),
             $sale->getTakenBackAt(),
         ], $this->sales->ofOccasion($occasion)));
     }

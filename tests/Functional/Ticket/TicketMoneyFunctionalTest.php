@@ -177,7 +177,7 @@ final class TicketMoneyFunctionalTest extends TicketFunctionalTestCase
         $this->pay($this->order([
             'Jan' => 'Adult',
         ]));
-        $this->json('PUT', '/admin/api/hive/tickets/' . $this->event['id'] . '/' . $this->tickets()[0]->getId() . '/time', [
+        $this->json('PUT', $this->atTheDoorOf($this->event['id']) . '/' . $this->tickets()[0]->getId() . '/time', [
             'time' => $this->times[1],
         ]);
 

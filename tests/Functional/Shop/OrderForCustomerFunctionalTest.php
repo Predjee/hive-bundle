@@ -41,12 +41,12 @@ final class OrderForCustomerFunctionalTest extends ShopFunctionalTestCase
         self::assertInstanceOf(Email::class, $mail);
         self::assertSame('You can pay now', $mail->getSubject());
         self::assertSame('jan@example.test', $mail->getTo()[0]->getAddress());
-        self::assertSame(1, preg_match('~href="([^"]+/_hive/pay/[^"]+)"~', (string) $mail->getHtmlBody(), $link));
+        self::assertSame(1, preg_match('~href="([^"]+/_hive/[a-z]+/pay/[^"]+)"~', (string) $mail->getHtmlBody(), $link));
 
         $this->client->request('GET', '/admin/api/hive/submissions/' . $submission->getUuid());
         $detail = (string) $this->client->getResponse()->getContent();
         self::assertStringContainsString('Entered by ' . FixedEditors::EDITOR_NAME, $detail);
-        self::assertStringContainsString('_hive\/pay\/', $detail, 'The link is there to send another way.');
+        self::assertStringContainsString('_hive\/en\/pay\/', $detail, 'The link is there to send another way.');
 
         $page = $this->client->request('GET', html_entity_decode($link[1]));
         self::assertResponseIsSuccessful();

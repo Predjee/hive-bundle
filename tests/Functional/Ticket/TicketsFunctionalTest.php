@@ -33,6 +33,7 @@ use Yiggle\Hive\Ticket\Infrastructure\Sulu\Settings\TicketsSection;
  */
 final class TicketsFunctionalTest extends FunctionalTestCase
 {
+    use AtTheDoor;
     use KeepsMails;
 
     private string $door = '';
@@ -78,7 +79,7 @@ final class TicketsFunctionalTest extends FunctionalTestCase
         $this->register(['Jan'], ['5km']);
         [$jan] = $this->tickets();
 
-        $list = $this->json('GET', $this->door);
+        $list = $this->json('GET', $this->door . '/list');
         self::assertSame(['Evening Walk', 'Entrance', 4, ['Jan de Vries']], [$list['title'], $list['parts'][0]['name'], $list['parts'][0]['goal'], array_column($list['tickets'], 'name')]);
 
         self::assertSame('welcome', $this->letIn(strtolower(str_replace('-', '', $jan->getCode())))['admission']);
@@ -120,11 +121,11 @@ final class TicketsFunctionalTest extends FunctionalTestCase
         $this->em->getConnection()->executeStatement("UPDATE hive_tickets SET changed_at = '2020-01-01 00:00:00'");
         $this->em->clear();
         $since = urlencode(new \DateTimeImmutable('-1 minute')->format(\DATE_ATOM));
-        self::assertSame([], $this->json('GET', $this->door . '?since=' . $since)['tickets']);
+        self::assertSame([], $this->json('GET', $this->door . '/list?since=' . $since)['tickets']);
 
         $this->json('PUT', $this->door . '/' . $this->tickets()[1]->getId() . '/block');
 
-        self::assertSame([['Mia de Vries', 'blocked']], array_map(static fn (array $ticket): array => [$ticket['name'], $ticket['state']], $this->json('GET', $this->door . '?since=' . $since)['tickets']));
+        self::assertSame([['Mia de Vries', 'blocked']], array_map(static fn (array $ticket): array => [$ticket['name'], $ticket['state']], $this->json('GET', $this->door . '/list?since=' . $since)['tickets']));
         self::assertSame('blocked', $this->letIn($this->tickets()[1]->getCode())['admission']);
         $this->json('DELETE', $this->door . '/' . $this->tickets()[1]->getId() . '/block');
         self::assertSame('welcome', $this->letIn($this->tickets()[1]->getCode())['admission']);
@@ -144,7 +145,7 @@ final class TicketsFunctionalTest extends FunctionalTestCase
         self::assertSame('goodbye', $finished['admission']);
         self::assertNotNull($finished['ticket']['entries'][0]['left']);
         self::assertSame('already_in', $this->letIn($code)['admission']);
-        self::assertSame('finish', $this->json('GET', $this->door)['parts'][0]['leaving']);
+        self::assertSame('finish', $this->json('GET', $this->door . '/list')['parts'][0]['leaving']);
     }
 
     public function testADoorKeepsWhatMattersToday(): void
@@ -171,10 +172,10 @@ final class TicketsFunctionalTest extends FunctionalTestCase
             'id' => $lea->getId(),
         ]);
 
-        $list = $this->json('GET', $this->door);
+        $list = $this->json('GET', $this->door . '/list');
         self::assertSame([[$jan->getId(), []]], array_map(static fn (array $ticket): array => [$ticket['id'], $ticket['entries']], $list['tickets']), 'Not who comes another day, nor how often somebody came last year.');
         self::assertNull($list['next']);
-        self::assertSame([], $this->json('GET', $this->door . '?after=' . $jan->getId())['tickets']);
+        self::assertSame([], $this->json('GET', $this->door . '/list?after=' . $jan->getId())['tickets']);
         self::assertSame('welcome', $this->letIn($lea->getCode())['admission'], 'Who shows up all the same is looked up.');
     }
 
@@ -244,7 +245,7 @@ final class TicketsFunctionalTest extends FunctionalTestCase
         $this->register(['Jan'], ['5km']);
         $this->letIn($this->tickets()[0]->getCode());
 
-        $this->client->request('GET', $this->door . '/export');
+        $this->client->request('GET', '/admin/api/hive/tickets/' . $this->tickets()[0]->getOccasion()->getId() . '/export');
         self::assertResponseIsSuccessful();
     }
 
@@ -293,7 +294,7 @@ final class TicketsFunctionalTest extends FunctionalTestCase
             $tickets = $forms->start($form, $occasion);
             $tickets->giveOnePer('walkers');
             $tickets->give($occasion, $occasion->getKinds()[0]);
-            $this->door = '/admin/api/hive/tickets/' . $occasion->getId();
+            $this->door = $this->atTheDoorOf($occasion->getId());
             $this->entrance = $occasion->getParts()[0]->getId();
         }
         $this->em->flush();
@@ -354,6 +355,7 @@ final class TicketsFunctionalTest extends FunctionalTestCase
      */
     private function json(string $method, string $url, array $body = []): array
     {
+        $this->asThePhone();
         $this->client->jsonRequest($method, $url, $body);
         self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
         $answer = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);

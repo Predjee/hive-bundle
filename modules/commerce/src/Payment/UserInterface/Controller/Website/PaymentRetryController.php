@@ -15,6 +15,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Application\RetryablePayments;
+use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shared\UserInterface\Http\SameSite;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
@@ -47,7 +48,11 @@ final class PaymentRetryController extends AbstractController
     ) {
     }
 
-    #[Route('/_hive/pay/{submission}', name: 'hive_pay', methods: ['GET', 'POST'])]
+    #[Route('/_hive/{_locale}/pay/{submission}', name: 'hive_pay', requirements: [
+        '_locale' => PageRoute::LOCALE,
+    ], methods: ['GET', 'POST'])]
+    // In mails that were sent before.
+    #[Route('/_hive/pay/{submission}', name: 'hive_pay_before', methods: ['GET', 'POST'])]
     public function __invoke(Request $request, string $submission): Response
     {
         $found = $this->uriSigner->checkRequest($request) ? $this->submissions->findByUuid($submission) : null;

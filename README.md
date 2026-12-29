@@ -121,7 +121,7 @@ All code, issues and documentation are in this repository, the bundle in [`modul
   follows, order picking walks to where the goods are, and what is sent comes off its place by itself. Off unless `warehouse.enabled` is set. See
   [Warehouse](https://github.com/Predjee/hive-bundle/blob/main/docs/user/warehouse.md).
 - **Tickets (optional):** say what a ticket opens and how often: one evening, a day of a festival or all of it, ten swims, a season, two drinks, or a time somebody chose. People choose
-  them in a form or buy them in the shop, or you sell them at the door, and everybody gets a code. Any phone at the entrance scans it: green is come in, red says why not. Several doors
+  them in a form or buy them in the shop, or you sell them at the door, and everybody gets a code. Any phone at the entrance scans it, without an account and also without a connection: green is come in, red says why not. Several doors
   know the same, and a queue goes on when the connection does not. See who is inside or still on the way, let a busy day cost more, let people move to another time, take a school's list, and
   tell everybody at once when it is called off, with their money back. Off unless `tickets.enabled` is set. See
   [Tickets](https://github.com/Predjee/hive-bundle/blob/main/docs/user/tickets.md).

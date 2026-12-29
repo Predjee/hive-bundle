@@ -58,6 +58,7 @@ final class InstallCommand extends Command
     {
         $this->addOption(InstallQuestions::MODULES, null, InputOption::VALUE_REQUIRED, implode(', ', array_column(Module::cases(), 'value')) . ', or what a bridge adds; a comma between them');
         $this->addOption(InstallQuestions::SERVICES, null, InputOption::VALUE_REQUIRED, implode(', ', array_column(Service::cases(), 'value')) . '; gets the package of each with Composer');
+        $this->addOption(InstallQuestions::ADDRESSES, null, InputOption::VALUE_NONE, 'Give the pages addresses such as /cart, in place of /_hive/en/cart');
         $this->addOption(self::SETUP, null, InputOption::VALUE_NONE, 'Also clear the caches, make the tables and the queue, give editors their rights and build the admin');
         $this->addOption(HouseStyleAnswers::COLOR, null, InputOption::VALUE_REQUIRED, 'The main colour of the house style, such as #0f766e');
         $this->addOption(HouseStyleAnswers::CORNERS, null, InputOption::VALUE_REQUIRED, implode(', ', array_keys(HouseStyleAnswers::CORNER_PIXELS)));

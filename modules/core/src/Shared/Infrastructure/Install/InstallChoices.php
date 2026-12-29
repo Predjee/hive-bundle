@@ -42,7 +42,7 @@ final readonly class InstallChoices
      *
      * @throws \InvalidArgumentException naming what can be chosen
      */
-    public function plan(array $keys, HouseStyleAnswers $style = new HouseStyleAnswers(), array $services = []): InstallPlan
+    public function plan(array $keys, HouseStyleAnswers $style = new HouseStyleAnswers(), array $services = [], bool $ownAddresses = false): InstallPlan
     {
         $bridges = $this->bridges();
         $modules = $chosen = [];
@@ -55,7 +55,7 @@ final readonly class InstallChoices
             }
         }
 
-        return InstallPlan::of($modules, $chosen, $style, array_map(self::service(...), $services));
+        return InstallPlan::of($modules, $chosen, $style, array_map(self::service(...), $services), $ownAddresses);
     }
 
     private static function service(string $key): Service

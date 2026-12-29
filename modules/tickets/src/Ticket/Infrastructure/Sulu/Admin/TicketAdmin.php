@@ -15,7 +15,7 @@ use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 use Yiggle\Hive\Ticket\Application\Admin\TicketAdminKeys;
 
 /**
- * *Tickets*. Its own permission, so a volunteer at the door needs no other: they see names and tickets, no answers and no amounts paid.
+ * *Tickets*. Its own permission, so who arranges the doors needs no other. Whoever stands at one needs no account at all.
  *
  * @internal
  */
@@ -59,11 +59,12 @@ final class TicketAdmin extends Admin
     {
         if ($this->can(PermissionTypes::VIEW)) {
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::LIST_VIEW, '/tickets', TicketAdminKeys::LIST_VIEW_TYPE)
-                ->setOption('setsUp', $this->setsUp(PermissionTypes::EDIT)));
+                ->setOption('setsUp', $this->setsUp(PermissionTypes::EDIT))
+                ->setOption('scans', $this->can(PermissionTypes::EDIT)));
+        }
+        if ($this->can(PermissionTypes::VIEW) && $this->can(PermissionTypes::EDIT)) {
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::DOOR_VIEW, '/tickets/:id', TicketAdminKeys::DOOR_VIEW_TYPE)
-                ->setOption('letsIn', $this->can(PermissionTypes::EDIT))
-                ->setOption('sells', $this->can(PermissionTypes::ADD))
-                ->setOption('blocks', $this->can(PermissionTypes::DELETE)));
+                ->setOption('sells', $this->can(PermissionTypes::ADD)));
         }
         if ($this->setsUp(PermissionTypes::EDIT)) {
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::NEW_VIEW, '/ticket-events/new', TicketAdminKeys::EVENT_VIEW_TYPE));

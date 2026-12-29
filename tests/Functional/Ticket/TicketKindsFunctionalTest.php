@@ -19,6 +19,8 @@ use Yiggle\Hive\Ticket\Domain\Model\Ticket;
  */
 final class TicketKindsFunctionalTest extends FunctionalTestCase
 {
+    use AtTheDoor;
+
     private const string EVENTS = '/admin/api/hive/ticket-events';
 
     #[\Override]
@@ -47,7 +49,7 @@ final class TicketKindsFunctionalTest extends FunctionalTestCase
         $event = $this->festival();
         $this->form($event['id']);
         $this->register([['Jan', 'friday'], ['Mia', 'friday']], $event);
-        $door = '/admin/api/hive/tickets/' . $event['id'];
+        $door = $this->atTheDoorOf($event['id']);
 
         self::assertSame(1, $this->json('GET', $door . '/sales')['kinds'][0]['left'], 'Three places, two of them on the site.');
         $sold = $this->json('POST', $door . '/sales', [
@@ -358,7 +360,7 @@ final class TicketKindsFunctionalTest extends FunctionalTestCase
      */
     private function letIn(array $event, Ticket $ticket, int $part, bool $anyway = false): array
     {
-        return $this->json('POST', '/admin/api/hive/tickets/' . $event['id'] . '/entries', [
+        return $this->json('POST', $this->atTheDoorOf($event['id']) . '/entries', [
             'ticket' => $ticket->getCode(),
             'part' => $event['parts'][$part]['id'],
             'anyway' => $anyway,
@@ -372,6 +374,7 @@ final class TicketKindsFunctionalTest extends FunctionalTestCase
      */
     private function json(string $method, string $url, array $body = []): array
     {
+        $this->asThePhone();
         $this->client->jsonRequest($method, $url, $body);
         self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
         $answer = json_decode((string) $this->client->getResponse()->getContent() ?: '[]', true, 512, \JSON_THROW_ON_ERROR);

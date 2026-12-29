@@ -1,68 +1,9 @@
 @import '../shared/ui/tokens.scss';
 
-.door {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: $space-l;
-    max-width: 760px;
-}
-
-.head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $space-s $space-l;
-    align-items: baseline;
-    justify-content: space-between;
-}
-
-.title,
-.counter {
+.title {
     margin: 0;
     font-size: $font-size-title;
     overflow-wrap: anywhere;
-}
-
-.counter {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-
-.camera {
-    display: block;
-    width: 100%;
-    max-height: 45vh;
-    margin-bottom: $space-m;
-    object-fit: cover;
-    background: $color-ink;
-    border-radius: $radius-field;
-}
-
-.answer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $space-m $space-l;
-    align-items: center;
-    min-height: 132px;
-    padding: $space-l;
-    border: 2px solid $color-line;
-    border-radius: $radius-field;
-}
-
-.waiting {
-    margin: 0;
-    color: $color-muted;
-}
-
-.good {
-    color: $color-paper;
-    background: $color-ok;
-    border-color: $color-ok;
-}
-
-.bad {
-    color: $color-paper;
-    background: $color-bad;
-    border-color: $color-bad;
 }
 
 .what {
@@ -73,47 +14,9 @@
     overflow-wrap: anywhere;
 }
 
-.verdict {
-    font-size: 24px;
-    line-height: 1.2;
-}
-
 .name {
     font-size: $font-size-title;
     font-weight: 600;
-}
-
-.toKnow {
-    justify-self: start;
-    padding: $space-xs $space-m;
-    color: $color-wait;
-    font-weight: 600;
-    background: $color-wait-wash;
-    border-radius: $radius-pill;
-}
-
-.ways,
-.typed {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $space-m;
-}
-
-.ways {
-    margin-top: $space-l;
-}
-
-.typed {
-    flex: 1 1 260px;
-
-    > input {
-        flex: 1 1 140px;
-        min-width: 0;
-    }
-}
-
-.filters {
-    margin: $space-m 0;
 }
 
 .list {

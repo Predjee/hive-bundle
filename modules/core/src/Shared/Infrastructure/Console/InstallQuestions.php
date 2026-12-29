@@ -12,6 +12,7 @@ use Yiggle\Hive\Shared\Infrastructure\Install\HouseStyleAnswers;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallChoices;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallPlan;
 use Yiggle\Hive\Shared\Infrastructure\Install\Module;
+use Yiggle\Hive\Shared\Infrastructure\Install\OwnAddresses;
 use Yiggle\Hive\Shared\Infrastructure\Install\Service;
 
 /**
@@ -24,6 +25,8 @@ final readonly class InstallQuestions
     public const string MODULES = 'modules';
 
     public const string SERVICES = 'services';
+
+    public const string ADDRESSES = 'addresses';
 
     public function __construct(
         private InstallChoices $choices,
@@ -42,7 +45,7 @@ final readonly class InstallQuestions
         $modules = self::listed($input, self::MODULES);
         $services = self::listed($input, self::SERVICES);
 
-        return $modules === null && $services === null ? null : $this->choices->plan($modules ?? $this->configuration->modules(), $this->style->fromOptions($input), $services ?? []);
+        return $modules === null && $services === null ? null : $this->choices->plan($modules ?? $this->configuration->modules(), $this->style->fromOptions($input), $services ?? [], $input->getOption(self::ADDRESSES) === true);
     }
 
     /**
@@ -72,7 +75,26 @@ final readonly class InstallQuestions
 
         $services = $this->askServices($keys, $io);
 
-        return $this->choices->plan($keys, $this->configuration->hasHouseStyle() ? new HouseStyleAnswers() : $this->style->ask($io), $services);
+        $style = $this->configuration->hasHouseStyle() ? new HouseStyleAnswers() : $this->style->ask($io);
+
+        return $this->choices->plan($keys, $style, $services, $this->wantsAddresses($keys, $io));
+    }
+
+    /**
+     * A site that has them keeps to them, and gets one for what is new.
+     *
+     * @param list<string> $keys
+     */
+    private function wantsAddresses(array $keys, HiveStyle $io): bool
+    {
+        $pages = OwnAddresses::of(Module::withNeeds(array_values(array_filter(array_map(Module::tryFrom(...), $keys)))));
+        if ($pages === [] || $this->configuration->hasAddresses()) {
+            return $pages !== [];
+        }
+        $io->section('Addresses');
+        $io->explain(\sprintf('Your visitors see pages such as %s. They can have addresses that fit your site, in place of /_hive/en/%s.', implode(' and ', \array_slice(array_column($pages, '*'), 0, 2)), array_key_first($pages)));
+
+        return $io->confirm('Give the pages addresses of your site?');
     }
 
     /**

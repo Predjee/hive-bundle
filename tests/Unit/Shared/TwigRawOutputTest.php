@@ -25,6 +25,10 @@ final class TwigRawOutputTest extends TestCase
             // help_html is only set by ConsentFieldTypeHandler, which builds the link with htmlspecialchars().
             '{{- help|trans(help_translation_parameters, translation_domain)|raw -}}',
         ],
+        'ticket/door.html.twig' => [
+            // JSON in a script that does not run; JSON_HEX_TAG keeps it from ending early.
+            '<script type="application/json" id="door-data">{{ door|json_encode(constant(\'JSON_HEX_TAG\') b-or constant(\'JSON_HEX_AMP\'))|raw }}</script>',
+        ],
         'ticket/tickets.html.twig' => [
             // TicketPicture draws it out of numbers.
             '{% if ticket.state == \'valid\' %}<div class="{{ hive_class(\'ticket_picture\') }}">{{ ticket.picture|raw }}</div>{% endif %}',

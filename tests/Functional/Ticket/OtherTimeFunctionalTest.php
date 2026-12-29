@@ -127,7 +127,7 @@ final class OtherTimeFunctionalTest extends TicketFunctionalTestCase
 
     public function testTheDoorMovesOneOfThemAndNotIntoAFullTime(): void
     {
-        $door = '/admin/api/hive/tickets/' . $this->event['id'];
+        $door = $this->atTheDoorOf($this->event['id']);
         [$jan, $mia] = $this->tickets();
         $offer = $this->json('GET', $door . '/' . $jan->getId() . '/time?day=' . $this->day);
         self::assertSame([2, [$this->times[1], $this->times[2]], [0, 500]], [$offer['people'], array_column($offer['times'], 'id'), array_column($offer['times'], 'dearer')]);

@@ -13,9 +13,9 @@ use Symfony\Component\Finder\Finder;
 final class WebsitePostsAreGuardedTest extends TestCase
 {
     /**
-     * Either says which site sent it, or takes a signed link, which nobody else has.
+     * Either says which site sent it, itself or through a guard that does, or takes a signed link, which nobody else has.
      */
-    private const string GUARD = '/\b(SameSite::(require|isProven)|(Cart|AskedMail|Return)Guard|checkRequest\()/';
+    private const string GUARD = '/\b(SameSite::(require|isProven)|(Cart|AskedMail|Return)Guard|PhoneAtDoor|checkRequest\()/';
 
     private const array OTHERWISE = [
         'EInvoiceWebhookController' => 'no visitor: the channel checks the signature',

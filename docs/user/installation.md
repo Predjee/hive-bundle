@@ -123,7 +123,7 @@ site and steps 2 and 3 below are done. Say no when you do these in your own depl
 **Another module later?** Run it again: what you have stays ticked, and it adds the rest. Once you edited `yiggle_hive.yaml` yourself, it leaves the file
 alone and shows what to add.
 
-In a script, answer on the command line: `bin/console yiggle:hive:install --modules=shop,account --color=#0f766e`. Add `--services=mollie,sendcloud` for the services and `--setup` to do the rest as well. The other options are `--corners`
+In a script, answer on the command line: `bin/console yiggle:hive:install --modules=shop,account --color=#0f766e`. Add `--services=mollie,sendcloud` for the services, `--addresses` for pages at `/cart` in place of `/_hive/en/cart`, and `--setup` to do the rest as well. The other options are `--corners`
 (`square`, `soft` or `round`), `--font` and `--logo`. `--modules=catalog` is a site that only shows its products, `--modules=picking` one that only picks orders.
 
 | It writes | Unless |

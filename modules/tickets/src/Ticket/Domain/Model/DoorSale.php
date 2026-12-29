@@ -43,8 +43,8 @@ class DoorSale
         private PaidWith $paidWith,
         #[ORM\Column(name: 'sold_at', type: Types::DATETIME_IMMUTABLE)]
         private \DateTimeImmutable $soldAt,
-        #[ORM\Column(name: 'sold_by', type: Types::INTEGER, nullable: true)]
-        private ?int $soldBy,
+        #[ORM\Column(name: 'sold_by', length: Gate::MAX_LENGTH, nullable: true)]
+        private ?string $soldBy,
         ?TimeSlot $slot = null,
     ) {
         $this->id = Uuid::v7()->toRfc4122();
@@ -55,6 +55,14 @@ class DoorSale
     public function getId(): string
     {
         return $this->id;
+    }
+
+    /**
+     * As they called themselves.
+     */
+    public function getSoldBy(): ?string
+    {
+        return $this->soldBy;
     }
 
     public function getOccasion(): Occasion
@@ -85,14 +93,6 @@ class DoorSale
     public function getSoldAt(): \DateTimeImmutable
     {
         return $this->soldAt;
-    }
-
-    /**
-     * The user who sold them.
-     */
-    public function getSoldBy(): ?int
-    {
-        return $this->soldBy;
     }
 
     public function getTakenBackAt(): ?\DateTimeImmutable

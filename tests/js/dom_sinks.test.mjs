@@ -56,15 +56,19 @@ const sinkLines = (source, isAdmin) =>
         .filter((line) => !line.startsWith('//') && !line.startsWith('*'))
         .filter((line) => SINKS.test(line) || (isAdmin && REACT_SINK.test(line)));
 
+// The library that draws the door writes HTML only for `dangerouslySetInnerHTML`, which nothing of the door may use.
+const LIBRARIES = /^door\/vendor\//;
+
 const sources = () =>
     readdirSync(fileURLToPath(ASSETS), { recursive: true })
+        .filter((file) => !LIBRARIES.test(file))
         .map((file) => file.split('\\').join('/'))
         .filter((file) => SOURCE.test(file) && !file.includes('node_modules/'));
 
 test('every HTML or code sink in assets/ is allowlisted', () => {
     const found = {};
     for (const file of sources().sort()) {
-        const lines = sinkLines(readFileSync(new URL(file, ASSETS), 'utf8'), file.startsWith('admin/'));
+        const lines = sinkLines(readFileSync(new URL(file, ASSETS), 'utf8'), /^(?:admin|door)\//.test(file));
         if (lines.length > 0) {
             found[file] = lines;
         }

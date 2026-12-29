@@ -74,7 +74,7 @@ final class TicketNewsFunctionalTest extends TicketFunctionalTestCase
 
     public function testEverybodyHearsItOnce(): void
     {
-        $this->json('POST', '/admin/api/hive/tickets/' . $this->event['id'] . '/sales', [
+        $this->json('POST', $this->atTheDoorOf($this->event['id']) . '/sales', [
             'kind' => $this->event['kinds'][0]['id'],
             'time' => $this->times[0],
         ]);
@@ -119,7 +119,7 @@ final class TicketNewsFunctionalTest extends TicketFunctionalTestCase
             'id' => 'ASC',
         ])));
         self::assertSame([TicketState::Cancelled, TicketState::Valid], $this->states());
-        self::assertSame('cancelled', $this->json('POST', '/admin/api/hive/tickets/' . $this->event['id'] . '/entries', [
+        self::assertSame('cancelled', $this->json('POST', $this->atTheDoorOf($this->event['id']) . '/entries', [
             'ticket' => $this->tickets()[0]->getCode(),
             'part' => $this->event['parts'][0]['id'],
         ])['admission']);
@@ -150,14 +150,14 @@ final class TicketNewsFunctionalTest extends TicketFunctionalTestCase
         self::assertStringNotContainsString('€', (string) $mails[$this->jan]->getTextBody());
         self::assertSame([TicketState::Cancelled, TicketState::Cancelled], $this->states());
         self::assertTrue($this->json('GET', self::EVENTS . '/' . $this->event['id'])['calledOff']);
-        self::assertSame([], $this->json('GET', '/admin/api/hive/tickets/' . $this->event['id'] . '/sales')['kinds']);
+        self::assertSame([], $this->json('GET', $this->atTheDoorOf($this->event['id']) . '/sales')['kinds']);
         $this->client->getCookieJar()->clear();
         self::assertCount(0, $this->client->request('GET', '/_hive/form/park')->filter('option[value="' . $this->event['kinds'][0]['id'] . '"]'));
     }
 
     public function testTheOverviewCountsWhatWasSoldAndNotWhatWasCalledOff(): void
     {
-        $this->json('POST', '/admin/api/hive/tickets/' . $this->event['id'] . '/sales', [
+        $this->json('POST', $this->atTheDoorOf($this->event['id']) . '/sales', [
             'kind' => $this->event['kinds'][0]['id'],
             'time' => $this->times[1],
         ]);

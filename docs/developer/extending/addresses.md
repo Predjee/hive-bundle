@@ -13,6 +13,8 @@ yiggle_hive:
     wish-list: /wish-list # the same in every language
 ```
 
+`bin/console yiggle:hive:install` proposes them all, or adds them with `--addresses`. What stays under `/_hive` is nothing a visitor reads: webhooks, stylesheets, and where a form or the door sends its answers.
+
 The key is what comes after the language: `/_hive/nl/cart` is `cart`. Everything below a page moves along, so `/_hive/nl/account/orders` becomes `/mijn-account/orders`. A key that is no page names the ones there are.
 
 | Page | Key |
@@ -23,6 +25,9 @@ The key is what comes after the language: `/_hive/nl/cart` is `cart`. Everything
 | Announcing a return, one return | `return` |
 | Withdrawing from a purchase | `withdraw` |
 | Writing a review, downloads | `review`, `downloads` |
+| Paying again, an invoice | `pay`, `invoice` |
+| Tickets, the door that scans them | `tickets`, `door` |
+| Which mails somebody wants | `mail-consent` |
 
 ## Languages and webspaces
 

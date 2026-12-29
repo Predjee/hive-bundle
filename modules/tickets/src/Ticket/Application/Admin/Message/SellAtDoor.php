@@ -19,7 +19,7 @@ final readonly class SellAtDoor
         public ?string $slotId,
         public int $quantity,
         public PaidWith $paidWith,
-        public ?int $by,
+        public ?string $by,
     ) {
     }
 }

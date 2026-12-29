@@ -70,7 +70,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
 
     public function testLinkUsesTheHostOfTheFormPage(): void
     {
-        self::assertStringStartsWith('http://localhost/_hive/pay/retry-submission?', $this->url($this->createSubmission(PaymentStatus::Failed)));
+        self::assertStringStartsWith('http://localhost/_hive/en/pay/retry-submission?', $this->url($this->createSubmission(PaymentStatus::Failed)));
     }
 
     public function testPaidSubmissionCannotBePaidAgain(): void
@@ -107,7 +107,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $submission = $this->createSubmission(PaymentStatus::Failed);
         $this->expectLoggedErrors('/NotFoundHttpException/', '/NotFoundHttpException/');
 
-        $this->client->request('GET', '/_hive/pay/' . $submission->getUuid());
+        $this->client->request('GET', '/_hive/en/pay/' . $submission->getUuid());
         self::assertResponseStatusCodeSame(404);
 
         $this->client->request('POST', str_replace('retry-submission', 'other-submission', $this->url($submission)));

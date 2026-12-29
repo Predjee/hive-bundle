@@ -24,7 +24,7 @@ final readonly class Visit
     public function __construct(
         public \DateTimeImmutable $at,
         public string $day,
-        public ?int $by = null,
+        public ?string $by = null,
         ?string $id = null,
         public bool $anyway = false,
         public bool $out = false,

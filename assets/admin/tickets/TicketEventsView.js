@@ -37,10 +37,10 @@ class TicketEventsView extends React.Component {
     h('span', { className: styles.what },
       h('strong', null, event.title),
       event.calledOff && h('span', { className: styles.badges }, h(Badge, { tone: 'danger' }, t('called_off'))),
-      h('span', { className: styles.sub }, t('door.counter_today', { in: event.in, all: event.made }))),
+      h('span', { className: styles.sub }, t('counter_today', { in: event.in, all: event.made }))),
     h('span', { className: styles.presses },
       this.setsUp && h(Button, { onClick: () => this.props.router.navigate(EVENT_VIEW, { id: event.id }) }, t('set_up')),
-      h(Button, { variant: 'primary', onClick: () => this.props.router.navigate(DOOR_VIEW, { id: event.id }) }, t('open'))));
+      this.props.router.route.options.scans === true && h(Button, { variant: 'primary', onClick: () => this.props.router.navigate(DOOR_VIEW, { id: event.id }) }, t('open'))));
 
   renderEvents(events) {
     const past = events.filter((event) => event.over);

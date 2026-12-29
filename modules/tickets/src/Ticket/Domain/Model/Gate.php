@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Ticket\Domain\Model;
+
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Uid\Uuid;
+
+/**
+ * A door people come in through, and what the phones there may do. Who has its link can connect one.
+ *
+ * @internal
+ */
+#[ORM\Entity]
+#[ORM\Table(name: 'hive_ticket_gates')]
+class Gate
+{
+    public const int MAX_LENGTH = 80;
+
+    #[ORM\Id]
+    #[ORM\Column(name: 'id', length: 36)]
+    private string $id;
+
+    /**
+     * Another round makes another link, and the one before opens nothing any more.
+     */
+    #[ORM\Column(name: 'round', type: Types::INTEGER)]
+    private int $round = 1;
+
+    /**
+     * What is checked there, or null when whoever scans chooses it.
+     */
+    #[ORM\ManyToOne(targetEntity: Part::class)]
+    #[ORM\JoinColumn(name: 'part_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?Part $part = null;
+
+    #[ORM\Column(name: 'may_sell', type: Types::BOOLEAN)]
+    private bool $sells = false;
+
+    #[ORM\Column(name: 'may_block', type: Types::BOOLEAN)]
+    private bool $blocks = false;
+
+    /**
+     * @var Collection<int, GatePhone>
+     */
+    #[ORM\OneToMany(targetEntity: GatePhone::class, mappedBy: 'gate', orphanRemoval: true)]
+    #[ORM\OrderBy([
+        'connectedAt' => 'ASC',
+    ])]
+    private Collection $phones;
+
+    public function __construct(
+        #[ORM\ManyToOne(targetEntity: Occasion::class)]
+        #[ORM\JoinColumn(name: 'occasion_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
+        private Occasion $occasion,
+        #[ORM\Column(name: 'name', length: self::MAX_LENGTH)]
+        private string $name,
+        #[ORM\Column(name: 'works_until', type: Types::DATETIME_IMMUTABLE)]
+        private \DateTimeImmutable $until,
+    ) {
+        $this->id = Uuid::v7()->toRfc4122();
+        $this->phones = new ArrayCollection();
+    }
+
+    public function getId(): string
+    {
+        return $this->id;
+    }
+
+    public function getOccasion(): Occasion
+    {
+        return $this->occasion;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function getUntil(): \DateTimeImmutable
+    {
+        return $this->until;
+    }
+
+    public function getRound(): int
+    {
+        return $this->round;
+    }
+
+    public function getPart(): ?Part
+    {
+        return $this->part;
+    }
+
+    public function sells(): bool
+    {
+        return $this->sells;
+    }
+
+    public function blocks(): bool
+    {
+        return $this->blocks;
+    }
+
+    /**
+     * @return list<GatePhone> the first one first
+     */
+    public function getPhones(): array
+    {
+        return array_values($this->phones->toArray());
+    }
+
+    public function disconnect(string $phoneId): void
+    {
+        $phone = $this->phones->findFirst(static fn (int $place, GatePhone $phone): bool => $phone->getId() === $phoneId);
+        if ($phone !== null) {
+            $this->phones->removeElement($phone);
+        }
+    }
+
+    public function change(string $name, \DateTimeImmutable $until, ?Part $part): void
+    {
+        $this->name = $name;
+        $this->until = $until;
+        $this->part = $part;
+    }
+
+    public function allow(bool $sells, bool $blocks): void
+    {
+        $this->sells = $sells;
+        $this->blocks = $blocks;
+    }
+
+    public function renewLink(): void
+    {
+        ++$this->round;
+    }
+
+    public function worksAt(\DateTimeImmutable $now): bool
+    {
+        return $now < $this->until;
+    }
+
+    /**
+     * Whether something is checked here.
+     */
+    public function checks(Part $part): bool
+    {
+        return $part->getOccasion() === $this->occasion && ($this->part === null || $this->part === $part);
+    }
+}

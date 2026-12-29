@@ -208,6 +208,9 @@ erDiagram
     hive_ticket_news_receivers }o--|| hive_submission : "of"
     hive_ticket_news |o--o{ hive_tickets : "calls off"
     hive_tickets ||--o{ hive_ticket_entries : "let somebody in"
+    hive_ticket_occasions ||--o{ hive_ticket_gates : "has doors"
+    hive_ticket_gates }o--o| hive_ticket_parts : "checks"
+    hive_ticket_gates ||--o{ hive_ticket_gate_phones : "is scanned by"
 ```
 
 | Table | One row says |
@@ -221,6 +224,8 @@ erDiagram
 | `hive_ticket_news`, `hive_ticket_news_receivers` | What everybody was told, also that it is called off; per registration whether they heard it and what happened to their money |
 | `hive_tickets`, `hive_ticket_has_kind` | One person of a registration, an order or a sale, with the code, whether it still counts, what it is and what that cost |
 | `hive_ticket_entries` | Somebody came in, once per ticket, part and `turn`: `#1` of a card, `2027-05-18#1` of a day. `left_at` when they were scanned on the way out |
+| `hive_ticket_gates` | A door, until when it works and what its phones may do. Another `round` is another link; the link itself is not stored |
+| `hive_ticket_gate_phones` | A phone that scans there, whose it is and a hash of what it proves itself with. Gone when it is disconnected |
 
 Places that are taken are rows of `hive_reservations`, as for any form, with `ticket:` and the id of the kind or the time.
 

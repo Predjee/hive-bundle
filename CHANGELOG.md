@@ -11,13 +11,16 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Addresses of your site from the start.** The installer proposes `/cart`, `/my-account` or `/winkelwagen` in place of `/_hive/en/cart`, also with `--addresses`. The link to pay, an invoice and
+  the page to stop mails can have one too; links in mails that were sent before keep working.
 - **Tickets and money say the same.** A ticket whose money you gave back opens nothing any more, also when the rest of the order stays, and its place is free when you say so. Who pays after an event
   was called off gets no ticket but the news, and the money back. A refund the payment provider refuses days later shows with the event, and can be tried again. A product in the shop that is a ticket is
   sold out when the places are, and when the event is called off. That also holds for whoever pays at the very moment it is called off.
 - For developers: `OrderRefundFailedEvent`, `RefundInterface::releasesPlaces()`, `SubmissionHoldsInterface::itemsOfOptions()` and `LatestPaymentStatusesInterface`.
 - **Tickets, and a door that scans them.** Say what is checked, such as the entrance, each day or a drink, and what each kind of ticket opens: once, once a day, ten times or as often as they
   like, at a time they chose or whenever. People choose them in a form, each participant their own, buy them as a product in the shop, or you sell them at the door. Everybody gets a code in
-  the mail and on a page to show or print. Any phone is the scanner: green is come in, red says why not, and whoever stands there can let somebody in anyway. More phones work
+  the mail and on a page to show or print. Any phone is the scanner, without an account: it scans the code of a door once. An organiser sees whose phones are connected, disconnects one, and a door stops by itself after its last day. It
+  opens and goes on without a connection. On the screen green is come in, red says why not, and whoever stands there can let somebody in anyway. More phones work
   together, it goes on when the connection is gone, and somebody without a phone is found by name. Places count once for the site, the shop and the door. A place can scan who leaves too: a park sees how many are inside, a walk who is still on the way. A busy day can cost
   more, an early price ends by itself, and an extra can be for who has a ticket only. People can come at another time by themselves, until as many hours
   before as you say. An overview says how the sale goes, per day and per kind.

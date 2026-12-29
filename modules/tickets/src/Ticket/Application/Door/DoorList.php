@@ -46,10 +46,11 @@ final readonly class DoorList
      *
      * @param string                  $after `next` of the page before
      * @param \DateTimeImmutable|null $since only the tickets that changed after it
+     * @param Part|null               $only  for a door that checks one thing
      *
      * @return array<string, mixed>
      */
-    public function of(Occasion $occasion, string $locale, string $after = '', ?\DateTimeImmutable $since = null): array
+    public function of(Occasion $occasion, string $locale, string $after = '', ?\DateTimeImmutable $since = null, ?Part $only = null): array
     {
         $now = $this->clock->now();
         $ends = $this->day->nextAfter($now);
@@ -58,7 +59,7 @@ final readonly class DoorList
         return [
             'id' => $occasion->getId(),
             'title' => $occasion->getTitle(),
-            'parts' => array_map(self::part(...), $occasion->getParts()),
+            'parts' => array_map(self::part(...), $only === null ? $occasion->getParts() : [$only]),
             'kinds' => array_map(self::kind(...), $occasion->getKinds()),
             'day' => $this->day->of($now),
             'nextDay' => $ends->format(\DATE_ATOM),

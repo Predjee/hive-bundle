@@ -1,5 +1,5 @@
 import { viewRegistry } from 'sulu-admin-bundle/containers';
-import DoorView from './DoorView';
+import DoorsView from './doors/DoorsView';
 import EventView from './event/EventView';
 import NewsView from './news/NewsView';
 import SalesView from './sales/SalesView';
@@ -10,5 +10,5 @@ export function registerTickets() {
   viewRegistry.add('yiggle_hive.ticket_event', EventView);
   viewRegistry.add('yiggle_hive.ticket_sales', SalesView);
   viewRegistry.add('yiggle_hive.ticket_news', NewsView);
-  viewRegistry.add('yiggle_hive.ticket_door', DoorView);
+  viewRegistry.add('yiggle_hive.ticket_door', DoorsView);
 }

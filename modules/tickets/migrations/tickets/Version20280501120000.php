@@ -67,7 +67,8 @@ final class Version20280501120000 extends TablesOfASlice
                         ]],
                     'came_at' => [Types::DATETIME_IMMUTABLE, []],
                     'let_in_by' => [
-                        Types::INTEGER, [
+                        Types::STRING, [
+                            'length' => 80,
                             'notnull' => false,
                         ]],
                     'left_at' => [
@@ -135,6 +136,72 @@ final class Version20280501120000 extends TablesOfASlice
                     'fk_14d8d93930602ca9' => ['kind_id', 'hive_ticket_kinds', 'id', 'SET NULL'],
                     'fk_14d8d9394034998f' => ['occasion_id', 'hive_ticket_occasions', 'id', 'CASCADE'],
                     'fk_14d8d939455e54b1' => ['form_uuid', 'hive_forms', 'uuid', 'CASCADE'],
+                ],
+            ],
+            'hive_ticket_gate_phones' => [
+                'columns' => [
+                    'id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'seen_at' => [Types::DATETIME_IMMUTABLE, []],
+                    'name' => [
+                        Types::STRING, [
+                            'length' => 80,
+                        ]],
+                    'token_hash' => [
+                        Types::STRING, [
+                            'length' => 64,
+                        ]],
+                    'connected_at' => [Types::DATETIME_IMMUTABLE, []],
+                    'gate_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                ],
+                'primary' => ['id'],
+                'unique' => [
+                    'hive_ticket_gate_phones_token' => ['token_hash'],
+                ],
+                'indexes' => [
+                    'idx_cbd221c6897f2cf6' => ['gate_id'],
+                ],
+                'foreignKeys' => [
+                    'fk_cbd221c6897f2cf6' => ['gate_id', 'hive_ticket_gates', 'id', 'CASCADE'],
+                ],
+            ],
+            'hive_ticket_gates' => [
+                'columns' => [
+                    'id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'round' => [Types::INTEGER, []],
+                    'may_sell' => [Types::BOOLEAN, []],
+                    'may_block' => [Types::BOOLEAN, []],
+                    'name' => [
+                        Types::STRING, [
+                            'length' => 80,
+                        ]],
+                    'works_until' => [Types::DATETIME_IMMUTABLE, []],
+                    'part_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                            'notnull' => false,
+                        ]],
+                    'occasion_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                ],
+                'primary' => ['id'],
+                'indexes' => [
+                    'idx_53371004ce34bec' => ['part_id'],
+                    'idx_53371004034998f' => ['occasion_id'],
+                ],
+                'foreignKeys' => [
+                    'fk_53371004ce34bec' => ['part_id', 'hive_ticket_parts', 'id', 'SET NULL'],
+                    'fk_53371004034998f' => ['occasion_id', 'hive_ticket_occasions', 'id', 'CASCADE'],
                 ],
             ],
             'hive_ticket_has_kind' => [
@@ -385,7 +452,8 @@ final class Version20280501120000 extends TablesOfASlice
                         ]],
                     'sold_at' => [Types::DATETIME_IMMUTABLE, []],
                     'sold_by' => [
-                        Types::INTEGER, [
+                        Types::STRING, [
+                            'length' => 80,
                             'notnull' => false,
                         ]],
                     'occasion_id' => [

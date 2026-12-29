@@ -9,7 +9,7 @@ use Symfony\Component\Config\Definition\Builder\NodeBuilder;
  */
 return static function (NodeBuilder $options): void {
     $options->arrayNode('tickets')
-        ->info('Tickets: a code for everybody in a registration, in the mail and on a page, and a door in the admin that scans them.')
+        ->info('Tickets: a code for everybody in a registration, in the mail and on a page, and a door that scans them with any phone.')
         ->addDefaultsIfNotSet()
         ->children()
             ->booleanNode('enabled')

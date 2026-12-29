@@ -9,6 +9,7 @@ use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
+use Yiggle\Hive\Ticket\Application\Admin\GateView;
 use Yiggle\Hive\Ticket\Application\Admin\NewsRightsInterface;
 use Yiggle\Hive\Ticket\Application\Admin\NewsView;
 use Yiggle\Hive\Ticket\Application\Admin\OccasionEditor;
@@ -43,8 +44,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Ticket/Application/Door/DoorAnswer.php',
             __DIR__ . '/../../src/Ticket/Application/TicketNotFound.php',
             __DIR__ . '/../../src/Ticket/Infrastructure/{Commerce,Shop,Sulu}/',
-            // Who stands at the door is a user of the admin.
-            ...($config['enable_sulu'] ? [] : [__DIR__ . '/../../src/Ticket/UserInterface/Controller/Admin/']),
+            // Doors are made in the admin, and what they do goes over its bus.
+            ...($config['enable_sulu'] ? [] : [__DIR__ . '/../../src/Ticket/UserInterface/Controller/{Admin,Door}/']),
         ]);
     $services->load('Yiggle\\Hive\\Ticket\\Domain\\Repository\\', '../../src/Ticket/Domain/Repository/');
     if ($builder->has(OrdersOfSubmissionsInterface::class)) {
@@ -56,12 +57,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->alias(TicketProductsInterface::class, TicketProducts::class);
     }
     SetupCheckParameters::addQueuedMessages($builder, MakeTicketsOfForm::class, TellTicketHolders::class);
-    ModuleRoutes::add($builder, website: [\dirname(__DIR__, 2) . '/src/Ticket/UserInterface/Controller/Website/'], admin: [\dirname(__DIR__, 2) . '/src/Ticket/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, website: [\dirname(__DIR__, 2) . '/src/Ticket/UserInterface/Controller/Website/', \dirname(__DIR__, 2) . '/src/Ticket/UserInterface/Controller/Door/'], admin: [\dirname(__DIR__, 2) . '/src/Ticket/UserInterface/Controller/Admin/']);
 
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Ticket\\Application\\Admin\\MessageHandler\\', '../../src/Ticket/Application/Admin/MessageHandler/');
         $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Sulu\\', '../../src/Ticket/Infrastructure/Sulu/');
-        foreach ([NewsView::class, OccasionEditor::class, OccasionView::class, SalesView::class, TimeMaker::class] as $service) {
+        foreach ([GateView::class, NewsView::class, OccasionEditor::class, OccasionView::class, SalesView::class, TimeMaker::class] as $service) {
             $services->set($service);
         }
         $services->alias(NewsRightsInterface::class, NewsRights::class);

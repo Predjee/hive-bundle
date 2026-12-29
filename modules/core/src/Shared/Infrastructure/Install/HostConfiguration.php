@@ -99,6 +99,14 @@ final readonly class HostConfiguration
     }
 
     /**
+     * Whether the pages have addresses of the site.
+     */
+    public function hasAddresses(): bool
+    {
+        return ($this->current['pages'] ?? []) !== [] || ($this->current['webspace_pages'] ?? []) !== [];
+    }
+
+    /**
      * Whether nobody changed the file since: no comment or layout of somebody is lost.
      */
     private function isAsWritten(): bool

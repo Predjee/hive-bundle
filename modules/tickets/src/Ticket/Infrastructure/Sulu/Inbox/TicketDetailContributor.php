@@ -42,7 +42,7 @@ final readonly class TicketDetailContributor implements SubmissionSectionsInterf
             '%came%' => \count(array_filter($valid, static fn (Ticket $ticket): bool => $ticket->getEntries() !== [])),
         ], 'admin', $locale));
 
-        return [$this->security->hasPermission(TicketAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)
+        return [$this->security->hasPermission(TicketAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)
             ? $section->withLink(TicketAdminKeys::doorPath(array_values($valid)[0]->getOccasion()->getId()), $this->translator->trans('yiggle_hive.tickets.navigation', [], 'admin', $locale))
             : $section];
     }

@@ -22,6 +22,7 @@ use Yiggle\Hive\Ticket\Domain\Model\Ticket;
  */
 abstract class TicketFunctionalTestCase extends FunctionalTestCase
 {
+    use AtTheDoor;
     use KeepsMails;
 
     protected const string EVENTS = '/admin/api/hive/ticket-events';
@@ -152,6 +153,7 @@ abstract class TicketFunctionalTestCase extends FunctionalTestCase
      */
     protected function json(string $method, string $url, array $body = []): array
     {
+        $this->asThePhone();
         $this->client->jsonRequest($method, $url, $body);
         self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
         $answer = json_decode((string) $this->client->getResponse()->getContent() ?: '[]', true, 512, \JSON_THROW_ON_ERROR);

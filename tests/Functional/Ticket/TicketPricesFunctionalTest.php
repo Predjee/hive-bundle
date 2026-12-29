@@ -65,7 +65,7 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
         self::assertSame([3000, 3750], $totals, 'What is free stays free.');
         self::assertSame([3000, 0, 3750, 0], array_map(static fn (Ticket $ticket): int => $ticket->getWorthMinor(), $this->tickets()));
 
-        $door = '/admin/api/hive/tickets/' . $event['id'];
+        $door = $this->atTheDoorOf($event['id']);
         $this->json('POST', $door . '/sales', [
             'kind' => self::kindOf($event, 'Adult'),
             'time' => $busy,
@@ -79,7 +79,7 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
     {
         $event = $this->park();
         [$first, $second] = $this->times($event);
-        $door = '/admin/api/hive/tickets/' . $event['id'];
+        $door = $this->atTheDoorOf($event['id']);
         $this->json('POST', $door . '/sales', [
             'kind' => self::kindOf($event, 'Adult'),
             'time' => $first,
@@ -95,7 +95,7 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
         ])['times'][0];
 
         self::assertStringStartsWith($day . 'T18:00', $moved['from']);
-        $heard = $this->json('GET', $door . '?since=' . urlencode(new \DateTimeImmutable('-1 minute')->format(\DATE_ATOM)))['tickets'];
+        $heard = $this->json('GET', $door . '/list?since=' . urlencode(new \DateTimeImmutable('-1 minute')->format(\DATE_ATOM)))['tickets'];
         self::assertStringContainsString($day, $heard[0]['slot']['from'], 'Every door hears it.');
         $this->client->jsonRequest('PUT', $times . '/' . $second, [
             'from' => $day . 'T18:00',
@@ -236,7 +236,7 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
         ]);
 
         self::assertSame(['', self::kindOf($event, 'Now')], $this->client->request('GET', '/_hive/form/park')->filter('select option')->extract(['value']));
-        $door = '/admin/api/hive/tickets/' . $event['id'] . '/sales';
+        $door = $this->atTheDoorOf($event['id']) . '/sales';
         self::assertSame(['Now'], array_column($this->json('GET', $door)['kinds'], 'name'));
         $this->client->jsonRequest('POST', $door, [
             'kind' => self::kindOf($event, 'Early'),

@@ -14,6 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Invoicing\UserInterface\Http\InvoiceResponse;
+use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 
 /**
  * A link that is changed, expired or names another order is not found, so nobody learns which invoices exist.
@@ -31,7 +32,11 @@ final readonly class InvoiceDownloadController
     ) {
     }
 
-    #[Route('/_hive/invoice/{invoice}', name: 'hive_invoice', methods: ['GET'])]
+    #[Route('/_hive/{_locale}/invoice/{invoice}', name: 'hive_invoice', requirements: [
+        '_locale' => PageRoute::LOCALE,
+    ], methods: ['GET'])]
+    // In mails that were sent before.
+    #[Route('/_hive/invoice/{invoice}', name: 'hive_invoice_before', methods: ['GET'])]
     public function __invoke(Request $request, string $invoice): Response
     {
         $found = $this->uriSigner->checkRequest($request) ? $this->invoices->find($invoice) : null;

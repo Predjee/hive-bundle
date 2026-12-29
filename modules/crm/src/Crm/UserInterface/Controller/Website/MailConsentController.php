@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Crm\Application\Consent\MailConsents;
 use Yiggle\Hive\Crm\Domain\Repository\MailConsentRepositoryInterface;
+use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 
 /**
  * Opening the link only shows a button, so link scanners in mail clients withdraw nothing. A POST needs no more than the signed link,
@@ -29,7 +30,11 @@ final class MailConsentController extends AbstractController
     ) {
     }
 
-    #[Route('/_hive/mail-consent/{consent}', name: 'hive_mail_consent', methods: ['GET', 'POST'])]
+    #[Route('/_hive/{_locale}/mail-consent/{consent}', name: 'hive_mail_consent', requirements: [
+        '_locale' => PageRoute::LOCALE,
+    ], methods: ['GET', 'POST'])]
+    // In mails that were sent before.
+    #[Route('/_hive/mail-consent/{consent}', name: 'hive_mail_consent_before', methods: ['GET', 'POST'])]
     public function __invoke(Request $request, string $consent): Response
     {
         $found = $this->uriSigner->checkRequest($request) ? $this->stored->find($consent) : null;
