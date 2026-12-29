@@ -23,6 +23,8 @@ enum Module: string
 
     case Warehouse = 'warehouse';
 
+    case Tickets = 'tickets';
+
     case Crm = 'crm';
 
     case Account = 'account';
@@ -36,6 +38,7 @@ enum Module: string
             self::Shop => 'Webshop',
             self::Picking => 'Order picking',
             self::Warehouse => 'Warehouse management',
+            self::Tickets => 'Tickets',
             self::Crm => 'CRM',
             self::Account => 'Customer accounts',
         };
@@ -53,6 +56,7 @@ enum Module: string
             self::Shop => 'cart, checkout, orders, delivery and returns',
             self::Picking => 'several orders in one round past the shelves',
             self::Warehouse => 'what lies on which shelf, and what came and went',
+            self::Tickets => 'a code for everybody who registered, scanned at the door with a phone',
             self::Crm => 'who sent and bought what, on the contacts of Sulu',
             self::Account => 'customers log in with a link and see their orders',
         };
@@ -65,7 +69,7 @@ enum Module: string
     {
         return match ($this) {
             self::Forms, self::Catalog, self::Picking => [],
-            self::Commerce, self::Crm => [self::Forms],
+            self::Commerce, self::Tickets, self::Crm => [self::Forms],
             self::Shop => [self::Catalog, self::Commerce],
             self::Warehouse => [self::Catalog],
             self::Account => [self::Crm],
@@ -105,6 +109,7 @@ enum Module: string
             ],
             self::Picking => ['Orders come from the shop of this site, or from another one: connect it with yiggle/hive-woocommerce, or your own OrdersToPickInterface'],
             self::Warehouse => ['Add your places under Catalogue > Warehouse, a whole row at once, and print the stickers'],
+            self::Tickets => ['Switch tickets on in the settings of a form, and give whoever stands at the door a role with the permission yiggle.hive.tickets'],
             self::Crm => ['Say in your privacy statement that you keep who sent what, then bin/console yiggle:hive:link-contacts for what was sent before'],
             self::Account => ['Put {{ hive_account_link() }} in the header of your site; with more than one domain, set framework.trusted_hosts'],
         };

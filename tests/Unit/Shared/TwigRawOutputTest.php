@@ -25,6 +25,10 @@ final class TwigRawOutputTest extends TestCase
             // help_html is only set by ConsentFieldTypeHandler, which builds the link with htmlspecialchars().
             '{{- help|trans(help_translation_parameters, translation_domain)|raw -}}',
         ],
+        'ticket/tickets.html.twig' => [
+            // TicketPicture draws it out of numbers.
+            '{% if ticket.state == \'valid\' %}<div class="{{ hive_class(\'ticket_picture\') }}">{{ ticket.picture|raw }}</div>{% endif %}',
+        ],
     ];
 
     public function testEveryUnescapedOutputIsAllowlisted(): void

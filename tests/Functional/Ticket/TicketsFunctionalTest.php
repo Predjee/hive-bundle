@@ -1,0 +1,303 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Functional\Ticket;
+
+use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Part\DataPart;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\AnswersEraser;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Kernel\TicketTestKernel;
+use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
+use Yiggle\Hive\Ticket\Application\Message\MakeTicketsOfForm;
+use Yiggle\Hive\Ticket\Application\MessageHandler\MakeTicketsOfFormHandler;
+use Yiggle\Hive\Ticket\Domain\EntryRule;
+use Yiggle\Hive\Ticket\Domain\Model\Ticket;
+use Yiggle\Hive\Ticket\Domain\Model\TicketTerms;
+use Yiggle\Hive\Ticket\Domain\TicketState;
+use Yiggle\Hive\Ticket\Infrastructure\Sulu\Inbox\TicketDetailContributor;
+use Yiggle\Hive\Ticket\Infrastructure\Sulu\Settings\TicketsSection;
+
+/**
+ * From registering to the door.
+ */
+final class TicketsFunctionalTest extends FunctionalTestCase
+{
+    private const string DOOR = '/admin/api/hive/tickets/walk';
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->client->disableReboot();
+    }
+
+    public function testEverybodyInARegistrationGetsATicketInTheMailAndOnAPage(): void
+    {
+        $this->walk(EntryRule::Daily);
+        $this->register(['Jan', 'Mia'], ['5km', '10km']);
+
+        self::assertSame([['Jan de Vries', '5 km'], ['Mia de Vries', '10 km']], array_map(static fn (Ticket $ticket): array => [$ticket->getHolder(), $ticket->getKind()], $this->tickets()));
+        $mail = self::getMailerMessages()[0] ?? null;
+        self::assertInstanceOf(Email::class, $mail);
+        self::assertSame(['image/png', 'image/png'], array_map(static fn (DataPart $file): string => $file->getContentType(), $mail->getAttachments()));
+        self::assertStringContainsString('Open your 2 tickets', (string) $mail->getTextBody());
+
+        self::assertSame(1, preg_match('#http://localhost(/_hive/en/tickets/\S+)#', (string) $mail->getTextBody(), $link));
+        $this->client->request('GET', $link[1]);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(2, '.hive-ticket__picture svg');
+        self::assertSelectorTextContains('.hive-ticket', 'Jan de Vries');
+        self::assertResponseHeaderSame('Referrer-Policy', 'no-referrer');
+
+        $this->expectLoggedErrors('/No route|Not Found|NotFound/');
+        $this->client->request('GET', '/_hive/en/tickets/' . $this->tickets()[0]->getSubmission()->getUuid());
+        self::assertResponseStatusCodeSame(404, 'Only with the link from the mail.');
+    }
+
+    public function testADoorLetsSomebodyInOnceADay(): void
+    {
+        $this->walk(EntryRule::Daily, 4);
+        $this->register(['Jan'], ['5km']);
+        [$jan] = $this->tickets();
+
+        $list = $this->json('GET', self::DOOR);
+        self::assertSame(['Evening Walk', 'daily', 4, ['Jan de Vries']], [$list['title'], $list['rule'], $list['goal'], array_column($list['tickets'], 'name')]);
+
+        self::assertSame('welcome', $this->letIn(strtolower(str_replace('-', '', $jan->getCode())))['admission']);
+        $again = $this->letIn($jan->getId());
+        self::assertSame('already_in', $again['admission']);
+        self::assertCount(1, $again['ticket']['entries']);
+        self::assertSame('unknown', $this->letIn('AAAA-AAAA-AAAA-AAAA')['admission']);
+
+        self::assertSame([[
+            'made' => 1,
+            'in' => 1,
+        ]], array_map(static fn (array $form): array => array_intersect_key($form, [
+            'made' => 1,
+            'in' => 1,
+        ]), $this->json('GET', '/admin/api/hive/tickets')['forms']));
+
+        $this->json('DELETE', self::DOOR . '/' . $jan->getId() . '/entry');
+        self::assertSame('welcome', $this->letIn($jan->getCode())['admission']);
+    }
+
+    public function testAPhoneThatHadNoConnectionSaysLaterWhoCame(): void
+    {
+        $this->walk(EntryRule::Once);
+        $this->register(['Jan'], ['5km']);
+        [$jan] = $this->tickets();
+        $came = new \DateTimeImmutable('-3 hours');
+
+        $answer = $this->letIn($jan->getId(), $came->format(\DATE_ATOM));
+        self::assertSame('welcome', $answer['admission']);
+        self::assertSame($came->getTimestamp(), new \DateTimeImmutable($answer['ticket']['entries'][0]['at'])->getTimestamp());
+        self::assertSame('already_in', $this->letIn($jan->getCode(), $came->modify('+1 minute')->format(\DATE_ATOM))['admission'], 'Another phone without a connection.');
+    }
+
+    public function testADoorHearsWhatChanged(): void
+    {
+        $this->walk(EntryRule::Once);
+        $this->register(['Jan'], ['5km']);
+        $this->register(['Mia'], ['5km']);
+        $this->em->getConnection()->executeStatement("UPDATE hive_tickets SET changed_at = '2020-01-01 00:00:00'");
+        $this->em->clear();
+        $since = urlencode(new \DateTimeImmutable('-1 minute')->format(\DATE_ATOM));
+        self::assertSame([], $this->json('GET', self::DOOR . '?since=' . $since)['tickets']);
+
+        $this->json('PUT', self::DOOR . '/' . $this->tickets()[1]->getId() . '/block');
+
+        self::assertSame([['Mia de Vries', 'blocked']], array_map(static fn (array $ticket): array => [$ticket['name'], $ticket['state']], $this->json('GET', self::DOOR . '?since=' . $since)['tickets']));
+        self::assertSame('blocked', $this->letIn($this->tickets()[1]->getCode())['admission']);
+        $this->json('DELETE', self::DOOR . '/' . $this->tickets()[1]->getId() . '/block');
+        self::assertSame('welcome', $this->letIn($this->tickets()[1]->getCode())['admission']);
+    }
+
+    public function testATicketFollowsItsRegistration(): void
+    {
+        $this->walk(EntryRule::Once);
+        $submission = $this->register(['Jan', 'Mia'], ['5km', '5km']);
+        $codes = array_map(static fn (Ticket $ticket): string => $ticket->getCode(), $this->tickets());
+
+        $eraser = self::getContainer()->get(AnswersEraser::class);
+        self::assertInstanceOf(AnswersEraser::class, $eraser);
+        $eraser->erase($submission);
+        $this->em->flush();
+        self::assertSame([null, null], array_map(static fn (Ticket $ticket): ?string => $ticket->getHolder(), $this->tickets()));
+        self::assertSame($codes, array_map(static fn (Ticket $ticket): string => $ticket->getCode(), $this->tickets()));
+
+        $this->json('POST', '/admin/api/hive/submissions/' . $submission->getUuid() . '/cancel', []);
+        self::assertSame([TicketState::Cancelled, TicketState::Cancelled], array_map(static fn (Ticket $ticket): TicketState => $ticket->getState(), $this->tickets()));
+        self::assertSame('cancelled', $this->letIn($codes[0])['admission']);
+    }
+
+    public function testWhoRegisteredBeforeGetsATicketToo(): void
+    {
+        $this->walk(null);
+        $submission = $this->register(['Jan'], ['5km']);
+        self::assertSame([], $this->tickets());
+
+        $section = self::getContainer()->get(TicketsSection::class);
+        self::assertInstanceOf(TicketsSection::class, $section);
+        $form = $submission->getForm();
+        $section->write($form, [
+            'givesTickets' => true,
+            'ticketQuestion' => 'walkers',
+            'ticketRule' => 'daily',
+            'ticketGoal' => 4,
+            'ticketsFrom' => '2027-05-18T17:00:00',
+            'ticketsUntil' => null,
+        ]);
+        $this->em->flush();
+        self::assertSame([
+            'givesTickets' => true,
+            'ticketQuestion' => 'walkers',
+            'ticketRule' => 'daily',
+            'ticketsFrom' => '2027-05-18T17:00:00',
+            'ticketsUntil' => null,
+            'ticketGoal' => 4,
+        ], $section->read($form));
+        self::assertSame('yiggle_hive.tickets.form.summary_daily', $section->summary($form)?->key);
+
+        $handler = self::getContainer()->get(MakeTicketsOfFormHandler::class);
+        self::assertInstanceOf(MakeTicketsOfFormHandler::class, $handler);
+        $handler(new MakeTicketsOfForm('walk'));
+        $handler(new MakeTicketsOfForm('walk'));
+        self::assertSame(['Jan de Vries'], array_map(static fn (Ticket $ticket): ?string => $ticket->getHolder(), $this->tickets()));
+        $contributor = self::getContainer()->get(TicketDetailContributor::class);
+        self::assertInstanceOf(TicketDetailContributor::class, $contributor);
+        self::assertSame('One ticket, 0 used.', $contributor->sections($submission, 'en')[0]->toArray()['text']);
+
+        $section->write($form, [
+            'givesTickets' => false,
+        ]);
+        $this->em->flush();
+        self::assertFalse($section->read($form)['givesTickets']);
+        self::assertCount(1, $this->tickets(), 'Switched on again, the codes people have still work.');
+    }
+
+    public function testTheListIsDownloadedWithTheDaysTheyCame(): void
+    {
+        $this->walk(EntryRule::Daily, 4);
+        $this->register(['Jan'], ['5km']);
+        $this->letIn($this->tickets()[0]->getCode());
+
+        $this->client->request('GET', self::DOOR . '/export');
+        self::assertResponseIsSuccessful();
+    }
+
+    private function walk(?EntryRule $rule, ?int $goal = null): void
+    {
+        $form = new Form('walk');
+        $form->rename('Evening Walk');
+        $step = new Step('step');
+        $form->formSteps()->add($step);
+        foreach ([['last_name', 'text', []], ['email', 'email', []], ['walkers', 'repeatable_group', [
+            'rowFields' => [[
+                'type' => 'text',
+                'name' => 'name',
+                'label' => 'Name',
+            ], [
+                'type' => 'choice_with_price',
+                'name' => 'distance',
+                'label' => 'Distance',
+                'options' => [[
+                    'label' => '5 km',
+                    'value' => '5km',
+                ], [
+                    'label' => '10 km',
+                    'value' => '10km',
+                ]],
+            ]],
+        ]]] as [$name, $type, $config]) {
+            $field = new Field($name);
+            $field->rename($name);
+            $field->relabel($name);
+            $field->changeType($type);
+            $field->configure($config);
+            $step->addStepField(new StepField($step, $field));
+        }
+        $form->changeMailSettings($form->getMailSettings()
+            ->withFromEmail('walk@example.test')
+            ->withCustomerMail($form->getMailSettings()->customerMail()->withToField('email')));
+        $this->em->persist($form);
+        if ($rule !== null) {
+            $terms = new TicketTerms($form);
+            $terms->giveOnePer('walkers');
+            $terms->letIn($rule, $goal);
+            $this->em->persist($terms);
+        }
+        $this->em->flush();
+    }
+
+    /**
+     * @param list<string> $names
+     * @param list<string> $distances
+     */
+    private function register(array $names, array $distances): Submission
+    {
+        new WebsiteFlowWalker($this->client)->complete('walk', [
+            'step' => [
+                'last_name' => 'de Vries',
+                'email' => 'jan@example.test',
+                'walkers' => array_map(static fn (string $name, string $distance): array => [
+                    'name' => $name . ' de Vries',
+                    'distance' => $distance,
+                ], $names, $distances),
+            ],
+        ]);
+        $submissions = $this->em->getRepository(Submission::class)->findBy([], [
+            'createdAt' => 'DESC',
+        ]);
+
+        return $submissions[0] ?? self::fail('Nothing was sent.');
+    }
+
+    /**
+     * @return list<Ticket>
+     */
+    private function tickets(): array
+    {
+        /** @var list<Ticket> */
+        return $this->em->createQuery('SELECT ticket FROM ' . Ticket::class . ' ticket JOIN ticket.submission submission ORDER BY submission.createdAt, ticket.id')->getResult();
+    }
+
+    /**
+     * @return array{admission: string, ticket: array<string, mixed>}
+     */
+    private function letIn(string $shown, ?string $at = null): array
+    {
+        /** @var array{admission: string, ticket: array<string, mixed>} */
+        return $this->json('POST', self::DOOR . '/entries', [
+            'ticket' => $shown,
+            'at' => $at,
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $body
+     *
+     * @return array<string, mixed>
+     */
+    private function json(string $method, string $url, array $body = []): array
+    {
+        $this->client->jsonRequest($method, $url, $body);
+        self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
+        $answer = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertIsArray($answer);
+
+        return $answer;
+    }
+
+    #[\Override]
+    protected static function getKernelClass(): string
+    {
+        return TicketTestKernel::class;
+    }
+}

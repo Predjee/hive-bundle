@@ -197,6 +197,7 @@ jobs:
               shop: { enabled: true, practice_carrier: true }
               picking: { enabled: true }
               warehouse: { enabled: true }
+              tickets: { enabled: true }
               crm: { enabled: true }
               account: { enabled: true }
               spam_protection: { min_seconds: 0, max_completions: 1000 }
@@ -213,7 +214,7 @@ jobs:
           # The compiled controller map is cached against the mtime of controllers.json; written in the same second
           # as an earlier compile, the stale map counts as fresh. A cold cache compiles it from the file as it is.
           bin/console cache:clear
-          # Order picking and the warehouse are switched on later here, as a site can, and get their tables now.
+          # Order picking, the warehouse and tickets are switched on later here, as a site can, and get their tables now.
           bin/console doctrine:migrations:migrate --no-interaction
           bin/console asset-map:compile
           # Without the bundle in the compiled controller map the form runs without its JavaScript, and the specs

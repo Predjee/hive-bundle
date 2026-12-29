@@ -185,6 +185,21 @@ erDiagram
 | `hive_warehouse_goods` | So many units of an item on a place |
 | `hive_warehouse_moves` | What happened to goods: received, put away, moved, counted, sent, returned |
 
+## Tickets
+
+```mermaid
+erDiagram
+    hive_forms ||--o| hive_ticket_terms : "gives tickets on"
+    hive_submission ||--o{ hive_tickets : "has"
+    hive_tickets ||--o{ hive_ticket_entries : "let somebody in"
+```
+
+| Table | One row says |
+|-------|--------------|
+| `hive_ticket_terms` | This form gives tickets: for whom, how often they let in and between which moments |
+| `hive_tickets` | One person of a registration, with the code, and whether it still counts |
+| `hive_ticket_entries` | Somebody came in, once per ticket and `slot`: `once`, a day, or a minute for a season pass |
+
 ## Contacts and account
 
 The contact itself is Sulu's (`co_contacts`). Hive keeps only what Sulu does not know ([CRM model](crm/model.md)).

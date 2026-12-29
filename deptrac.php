@@ -62,6 +62,8 @@ return static function (DeptracConfig $config): void {
         'Picking' => [...$core, ...$money, 'Catalog', 'Shop'],
         // Keeps what lies where; nothing uses it.
         'Warehouse' => ['Shared', 'Catalog', 'Ordering', 'Shop', 'Picking'],
+        // Lets in who registered; nothing uses it.
+        'Ticket' => [...$core, 'Ordering'],
         // Takes back what the shop sent; nothing uses it.
         'Returns' => [...$core, ...$money, 'Catalog', 'Shop'],
         // Reads who sent and bought what; nothing uses the CRM.
@@ -106,6 +108,11 @@ return static function (DeptracConfig $config): void {
             'Infrastructure' => [],
             'UserInterface' => [['Submission', 'UserInterface']],
         ],
+        // The file an editor downloads.
+        'Ticket' => [
+            'Infrastructure' => [],
+            'UserInterface' => [['Submission', 'UserInterface']],
+        ],
         // The document view of an admin record.
         'Catalog' => [
             'Infrastructure' => [],
@@ -124,7 +131,7 @@ return static function (DeptracConfig $config): void {
     }
 
     $layers = [];
-    foreach ([...$core, ...$money, 'Catalog', 'Shop', 'Picking', 'Warehouse', 'Returns', 'Crm', 'Account'] as $context) {
+    foreach ([...$core, ...$money, 'Catalog', 'Shop', 'Picking', 'Warehouse', 'Ticket', 'Returns', 'Crm', 'Account'] as $context) {
         foreach (array_keys($layerRules) as $layer) {
             $layers[$context][$layer] = Layer::withName($context . $layer)
                 ->collectors($regex($ns . $context . '\\' . $layer . '\\'));
@@ -199,7 +206,7 @@ return static function (DeptracConfig $config): void {
     $contextLayers = array_merge(...array_map(array_values(...), array_values($layers)));
     $rulesets[] = Ruleset::forLayer($bundle)->accesses(...[...$contextLayers, $euVat, $euVatInfrastructure, ...$vendorLayers]);
 
-    $config->paths(...array_map(static fn (string $slice): string => './modules/' . $slice . '/src', ['core', 'forms', 'commerce', 'catalog', 'shop', 'picking', 'warehouse', 'crm', 'account']));
+    $config->paths(...array_map(static fn (string $slice): string => './modules/' . $slice . '/src', ['core', 'forms', 'commerce', 'catalog', 'shop', 'picking', 'warehouse', 'tickets', 'crm', 'account']));
     // DeptracRulesTest adds classes that break the rules, to prove they are caught.
     if (getenv('HIVE_DEPTRAC_FIXTURES') === '1') {
         $config->paths('./tests/Fixtures/Deptrac');

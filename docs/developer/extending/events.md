@@ -29,6 +29,8 @@ Which listeners the bundle has itself is in [What happens when](../flows.md#who-
 | `Submission\Domain\Event\SubmissionCreatedEvent` | Once per submission, right after it is stored; before mails, webhooks and payment start | `form`, `submission` (status `completed` or `awaiting_payment`), `payload` (submitted data as entered) |
 | `Submission\Domain\Event\SubmissionCompletedEvent` | Once per submission, when it reaches `completed`: right after it is stored when nothing holds it, or when its payment completes | `form`, `submission` |
 | `Submission\Domain\Event\SubmissionCancelledEvent` | Once per submission, when an editor cancels it in the inbox; never refunds | `form`, `submission`, `placesReleased` |
+| `Submission\Domain\Event\SubmissionAnswersCorrectedEvent` | Each time an editor corrected the details, after they are stored | `submission` |
+| `Submission\Domain\Event\SubmissionAnonymizedEvent` | Once the answers are erased and the record stays, before it is stored | `submission` |
 | `Payment\Domain\Event\PaymentInitiatedEvent` | Per payment attempt (also retries), just before the user is redirected to the provider | `form`, `submission`, `paymentUrl`, `payment` |
 | `Payment\Domain\Event\PaymentFailedEvent` | When *starting* a payment attempt fails; the error is rethrown after the listeners ran | `form`, `submission`, `error`, `payment` (null when no attempt was created, e.g. no places left) |
 

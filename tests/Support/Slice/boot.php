@@ -25,6 +25,7 @@ const CONTEXTS = [
     'shop' => ['Shop', 'Returns'],
     'picking' => ['Picking'],
     'warehouse' => ['Warehouse'],
+    'tickets' => ['Ticket'],
     'crm' => ['Crm'],
     'account' => ['Account'],
 ];

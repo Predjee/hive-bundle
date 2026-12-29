@@ -50,7 +50,7 @@ note, so a block that shows payment details checks it first.
 | `hive.totals` | Totals | — |
 | `hive.tax_note` | Tax note | —; the reverse-charge note, that no tax is charged, or that a price is exempt (`InvoiceTaxView::$exempt`) |
 | `hive.payment_instructions` | Payment instructions | —; required, in the notes. Amount due, due date, payment reference, the bank account and the payment terms of an invoice issued before payment; empty on any other document |
-| `hive.payment_qr_code` | Payment QR code | —; in the notes. An EPC QR code a banking app scans, only on an invoice that asks for euro to an IBAN in a SEPA country and only with `bacon/bacon-qr-code` installed; empty otherwise |
+| `hive.payment_qr_code` | Payment QR code | —; in the notes. An EPC QR code a banking app scans, only on an invoice that asks for euro to an IBAN in a SEPA country; empty otherwise |
 | `hive.free_text` | Free text | the text, per language |
 | `hive.payment_details` | Payment details | the text, per language; the bank account as it stood on the invoice, unless the payment instructions already name it |
 | `hive.page_number` | Page number | — |

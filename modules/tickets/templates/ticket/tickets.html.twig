@@ -1,0 +1,38 @@
+{#- The tickets of one registration, on a phone or on paper. Read `title`, `rule` (`once`, `daily` or `always`), `from`, `until` and
+    `tickets`, each with `name`, `kind`, `code`, `state` (`valid`, `blocked` or `cancelled`), `days` and `picture`. -#}
+{% extends '@YiggleHive/shared/pages/_site_page.html.twig' %}
+{% trans_default_domain 'yiggle_hive' %}
+
+{% block title %}{{ 'yiggle_hive.tickets.page.title'|trans({ '%count%': tickets|length }) }} · {{ title }}{% endblock %}
+
+{% block page_content %}
+    <div class="{{ hive_class('tickets') }}">
+        {% block tickets_title %}
+            <h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.tickets.page.title'|trans({ '%count%': tickets|length }) }}</h1>
+            <p class="{{ hive_class('status_text') }}">{{ 'yiggle_hive.tickets.page.text'|trans({ '%count%': tickets|length }) }}</p>
+        {% endblock %}
+        {% for ticket in tickets %}
+            {% block ticket %}
+                <article class="{{ hive_class('ticket') }}" data-state="{{ ticket.state }}">
+                    {% if ticket.state == 'valid' %}<div class="{{ hive_class('ticket_picture') }}">{{ ticket.picture|raw }}</div>{% endif %}
+                    <div class="{{ hive_class('ticket_words') }}">
+                        <p class="{{ hive_class('ticket_event') }}">{{ title }}</p>
+                        <h2 class="{{ hive_class('ticket_name') }}">{{ ticket.name ?? 'yiggle_hive.tickets.page.ticket'|trans({ '%number%': loop.index }) }}</h2>
+                        {% if ticket.kind %}<p class="{{ hive_class('ticket_detail') }}">{{ ticket.kind }}</p>{% endif %}
+                        {% if from and until and from|hive_date == until|hive_date %}
+                            <p class="{{ hive_class('ticket_detail') }}">{{ from|hive_date }}</p>
+                        {% elseif from or until %}
+                            <p class="{{ hive_class('ticket_detail') }}">{{ [from ? from|hive_date, until ? 'yiggle_hive.tickets.page.until'|trans({ '%date%': until|hive_date })]|filter(part => part)|join(' ') }}</p>
+                        {% endif %}
+                        {% if rule in ['daily', 'always'] %}<p class="{{ hive_class('ticket_detail') }}">{{ (rule == 'daily' ? 'yiggle_hive.tickets.page.daily' : 'yiggle_hive.tickets.page.always')|trans }}</p>{% endif %}
+                        {% if ticket.state == 'valid' %}
+                            <p class="{{ hive_class('ticket_code') }}">{{ ticket.code }}</p>
+                        {% else %}
+                            <p class="{{ hive_class('ticket_state') }}" role="status">{{ (ticket.state == 'blocked' ? 'yiggle_hive.tickets.page.blocked' : 'yiggle_hive.tickets.page.cancelled')|trans }}</p>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endblock %}
+        {% endfor %}
+    </div>
+{% endblock %}

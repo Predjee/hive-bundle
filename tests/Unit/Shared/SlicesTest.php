@@ -24,6 +24,7 @@ final class SlicesTest extends TestCase
     private const array SUGGESTED = [
         'picking' => ['catalog', 'shop'],
         'warehouse' => ['commerce', 'shop', 'picking'],
+        'tickets' => ['commerce'],
         'crm' => ['commerce', 'shop'],
         'account' => ['commerce', 'shop'],
     ];
@@ -39,6 +40,7 @@ final class SlicesTest extends TestCase
         yield 'forms and a catalogue' => [['forms', 'catalog'], ['shared', 'submission', 'notification', 'catalog']];
         yield 'forms that take payments' => [['forms', 'commerce'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing']];
         yield 'forms and contacts' => [['forms', 'crm'], ['shared', 'submission', 'notification', 'crm']];
+        yield 'forms and tickets' => [['forms', 'tickets'], ['shared', 'submission', 'notification', 'ticket']];
         yield 'forms and an account' => [['forms', 'crm', 'account'], ['shared', 'submission', 'notification', 'crm', 'account']];
         yield 'a shop' => [['forms', 'commerce', 'catalog', 'shop'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'returns']];
         yield 'a shop with a warehouse' => [['forms', 'commerce', 'catalog', 'shop', 'picking'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'returns', 'picking']];
@@ -47,7 +49,7 @@ final class SlicesTest extends TestCase
         yield 'a warehouse' => [['catalog', 'warehouse'], ['shared', 'catalog', 'warehouse']];
         yield 'order picking in a warehouse' => [['catalog', 'picking', 'warehouse'], ['shared', 'catalog', 'picking', 'warehouse']];
         yield 'a shop with contacts' => [['forms', 'commerce', 'catalog', 'shop', 'crm'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'returns', 'crm']];
-        yield 'everything' => [['forms', 'commerce', 'catalog', 'shop', 'picking', 'warehouse', 'crm', 'account'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'returns', 'picking', 'warehouse', 'crm', 'account']];
+        yield 'everything' => [['forms', 'commerce', 'catalog', 'shop', 'picking', 'warehouse', 'tickets', 'crm', 'account'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'returns', 'picking', 'warehouse', 'ticket', 'crm', 'account']];
     }
 
     /**
@@ -103,7 +105,7 @@ final class SlicesTest extends TestCase
     {
         $readers = [];
         foreach (self::sources() as $file => $text) {
-            if (preg_match("/\\['(?:forms|commerce|catalog|shop|picking|warehouse|crm|account)'\\]\\['enabled'\\]|yiggle_hive\\.(?:forms|commerce|catalog|shop|picking|warehouse|crm|account)\\.enabled['%]/", $text) === 1) {
+            if (preg_match("/\\['(?:forms|commerce|catalog|shop|picking|warehouse|tickets|crm|account)'\\]\\['enabled'\\]|yiggle_hive\\.(?:forms|commerce|catalog|shop|picking|warehouse|tickets|crm|account)\\.enabled['%]/", $text) === 1) {
                 $readers[] = $file;
             }
         }
@@ -143,7 +145,7 @@ final class SlicesTest extends TestCase
     private static function namedIn(string $text): array
     {
         $named = [];
-        foreach (['/Yiggle\\\\Hive\\\\([A-Z]\w+)\\\\\w+/', '/@YiggleHive\/(\w+)\/[\w.\/]*/', '/from \'(?:\.\.\/)+(\w+)\/[\w.\/]*\'/', '/yiggle_hive\.(catalog|shop|picking|warehouse|crm|account)\.\w+/', '/yiggle_hive\.commerce\.(payment|invoice)/'] as $pattern) {
+        foreach (['/Yiggle\\\\Hive\\\\([A-Z]\w+)\\\\\w+/', '/@YiggleHive\/(\w+)\/[\w.\/]*/', '/from \'(?:\.\.\/)+(\w+)\/[\w.\/]*\'/', '/yiggle_hive\.(catalog|shop|picking|warehouse|tickets|crm|account)\.\w+/', '/yiggle_hive\.commerce\.(payment|invoice)/'] as $pattern) {
             preg_match_all($pattern, $text, $matches, \PREG_SET_ORDER);
             foreach ($matches as $match) {
                 $named[lcfirst($match[1])] = $match[0];

@@ -19,6 +19,7 @@ final class Slices
         'Shop' => ['Shop', 'Returns'],
         'Picking' => ['Picking'],
         'Warehouse' => ['Warehouse'],
+        'Tickets' => ['Ticket'],
         'Crm' => ['Crm'],
         'Account' => ['Account'],
     ];

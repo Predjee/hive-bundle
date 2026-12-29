@@ -36,6 +36,7 @@ flowchart LR
     Shop["shop<br/>Shop, Returns"]
     Picking["picking<br/>Picking"]
     Warehouse["warehouse<br/>Warehouse"]
+    Tickets["tickets<br/>Ticket"]
     Crm["crm<br/>Crm"]
     Account["account<br/>Account"]
     Forms --> Core
@@ -45,12 +46,14 @@ flowchart LR
     Shop --> Catalog
     Picking --> Core
     Warehouse --> Catalog
+    Tickets --> Forms
     Crm --> Forms
     Account --> Crm
     Picking -.-> Catalog
     Picking -.-> Shop
     Warehouse -.-> Shop
     Warehouse -.-> Picking
+    Tickets -.-> Commerce
     Crm -.-> Commerce
     Crm -.-> Shop
     Account -.-> Commerce
@@ -89,6 +92,7 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 | `Returns` | What customers send back: announced, received, settled. It follows the goods; `Ordering` sends the money, which it asks through `MoneyOfOrdersInterface`. |
 | `Picking` | Rounds past the shelves for the goods of several orders, and where each product lies. |
 | `Warehouse` | Every place, how many of what lie there, and what happened to them. It answers for picking where products lie. |
+| `Ticket` | A code for everybody in a registration, and the door that reads it. It follows the registration through events. |
 | `Crm` | Who sent and bought what, on Sulu's contacts, with groups and mail consent. |
 | `Account` | What customers see of what is theirs. |
 

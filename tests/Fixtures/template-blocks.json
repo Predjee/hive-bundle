@@ -661,6 +661,12 @@
         "title",
         "page_content"
     ],
+    "ticket/tickets.html.twig": [
+        "title",
+        "page_content",
+        "tickets_title",
+        "ticket"
+    ],
     "warehouse/place_labels.html.twig": [
         "hive_place_labels_styles",
         "hive_place_label"

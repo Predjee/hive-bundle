@@ -145,6 +145,7 @@ It never overwrites what is there, so running it again is safe. Do so after an u
 | `shop` | Selling them | catalogue, commerce, forms |
 | `picking` | [Order picking](picking.md) | |
 | `warehouse` | [Places in a warehouse](warehouse.md) | catalogue |
+| `tickets` | [Tickets and the door](tickets.md) | forms |
 | `crm` | [Contacts](contacts.md) | forms |
 | `account` | [Customer account](account.md) | contacts, forms |
 
@@ -298,6 +299,7 @@ framework:
             'Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\ReconcileEInvoiceDeliveries': async  # with invoices
             'Yiggle\Hive\Crm\Application\Linking\Message\LinkContact': async  # with contacts
             'Yiggle\Hive\Crm\Application\Linking\Message\RelinkContact': async  # with contacts
+            'Yiggle\Hive\Ticket\Application\Message\MakeTicketsOfForm': async  # with tickets
             'Yiggle\Hive\Account\Application\Login\Message\SendLoginLink': async  # with the account
             'Yiggle\Hive\Shop\Application\Stock\Message\TellBackInStock': async  # with the shop
             'Yiggle\Hive\Shop\Application\GiftCard\Message\IssueGiftCards': async  # with the shop
@@ -381,9 +383,7 @@ bin/console yiggle:hive:check
 The command checks the migrations, the Messenger routing, the admin build, the upload directory, the mailer and the
 payment configuration, and gives the fix for every problem it finds. What needs you comes first, and what is fine takes one line; add `-v`
 to read that too. With invoices it also fails when a form invoices
-when the order is placed but `symfony/scheduler` is missing, and warns when the invoice layout has the *Payment QR
-code* block but `bacon/bacon-qr-code` is missing. It exits non-zero on errors, so you can run it
-after every deploy.
+when the order is placed but `symfony/scheduler` is missing. It exits non-zero on errors, so you can run it after every deploy.
 
 ## 8. Give editors access and build a first form
 

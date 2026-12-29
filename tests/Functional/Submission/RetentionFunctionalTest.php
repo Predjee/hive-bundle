@@ -20,12 +20,12 @@ use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\AnswersEraser;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineSavedAnswersRepository;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionRepository;
 use Yiggle\Hive\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
-use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 final class RetentionFunctionalTest extends FunctionalTestCase
 {
@@ -357,12 +357,12 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         $container = self::getContainer();
         $submissions = $container->get(SubmissionRepository::class);
         $forms = $container->get(FormRepositoryInterface::class);
-        $storage = $container->get(FileStorageInterface::class);
+        $eraser = $container->get(AnswersEraser::class);
         self::assertInstanceOf(SubmissionRepository::class, $submissions);
         self::assertInstanceOf(FormRepositoryInterface::class, $forms);
-        self::assertInstanceOf(FileStorageInterface::class, $storage);
+        self::assertInstanceOf(AnswersEraser::class, $eraser);
 
-        return new SubmissionPurger($submissions, $forms, $storage, $this->em, $defaultMonths, $holds);
+        return new SubmissionPurger($submissions, $forms, $eraser, $this->em, $defaultMonths, $holds);
     }
 
     private function tester(string $name): CommandTester

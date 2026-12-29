@@ -23,6 +23,7 @@ webhooks are handled in the background, so the bundle runs on shared hosting.
 | **Shop** | `shop.enabled`, with the two above | Prices per product, a cart, a checkout, delivery, orders, returns and withdrawals |
 | **Order picking** | `picking.enabled` | Rounds past the shelves for several orders at once, of this shop or another |
 | **Warehouse** | `warehouse.enabled`, with the catalogue | Every place on your shelves, what lies there, and what came in, moved and went out |
+| **Tickets** | `tickets.enabled`, with forms | A ticket for everybody who registers, scanned at the entrance with a phone |
 | **Contacts** | `crm.enabled` | Who sent and bought what, on Sulu's own contacts |
 | **Account** | `account.enabled`, with contacts | Customers log in with a link, see their orders, and get content by what they bought |
 
@@ -80,7 +81,7 @@ All code, issues and documentation are in this repository, the bundle in [`modul
 - **Spam protection:** honeypot, timing and rate limits out of the box, Cloudflare Turnstile optional.
 - **No frontend build:** Stimulus controllers via AssetMapper, an optional stylesheet, or your own CSS classes
   ([Frontend](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/frontend.md)).
-- **Only what you use:** forms, payments, catalogue, shop, order picking, warehouse, contacts and account are switched on apart. A part that is off has no menus,
+- **Only what you use:** forms, payments, catalogue, shop, order picking, warehouse, tickets, contacts and account are switched on apart. A part that is off has no menus,
   fields, pages or services, and the others work without it.
 - **Extensible:** own field types, payment providers, form examples, sections beside a submission, mail variables and
   attachments, completion gates and event listeners, each with a documented [extension point](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/README.md).
@@ -108,6 +109,10 @@ All code, issues and documentation are in this repository, the bundle in [`modul
 - **Warehouse (optional):** scan a product and see *row A1, shelf 14*. Put goods away, move and count them, and print stickers with a barcode for the shelves. The stock
   follows, order picking walks to where the goods are, and what is sent comes off its place by itself. Off unless `warehouse.enabled` is set. See
   [Warehouse](https://github.com/Predjee/hive-bundle/blob/main/docs/user/warehouse.md).
+- **Tickets (optional):** everybody in a registration gets a code in the mail and on a page to show or print. A phone at the entrance scans it: green is come in, red says why
+  not. For one visit, once a day with a list of who came every day, or as often as they like until a date. Several doors know the same, and a queue goes on when the
+  connection does not. Off unless `tickets.enabled` is set. See
+  [Tickets](https://github.com/Predjee/hive-bundle/blob/main/docs/user/tickets.md).
 - **By the rules, per country (optional):** a setup check for what the law asks where you sell (the EU built in, others with one class), texts and
   files per country and language, prices per kilo or litre and withdrawing online. No legal advice. See
   [Selling by the rules](https://github.com/Predjee/hive-bundle/blob/main/docs/user/selling-rules.md).

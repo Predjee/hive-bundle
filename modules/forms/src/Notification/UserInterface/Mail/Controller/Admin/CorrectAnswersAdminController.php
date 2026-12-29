@@ -20,6 +20,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Answers\CustomerEmailAnswer;
 use Yiggle\Hive\Submission\Application\Answers\TypedAnswer;
 use Yiggle\Hive\Submission\Application\Answers\TypedAnswers;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionAnswersCorrectedEvent;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionEmailCorrectedEvent;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
@@ -69,6 +70,7 @@ final readonly class CorrectAnswersAdminController
         $submission = $this->submissions->get($uuid, PermissionTypes::EDIT);
         $data = $request->getPayload();
         $corrected = $this->commands->send(new CorrectAnswersMessage($uuid, $data->all('answers')));
+        $this->events->dispatch(new SubmissionAnswersCorrectedEvent($submission));
         if ($corrected instanceof SubmissionEmailCorrectedEvent) {
             $this->events->dispatch($corrected);
         }

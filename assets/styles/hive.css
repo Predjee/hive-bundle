@@ -3468,6 +3468,94 @@ a.hive-cart__name:hover {
 }
 
 @layer yiggle.components {
+/* Tickets, to show on a phone or to print. */
+
+.hive-tickets {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.hive-ticket {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    margin-top: 24px;
+    padding: 24px;
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-lg);
+    overflow-wrap: anywhere;
+}
+
+/* The picture brings the white a scanner looks for, whatever the theme. */
+.hive-ticket__picture {
+    flex: 0 1 220px;
+    overflow: hidden;
+    border-radius: var(--hive-radius-md);
+}
+
+.hive-ticket__picture svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.hive-ticket__words {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.hive-ticket__words > * {
+    margin: 0 0 6px;
+}
+
+.hive-ticket__event {
+    color: var(--hive-primary-text);
+    font-weight: 600;
+}
+
+.hive-ticket__name {
+    font-size: 24px;
+    line-height: 1.2;
+}
+
+.hive-ticket__detail {
+    color: var(--hive-muted);
+}
+
+.hive-ticket__code {
+    margin-top: 14px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.04em;
+}
+
+.hive-ticket__state {
+    color: var(--hive-danger);
+    font-weight: 600;
+}
+
+@media (max-width: 480px) {
+    .hive-ticket__picture {
+        flex-basis: 100%;
+    }
+}
+
+@media print {
+    .hive-ticket {
+        break-inside: avoid;
+        color: CanvasText;
+        background: Canvas;
+    }
+
+    .hive-ticket__event,
+    .hive-ticket__detail {
+        color: CanvasText;
+    }
+}
+}
+
+@layer yiggle.components {
 /* A page that stands by itself, such as Pay again. */
 
 .hive-page {

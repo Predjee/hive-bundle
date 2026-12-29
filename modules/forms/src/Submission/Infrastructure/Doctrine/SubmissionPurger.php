@@ -11,7 +11,6 @@ use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Retention\SubmissionRecordHoldInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 /**
  * Paid and held ones can be kept without answers and files.
@@ -25,7 +24,7 @@ final readonly class SubmissionPurger
     public function __construct(
         private SubmissionRepository $submissions,
         private FormRepositoryInterface $forms,
-        private FileStorageInterface $storage,
+        private AnswersEraser $eraser,
         private EntityManagerInterface $em,
         #[Autowire(param: 'yiggle_hive.retention.months')]
         private ?int $defaultMonths = null,
@@ -101,7 +100,7 @@ final readonly class SubmissionPurger
                 return null;
             }
             if (! $dryRun) {
-                $this->anonymize($submission);
+                $this->eraser->erase($submission);
             }
 
             return 'anonymized';
@@ -123,19 +122,13 @@ final readonly class SubmissionPurger
     public function erase(SubmissionInterface $submission): bool
     {
         if ($this->isHeld($submission)) {
-            $this->anonymize($submission);
+            $this->eraser->erase($submission);
 
             return false;
         }
         $this->em->remove($submission);
 
         return true;
-    }
-
-    private function anonymize(SubmissionInterface $submission): void
-    {
-        $this->storage->deleteSubmissionFiles($submission->getUuid());
-        $submission->anonymize();
     }
 
     private function isHeld(SubmissionInterface $submission): bool

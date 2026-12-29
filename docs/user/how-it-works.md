@@ -15,12 +15,14 @@ flowchart BT
     Shop["Shop<br/>cart, checkout, orders"]
     Picking["Order picking<br/>off the shelves"]
     Warehouse["Warehouse<br/>what lies where"]
+    Tickets["Tickets<br/>who may come in"]
     Contacts["Contacts<br/>who is who"]
     Account["Account<br/>customers log in"]
     Money --> Forms
     Shop --> Money
     Shop --> Catalogue
     Warehouse --> Catalogue
+    Tickets --> Forms
     Contacts --> Forms
     Account --> Contacts
     Picking
@@ -32,6 +34,7 @@ An arrow means *needs*. Order picking stands on its own, as it can also pick the
 |----------|-----------|
 | A site with a contact form, a registration or a quote | Forms |
 | A club, event or course with sign-up and payment | Forms, money |
+| A concert, a festival or a walk of four evenings | The same, with tickets |
 | A manufacturer who shows products without selling them | Catalogue |
 | A webshop | Forms, money, catalogue, shop |
 | A webshop with shelves full of parcels | The same, with order picking, and the warehouse when places matter |
@@ -46,6 +49,7 @@ Your developer switches them on with one command, `bin/console yiggle:hive:insta
 flowchart LR
     Admin([Admin menu])
     Admin --> MForms["Forms"]
+    Admin --> MTickets["Tickets"]
     Admin --> Sales["Sales"]
     Admin --> MShop["Shop"]
     Admin --> MCat["Catalogue"]

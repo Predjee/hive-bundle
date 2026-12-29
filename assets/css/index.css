@@ -60,6 +60,9 @@
 @import "./account/account.css" layer(yiggle.components);
 @import "./account/downloads.css" layer(yiggle.components);
 
+/* Tickets */
+@import "./tickets/ticket.css" layer(yiggle.components);
+
 /* Pages */
 @import "./shared/page.css" layer(yiggle.components);
 @import "./shared/brand-links.css" layer(yiggle.components);

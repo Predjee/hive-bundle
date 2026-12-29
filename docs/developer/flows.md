@@ -145,7 +145,7 @@ Your listener stands beside these, with `#[AsEventListener]` ([Events](extending
 | `SubmissionCreatedEvent` | `WebhookTrigger`; `OrderPlacedNotifier`, which turns it into `OrderPlacedEvent` |
 | `SubmissionCompletedEvent` | `WebhookTrigger`, `DiscountUsageRecorder`, `LinkCompleted` (contacts), `WatchLowStock`, `RecordWithdrawal` |
 | `OrderWithdrawnEvent` | `ShopWebhooks`; `WithdrawnOrders`, which starts a return when the goods went out |
-| `SubmissionCancelledEvent` | `CancellationNotifier`, `WebhookTrigger`, `CancelUnpaidOrder` |
+| `SubmissionCancelledEvent` | `CancellationNotifier`, `WebhookTrigger`, `CancelUnpaidOrder`, `TicketsFollowSubmission` |
 | `InvoiceIssuedEvent`, `CreditNoteIssuedEvent` | `SendEInvoiceOnIssue` |
 | `StockChangedEvent` | `WatchRestock` (mails who waited), `RefreshSets` |
 

@@ -11,6 +11,11 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Tickets, and a door that scans them.** Switch it on for a form, and everybody in a registration gets a code in the confirmation mail and on a page to show or print. At the entrance any phone is the
+  scanner: green is come in, red says why not. A ticket works once for a concert, once a day for a walk of four evenings with a list of who did them all, or as often as they like
+  until a date for a season pass. More phones work together, it goes on when the connection is gone, and somebody without a phone is found by name. Off unless `tickets.enabled` is set; see
+  [Tickets](docs/user/tickets.md) ([ADR 095](docs/adr/095-a-ticket-is-one-person-of-a-registration.md)).
+- For developers: `SubmissionAnswersCorrectedEvent`, `SubmissionAnonymizedEvent` and `CountedEntriesInterface`, which gives everybody in a submission.
 - **A wrong address can be put right.** Until an order is sent, *Correct the address…* changes where it goes, on the packing slip, the label and in a connected system. The invoice stays.
 - **So can what somebody typed.** *More actions > Correct the details…* is for a misspelled name, another runner in the team or a mistyped email address, which gets the confirmation at once. Lists and
   exports follow, and the contact moves along. A gift card that was sold goes to the right address too, with a new code when nobody used it yet; WooCommerce gets the corrected addresses.

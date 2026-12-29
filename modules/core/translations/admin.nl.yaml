@@ -189,6 +189,7 @@ yiggle_hive:
       error: Foutmelding
       error_class: Exception
     message:
+      tickets: 'Tickets voor wie zich al had aangemeld'
       confirmation: 'Bevestiging na inzending'
       payment_failed: 'Mail bij mislukte betaling'
       payment_request: 'Mail met een betaallink'

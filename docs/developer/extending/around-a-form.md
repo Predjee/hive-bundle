@@ -60,6 +60,7 @@ These are for calling, not for implementing; a minor release may add methods to 
 | `Form\Application\Publishing\LiveFormsInterface` | A form as visitors get it. Read its questions with `getSteps()`. |
 | `Submission\UserInterface\Flow\FormInProgressInterface` | The form a visitor is filling in now, what was typed and what it costs so far. |
 | `Submission\Application\Receipt\SubmissionReceiptsInterface` | What a submission cost. |
+| `Submission\Application\Entries\CountedEntriesInterface` | Everybody a submission counts, with name and choice: the rows of a repeatable group, or a number. |
 | `Submission\Application\Availability\SubmissionHoldsInterface` | What is held for a submission: hold, confirm, release. |
 | `Submission\Application\Capacity\CapacityGuardInterface` | One visitor at a time for the last place. |
 | `Notification\Application\Mail\Port\SubmissionSenderInterface` | The name and address of who sent it. |

@@ -1,0 +1,4 @@
+{% if ticketsUrl|default(null) and not forOrganisation|default(false) %}
+    <p style="{{ s.button_wrap }}"><a href="{{ ticketsUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.tickets.mail.button'|trans({ '%count%': ticketCount }, 'yiggle_hive') }}</a></p>
+    <p style="{{ s.intro }}">{{ 'yiggle_hive.tickets.mail.text'|trans({ '%count%': ticketCount }, 'yiggle_hive') }}</p>
+{% endif %}

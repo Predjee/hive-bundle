@@ -32,6 +32,7 @@ use Yiggle\Hive\Tax\Application\Regime\EuVat\EuVatRegime;
 use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
 use Yiggle\Hive\Tests\Support\Modules\Modules;
 use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
+use Yiggle\Hive\Ticket\Domain\TicketState;
 
 /**
  * A new place that builds a key fails until its values are listed here.
@@ -130,6 +131,7 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
         return [
             // The admin JavaScript names the general mail variables the server lists; a paid online form gets them all.
             'yiggle_hive.form.mail_variables.' => ['admin', self::service(MailVariableBuilder::class)->generalVariableNames($this->formPaidOnline())],
+            'yiggle_hive.tickets.state.' => ['admin', array_column(TicketState::cases(), 'value')],
             'yiggle_hive.shop.orders.batch.' => ['admin', ['done', 'partly']],
             'yiggle_hive.submission.inbox.batch.done.' => ['admin', ['handled', 'unhandled', 'removed']],
             'yiggle_hive.returns.done.' => ['admin', ['registered', 'received', 'settled', 'cancelled', 'labelled', 'refunded', 'on_its_way']],

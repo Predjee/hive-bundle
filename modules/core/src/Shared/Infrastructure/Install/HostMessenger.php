@@ -37,6 +37,7 @@ final readonly class HostMessenger
         'Catalog\Application\Job\Message\RunCatalogJob',
         'Crm\Application\Linking\Message\LinkContact',
         'Crm\Application\Linking\Message\RelinkContact',
+        'Ticket\Application\Message\MakeTicketsOfForm',
         'Account\Application\Login\Message\SendLoginLink',
         'Shop\Application\Stock\Message\TellBackInStock',
         'Shop\Application\GiftCard\Message\IssueGiftCards',

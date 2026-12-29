@@ -40,6 +40,8 @@ export const ICONS = {
   card: [['rect', { x: 2.5, y: 5, width: 19, height: 14, rx: 2.5 }], ['path', { d: 'M2.5 10h19M6.5 15h4' }]],
   home: [['path', { d: 'M3.5 11 12 4l8.5 7' }], ['path', { d: 'M5.5 9.5V20h13V9.5' }], ['path', { d: 'M10 20v-5h4v5' }]],
   globe: [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z' }]],
+  calendar: [['rect', { x: 4, y: 5, width: 16, height: 15, rx: 2 }], ['path', { d: 'M4 10h16M8 3v4M16 3v4' }]],
+  camera: [['path', { d: 'M4 8h3l2-3h6l2 3h3v11H4z' }], ['circle', { cx: 12, cy: 13, r: 3.5 }]],
   ticket: [['path', { d: 'M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z' }], ['path', { d: 'M14 6v2M14 11v2M14 16v2' }]],
   truck: [['path', { d: 'M2.5 6h11v10h-11ZM13.5 10h4l3 3v3h-7' }], ['circle', { cx: 7, cy: 17.5, r: 1.8 }], ['circle', { cx: 17, cy: 17.5, r: 1.8 }]],
   bag: [['path', { d: 'M5 8h14l-1 12H6Z' }], ['path', { d: 'M9 10V7a3 3 0 0 1 6 0v3' }]],

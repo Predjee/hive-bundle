@@ -14,7 +14,6 @@ return $config
 
     // Optional integrations: guarded by class_exists()/interface_exists() and listed under "suggest".
     ->ignoreErrorsOnPackages([
-        'bacon/bacon-qr-code',
         'dompdf/dompdf',
         'mollie/mollie-api-php',
         'symfony/ai-mate',

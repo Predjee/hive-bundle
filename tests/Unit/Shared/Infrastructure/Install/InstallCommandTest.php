@@ -283,7 +283,7 @@ final class InstallCommandTest extends TestCase
                 ],
             ],
         ] + self::OFF);
-        $command->setInputs(['7']);
+        $command->setInputs(['8']);
         self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
 
         self::assertSame(['catalog', 'brand', 'crm'], array_keys($this->written()));
