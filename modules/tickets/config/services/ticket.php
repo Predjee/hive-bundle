@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
@@ -14,9 +15,11 @@ use Yiggle\Hive\Ticket\Application\Admin\NewsRightsInterface;
 use Yiggle\Hive\Ticket\Application\Admin\NewsView;
 use Yiggle\Hive\Ticket\Application\Admin\OccasionEditor;
 use Yiggle\Hive\Ticket\Application\Admin\OccasionView;
+use Yiggle\Hive\Ticket\Application\Admin\PlanEditor;
+use Yiggle\Hive\Ticket\Application\Admin\PlanView;
 use Yiggle\Hive\Ticket\Application\Admin\SalesView;
 use Yiggle\Hive\Ticket\Application\Admin\TicketProductsInterface;
-use Yiggle\Hive\Ticket\Application\Admin\TimeMaker;
+use Yiggle\Hive\Ticket\Application\Admin\TimeEditor;
 use Yiggle\Hive\Ticket\Application\Message\MakeTicketsOfForm;
 use Yiggle\Hive\Ticket\Application\Message\TellTicketHolders;
 use Yiggle\Hive\Ticket\Application\News\MoneyOfTicketsInterface;
@@ -43,11 +46,14 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Ticket/Application/Message/',
             __DIR__ . '/../../src/Ticket/Application/Door/DoorAnswer.php',
             __DIR__ . '/../../src/Ticket/Application/TicketNotFound.php',
-            __DIR__ . '/../../src/Ticket/Infrastructure/{Commerce,Shop,Sulu}/',
+            __DIR__ . '/../../src/Ticket/Infrastructure/{Commerce,Scheduler,Shop,Sulu}/',
             // Doors are made in the admin, and what they do goes over its bus.
             ...($config['enable_sulu'] ? [] : [__DIR__ . '/../../src/Ticket/UserInterface/Controller/{Admin,Door}/']),
         ]);
     $services->load('Yiggle\\Hive\\Ticket\\Domain\\Repository\\', '../../src/Ticket/Domain/Repository/');
+    if (interface_exists(ScheduleProviderInterface::class)) {
+        $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Scheduler\\', '../../src/Ticket/Infrastructure/Scheduler/');
+    }
     if ($builder->has(OrdersOfSubmissionsInterface::class)) {
         $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Commerce\\', '../../src/Ticket/Infrastructure/Commerce/');
         $services->alias(MoneyOfTicketsInterface::class, MoneyOfTickets::class);
@@ -62,7 +68,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Ticket\\Application\\Admin\\MessageHandler\\', '../../src/Ticket/Application/Admin/MessageHandler/');
         $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Sulu\\', '../../src/Ticket/Infrastructure/Sulu/');
-        foreach ([GateView::class, NewsView::class, OccasionEditor::class, OccasionView::class, SalesView::class, TimeMaker::class] as $service) {
+        foreach ([GateView::class, NewsView::class, OccasionEditor::class, OccasionView::class, PlanEditor::class, PlanView::class, SalesView::class, TimeEditor::class] as $service) {
             $services->set($service);
         }
         $services->alias(NewsRightsInterface::class, NewsRights::class);

@@ -5,18 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ticket\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\Hive\Ticket\Application\Admin\Message\ChangeTime;
-use Yiggle\Hive\Ticket\Application\Admin\Message\MakeTimes;
 use Yiggle\Hive\Ticket\Application\Admin\Message\RemoveOccasion;
-use Yiggle\Hive\Ticket\Application\Admin\Message\RemoveTimes;
 use Yiggle\Hive\Ticket\Application\Admin\Message\SaveOccasion;
 use Yiggle\Hive\Ticket\Application\Admin\OccasionEditor;
 use Yiggle\Hive\Ticket\Application\Admin\TicketProductsInterface;
-use Yiggle\Hive\Ticket\Application\Admin\TimeMaker;
 use Yiggle\Hive\Ticket\Application\Places\InUse;
+use Yiggle\Hive\Ticket\Application\Planning\TimesFollowPlan;
 use Yiggle\Hive\Ticket\Application\TicketNotFound;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
-use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 use Yiggle\Hive\Ticket\Domain\OccasionNotChanged;
 use Yiggle\Hive\Ticket\Domain\Repository\OccasionRepositoryInterface;
 
@@ -29,7 +25,7 @@ final readonly class OccasionHandlers
         private OccasionRepositoryInterface $occasions,
         private InUse $inUse,
         private OccasionEditor $editor,
-        private TimeMaker $times,
+        private TimesFollowPlan $times,
         private ?TicketProductsInterface $products = null,
     ) {
     }
@@ -41,6 +37,10 @@ final readonly class OccasionHandlers
         $kinds = $this->editor->change($occasion, $message->input);
         if ($message->id === null) {
             $this->occasions->add($occasion);
+        }
+        if ($message->id !== null) {
+            // It may offer more days now.
+            $this->times->all($occasion);
         }
         foreach ($message->input->kinds as $kind) {
             $this->products?->sellAs($kinds[$kind->id], $kind->skus);
@@ -57,41 +57,6 @@ final readonly class OccasionHandlers
             throw OccasionNotChanged::because('has_tickets', $occasion->getTitle());
         }
         $this->occasions->remove($occasion);
-    }
-
-    #[AsMessageHandler(bus: 'sulu_message_bus')]
-    public function makeTimes(MakeTimes $message): int
-    {
-        return $this->times->make($this->occasion($message->occasionId), $message->input);
-    }
-
-    #[AsMessageHandler(bus: 'sulu_message_bus')]
-    public function changeTime(ChangeTime $message): TimeSlot
-    {
-        $slot = $this->occasions->slot($message->slotId) ?? throw new TicketNotFound();
-        $this->times->change($slot, $message->input);
-
-        return $slot;
-    }
-
-    /**
-     * @return int how many are gone
-     */
-    #[AsMessageHandler(bus: 'sulu_message_bus')]
-    public function removeTimes(RemoveTimes $message): int
-    {
-        $occasion = $this->occasion($message->occasionId);
-        $inUse = $this->inUse->of($occasion);
-        $gone = 0;
-        foreach ($message->slotIds as $id) {
-            $slot = isset($inUse[$id]) ? null : $this->occasions->slot($id);
-            if ($slot?->getOccasion() === $occasion) {
-                $this->occasions->remove($slot);
-                ++$gone;
-            }
-        }
-
-        return $gone;
     }
 
     private function occasion(string $id): Occasion

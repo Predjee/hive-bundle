@@ -37,7 +37,7 @@ final readonly class DayOptions implements OptionListsInterface
     {
         $lists = [];
         foreach ($this->occasions->all() as $occasion) {
-            if ($occasion->usesTimes()) {
+            if ($occasion->hasSharedTimes()) {
                 $lists[$occasion->getId()] = $this->translator->trans('yiggle_hive.tickets.list.days', [
                     '%event%' => $occasion->getTitle(),
                 ], 'admin', $locale);

@@ -30,6 +30,8 @@ use Yiggle\Hive\Ticket\Domain\Visit;
 #[ORM\Index(name: 'hive_tickets_changed', columns: ['occasion_id', 'changed_at'])]
 class Ticket
 {
+    use HasTimes;
+
     public const int MAX_LENGTH = 190;
 
     #[ORM\Id]
@@ -55,22 +57,12 @@ class Ticket
     ])]
     private Collection $kinds;
 
-    #[ORM\ManyToOne(targetEntity: TimeSlot::class)]
-    #[ORM\JoinColumn(name: 'slot_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
-    private ?TimeSlot $slot;
-
     /**
      * With what it was for. A correction of the registration does not bring it back.
      */
     #[ORM\ManyToOne(targetEntity: News::class)]
     #[ORM\JoinColumn(name: 'called_off_by', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?News $calledOffBy = null;
-
-    /**
-     * They come at another time than they chose first, so a correction does not put that back.
-     */
-    #[ORM\Column(name: 'time_changed', type: Types::BOOLEAN)]
-    private bool $timeChanged = false;
 
     #[ORM\Column(name: 'made_at', type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $madeAt;
@@ -118,9 +110,9 @@ class Ticket
         $this->id = Uuid::v7()->toRfc4122();
         $this->code = TicketCode::draw();
         $this->madeAt = $changedAt;
-        $this->slot = $planned->slot;
         $this->entries = new ArrayCollection();
         $this->kinds = new ArrayCollection();
+        $this->partSlots = new ArrayCollection();
         $this->follow($planned);
     }
 
@@ -147,11 +139,6 @@ class Ticket
     public function getSale(): ?DoorSale
     {
         return $this->sale;
-    }
-
-    public function getSlot(): ?TimeSlot
-    {
-        return $this->slot;
     }
 
     public function getMadeAt(): \DateTimeImmutable
@@ -205,12 +192,10 @@ class Ticket
      */
     public function follow(PlannedTicket $planned): void
     {
-        $slot = $this->timeChanged ? $this->slot : $planned->slot;
-        if ($this->getKinds() !== $planned->kinds || $this->slot !== $slot) {
+        if ($this->followTimes($planned) || $this->getKinds() !== $planned->kinds) {
             $this->worthMinor = $planned->worthMinor();
         }
         $this->occasion = $planned->occasion;
-        $this->slot = $slot;
         $this->nameIt($planned->holder, $planned->label);
         if ($this->getKinds() !== $planned->kinds) {
             $this->kinds->clear();
@@ -218,22 +203,16 @@ class Ticket
         }
     }
 
-    public function comeAt(TimeSlot $slot, \DateTimeImmutable $now): void
-    {
-        $this->slot = $slot;
-        $this->timeChanged = true;
-        $this->changedAt = $now;
-    }
-
-    public function isTimeChanged(): bool
-    {
-        return $this->timeChanged;
-    }
-
     public function nameIt(?string $holder, ?string $label): void
     {
         $this->holder = $holder === null ? null : mb_substr($holder, 0, self::MAX_LENGTH);
         $this->label = $label === null ? null : mb_substr($label, 0, self::MAX_LENGTH);
+    }
+
+    public function comeAt(TimeSlot $slot, \DateTimeImmutable $now): void
+    {
+        $this->moveTime($slot);
+        $this->changedAt = $now;
     }
 
     public function getCalledOffBy(): ?News

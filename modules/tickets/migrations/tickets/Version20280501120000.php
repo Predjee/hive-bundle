@@ -225,6 +225,27 @@ final class Version20280501120000 extends TablesOfASlice
                     'fk_3a0b1e3230602ca9' => ['kind_id', 'hive_ticket_kinds', 'id', 'CASCADE'],
                 ],
             ],
+            'hive_ticket_has_slot' => [
+                'columns' => [
+                    'ticket_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'slot_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                ],
+                'primary' => ['ticket_id', 'slot_id'],
+                'indexes' => [
+                    'idx_adc1828c700047d2' => ['ticket_id'],
+                    'idx_adc1828c59e5119c' => ['slot_id'],
+                ],
+                'foreignKeys' => [
+                    'fk_adc1828c700047d2' => ['ticket_id', 'hive_tickets', 'id', 'CASCADE'],
+                    'fk_adc1828c59e5119c' => ['slot_id', 'hive_ticket_slots', 'id', 'CASCADE'],
+                ],
+            ],
             'hive_ticket_kinds' => [
                 'columns' => [
                     'id' => [
@@ -388,6 +409,7 @@ final class Version20280501120000 extends TablesOfASlice
                             'notnull' => false,
                         ]],
                     'at_chosen_time' => [Types::BOOLEAN, []],
+                    'own_times' => [Types::BOOLEAN, []],
                     'minutes_early' => [Types::SMALLINT, []],
                     'goal' => [
                         Types::SMALLINT, [
@@ -487,26 +509,116 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::DATETIME_IMMUTABLE, [
                             'notnull' => false,
                         ]],
+                    'closed' => [Types::BOOLEAN, []],
+                    'by_hand' => [Types::BOOLEAN, []],
                     'starts_at' => [Types::DATETIME_IMMUTABLE, []],
                     'ends_at' => [Types::DATETIME_IMMUTABLE, []],
                     'places' => [
                         Types::INTEGER, [
                             'notnull' => false,
                         ]],
+                    'planned_as' => [
+                        Types::STRING, [
+                            'length' => 40,
+                            'notnull' => false,
+                        ]],
                     'occasion_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'part_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                            'notnull' => false,
+                        ]],
+                ],
+                'primary' => ['id'],
+                'indexes' => [
+                    'hive_ticket_slots_when' => ['occasion_id', 'ends_at'],
+                    'idx_2193f71e4034998f' => ['occasion_id'],
+                    'idx_2193f71e4ce34bec' => ['part_id'],
+                ],
+                'foreignKeys' => [
+                    'fk_2193f71e4034998f' => ['occasion_id', 'hive_ticket_occasions', 'id', 'CASCADE'],
+                    'fk_2193f71e4ce34bec' => ['part_id', 'hive_ticket_parts', 'id', 'CASCADE'],
+                ],
+            ],
+            'hive_ticket_time_hours' => [
+                'columns' => [
+                    'id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'places' => [
+                        Types::INTEGER, [
+                            'notnull' => false,
+                        ]],
+                    'surcharge_minor' => [Types::BIGINT, []],
+                    'weekday' => [Types::SMALLINT, []],
+                    'starts' => [
+                        Types::STRING, [
+                            'length' => 5,
+                        ]],
+                    'ends' => [
+                        Types::STRING, [
+                            'length' => 5,
+                        ]],
+                    'minutes' => [
+                        Types::SMALLINT, [
+                            'notnull' => false,
+                        ]],
+                    'rule_id' => [
                         Types::STRING, [
                             'length' => 36,
                         ]],
                 ],
                 'primary' => ['id'],
-                'unique' => [
-                    'hive_ticket_slots_time' => ['occasion_id', 'starts_at', 'ends_at'],
-                ],
                 'indexes' => [
-                    'idx_2193f71e4034998f' => ['occasion_id'],
+                    'idx_6618a246744e0351' => ['rule_id'],
                 ],
                 'foreignKeys' => [
-                    'fk_2193f71e4034998f' => ['occasion_id', 'hive_ticket_occasions', 'id', 'CASCADE'],
+                    'fk_6618a246744e0351' => ['rule_id', 'hive_ticket_time_rules', 'id', 'CASCADE'],
+                ],
+            ],
+            'hive_ticket_time_rules' => [
+                'columns' => [
+                    'id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'first_day' => [
+                        Types::STRING, [
+                            'length' => 10,
+                            'notnull' => false,
+                        ]],
+                    'last_day' => [
+                        Types::STRING, [
+                            'length' => 10,
+                            'notnull' => false,
+                        ]],
+                    'is_usual' => [Types::BOOLEAN, []],
+                    'name' => [
+                        Types::STRING, [
+                            'length' => 190,
+                        ]],
+                    'occasion_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'part_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                            'notnull' => false,
+                        ]],
+                ],
+                'primary' => ['id'],
+                'indexes' => [
+                    'idx_659886f74034998f' => ['occasion_id'],
+                    'idx_659886f74ce34bec' => ['part_id'],
+                ],
+                'foreignKeys' => [
+                    'fk_659886f74034998f' => ['occasion_id', 'hive_ticket_occasions', 'id', 'CASCADE'],
+                    'fk_659886f74ce34bec' => ['part_id', 'hive_ticket_parts', 'id', 'CASCADE'],
                 ],
             ],
             'hive_tickets' => [
@@ -519,7 +631,6 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::STRING, [
                             'length' => 19,
                         ]],
-                    'time_changed' => [Types::BOOLEAN, []],
                     'made_at' => [Types::DATETIME_IMMUTABLE, []],
                     'holder' => [
                         Types::STRING, [
@@ -538,14 +649,10 @@ final class Version20280501120000 extends TablesOfASlice
                         ]],
                     'place' => [Types::SMALLINT, []],
                     'changed_at' => [Types::DATETIME_IMMUTABLE, []],
+                    'time_changed' => [Types::BOOLEAN, []],
                     'occasion_id' => [
                         Types::STRING, [
                             'length' => 36,
-                        ]],
-                    'slot_id' => [
-                        Types::STRING, [
-                            'length' => 36,
-                            'notnull' => false,
                         ]],
                     'called_off_by' => [
                         Types::STRING, [
@@ -553,6 +660,11 @@ final class Version20280501120000 extends TablesOfASlice
                             'notnull' => false,
                         ]],
                     'sale_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                            'notnull' => false,
+                        ]],
+                    'slot_id' => [
                         Types::STRING, [
                             'length' => 36,
                             'notnull' => false,
@@ -572,16 +684,16 @@ final class Version20280501120000 extends TablesOfASlice
                     'hive_tickets_page' => ['occasion_id', 'id'],
                     'hive_tickets_changed' => ['occasion_id', 'changed_at'],
                     'idx_d69de6f04034998f' => ['occasion_id'],
-                    'idx_d69de6f059e5119c' => ['slot_id'],
                     'idx_d69de6f0e108fd0d' => ['called_off_by'],
                     'idx_d69de6f04a7e4868' => ['sale_id'],
+                    'idx_d69de6f059e5119c' => ['slot_id'],
                     'idx_d69de6f043793bc9' => ['submission_uuid'],
                 ],
                 'foreignKeys' => [
                     'fk_d69de6f04034998f' => ['occasion_id', 'hive_ticket_occasions', 'id', 'CASCADE'],
-                    'fk_d69de6f059e5119c' => ['slot_id', 'hive_ticket_slots', 'id', 'SET NULL'],
                     'fk_d69de6f0e108fd0d' => ['called_off_by', 'hive_ticket_news', 'id', 'SET NULL'],
                     'fk_d69de6f04a7e4868' => ['sale_id', 'hive_ticket_sales', 'id', 'CASCADE'],
+                    'fk_d69de6f059e5119c' => ['slot_id', 'hive_ticket_slots', 'id', 'SET NULL'],
                     'fk_d69de6f043793bc9' => ['submission_uuid', 'hive_submission', 'uuid', 'CASCADE'],
                 ],
             ],

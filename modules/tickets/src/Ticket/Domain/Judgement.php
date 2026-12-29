@@ -78,7 +78,7 @@ final readonly class Judgement
 
     private static function refusal(Ticket $ticket, Part $part, \DateTimeImmutable $at, bool $isValid): ?Admission
     {
-        $moment = $part->admissionAt($at, $ticket->getSlot());
+        $moment = $part->admissionAt($at, $ticket->slotAt($part));
 
         return match (true) {
             $ticket->getState() === TicketState::Cancelled => Admission::Cancelled,

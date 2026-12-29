@@ -128,27 +128,6 @@
     min-width: 0;
 }
 
-.openings {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-    gap: $space-m $space-l;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    border: 0;
-
-    > legend {
-        padding: 0 0 $space-s;
-        font-weight: 600;
-    }
-}
-
-.opening {
-    display: grid;
-    gap: $space-xs;
-    align-content: start;
-}
-
 .count {
     width: 96px;
 }
@@ -190,33 +169,6 @@
     font-size: $font-size-title;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-}
-
-.time {
-    border-top: 1px solid $color-line;
-
-    &:first-child {
-        border-top: 0;
-    }
-
-    .field {
-        flex-basis: 230px;
-    }
-
-    summary {
-        padding: $space-m 0;
-        cursor: pointer;
-
-        > .sub {
-            margin-left: $space-m;
-        }
-    }
-
-    details[open] {
-        display: grid;
-        gap: $space-m;
-        padding-bottom: $space-l;
-    }
 }
 
 .text {
@@ -262,5 +214,83 @@
 
     &::-moz-progress-bar {
         background: $color-ok;
+    }
+}
+
+.more {
+    width: 100%;
+}
+
+.tabs {
+    display: flex;
+    gap: $space-l;
+    overflow-x: auto;
+    border-bottom: 1px solid $color-line-strong;
+}
+
+.tab {
+    flex: none;
+    padding: $space-s 0;
+    color: $color-muted;
+    font: inherit;
+    font-weight: 600;
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+
+    &:hover {
+        color: $color-ink;
+    }
+
+    &[aria-current] {
+        color: $color-ink;
+        border-color: $color-accent;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: .5;
+    }
+}
+
+.wide {
+    margin-bottom: $space-l;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+
+    th,
+    td {
+        min-width: 130px;
+        padding: $space-xs $space-s $space-xs 0;
+        vertical-align: top;
+    }
+
+    thead th {
+        color: $color-muted;
+        font-size: $font-size-small;
+        font-weight: 600;
+    }
+
+    tbody {
+        border-top: 1px solid $color-line;
+    }
+
+    tbody th {
+        min-width: 180px;
+    }
+
+    .narrow {
+        width: 120px;
+        min-width: 110px;
+    }
+
+    .count {
+        margin-top: $space-xs;
     }
 }

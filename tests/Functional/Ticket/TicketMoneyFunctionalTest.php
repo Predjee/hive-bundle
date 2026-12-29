@@ -54,8 +54,7 @@ final class TicketMoneyFunctionalTest extends TicketFunctionalTestCase
             'opens' => ['gate'],
         ]]);
         $times = self::EVENTS . '/' . $this->event['id'] . '/times';
-        $this->json('POST', $times, [
-            'from' => new \DateTimeImmutable('+3 days')->format('Y-m-d'),
+        $this->plan($this->event, new \DateTimeImmutable('+3 days')->format('Y-m-d'), [
             'starts' => '10:00',
             'ends' => '12:00',
             'minutes' => 60,
@@ -243,9 +242,10 @@ final class TicketMoneyFunctionalTest extends TicketFunctionalTestCase
         $event = $this->json('GET', self::EVENTS . '/' . $this->event['id']);
         self::assertSame([false, true], array_column($event['kinds'], 'inUse'));
 
-        self::assertSame(1, $this->json('DELETE', self::EVENTS . '/' . $this->event['id'] . '/times', [
-            'ids' => $this->times,
-        ])['removed'] ?? null);
+        $plan = $this->json('PUT', self::EVENTS . '/' . $this->event['id'] . '/plan', [
+            'rules' => [],
+        ]);
+        self::assertSame([1], array_column($plan['outside'], 'taken'), 'The time nobody chose is gone, the other one stays.');
         $this->client->jsonRequest('PUT', self::EVENTS . '/' . $this->event['id'], [
             ...$event,
             'kinds' => [$event['kinds'][0]],
@@ -255,14 +255,12 @@ final class TicketMoneyFunctionalTest extends TicketFunctionalTestCase
 
     public function testADayIsADayWhenTheClockChanges(): void
     {
-        $times = self::EVENTS . '/' . $this->event['id'] . '/times';
-        self::assertSame(3, $this->json('POST', $times, [
-            'from' => '2027-03-27',
-            'until' => '2027-03-29',
+        $before = \count($this->json('GET', self::EVENTS . '/' . $this->event['id'] . '/times')['times']);
+        self::assertSame(3, $this->plan($this->event, '2027-03-27', [
             'starts' => '00:00',
             'ends' => '23:59',
-            'minutes' => 1439,
-        ])['added']);
+        ], '2027-03-29')['added']);
+        self::assertCount($before + 3, $this->json('GET', self::EVENTS . '/' . $this->event['id'] . '/times')['times']);
     }
 
     /**

@@ -28,7 +28,7 @@ export default class MoneyInput extends React.Component {
   };
 
   render() {
-    const { id, value, currency, locale, invalid = false, disabled = false, describedBy } = this.props;
+    const { id, value, currency, locale, invalid = false, disabled = false, label, describedBy } = this.props;
     const { draft } = this.state;
     const affix = currencyAffix(currency, locale);
     const unreadable = draft !== null && parseAmount(draft) === null;
@@ -43,6 +43,7 @@ export default class MoneyInput extends React.Component {
       value: draft ?? amountText(value, locale, affix?.digits ?? 2),
       disabled,
       'aria-invalid': invalid || unreadable ? 'true' : undefined,
+      'aria-label': label,
       'aria-describedby': describedBy,
       onChange: this.handleChange,
       onBlur: this.handleBlur,

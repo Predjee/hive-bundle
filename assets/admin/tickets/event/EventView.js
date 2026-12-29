@@ -7,12 +7,13 @@ import { withHelp } from '../../shared/help';
 import { getJson, sendJson, sendForJson } from '../../shared/request';
 import { Card, ConsequenceDialog, FieldLabel, ListFrame, Note, TextInput } from '../../shared/ui';
 import styles from '../Tickets.scss';
-import { copyOf, minuteOf, started, usesTimes, withNewKind, withNewPart, withKind, withPart, withoutKind, withoutPart } from './eventModel';
+import { copyOf, started, usesTimes, withNewKind, withNewPart, withKind, withPart, withoutKind, withoutPart } from './eventModel';
+import EventTabs from '../EventTabs';
 import EventStart from './EventStart';
 import KindsCard from './KindsCard';
 import OfferCard from './OfferCard';
 import PartsCard from './PartsCard';
-import TimesCard from './TimesCard';
+import TimesOffer from './TimesOffer';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.event.${key}`, parameters);
@@ -20,8 +21,6 @@ const t = (key, parameters) => translate(`yiggle_hive.tickets.event.${key}`, par
 const URL = '/admin/api/hive/ticket-events';
 const LIST_VIEW = 'yiggle_hive.tickets';
 const EVENT_VIEW = 'yiggle_hive.tickets.event';
-const NEWS_VIEW = 'yiggle_hive.tickets.news';
-const SALES_VIEW = 'yiggle_hive.tickets.sales';
 
 // What a copy starts with, on its way to the screen of a new event.
 let copied = null;
@@ -33,9 +32,9 @@ class EventView extends React.Component {
   constructor(props) {
     super(props);
     // The toolbar follows what is observable, not the state.
-    extendObservable(this, { bar: { shown: false, busy: false, dirty: false, tells: false } }, { bar: observable.ref });
+    extendObservable(this, { bar: { shown: false, busy: false, dirty: false } }, { bar: observable.ref });
     this.updateBar = action(({ event, busy, dirty }) => {
-      this.bar = { shown: event !== null, busy, dirty, tells: event?.hasTickets === true };
+      this.bar = { shown: event !== null, busy, dirty };
     });
   }
 
@@ -119,7 +118,9 @@ class EventView extends React.Component {
       return h(ListFrame, null, h(EventStart, { onStart: this.start }));
     }
 
-    return h(ListFrame, null, h('div', { className: styles.stack },
+    return h(ListFrame, { wide: true }, h('div', { className: styles.stack },
+      this.id !== undefined && h('h2', { className: styles.title }, event.title),
+      this.id !== undefined && h(EventTabs, { router: this.props.router, disabled: this.state.dirty }),
       error !== null && h(Note, { tone: 'attention' }, error),
       event.calledOff && h(Note, { tone: 'attention' }, t('is_off')),
       h(Card, null,
@@ -127,22 +128,20 @@ class EventView extends React.Component {
         h(TextInput, { id: 'hive-event-title', value: event.title, maxLength: 190, autoFocus: event.title === '', onChange: ({ target }) => this.change({ title: target.value }) })),
       h(PartsCard, { parts: event.parts, onAdd: this.with(withNewPart), onChange: this.with(withPart), onRemove: this.with(withoutPart) }),
       h(KindsCard, { event, ...about, onAdd: this.with(withNewKind), onChange: this.with(withKind), onRemove: this.with(withoutKind) }),
-      usesTimes(event) && h(TimesCard, { id: this.id, currency: about.currency, daysAhead: event.daysAhead, onTell: (time) => this.props.router.navigate(NEWS_VIEW, { id: this.id, time: time.id, day: minuteOf(time.from).slice(0, 10) }), changeHours: event.changeHours, onOffer: this.change }),
+      usesTimes(event) && h(TimesOffer, { event, isSaved: this.id !== undefined, onOffer: this.change }),
       this.id !== undefined && h(OfferCard, { event }),
       this.renderRemoving()));
   }
 }
 
 export default withHelp(EventView, function () {
-  const { shown, busy, dirty, tells } = this.bar;
+  const { shown, busy, dirty } = this.bar;
   const isSaved = this.id !== undefined;
 
   return {
     backButton: { onClick: () => this.props.router.navigate(LIST_VIEW) },
     items: !shown ? [] : [
       { type: 'button', label: t('save'), icon: 'su-save', primary: true, loading: busy, disabled: !dirty, onClick: this.save },
-      isSaved && tells && { type: 'button', label: t('sales'), icon: 'su-chart', disabled: dirty, onClick: () => this.props.router.navigate(SALES_VIEW, { id: this.id }) },
-      isSaved && tells && { type: 'button', label: t('tell'), icon: 'su-envelope', disabled: dirty, onClick: () => this.props.router.navigate(NEWS_VIEW, { id: this.id }) },
       isSaved && { type: 'button', label: t('copy'), icon: 'su-copy', disabled: dirty, onClick: this.copy },
       isSaved && this.props.router.route.options.removes && { type: 'button', label: t('remove'), icon: 'su-trash-alt', onClick: () => this.setState({ removing: true }) },
     ].filter(Boolean),

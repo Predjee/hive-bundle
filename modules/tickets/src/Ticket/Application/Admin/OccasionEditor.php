@@ -89,7 +89,7 @@ final readonly class OccasionEditor
         $name = mb_substr($input->name, 0, Occasion::MAX_LENGTH);
         $part = $occasion->part($input->id) ?? $occasion->addPart($name);
         $part->rename($name, $position);
-        $part->expectAtChosenTime($input->atChosenTime, $input->minutesEarly);
+        $part->expectAtChosenTime($input->atChosenTime, $input->minutesEarly, $input->ownTimes);
         $part->completeAfter($input->goal);
         $part->watchWhoLeaves($input->leaving);
         $this->during($name, static fn (?\DateTimeImmutable $from, ?\DateTimeImmutable $until) => $part->open($from, $until), $input->from, $input->until);

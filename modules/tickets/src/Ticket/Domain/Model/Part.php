@@ -36,6 +36,12 @@ class Part
     private bool $atChosenTime = false;
 
     /**
+     * That is a time for this part alone, beside the one for the rest of the event.
+     */
+    #[ORM\Column(name: 'own_times', type: Types::BOOLEAN)]
+    private bool $ownTimes = false;
+
+    /**
      * How many minutes before that time the door opens for them.
      */
     #[ORM\Column(name: 'minutes_early', type: Types::SMALLINT)]
@@ -94,6 +100,11 @@ class Part
         return $this->atChosenTime;
     }
 
+    public function hasOwnTimes(): bool
+    {
+        return $this->atChosenTime && $this->ownTimes;
+    }
+
     public function getMinutesEarly(): int
     {
         return $this->minutesEarly;
@@ -127,8 +138,9 @@ class Part
         $this->until = $until;
     }
 
-    public function expectAtChosenTime(bool $atChosenTime, int $minutesEarly = 0): void
+    public function expectAtChosenTime(bool $atChosenTime, int $minutesEarly = 0, bool $ownTimes = false): void
     {
+        $this->ownTimes = $ownTimes;
         $this->atChosenTime = $atChosenTime;
         $this->minutesEarly = max(0, $minutesEarly);
     }

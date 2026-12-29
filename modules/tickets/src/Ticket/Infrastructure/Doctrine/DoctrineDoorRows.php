@@ -66,14 +66,44 @@ final readonly class DoctrineDoorRows implements DoorRowsInterface
             ->getQuery()
             ->getResult();
         $kinds = $this->kinds($ids);
+        $partSlots = $this->partSlots($ids);
         $entries = $this->entries($ids, $day);
 
         return array_map(static fn (array $ticket): array => [
             ...$ticket,
             'state' => $ticket['state']->value,
             'kinds' => $kinds[$ticket['id']] ?? [],
+            'partSlots' => $partSlots[$ticket['id']] ?? [],
             'entries' => $entries[$ticket['id']] ?? [],
         ], $tickets);
+    }
+
+    /**
+     * @param list<string> $ids
+     *
+     * @return array<string, list<array{part: string, from: \DateTimeImmutable, until: \DateTimeImmutable}>>
+     */
+    private function partSlots(array $ids): array
+    {
+        /** @var list<array{ticket: string, part: string, from: \DateTimeImmutable, until: \DateTimeImmutable}> $rows */
+        $rows = $this->em->createQueryBuilder()
+            ->select('one.id AS ticket', 'IDENTITY(its.part) AS part', 'its.startsAt AS from', 'its.endsAt AS until')
+            ->from(Ticket::class, 'one')
+            ->join('one.partSlots', 'its')
+            ->where('one.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult();
+        $slots = [];
+        foreach ($rows as ['ticket' => $ticket, 'part' => $part, 'from' => $from, 'until' => $until]) {
+            $slots[$ticket][] = [
+                'part' => $part,
+                'from' => $from,
+                'until' => $until,
+            ];
+        }
+
+        return $slots;
     }
 
     /**

@@ -45,7 +45,7 @@ final readonly class DoorTillController
     }
 
     /**
-     * `{kind, time, quantity, paidWith}`
+     * `{kind, times, quantity, paidWith}`: `times` has one id for the event and one for each part with times of its own
      */
     #[Route(DoorRoute::PATH . '/sales', name: 'hive_door_sell', requirements: DoorRoute::REQUIREMENTS, defaults: DoorRoute::DEFAULTS, methods: ['POST'])]
     public function sell(Request $request): JsonResponse
@@ -53,7 +53,7 @@ final readonly class DoorTillController
         $phone = $this->phone->thatSells($request);
         $data = $request->getPayload();
         /** @var non-empty-list<Ticket> $tickets */
-        $tickets = $this->commands->send(new SellAtDoor($phone->getGate()->getOccasion()->getId(), $data->getString('kind'), $data->getString('time') ?: null, $data->getInt('quantity', 1), $data->getEnum('paidWith', PaidWith::class, PaidWith::Cash), $phone->getName()));
+        $tickets = $this->commands->send(new SellAtDoor($phone->getGate()->getOccasion()->getId(), $data->getString('kind'), array_values(array_filter($data->all('times'), \is_string(...))), $data->getInt('quantity', 1), $data->getEnum('paidWith', PaidWith::class, PaidWith::Cash), $phone->getName()));
 
         return new JsonResponse($this->answer->of($tickets, $request), Response::HTTP_CREATED);
     }

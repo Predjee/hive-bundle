@@ -1,0 +1,19 @@
+{
+    "about": "Which hours a planning gives on a day. The server (WeekPlanTest) and the planning screen (planning.test.mjs) both have to give these answers.",
+    "rules": [
+        { "id": "usual", "usual": true, "name": "", "from": null, "until": null, "hours": [{ "weekday": 2, "starts": "10:00", "ends": "18:00" }, { "weekday": 6, "starts": "10:00", "ends": "18:00" }, { "weekday": 6, "starts": "19:00", "ends": "23:00" }] },
+        { "id": "summer", "usual": false, "name": "Summer", "from": "2027-07-10", "until": "2027-08-22", "hours": [{ "weekday": 1, "starts": "10:00", "ends": "20:00" }, { "weekday": 6, "starts": "10:00", "ends": "20:00" }] },
+        { "id": "week", "usual": false, "name": "Evenings", "from": "2027-08-16", "until": "2027-08-22", "hours": [{ "weekday": 1, "starts": "10:00", "ends": "22:00" }] },
+        { "id": "party", "usual": false, "name": "Private party", "from": "2027-07-24", "until": "2027-07-24", "hours": [] }
+    ],
+    "cases": [
+        { "name": "a usual Saturday", "day": "2027-06-12", "rule": "usual", "starts": ["10:00", "19:00"] },
+        { "name": "a usual Monday is closed", "day": "2027-06-14", "rule": "usual", "starts": [] },
+        { "name": "the first day of summer", "day": "2027-07-10", "rule": "summer", "starts": ["10:00"] },
+        { "name": "a Monday in summer", "day": "2027-07-12", "rule": "summer", "starts": ["10:00"] },
+        { "name": "a Tuesday that summer does not have is closed", "day": "2027-07-13", "rule": "summer", "starts": [] },
+        { "name": "one day goes before a season", "day": "2027-07-24", "rule": "party", "starts": [] },
+        { "name": "one week goes before a season", "day": "2027-08-16", "rule": "week", "starts": ["10:00"] },
+        { "name": "after the last day", "day": "2027-08-24", "rule": "usual", "starts": ["10:00"] }
+    ]
+}

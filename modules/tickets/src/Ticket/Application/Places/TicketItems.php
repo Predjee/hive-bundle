@@ -10,6 +10,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Ticket\Application\Plan\ChosenTickets;
 use Yiggle\Hive\Ticket\Application\Plan\TicketPlan;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
+use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 
 /**
  * The places of a registration that its answers do not count themselves: a time chosen once for a family of four takes four, and so does a kind the form
@@ -31,9 +32,7 @@ final readonly class TicketItems implements SubmissionItemsInterface
         $needed = [];
         foreach ($this->plan->of($submission) as $ticket) {
             array_push($needed, ...array_map(static fn (Kind $kind): string => $kind->getId(), $ticket->kinds));
-            if ($ticket->slot !== null) {
-                $needed[] = $ticket->slot->getId();
-            }
+            array_push($needed, ...array_map(static fn (TimeSlot $slot): string => $slot->getId(), $ticket->slots));
         }
         $counted = $needed === [] ? [] : array_count_values($this->countedByAnswers($submission));
         $items = [];

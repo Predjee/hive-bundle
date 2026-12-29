@@ -1,0 +1,213 @@
+@import '../../shared/ui/tokens.scss';
+
+.title {
+    margin: 0;
+    color: $color-ink;
+    font-size: $font-size-title;
+}
+
+.head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-m;
+    align-items: start;
+    justify-content: space-between;
+    margin-bottom: $space-m;
+
+    p {
+        margin: 0;
+    }
+}
+
+.presses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+}
+
+.weeks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(36px, 100%), 1fr));
+    gap: $space-xs;
+}
+
+.week {
+    min-height: $control-height-regular;
+    padding: 0;
+    color: $color-ink;
+    font: inherit;
+    font-size: $font-size-small;
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: $space-s;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+        box-shadow: inset 0 0 0 2px $color-ink;
+    }
+}
+
+/* The same four in the strip, its legend and the list of what goes before what. */
+.usual {
+    background: $color-sunk;
+}
+
+.period {
+    background: $color-accent;
+}
+
+.short {
+    background: $avatar-1;
+}
+
+.closed {
+    background: $color-paper;
+    border: 1px solid $color-line-strong;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs $space-l;
+    margin: $space-m 0 0;
+    font-size: $font-size-small;
+
+    > span {
+        display: inline-flex;
+        gap: $space-s;
+        align-items: center;
+    }
+}
+
+.swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: $space-l;
+    align-items: start;
+}
+
+.main {
+    min-width: 0;
+}
+
+.scroll {
+    margin-bottom: $space-l;
+    overflow-x: auto;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(96px, 1fr));
+    gap: $space-xs;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.day {
+    display: grid;
+    gap: $space-xs;
+    align-content: start;
+    min-height: 220px;
+    padding: $space-xs;
+    background: $color-sunk;
+    border-radius: $radius-field;
+}
+
+.date {
+    display: grid;
+    padding: $space-xs;
+    font-size: $font-size-small;
+    text-align: center;
+
+    > span {
+        color: $color-muted;
+    }
+}
+
+.block {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: $space-s;
+    color: $color-ink;
+    font: inherit;
+    font-size: $font-size-small;
+    line-height: 1.35;
+    text-align: left;
+    background: $avatar-1;
+    border: 0;
+    border-radius: $space-s;
+}
+
+button.block {
+    cursor: pointer;
+
+    &:hover {
+        box-shadow: inset 0 0 0 1px $color-ink;
+    }
+}
+
+.busy {
+    background: $avatar-0;
+}
+
+.off {
+    background: $color-paper;
+    border: 1px dashed $color-line-strong;
+}
+
+.shut {
+    margin: 0;
+    color: $color-muted;
+    font-size: $font-size-small;
+    text-align: center;
+}
+
+.rules {
+    display: grid;
+    gap: $space-m;
+    justify-items: start;
+
+    > ol {
+        display: grid;
+        gap: $space-s;
+        width: 100%;
+    }
+
+    > p {
+        margin: 0;
+    }
+}
+
+.rule {
+    display: grid;
+    gap: $space-xs;
+    padding: $space-m;
+    font-size: $font-size-small;
+    border-radius: $radius-field;
+
+    > strong {
+        font-size: $font-size-body;
+    }
+
+    > .presses {
+        margin-top: $space-xs;
+    }
+
+    &.period {
+        background: $color-accent-wash;
+    }
+}
+
+@container hive-page (max-width: 860px) {
+    .columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

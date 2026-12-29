@@ -20,6 +20,7 @@ use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 final class TicketKindsFunctionalTest extends FunctionalTestCase
 {
     use AtTheDoor;
+    use PlansTimes;
 
     private const string EVENTS = '/admin/api/hive/ticket-events';
 
@@ -105,16 +106,13 @@ final class TicketKindsFunctionalTest extends FunctionalTestCase
         ]);
         $tomorrow = new \DateTimeImmutable('+1 day')->format('Y-m-d');
         $times = self::EVENTS . '/' . $event['id'] . '/times';
-        $wanted = [
-            'from' => $tomorrow,
-            'until' => $tomorrow,
+        self::assertSame(2, $this->plan($event, $tomorrow, [
             'starts' => '10:00',
             'ends' => '12:00',
             'minutes' => 60,
             'places' => 3,
-        ];
-        self::assertSame(2, $this->json('POST', $times, $wanted)['added']);
-        self::assertSame(0, $this->json('POST', $times, $wanted)['added'], 'Those that are there stay.');
+        ])['added']);
+        self::assertSame(0, $this->json('PUT', self::EVENTS . '/' . $event['id'] . '/plan', $this->json('GET', self::EVENTS . '/' . $event['id'] . '/plan'))['added'], 'Those that are there stay.');
         $slots = $this->json('GET', $times)['times'];
 
         $this->form($event['id'], $event['id']);
@@ -132,9 +130,10 @@ final class TicketKindsFunctionalTest extends FunctionalTestCase
         } catch (\RuntimeException) {
         }
         self::assertCount(2, $this->tickets());
-        self::assertSame(1, $this->json('DELETE', $times, [
-            'ids' => array_column($slots, 'id'),
-        ])['removed'], 'Only the time nobody chose.');
+        $this->json('PUT', self::EVENTS . '/' . $event['id'] . '/plan', [
+            'rules' => [],
+        ]);
+        self::assertSame([$slots[0]['id']], array_column($this->json('GET', $times)['times'], 'id'), 'Only the time nobody chose is gone.');
     }
 
     public function testTheTimesAreThoseOfTheDaySomebodyChose(): void
@@ -152,13 +151,11 @@ final class TicketKindsFunctionalTest extends FunctionalTestCase
         ]);
         $days = [new \DateTimeImmutable('+1 day')->format('Y-m-d'), new \DateTimeImmutable('+2 days')->format('Y-m-d')];
         $times = self::EVENTS . '/' . $event['id'] . '/times';
-        self::assertSame(4, $this->json('POST', $times, [
-            'from' => $days[0],
-            'until' => $days[1],
+        self::assertSame(4, $this->plan($event, $days[0], [
             'starts' => '10:00',
             'ends' => '12:00',
             'minutes' => 60,
-        ])['added']);
+        ], $days[1])['added']);
         $form = new Form('museum');
         $form->rename('Museum');
         foreach ([

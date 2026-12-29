@@ -22,6 +22,7 @@ final class SiteTimeTest extends TestCase
             'modules/commerce/src/Invoicing/Domain/Model/InvoicePaymentTerms.php',
             'modules/forms/src/Notification/Infrastructure/Mail/Doctrine/DoctrineAdminDigestLog.php',
             'modules/commerce/src/Tax/Application/TaxRates.php',
+            'modules/tickets/src/Ticket/Domain/CalendarDay.php',
         ]],
         'fills a date and time field' => ['/Y-m-d\\\\TH:i/', []],
         'takes the day of the server for today' => ['/now\(\)->setTime\(0, 0\)|[\'"](?:today|tomorrow|yesterday)[\'"]\)|now\(\)->format\((?!\\\\DATE_ATOM|self::DATE_FORMAT)/', []],

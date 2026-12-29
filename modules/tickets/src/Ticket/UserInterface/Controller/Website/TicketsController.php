@@ -52,7 +52,7 @@ final class TicketsController extends AbstractController
     }
 
     /**
-     * `ticket` with a `day`: the times of that day. With a `time`: they come then, all who came at the same time.
+     * `ticket` with a `day`: the times of that day, with a `part` its own. With a `time`: they come then, all who came at the same time.
      */
     #[Route(self::PATH, name: 'hive_tickets_time', requirements: [
         '_locale' => PageRoute::LOCALE,
@@ -60,21 +60,24 @@ final class TicketsController extends AbstractController
     public function change(Request $request, string $of): Response
     {
         $tickets = $this->ofLink($request, $of);
-        $ticket = array_find($tickets, static fn (Ticket $ticket): bool => $ticket->getId() === $request->getPayload()->getString('ticket'));
-        if ($ticket === null || ! $this->other->isOpen($ticket)) {
+        $asked = $request->getPayload();
+        $ticket = array_find($tickets, static fn (Ticket $ticket): bool => $ticket->getId() === $asked->getString('ticket'));
+        $part = $ticket?->getOccasion()->part($asked->getString('part'));
+        if ($ticket === null || ! $this->other->isOpen($ticket, $part)) {
             return $this->page($tickets, $request);
         }
-        $time = $request->getPayload()->getString('time');
-        $together = $this->other->together($ticket);
-        $offered = $this->other->choices($ticket, \count($together), true, $request->getPayload()->getString('day') ?: null);
-        if (! array_any($offered, static fn (TimeSlot $slot): bool => $slot->getId() === $time)) {
-            return $this->page($tickets, $request, new AskedTimes($ticket, $request->getPayload()->getString('day'), $offered));
+        $together = $this->other->together($ticket, $part);
+        $offered = fn (): AskedTimes => new AskedTimes($ticket, $asked->getString('day'), $this->other->choices($ticket, \count($together), true, $asked->getString('day') ?: null, $part), $part);
+        $time = array_find($offered()->times, static fn (TimeSlot $slot): bool => $slot->getId() === $asked->getString('time'));
+        if ($time === null) {
+            return $this->page($tickets, $request, $offered());
         }
         try {
-            $this->mail->send($ticket, $this->other->change($together, $time));
+            $this->other->change($together, $time);
+            $this->mail->send($ticket, $time);
         } catch (OccasionNotChanged) {
             // Somebody else took the last places a moment ago: they see what is left.
-            return $this->page($tickets, $request, new AskedTimes($ticket, $request->getPayload()->getString('day'), $this->other->choices($ticket, \count($together), true, $request->getPayload()->getString('day') ?: null)));
+            return $this->page($tickets, $request, $offered());
         }
 
         return new RedirectResponse($request->getUri(), Response::HTTP_SEE_OTHER);

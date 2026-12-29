@@ -40,7 +40,11 @@ final class JudgementTest extends TestCase
     {
         [$occasion, $parts, $kinds] = self::occasion();
         $slot = isset($case['slot']) ? new TimeSlot($occasion, new \DateTimeImmutable($case['slot'][0]), new \DateTimeImmutable($case['slot'][1]), null) : null;
-        $ticket = self::ticket($occasion, array_values(array_map(static fn (string $id): Kind => $kinds[$id], $case['kinds'])), $case['madeAt'] ?? self::NOW, $slot);
+        $slots = $slot === null ? [] : [$slot];
+        foreach ($case['partSlots'] ?? [] as $id => [$starts, $ends]) {
+            $slots[] = new TimeSlot($occasion, new \DateTimeImmutable($starts), new \DateTimeImmutable($ends), null, $parts[$id]);
+        }
+        $ticket = self::ticket($occasion, array_values(array_map(static fn (string $id): Kind => $kinds[$id], $case['kinds'])), $case['madeAt'] ?? self::NOW, $slots);
         $part = $parts[$case['part']];
         self::use($ticket, $part, $case['used'] ?? []);
         self::use($ticket, $part, $case['left'] ?? [], true);
@@ -163,7 +167,7 @@ final class JudgementTest extends TestCase
         foreach ($fixture['parts'] as $row) {
             $part = $occasion->addPart($row['name']);
             $part->open($moment($row['from']), $moment($row['until']));
-            $part->expectAtChosenTime($row['atChosenTime'], $row['minutesEarly']);
+            $part->expectAtChosenTime($row['atChosenTime'], $row['minutesEarly'], $row['ownTimes'] ?? false);
             $part->watchWhoLeaves(Leaving::from($row['leaving']));
             $parts[$row['id']] = $part;
         }
@@ -181,11 +185,12 @@ final class JudgementTest extends TestCase
     }
 
     /**
-     * @param list<Kind> $kinds
+     * @param list<Kind>     $kinds
+     * @param list<TimeSlot> $slots
      */
-    private static function ticket(Occasion $occasion, array $kinds, string $madeAt, ?TimeSlot $slot = null): Ticket
+    private static function ticket(Occasion $occasion, array $kinds, string $madeAt, array $slots = []): Ticket
     {
-        return new PlannedTicket($occasion, $kinds, slot: $slot)->soldAtTheDoor(new DoorSale($kinds[0], 1, PaidWith::Cash, new \DateTimeImmutable($madeAt), null), 1);
+        return new PlannedTicket($occasion, $kinds, slots: $slots)->soldAtTheDoor(new DoorSale($kinds[0], 1, PaidWith::Cash, new \DateTimeImmutable($madeAt), null), 1);
     }
 
     /**

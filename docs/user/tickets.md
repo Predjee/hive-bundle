@@ -58,15 +58,29 @@ and a day counts for the medal when somebody finished it.
 A change counts for tickets people have too, so a Friday that starts an hour later needs no new tickets. What somebody has a ticket for cannot be removed; switch it off on the site
 instead.
 
-### Times
+### Planning
 
-With *Only at the time they chose* on something you check, *Times* appears. Make them for a whole period at once, such as every Saturday and Sunday in June from 10:00 to 17:00, an hour
-each, for 40 people. Look at a day and open a time to change its places, to move it, or to remove it when nobody chose it. *Minutes early* is how long before their time the door lets people in.
+With *Only at the time they chose* on something you check, people choose when they come. *Planning* says when that can be.
 
-**A park, where the hour does not matter?** Switch on *People choose a day, not an hour*. Each day is then one time, with its own places.
+1. **The usual week.** Say per day from when to when you are open, for how many people, and in times of how many minutes. Leave the minutes empty for one time a day. *Other hours on other
+   days* adds a line, such as the weekend. It goes on by itself: every night another day comes within reach.
+2. **A period** that differs, such as the summer holidays: longer hours, more places, an *Extra per ticket*. A new one starts with what counts then, so you only change what is different.
+3. **One week or one day.** Click the week in the strip at the top and press *Change only this week*. For a private party, make a period of one day and remove its hours: closed.
 
-**A busy day costs more?** Give its times an *Extra per ticket*, such as 7.50 in the holidays. Everybody of a family pays it; what is free stays free, and an extra costs the same on any day.
-Fill in the period again with *Change the times that are there already too* to change a season at once.
+The shortest period counts: a day goes before a season, a season before the usual week. The list beside the week shows that order, and the strip which weeks are not as usual.
+
+**What happens to who has a ticket?** Nothing. When you close a day they have a ticket for, nobody else can choose it, and the planning lists them with *Tell them*. Click a time in the week to
+change only that one: its places, when it is, or whether people can choose it. What you change there stays when the planning changes.
+
+**A part with times of its own.** In a park people choose a day, and for the water park in it a time. Switch on *Has its own times* for the water park; it then has a planning of its own. It is one
+ticket with one code: the gate looks at the day, the water park at the time. When somebody moves to another day, their time for the water park moves along to the same hour.
+
+**A park, where the hour does not matter?** Switch on *People choose a day, not an hour*, or leave the minutes empty to show your opening hours.
+
+**A busy day costs more?** Give those days an *Extra per ticket*, such as 7.50 in the holidays. Everybody of a family pays it; what is free stays free, and an extra costs the same on any day. A
+part with times of its own has none: what it costs is the price of the ticket that opens it.
+
+*Minutes early* is how long before their time the door lets people in.
 
 **Moving a time** moves everybody who has a ticket for it, and every door hears it. They do not know yet, so press *Tell them*.
 
@@ -82,7 +96,7 @@ Add a question of the type *Choice with price*, and under *Options from* choose 
 out cannot be chosen. In a [group](building-forms.md) such as *Participants* everybody chooses their own, and each gets a code with their name.
 
 For times, add another question with the times of the event. Asked once, the whole family comes at that time and takes a place each. When there are many days, ask for the day in an earlier
-step with the list of days; the times then are only those of that day. Do some times cost more? Ask for the time in a step before the tickets, so people see what each ticket costs then.
+step with the list of days; the times then are only those of that day. A part with times of its own has its own list, which follows the day in the same way. Do some times cost more? Ask for the time in a step before the tickets, so people see what each ticket costs then.
 
 **A school or a club with a list?** Open the group and switch on *People can paste a list*. Whoever registers copies the rows from a spreadsheet, or chooses a CSV file, and everybody gets a ticket
 of their own. You can do it for them: under the submissions of the form, *Fill in for somebody*. A guest list goes the same way.

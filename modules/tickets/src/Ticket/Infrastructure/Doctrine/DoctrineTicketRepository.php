@@ -122,6 +122,7 @@ final readonly class DoctrineTicketRepository implements TicketRepositoryInterfa
         foreach ([
             'SELECT kind.id AS id, COUNT(ticket.id) AS sold FROM ' . Ticket::class . ' ticket JOIN ticket.kinds kind WHERE ticket.occasion = :occasion AND ticket.sale IS NOT NULL AND ticket.state <> :cancelled GROUP BY kind.id',
             'SELECT IDENTITY(ticket.slot) AS id, COUNT(ticket.id) AS sold FROM ' . Ticket::class . ' ticket WHERE ticket.occasion = :occasion AND ticket.sale IS NOT NULL AND ticket.state <> :cancelled AND ticket.slot IS NOT NULL GROUP BY ticket.slot',
+            'SELECT slot.id AS id, COUNT(ticket.id) AS sold FROM ' . Ticket::class . ' ticket JOIN ticket.partSlots slot WHERE ticket.occasion = :occasion AND ticket.sale IS NOT NULL AND ticket.state <> :cancelled GROUP BY slot.id',
         ] as $query) {
             /** @var list<array{id: string, sold: int|string}> $rows */
             $rows = $this->em->createQuery($query)
@@ -141,6 +142,8 @@ final readonly class DoctrineTicketRepository implements TicketRepositoryInterfa
         foreach ([
             'SELECT DISTINCT kind.id AS id FROM ' . Ticket::class . ' ticket JOIN ticket.kinds kind WHERE ticket.occasion = :occasion',
             'SELECT DISTINCT IDENTITY(ticket.slot) AS id FROM ' . Ticket::class . ' ticket WHERE ticket.occasion = :occasion AND ticket.slot IS NOT NULL',
+            'SELECT DISTINCT slot.id AS id FROM ' . Ticket::class . ' ticket JOIN ticket.partSlots slot WHERE ticket.occasion = :occasion',
+            'SELECT DISTINCT IDENTITY(slot.part) AS id FROM ' . Ticket::class . ' ticket JOIN ticket.partSlots slot WHERE ticket.occasion = :occasion',
             'SELECT DISTINCT IDENTITY(entry.part) AS id FROM ' . TicketEntry::class . ' entry JOIN entry.ticket ticket WHERE ticket.occasion = :occasion',
         ] as $query) {
             /** @var list<string> $found */
@@ -154,7 +157,7 @@ final readonly class DoctrineTicketRepository implements TicketRepositoryInterfa
     #[\Override]
     public function changedAt(TimeSlot $slot, \DateTimeImmutable $now): void
     {
-        $this->em->createQuery('UPDATE ' . Ticket::class . ' ticket SET ticket.changedAt = :now WHERE ticket.slot = :slot')
+        $this->em->createQuery('UPDATE ' . Ticket::class . ' ticket SET ticket.changedAt = :now WHERE ticket.slot = :slot OR :slot MEMBER OF ticket.partSlots')
             ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
             ->setParameter('slot', $slot)
             ->execute();

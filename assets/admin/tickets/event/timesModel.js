@@ -18,8 +18,5 @@ const HOUR = 3600 * 1000;
 /** Such as of a park, where people choose a day and not an hour. */
 export const isAllDay = (time) => Date.parse(time.until) - Date.parse(time.from) >= 23 * HOUR;
 
-/** What the server makes one time a day of. */
-export const ALL_DAY = { starts: '00:00', ends: '23:59', minutes: 23 * 60 + 59 };
-
 /** `10:00 – 11:00`, or `allDay` in the words of whoever asks. */
 export const hoursText = (time, locale, allDay) => (isAllDay(time) ? allDay : `${hour(time.from, locale)} – ${hour(time.until, locale)}`);

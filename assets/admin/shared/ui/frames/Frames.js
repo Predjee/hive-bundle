@@ -21,9 +21,9 @@ export const DocumentFrame = React.forwardRef(function DocumentFrame({ index = n
       aside ? h('aside', { className: styles.aside }, aside) : null));
 });
 
-/** A list whose rows open their record, at a measure that keeps a row readable. */
-export function ListFrame({ children, ...attributes }) {
-  return h(Page, attributes, h('div', { className: styles.list }, children));
+/** A list whose rows open their record, at a measure that keeps a row readable; `wide` for a table or a calendar. */
+export function ListFrame({ wide = false, children, ...attributes }) {
+  return h(Page, attributes, h('div', { className: classNames(styles.list, wide && styles.wide) }, children));
 }
 
 /** A list, and the record chosen in it beside it; `narrow` shows only one of them. */

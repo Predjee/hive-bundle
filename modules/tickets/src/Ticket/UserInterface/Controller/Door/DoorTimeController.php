@@ -36,21 +36,24 @@ final readonly class DoorTimeController
     }
 
     /**
-     * The times of `?day=` with room for them.
+     * The times of `?day=` with room for them. With `?part=` those of a part with times of its own, on the day they come.
      */
     #[Route(DoorRoute::PATH . '/{ticket}/time', name: 'hive_door_times', requirements: DoorRoute::REQUIREMENTS, defaults: DoorRoute::DEFAULTS, methods: ['GET'])]
     public function choices(string $ticket, Request $request): JsonResponse
     {
         $found = $this->phone->ticket($this->phone->of($request), $ticket);
 
+        $part = $found->getOccasion()->part($request->query->getString('part'));
+        $now = $part === null ? $found->getSlot() : $found->slotAt($part);
+
         return new JsonResponse([
-            'people' => \count($this->other->together($found)),
+            'people' => \count($this->other->together($found, $part)),
             'times' => array_map(fn (TimeSlot $slot): array => [
                 'id' => $slot->getId(),
                 'from' => $this->clock->write($slot->getStartsAt()),
                 'until' => $this->clock->write($slot->getEndsAt()),
-                'dearer' => $slot->getSurchargeMinor() - ($found->getSlot()?->getSurchargeMinor() ?? 0),
-            ], $this->other->choices($found, 1, false, $request->query->getString('day'))),
+                'dearer' => $slot->getSurchargeMinor() - ($now?->getSurchargeMinor() ?? 0),
+            ], $this->other->choices($found, 1, false, $request->query->getString('day') ?: null, $part)),
         ]);
     }
 

@@ -40,9 +40,9 @@ final readonly class TimeOptions implements OptionListsInterface, FollowsAnswers
     {
         $lists = [];
         foreach ($this->occasions->all() as $occasion) {
-            if ($occasion->usesTimes()) {
-                $lists[$occasion->getId()] = $this->translator->trans('yiggle_hive.tickets.list.times', [
-                    '%event%' => $occasion->getTitle(),
+            foreach ($occasion->plannedFor() as $part) {
+                $lists[($part ?? $occasion)->getId()] = $this->translator->trans('yiggle_hive.tickets.list.times', [
+                    '%event%' => $part === null ? $occasion->getTitle() : $occasion->getTitle() . ', ' . $part->getName(),
                 ], 'admin', $locale);
             }
         }
@@ -53,14 +53,15 @@ final readonly class TimeOptions implements OptionListsInterface, FollowsAnswers
     #[\Override]
     public function options(string $list, OptionRequest $request): array
     {
-        $occasion = $this->occasions->find($list);
+        $part = $this->occasions->part($list);
+        $occasion = $part?->getOccasion() ?? $this->occasions->find($list);
         if ($occasion === null) {
             return [];
         }
         $day = ChosenAnswer::in($request, DayOptions::KEY . ':' . $occasion->getId());
         // Asked once, the tickets cost more. Asked of everybody by themselves, their time does.
-        $costsMore = $request->form !== null && ! ChosenAnswer::isAskedOnce($request, self::KEY . ':' . $occasion->getId());
-        $slots = $this->times->of($occasion, $day);
+        $costsMore = $request->form !== null && ! ChosenAnswer::isAskedOnce($request, self::KEY . ':' . $list);
+        $slots = $this->times->of($occasion, $day, $part);
         $left = $this->places->ofTimes($occasion, $slots);
 
         return array_map(function (TimeSlot $slot) use ($request, $day, $left, $costsMore): SourceOption {

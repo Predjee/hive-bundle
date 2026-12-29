@@ -5,13 +5,14 @@ import { withHelp } from '../../shared/help';
 import { interfaceLocale } from '../../shared/interfaceLocale';
 import { getJson } from '../../shared/request';
 import { Button, Card, formatMoney, ListFrame, Note, SectionHeader } from '../../shared/ui';
+import EventTabs from '../EventTabs';
 import styles from '../Tickets.scss';
 import { dayText, widest } from './salesModel';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.overview.${key}`, parameters);
 
-const EVENT_VIEW = 'yiggle_hive.tickets.event';
+const LIST_VIEW = 'yiggle_hive.tickets';
 
 const DAYS = 30;
 
@@ -57,6 +58,7 @@ class SalesView extends React.Component {
 
     return h(ListFrame, null, h('div', { className: styles.stack },
       h('h2', { className: styles.title }, sales.title),
+      h(EventTabs, { router: this.props.router }),
       h(Card, null,
         h('p', { className: styles.total }, [t('sold', { count: sales.tickets }), formatMoney(sales.worthMinor, sales.currency, interfaceLocale())].join(' · ')),
         h('p', { className: styles.sub }, t('worth_text'))),
@@ -69,5 +71,5 @@ class SalesView extends React.Component {
 }
 
 export default withHelp(SalesView, function () {
-  return { backButton: { onClick: () => this.props.router.navigate(EVENT_VIEW, { id: this.props.router.attributes.id }) } };
+  return { backButton: { onClick: () => this.props.router.navigate(LIST_VIEW) } };
 });

@@ -5,6 +5,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { withHelp } from '../../shared/help';
 import { getJson, sendForJson } from '../../shared/request';
 import { ListFrame, Note } from '../../shared/ui';
+import EventTabs from '../EventTabs';
 import styles from '../Tickets.scss';
 import NewsForm from './NewsForm';
 import NewsList from './NewsList';
@@ -13,7 +14,7 @@ import { isBusy } from './newsModel';
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.news.${key}`, parameters);
 
-const EVENT_VIEW = 'yiggle_hive.tickets.event';
+const LIST_VIEW = 'yiggle_hive.tickets';
 
 const EVERY = 4000;
 
@@ -66,6 +67,7 @@ class NewsView extends React.Component {
 
     return h(ListFrame, null, h('div', { className: styles.stack },
       h('h2', { className: styles.title }, about.title),
+      h(EventTabs, { router: this.props.router }),
       error !== null && h(Note, { tone: 'attention' }, error),
       about.calledOff && h(Note, { tone: 'attention' }, translate('yiggle_hive.tickets.event.is_off')),
       h(NewsForm, { url: this.url, about, time, day, onSend: this.send, onError: this.fail }),
@@ -74,5 +76,5 @@ class NewsView extends React.Component {
 }
 
 export default withHelp(NewsView, function () {
-  return { backButton: { onClick: () => this.props.router.navigate(EVENT_VIEW, { id: this.props.router.attributes.id }) } };
+  return { backButton: { onClick: () => this.props.router.navigate(LIST_VIEW) } };
 });

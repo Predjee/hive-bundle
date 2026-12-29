@@ -31,13 +31,14 @@ final class AdminInputSwitchesTest extends TestCase
         'NewsInput::callsOff',
         'NewsInput::givesBack',
         'PartInput::atChosenTime',
+        'PartInput::ownTimes',
         'ProductTypeAttributeInput::required',
         'ReceiveOfflinePaymentInput::sendInvoice',
         'RefundInput::releasePlaces',
+        'RuleInput::usual',
         'StartImportInput::newChoices',
         'StartImportInput::trial',
         'StepFieldSettingsInput::required',
-        'TimesInput::changesOthers',
     ];
 
     public function testASwitchNobodyTouchedIsNoError(): void

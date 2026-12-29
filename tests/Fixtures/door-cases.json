@@ -7,6 +7,7 @@
         { "id": "saturday", "name": "Saturday", "from": "2027-05-22T17:00:00+02:00", "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null, "leaving": "free" },
         { "id": "pool", "name": "Pool", "from": null, "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null, "leaving": "free" },
         { "id": "slide", "name": "Slide", "from": null, "until": null, "atChosenTime": true, "minutesEarly": 15, "goal": null, "leaving": "free" },
+        { "id": "sauna", "name": "Sauna", "from": null, "until": null, "atChosenTime": true, "ownTimes": true, "minutesEarly": 0, "goal": null, "leaving": "free" },
         { "id": "bar", "name": "Bar", "from": null, "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null, "leaving": "free" },
         { "id": "park", "name": "Park", "from": null, "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null, "leaving": "return" },
         { "id": "walk", "name": "Walk", "from": null, "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null, "leaving": "finish" }
@@ -17,6 +18,7 @@
         { "id": "ten", "daysValid": 365, "access": [{ "part": "pool", "times": 3, "per": "total" }] },
         { "id": "season", "daysValid": 30, "access": [{ "part": "pool", "times": null, "per": "total" }] },
         { "id": "time", "daysValid": null, "access": [{ "part": "slide", "times": 1, "per": "total" }] },
+        { "id": "swim", "daysValid": null, "access": [{ "part": "slide", "times": 1, "per": "total" }, { "part": "sauna", "times": 1, "per": "total" }] },
         { "id": "drinks", "daysValid": null, "access": [{ "part": "bar", "times": 2, "per": "total" }] },
         { "id": "visitor", "daysValid": null, "access": [{ "part": "park", "times": 1, "per": "total" }, { "part": "walk", "times": 1, "per": "day" }] },
         { "id": "pass", "daysValid": null, "access": [{ "part": "park", "times": null, "per": "total" }, { "part": "walk", "times": null, "per": "total" }] }
@@ -54,6 +56,10 @@
         { "name": "a little early", "part": "slide", "kinds": ["time"], "slot": ["2027-05-21T20:14:00+02:00", "2027-05-21T21:00:00+02:00"], "answer": "welcome", "turn": "#1" },
         { "name": "much too early", "part": "slide", "kinds": ["time"], "slot": ["2027-05-21T20:16:00+02:00", "2027-05-21T21:00:00+02:00"], "answer": "too_early" },
         { "name": "after their time", "part": "slide", "kinds": ["time"], "slot": ["2027-05-21T18:00:00+02:00", "2027-05-21T19:00:00+02:00"], "answer": "too_late" },
+        { "name": "a part at its own time", "part": "sauna", "kinds": ["swim"], "slot": ["2027-05-21T10:00:00+02:00", "2027-05-21T11:00:00+02:00"], "partSlots": { "sauna": ["2027-05-21T20:00:00+02:00", "2027-05-21T21:00:00+02:00"] }, "answer": "welcome", "turn": "#1" },
+        { "name": "too early for that part", "part": "sauna", "kinds": ["swim"], "slot": ["2027-05-21T20:00:00+02:00", "2027-05-21T21:00:00+02:00"], "partSlots": { "sauna": ["2027-05-21T21:00:00+02:00", "2027-05-21T22:00:00+02:00"] }, "answer": "too_early" },
+        { "name": "the time of the event does not count there", "part": "sauna", "kinds": ["swim"], "slot": ["2027-05-21T10:00:00+02:00", "2027-05-21T11:00:00+02:00"], "answer": "welcome", "turn": "#1" },
+        { "name": "nor that of the part elsewhere", "part": "slide", "kinds": ["swim"], "slot": ["2027-05-21T20:00:00+02:00", "2027-05-21T21:00:00+02:00"], "partSlots": { "sauna": ["2027-05-21T22:00:00+02:00", "2027-05-21T23:00:00+02:00"] }, "answer": "welcome", "turn": "#1" },
         { "name": "a time that does not matter at the bar", "part": "bar", "kinds": ["drinks"], "slot": ["2027-05-21T18:00:00+02:00", "2027-05-21T19:00:00+02:00"], "answer": "welcome", "turn": "#1" },
         { "name": "today's drink goes first", "part": "bar", "kinds": ["weekend", "drinks"], "answer": "welcome", "turn": "2027-05-21#1" },
         { "name": "then those on top", "part": "bar", "kinds": ["weekend", "drinks"], "used": ["2027-05-21#1", "#1"], "answer": "welcome", "turn": "#2" },

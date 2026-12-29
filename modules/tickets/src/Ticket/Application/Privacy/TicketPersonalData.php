@@ -8,6 +8,7 @@ use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\Model\TicketEntry;
+use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
 
 /**
@@ -49,6 +50,7 @@ final readonly class TicketPersonalData implements PersonalDataSectionInterface
             'kind' => $ticket->getLabel(),
             'state' => $ticket->getState()->value,
             'time' => $ticket->getSlot()?->getStartsAt()->format(\DATE_ATOM),
+            'timesOfParts' => array_map(static fn (TimeSlot $slot): string => $slot->getStartsAt()->format(\DATE_ATOM), $ticket->getPartSlots()),
             'cameInAt' => array_map(static fn (TicketEntry $entry): string => $entry->getAt()->format(\DATE_ATOM), $ticket->getEntries()),
             'wentOutAt' => array_values(array_filter(array_map(static fn (TicketEntry $entry): ?string => $entry->getLeftAt()?->format(\DATE_ATOM), $ticket->getEntries()))),
         ], $this->tickets->ofSubmission($submission->getUuid()));

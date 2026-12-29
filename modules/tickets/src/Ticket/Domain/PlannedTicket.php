@@ -21,20 +21,34 @@ final readonly class PlannedTicket
     /**
      * @param list<Kind>  $kinds
      * @param string|null $label what it is, in words
+     * @param list<TimeSlot> $slots when they come: that of the event, and those of parts with their own
      */
     public function __construct(
         public Occasion $occasion,
         public array $kinds,
         public ?string $holder = null,
         public ?string $label = null,
-        public ?TimeSlot $slot = null,
+        public array $slots = [],
         public ?FormRow $row = null,
     ) {
     }
 
     public function inRow(FormRow $row): self
     {
-        return new self($this->occasion, $this->kinds, $this->holder, $this->label, $this->slot, $row);
+        return new self($this->occasion, $this->kinds, $this->holder, $this->label, $this->slots, $row);
+    }
+
+    public function slot(): ?TimeSlot
+    {
+        return array_find($this->slots, static fn (TimeSlot $slot): bool => $slot->getPart() === null);
+    }
+
+    /**
+     * @return list<TimeSlot>
+     */
+    public function partSlots(): array
+    {
+        return array_values(array_filter($this->slots, static fn (TimeSlot $slot): bool => $slot->getPart() !== null));
     }
 
     /**
@@ -52,6 +66,8 @@ final readonly class PlannedTicket
 
     public function worthMinor(): int
     {
-        return array_sum(array_map(fn (Kind $kind): int => $kind->priceAt($this->slot), $this->kinds));
+        $slot = $this->slot();
+
+        return array_sum(array_map(static fn (Kind $kind): int => $kind->priceAt($slot), $this->kinds));
     }
 }

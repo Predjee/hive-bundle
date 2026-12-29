@@ -230,7 +230,7 @@ final readonly class DoctrineNewsRepository implements NewsRepositoryInterface
             $query->andWhere(':kind MEMBER OF ticket.kinds')->setParameter('kind', $kind);
         }
         if ($slot !== null) {
-            $query->andWhere('ticket.slot = :slot')->setParameter('slot', $slot);
+            $query->andWhere('ticket.slot = :slot OR :slot MEMBER OF ticket.partSlots')->setParameter('slot', $slot);
         }
 
         return $query;

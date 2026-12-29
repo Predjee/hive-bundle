@@ -6,6 +6,8 @@ namespace Yiggle\Hive\Ticket\Domain\Repository;
 
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
+use Yiggle\Hive\Ticket\Domain\Model\Part;
+use Yiggle\Hive\Ticket\Domain\Model\TimeRule;
 use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 
 /**
@@ -24,12 +26,26 @@ interface OccasionRepositoryInterface
 
     public function kind(string $id): ?Kind;
 
+    public function part(string $id): ?Part;
+
     public function slot(string $id): ?TimeSlot;
 
     /**
-     * @return list<TimeSlot> that end after a moment, the first one first
+     * @return list<TimeSlot> that end after a moment, the first one first, also those of parts with their own
      */
     public function slots(Occasion $occasion, \DateTimeImmutable $after, ?\DateTimeImmutable $before = null): array;
+
+    /**
+     * @param Part|null $part with times of its own, null for those of the event
+     *
+     * @return list<TimeSlot>
+     */
+    public function slotsFor(Occasion $occasion, ?Part $part, \DateTimeImmutable $after, ?\DateTimeImmutable $before = null): array;
+
+    /**
+     * @return list<TimeRule> the usual week first, then by day
+     */
+    public function rules(Occasion $occasion, ?Part $part): array;
 
     /**
      * @param list<string> $ids of kinds and times of any occasion
@@ -46,12 +62,12 @@ interface OccasionRepositoryInterface
     /**
      * Stored with the next flush.
      */
-    public function add(Occasion|TimeSlot $record): void;
+    public function add(Occasion|TimeSlot|TimeRule $record): void;
 
-    public function remove(Occasion|TimeSlot $record): void;
+    public function remove(Occasion|TimeSlot|TimeRule $record): void;
 
     /**
-     * One after the other for the same kind or time, so nobody gets a place that somebody else just took.
+     * One after the other for the same record, so nobody gets a place that somebody else just took.
      *
      * @template T
      *
@@ -59,5 +75,5 @@ interface OccasionRepositoryInterface
      *
      * @return T
      */
-    public function exclusively(Kind|TimeSlot $record, \Closure $change): mixed;
+    public function exclusively(Kind|TimeSlot|Occasion $record, \Closure $change): mixed;
 }

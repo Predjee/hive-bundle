@@ -22,6 +22,8 @@ final readonly class PartInput
 
     public bool $atChosenTime;
 
+    public bool $ownTimes;
+
     public int $minutesEarly;
 
     public ?int $goal;
@@ -38,6 +40,7 @@ final readonly class PartInput
         $this->from = OccasionInput::text($data, 'from') ?: null;
         $this->until = OccasionInput::text($data, 'until') ?: null;
         $this->atChosenTime = ($data['atChosenTime'] ?? false) === true;
+        $this->ownTimes = ($data['ownTimes'] ?? false) === true;
         $this->minutesEarly = WholeNumber::of($data['minutesEarly'] ?? null) ?? 0;
         $this->goal = WholeNumber::of($data['goal'] ?? null);
         $this->leaving = Leaving::tryFrom(OccasionInput::text($data, 'leaving')) ?? Leaving::Free;

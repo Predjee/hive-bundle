@@ -1,7 +1,7 @@
 {#- The tickets of one registration or order, on a phone or on paper. Read `title` and `tickets`, each with `event`, `name`, `kind`, `code`, `state`
-    (`valid`, `blocked` or `cancelled`), `time` (the one they chose, or null), `days`, `picture`, `change` (to come at another time, null when
-    they cannot: `ticket`, `people`, `day` and `times` by id, null before a day was chosen) and `opens`: what it is good for, each with `part` (null
-    when there is one), `times` (null for as often as they like), `per` (`total` or `day`), `from` and `until`. -#}
+    (`valid`, `blocked` or `cancelled`), `time` (the one they chose, or null), `days`, `picture`, `changes` (to come at another time, each
+    with `ticket`, `part` and its `name`, null for the event, `asksDay`, `people`, `day` and `times` by id, null before they asked) and `opens`: what it
+    is good for, each with `part` (null when there is one), `time` (its own, or null), `times` (null for as often as they like), `per` (`total` or `day`), `from` and `until`. -#}
 {% extends '@YiggleHive/shared/pages/_site_page.html.twig' %}
 {% trans_default_domain 'yiggle_hive' %}
 
@@ -25,7 +25,7 @@
                         {% for one in ticket.opens %}
                             {% set day = one.from and one.until and one.from|hive_date == one.until|hive_date ? one.from|hive_date : [one.from ? one.from|hive_date, one.until ? 'yiggle_hive.tickets.page.until'|trans({ '%date%': one.until|hive_date })]|filter(part => part)|join(' ') %}
                             {% set often = one.times is null ? 'yiggle_hive.tickets.page.always'|trans : (one.per == 'day' ? 'yiggle_hive.tickets.page.daily'|trans({ '%count%': one.times }) : (one.times > 1 ? 'yiggle_hive.tickets.page.times'|trans({ '%count%': one.times }))) %}
-                            {% set line = [one.part, day, often]|filter(part => part)|join(' · ') %}
+                            {% set line = [one.part, day, one.time, often]|filter(part => part)|join(' · ') %}
                             {% if line %}<p class="{{ hive_class('ticket_detail') }}">{{ line }}</p>{% endif %}
                         {% endfor %}
                         {% if ticket.state == 'valid' %}
@@ -33,30 +33,33 @@
                         {% else %}
                             <p class="{{ hive_class('ticket_state') }}" role="status">{{ (ticket.state == 'blocked' ? 'yiggle_hive.tickets.page.blocked' : 'yiggle_hive.tickets.page.cancelled')|trans }}</p>
                         {% endif %}
-                        {% if ticket.change %}{% block ticket_change %}
-                            <details class="{{ hive_class('ticket_change') }}"{% if ticket.change.times is not null %} open{% endif %}>
-                                <summary>{{ 'yiggle_hive.tickets.page.change'|trans({ '%count%': ticket.change.people }) }}</summary>
+                        {% for change in ticket.changes %}{% block ticket_change %}
+                            <details class="{{ hive_class('ticket_change') }}"{% if change.times is not null %} open{% endif %}>
+                                <summary>{{ change.name ? 'yiggle_hive.tickets.page.change_part'|trans({ '%part%': change.name, '%count%': change.people }) : 'yiggle_hive.tickets.page.change'|trans({ '%count%': change.people }) }}</summary>
+                                {% set key = change.ticket ~ (change.part ? '-' ~ change.part) %}
                                 <form method="post" data-turbo="false">
-                                    <input type="hidden" name="ticket" value="{{ ticket.change.ticket }}">
-                                    <label class="{{ hive_class('label') }}" for="day-{{ ticket.change.ticket }}">{{ 'yiggle_hive.tickets.page.day'|trans }}</label>
-                                    <input class="{{ hive_class('input') }}" id="day-{{ ticket.change.ticket }}" type="date" name="day" value="{{ ticket.change.day }}" required>
+                                    <input type="hidden" name="ticket" value="{{ change.ticket }}">{% if change.part %}<input type="hidden" name="part" value="{{ change.part }}">{% endif %}
+                                    {% if change.asksDay %}
+                                        <label class="{{ hive_class('label') }}" for="day-{{ key }}">{{ 'yiggle_hive.tickets.page.day'|trans }}</label>
+                                        <input class="{{ hive_class('input') }}" id="day-{{ key }}" type="date" name="day" value="{{ change.day }}" required>
+                                    {% endif %}
                                     <button class="{{ hive_class('button_secondary') }}" type="submit">{{ 'yiggle_hive.tickets.page.show_times'|trans }}</button>
                                 </form>
-                                {% if ticket.change.times is not null and ticket.change.times is empty %}
+                                {% if change.times is not null and change.times is empty %}
                                     <p role="status">{{ 'yiggle_hive.tickets.page.no_times'|trans }}</p>
-                                {% elseif ticket.change.times %}
+                                {% elseif change.times %}
                                     <form method="post" data-turbo="false">
-                                        <input type="hidden" name="ticket" value="{{ ticket.change.ticket }}">
-                                        <input type="hidden" name="day" value="{{ ticket.change.day }}">
-                                        <label class="{{ hive_class('label') }}" for="time-{{ ticket.change.ticket }}">{{ 'yiggle_hive.tickets.page.time'|trans }}</label>
-                                        <select class="{{ hive_class('select') }}" id="time-{{ ticket.change.ticket }}" name="time">
-                                            {% for id, time in ticket.change.times %}<option value="{{ id }}">{{ time }}</option>{% endfor %}
+                                        <input type="hidden" name="ticket" value="{{ change.ticket }}">{% if change.part %}<input type="hidden" name="part" value="{{ change.part }}">{% endif %}
+                                        <input type="hidden" name="day" value="{{ change.day }}">
+                                        <label class="{{ hive_class('label') }}" for="time-{{ key }}">{{ 'yiggle_hive.tickets.page.time'|trans }}</label>
+                                        <select class="{{ hive_class('select') }}" id="time-{{ key }}" name="time">
+                                            {% for id, time in change.times %}<option value="{{ id }}">{{ time }}</option>{% endfor %}
                                         </select>
                                         <button class="{{ hive_class('button_primary') }}" type="submit">{{ 'yiggle_hive.tickets.page.come_then'|trans }}</button>
                                     </form>
                                 {% endif %}
                             </details>
-                        {% endblock %}{% endif %}
+                        {% endblock %}{% endfor %}
                     </div>
                 </article>
             {% endblock %}

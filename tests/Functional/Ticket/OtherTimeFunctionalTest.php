@@ -44,8 +44,7 @@ final class OtherTimeFunctionalTest extends TicketFunctionalTestCase
         ]);
         $this->day = new \DateTimeImmutable('+3 days')->format('Y-m-d');
         $times = self::EVENTS . '/' . $this->event['id'] . '/times';
-        $this->json('POST', $times, [
-            'from' => $this->day,
+        $this->plan($this->event, $this->day, [
             'starts' => '10:00',
             'ends' => '13:00',
             'minutes' => 60,
@@ -140,7 +139,7 @@ final class OtherTimeFunctionalTest extends TicketFunctionalTestCase
 
         $this->json('POST', $door . '/sales', [
             'kind' => $this->event['kinds'][0]['id'],
-            'time' => $this->times[1],
+            'times' => [$this->times[1]],
             'quantity' => 3,
         ]);
         $this->client->jsonRequest('PUT', $door . '/' . $mia->getId() . '/time', [

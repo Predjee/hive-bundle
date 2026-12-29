@@ -15,6 +15,7 @@ yiggle_hive:
       text: 'Show the code at the entrance, on your phone or printed.|Everybody has a code of their own. Show it at the entrance, on a phone or printed.'
     page:
       change: 'Come at another time|Come at another time with all %count%'
+      change_part: 'Come at another time for %part%|Come at another time for %part% with all %count%'
       day: 'Day'
       show_times: 'Show the times'
       no_times: 'There is no room on this day. Choose another one.'

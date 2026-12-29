@@ -16,6 +16,8 @@ use Yiggle\Hive\Ticket\Application\TicketNotFound;
 use Yiggle\Hive\Ticket\Application\Times\OtherTime;
 use Yiggle\Hive\Ticket\Application\Times\TimeChangedMail;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
+use Yiggle\Hive\Ticket\Domain\OccasionNotChanged;
+use Yiggle\Hive\Ticket\Domain\Repository\OccasionRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\TicketState;
 
@@ -26,6 +28,7 @@ final readonly class TicketHandlers
 {
     public function __construct(
         private TicketRepositoryInterface $tickets,
+        private OccasionRepositoryInterface $occasions,
         private Door $door,
         private OtherTime $other,
         private TimeChangedMail $mail,
@@ -57,8 +60,10 @@ final readonly class TicketHandlers
     public function move(MoveTicket $message): array
     {
         $ticket = $this->tickets->find($message->ticketId) ?? throw new TicketNotFound();
-        $moved = $message->together ? $this->other->together($ticket) : [$ticket];
-        $this->mail->send($ticket, $this->other->change($moved, $message->slotId));
+        $slot = $this->occasions->slot($message->slotId) ?? throw OccasionNotChanged::because('no_times');
+        $moved = $message->together ? $this->other->together($ticket, $slot->getPart()) : [$ticket];
+        $this->other->change($moved, $slot);
+        $this->mail->send($ticket, $slot);
 
         return $moved;
     }

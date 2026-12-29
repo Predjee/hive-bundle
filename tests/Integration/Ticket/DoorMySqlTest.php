@@ -138,7 +138,7 @@ final class DoorMySqlTest extends MySqlConcurrencyTestCase
         $this->em->persist($form);
         $submission = new Submission($form);
         $this->em->persist($submission);
-        $ticket = new PlannedTicket($this->occasion, [$this->kind], slot: $slot)->ofRegistration($submission, 1, new \DateTimeImmutable());
+        $ticket = new PlannedTicket($this->occasion, [$this->kind], slots: [$slot])->ofRegistration($submission, 1, new \DateTimeImmutable());
         $this->em->persist($ticket);
 
         return $ticket;

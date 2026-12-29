@@ -49,7 +49,7 @@ final class TicketAdmin extends Admin
             $tickets->setIcon('su-ticket');
             $tickets->setPosition(self::POSITION);
             $tickets->setView(TicketAdminKeys::LIST_VIEW);
-            $tickets->setChildViews([TicketAdminKeys::DOOR_VIEW, TicketAdminKeys::EVENT_VIEW, TicketAdminKeys::NEW_VIEW, TicketAdminKeys::NEWS_VIEW, TicketAdminKeys::SALES_VIEW]);
+            $tickets->setChildViews([TicketAdminKeys::DOOR_VIEW, TicketAdminKeys::EVENT_VIEW, TicketAdminKeys::NEW_VIEW, TicketAdminKeys::NEWS_VIEW, TicketAdminKeys::PLANNING_VIEW, TicketAdminKeys::SALES_VIEW]);
             $navigationItemCollection->add($tickets);
         }
     }
@@ -64,10 +64,12 @@ final class TicketAdmin extends Admin
         }
         if ($this->can(PermissionTypes::VIEW) && $this->can(PermissionTypes::EDIT)) {
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::DOOR_VIEW, '/tickets/:id', TicketAdminKeys::DOOR_VIEW_TYPE)
-                ->setOption('sells', $this->can(PermissionTypes::ADD)));
+                ->setOption('sells', $this->can(PermissionTypes::ADD))
+                ->setOption('setsUp', $this->setsUp(PermissionTypes::EDIT)));
         }
         if ($this->setsUp(PermissionTypes::EDIT)) {
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::NEW_VIEW, '/ticket-events/new', TicketAdminKeys::EVENT_VIEW_TYPE));
+            $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::PLANNING_VIEW, '/ticket-events/:id/planning', TicketAdminKeys::PLANNING_VIEW_TYPE));
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::SALES_VIEW, '/ticket-events/:id/sales', TicketAdminKeys::SALES_VIEW_TYPE));
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::NEWS_VIEW, '/ticket-events/:id/news', TicketAdminKeys::NEWS_VIEW_TYPE));
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::EVENT_VIEW, '/ticket-events/:id', TicketAdminKeys::EVENT_VIEW_TYPE)

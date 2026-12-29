@@ -40,7 +40,7 @@ final readonly class TimeChangedMail
             '%event%' => $event,
         ], 'yiggle_hive', $locale), '@YiggleHive/ticket/mail/news', [
             'text' => $this->translator->trans('yiggle_hive.tickets.mail.time_text', [
-                '%time%' => $this->times->full($slot, $locale),
+                '%time%' => ($slot->getPart() === null ? '' : $slot->getPart()->getName() . ': ') . $this->times->full($slot, $locale),
             ], 'yiggle_hive', $locale),
             'event' => $event,
             'moneyBack' => null,

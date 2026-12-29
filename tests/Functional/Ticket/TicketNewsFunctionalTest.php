@@ -50,8 +50,7 @@ final class TicketNewsFunctionalTest extends TicketFunctionalTestCase
             'opens' => ['gate'],
         ]]);
         $times = self::EVENTS . '/' . $this->event['id'] . '/times';
-        $this->json('POST', $times, [
-            'from' => new \DateTimeImmutable('+1 day')->format('Y-m-d'),
+        $this->plan($this->event, new \DateTimeImmutable('+1 day')->format('Y-m-d'), [
             'starts' => '10:00',
             'ends' => '12:00',
             'minutes' => 60,

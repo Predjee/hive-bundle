@@ -6,6 +6,7 @@ import { interfaceLocale } from '../../shared/interfaceLocale';
 import { dateText, momentOfToday } from '../../shared/moments';
 import { getJson, sendForJson } from '../../shared/request';
 import { Badge, Button, Card, Dialog, EmptyState, ListFrame, Note } from '../../shared/ui';
+import EventTabs from '../EventTabs';
 import styles from '../Tickets.scss';
 import DoorCode from './DoorCode';
 import DoorForm from './DoorForm';
@@ -107,6 +108,7 @@ class DoorsView extends React.Component {
 
     return h(ListFrame, null, h('div', { className: styles.stack },
       h('h2', { className: styles.title }, view.title),
+      this.options.setsUp && h(EventTabs, { router: this.props.router }),
       error !== null && h(Note, { tone: 'attention' }, error),
       view.doors.length === 0
         ? h(EmptyState, { title: t('nothing'), text: t('nothing_text'), action: h(Button, { variant: 'primary', onClick: this.start }, t('make')) })

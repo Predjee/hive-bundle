@@ -17,6 +17,7 @@ use Yiggle\Hive\Ticket\Application\Times\OtherTime;
 use Yiggle\Hive\Ticket\Domain\Model\News;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
+use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 use Yiggle\Hive\Ticket\Domain\OccasionNotChanged;
 use Yiggle\Hive\Ticket\Domain\PaidWith;
 use Yiggle\Hive\Ticket\Domain\Repository\NewsRepositoryInterface;
@@ -35,7 +36,7 @@ time_sleep_until((float) $startAt);
 
 if ($action === 'sell') {
     try {
-        $till->sell(new SellAtDoor($occasionId, $id, null, 1, PaidWith::Cash, null));
+        $till->sell(new SellAtDoor($occasionId, $id, [], 1, PaidWith::Cash, null));
         echo 'sold';
     } catch (OccasionNotChanged) {
         echo 'gone';
@@ -47,7 +48,7 @@ if ($action === 'sell') {
     $ticket = $em->find(Ticket::class, $id);
     assert($other instanceof OtherTime && $ticket instanceof Ticket);
     try {
-        $other->change([$ticket], $partId);
+        $other->change([$ticket], $em->find(TimeSlot::class, $partId) ?? throw new LogicException('It is not there.'));
         echo 'moved';
     } catch (OccasionNotChanged) {
         echo 'gone';

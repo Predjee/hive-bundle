@@ -68,7 +68,7 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
         $door = $this->atTheDoorOf($event['id']);
         $this->json('POST', $door . '/sales', [
             'kind' => self::kindOf($event, 'Adult'),
-            'time' => $busy,
+            'times' => [$busy],
             'quantity' => 2,
             'paidWith' => 'cash',
         ]);
@@ -82,7 +82,7 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
         $door = $this->atTheDoorOf($event['id']);
         $this->json('POST', $door . '/sales', [
             'kind' => self::kindOf($event, 'Adult'),
-            'time' => $first,
+            'times' => [$first],
         ]);
         $this->em->getConnection()->executeStatement("UPDATE hive_tickets SET changed_at = '2020-01-01 00:00:00'");
         $day = new \DateTimeImmutable('+3 days')->format('Y-m-d');
@@ -112,11 +112,9 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
     public function testAParkSellsADay(): void
     {
         $event = $this->park();
-        $this->json('POST', self::EVENTS . '/' . $event['id'] . '/times', [
-            'from' => new \DateTimeImmutable('+1 day')->format('Y-m-d'),
+        $this->plan($event, new \DateTimeImmutable('+1 day')->format('Y-m-d'), [
             'starts' => '00:00',
             'ends' => '23:59',
-            'minutes' => 1439,
         ]);
         $this->form([
             'step' => [
@@ -284,19 +282,21 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
     {
         $times = self::EVENTS . '/' . $event['id'] . '/times';
         $tomorrow = new \DateTimeImmutable('+1 day')->format('Y-m-d');
-        $plan = [
-            'from' => $tomorrow,
+        $quiet = [
             'starts' => '10:00',
-            'ends' => '12:00',
-            'minutes' => 60,
+            'ends' => '11:00',
             'places' => 20,
         ];
-        self::assertSame(2, $this->json('POST', $times, $plan)['added']);
-        self::assertSame(0, $this->json('POST', $times, [
-            ...$plan,
-            'starts' => '11:00',
-            'surcharge' => 7.5,
-            'changesOthers' => true,
+        self::assertSame(2, $this->json('PUT', self::EVENTS . '/' . $event['id'] . '/plan', [
+            'rules' => [[
+                ...self::period($tomorrow, $tomorrow, null),
+                'hours' => [...self::everyDay($quiet), ...self::everyDay([
+                    ...$quiet,
+                    'starts' => '11:00',
+                    'ends' => '12:00',
+                    'surcharge' => 7.5,
+                ])],
+            ]],
         ])['added']);
         $made = $this->json('GET', $times)['times'];
         self::assertEquals([0, 7.5], array_column($made, 'surcharge'));

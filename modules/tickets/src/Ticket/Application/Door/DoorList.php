@@ -81,6 +81,7 @@ final readonly class DoorList
             'from' => $part->getFrom()?->format(\DATE_ATOM),
             'until' => $part->getUntil()?->format(\DATE_ATOM),
             'atChosenTime' => $part->isAtChosenTime(),
+            'ownTimes' => $part->hasOwnTimes(),
             'minutesEarly' => $part->getMinutesEarly(),
             'goal' => $part->getGoal(),
             'leaving' => $part->getLeaving()->value,
@@ -123,10 +124,11 @@ final readonly class DoorList
             'reference' => $ticket['reference'],
             'madeAt' => $ticket['madeAt']->format(\DATE_ATOM),
             'kinds' => $ticket['kinds'],
-            'slot' => $ticket['from'] === null || $ticket['until'] === null ? null : [
-                'from' => $ticket['from']->format(\DATE_ATOM),
-                'until' => $ticket['until']->format(\DATE_ATOM),
-            ],
+            'slot' => $ticket['from'] === null || $ticket['until'] === null ? null : self::hours($ticket['from'], $ticket['until']),
+            'partSlots' => array_map(static fn (array $slot): array => [
+                'part' => $slot['part'],
+                ...self::hours($slot['from'], $slot['until']),
+            ], $ticket['partSlots']),
             'notes' => $notes[$ticket['submission'] ?? ''] ?? [],
             'entries' => array_map(static fn (array $entry): array => [
                 ...$entry,
@@ -134,6 +136,17 @@ final readonly class DoorList
                 'left' => $entry['left']?->format(\DATE_ATOM),
             ], $ticket['entries']),
         ], $tickets);
+    }
+
+    /**
+     * @return array{from: string, until: string}
+     */
+    private static function hours(\DateTimeImmutable $from, \DateTimeImmutable $until): array
+    {
+        return [
+            'from' => $from->format(\DATE_ATOM),
+            'until' => $until->format(\DATE_ATOM),
+        ];
     }
 
     /**

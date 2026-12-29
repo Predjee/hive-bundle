@@ -84,7 +84,7 @@ final readonly class FormTicketSource implements TicketSourceInterface
             // The name of what everybody gets says nothing beside what this person chose.
             $named = Joined::with('', $said) === '' ? $ofIt : array_filter($ofIt, static fn (Kind $kind): bool => $kind !== $given);
             $label = Joined::with(', ', [...array_values(array_map(static fn (Kind $kind): string => $kind->getName(), $named)), ...$said]);
-            $planned[] = new PlannedTicket($occasion, $ofIt, $entry->name, $label ?: null, $this->chosen->time($occasion, $choices));
+            $planned[] = new PlannedTicket($occasion, $ofIt, $entry->name, $label ?: null, $this->chosen->times($occasion, $ofIt, $choices));
         }
 
         return $planned;

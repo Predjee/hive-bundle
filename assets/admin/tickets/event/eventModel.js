@@ -9,7 +9,7 @@ const newId = () => {
   return `new-${lastNew}`;
 };
 
-const PART = { from: null, until: null, atChosenTime: false, minutesEarly: 0, goal: null, leaving: 'free', inUse: false };
+const PART = { from: null, until: null, atChosenTime: false, ownTimes: false, minutesEarly: 0, goal: null, leaving: 'free', inUse: false };
 const KIND = { price: null, places: null, daysValid: null, extra: false, needsTicket: false, onSale: true, saleFrom: null, saleUntil: null, access: [], skus: [], inUse: false, taken: 0 };
 
 export const newPart = (values) => ({ ...PART, id: newId(), ...values });

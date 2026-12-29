@@ -155,7 +155,7 @@ final readonly class TicketPlaces implements KeepsPlacesInterface, ReleasesUnits
      */
     public function keepOnly(SubmissionInterface $submission, array $tickets): void
     {
-        $needed = array_count_values(array_merge(...array_map(static fn (Ticket $ticket): array => array_filter([$ticket->getSlot()?->getId(), ...array_map(static fn (Kind $kind): string => $kind->getId(), $ticket->getKinds())]), $tickets)));
+        $needed = array_count_values(array_merge(...array_map(static fn (Ticket $ticket): array => array_map(static fn (Kind|TimeSlot $record): string => $record->getId(), [...$ticket->getSlots(), ...$ticket->getKinds()]), $tickets)));
         $this->each($submission->getUuid(), function (Reservation $reservation) use ($needed): void {
             $surplus = $reservation->getQuantity() - ($needed[substr($reservation->getItem()->value, \strlen(self::PREFIX))] ?? 0);
             $surplus > 0 ? $reservation->releaseUnits($surplus, $this->clock->now()) : null;

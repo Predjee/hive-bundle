@@ -44,6 +44,10 @@
     max-width: 960px;
 }
 
+.wide {
+    max-width: 1280px;
+}
+
 /* Workspace: the list, and the chosen record beside it. */
 .workspace {
     display: grid;

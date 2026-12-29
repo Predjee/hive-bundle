@@ -18,6 +18,7 @@ final readonly class TimeInput
         public mixed $surcharge,
         public ?string $from,
         public ?string $until,
+        public ?bool $closed,
     ) {
     }
 
@@ -26,6 +27,6 @@ final readonly class TimeInput
      */
     public static function of(array $data): self
     {
-        return new self(WholeNumber::of($data['places'] ?? null), $data['surcharge'] ?? null, OccasionInput::text($data, 'from') ?: null, OccasionInput::text($data, 'until') ?: null);
+        return new self(WholeNumber::of($data['places'] ?? null), $data['surcharge'] ?? null, OccasionInput::text($data, 'from') ?: null, OccasionInput::text($data, 'until') ?: null, \is_bool($data['closed'] ?? null) ? $data['closed'] : null);
     }
 }

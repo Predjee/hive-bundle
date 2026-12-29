@@ -20,6 +20,7 @@ for (const one of cases.cases) {
     const part = cases.parts.find((row) => row.id === one.part);
     const ticket = {
       id: 'ticket', state: one.state ?? 'valid', madeAt: one.madeAt ?? NOW, kinds: one.kinds, slot: one.slot ? { from: one.slot[0], until: one.slot[1] } : null,
+      partSlots: Object.entries(one.partSlots ?? {}).map(([part, [from, until]]) => ({ part, from, until })),
       entries: [...(one.used ?? []).map((turn) => [turn, null]), ...(one.left ?? []).map((turn) => [turn, NOW])].map(([turn, left], index) => ({ id: String(index), part: part.id, turn, day: '2027-05-21', at: NOW, left, movedBy: null })),
     };
     const list = { ...cases, tickets: [ticket] };

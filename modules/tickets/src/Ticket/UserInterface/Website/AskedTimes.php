@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ticket\UserInterface\Website;
 
+use Yiggle\Hive\Ticket\Domain\Model\Part;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 
@@ -21,6 +22,7 @@ final readonly class AskedTimes
         public Ticket $ticket,
         public string $day,
         public array $times,
+        public ?Part $part = null,
     ) {
     }
 }

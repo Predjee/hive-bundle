@@ -24,6 +24,7 @@ abstract class TicketFunctionalTestCase extends FunctionalTestCase
 {
     use AtTheDoor;
     use KeepsMails;
+    use PlansTimes;
 
     protected const string EVENTS = '/admin/api/hive/ticket-events';
 

@@ -49,9 +49,12 @@ function freeTurns(list, part, ticket, at) {
 /** How many times it still lets somebody in here, now; null for as often as they like. */
 export const timesLeft = (list, part, ticket, at) => freeTurns(list, part, ticket, at)?.length ?? null;
 
+/** When they come to this part: at its own time, or at that of the event. */
+export const slotAt = (part, ticket) => (part.ownTimes ? (ticket.partSlots ?? []).find((slot) => slot.part === part.id) ?? null : ticket.slot);
+
 /** When this ticket opens the part: the hours of the part, and of the time somebody chose. */
 export function hoursOf(part, ticket) {
-  const slot = part.atChosenTime ? ticket.slot : null;
+  const slot = part.atChosenTime ? slotAt(part, ticket) : null;
   const all = (...moments) => moments.filter((moment) => moment !== null && !Number.isNaN(moment));
 
   return {

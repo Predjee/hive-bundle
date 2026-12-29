@@ -9,6 +9,7 @@ use Yiggle\Hive\Ticket\Application\Offer\KindOptions;
 use Yiggle\Hive\Ticket\Application\Offer\TimeOptions;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
+use Yiggle\Hive\Ticket\Domain\Model\Part;
 use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 use Yiggle\Hive\Ticket\Domain\Repository\OccasionRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\Repository\ProductTicketsRepositoryInterface;
@@ -44,13 +45,26 @@ final readonly class ChosenTickets
     }
 
     /**
+     * That of the event, and those of the parts these kinds open.
+     *
+     * @param list<Kind>                           $kinds
      * @param array<string, array<string, string>> $choices
+     *
+     * @return list<TimeSlot>
      */
-    public function time(Occasion $occasion, array $choices): ?TimeSlot
+    public function times(Occasion $occasion, array $kinds, array $choices): array
     {
-        $slot = array_first(self::values($choices, TimeOptions::KEY . ':' . $occasion->getId()));
+        $opened = array_filter($occasion->getParts(), static fn (Part $part): bool => $part->hasOwnTimes() && array_any($kinds, static fn (Kind $kind): bool => $kind->accessTo($part) !== null));
+        $slots = [];
+        foreach ([$occasion, ...$opened] as $of) {
+            $chosen = array_first(self::values($choices, TimeOptions::KEY . ':' . $of->getId()));
+            $slot = $chosen === null ? null : $this->occasions->slot($chosen);
+            if ($slot !== null && ($slot->getPart() ?? $slot->getOccasion()) === $of) {
+                $slots[] = $slot;
+            }
+        }
 
-        return $slot === null ? null : $this->occasions->slot($slot);
+        return $slots;
     }
 
     /**

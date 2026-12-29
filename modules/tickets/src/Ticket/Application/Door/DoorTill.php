@@ -43,8 +43,9 @@ final readonly class DoorTill
     public function sell(SellAtDoor $wanted): array
     {
         $kind = $this->occasions->find($wanted->occasionId)?->kind($wanted->kindId) ?? throw new TicketNotFound();
-        $slot = $wanted->slotId === null ? null : $this->occasions->slot($wanted->slotId);
-        if (! $kind->isForSaleAt($this->clock->now()) || $slot?->isCalledOff() === true || ($slot !== null && $slot->getOccasion() !== $kind->getOccasion())) {
+        $slots = $this->slots($kind, $wanted->slotIds);
+        $slot = array_find($slots, static fn (TimeSlot $slot): bool => $slot->getPart() === null);
+        if (! $kind->isForSaleAt($this->clock->now()) || \count($slots) < \count($wanted->slotIds)) {
             throw OccasionNotChanged::because('not_for_sale', $kind->getName());
         }
         if ($wanted->quantity < 1 || $wanted->quantity > self::MOST) {
@@ -52,17 +53,36 @@ final readonly class DoorTill
         }
 
         // In the order the site takes them, so neither waits for the other.
-        $limited = array_values(array_filter([$kind, $slot]));
+        $limited = [$kind, ...$slots];
         usort($limited, static fn (Kind|TimeSlot $one, Kind|TimeSlot $other): int => $one->getId() <=> $other->getId());
 
-        return $this->whilePlacesLast($limited, $wanted->quantity, function () use ($kind, $slot, $wanted): array {
+        return $this->whilePlacesLast($limited, $wanted->quantity, function () use ($kind, $slot, $slots, $wanted): array {
             $sale = new DoorSale($kind, $wanted->quantity, $wanted->paidWith, $this->clock->now(), $wanted->by, $slot);
             $this->sales->add($sale);
-            $sold = array_map(static fn (int $place): Ticket => new PlannedTicket($kind->getOccasion(), [$kind], null, $kind->getName(), $slot)->soldAtTheDoor($sale, $place), range(1, $wanted->quantity));
+            $sold = array_map(static fn (int $place): Ticket => new PlannedTicket($kind->getOccasion(), [$kind], null, $kind->getName(), $slots)->soldAtTheDoor($sale, $place), range(1, $wanted->quantity));
             array_map($this->tickets->add(...), $sold);
 
             return $sold;
         });
+    }
+
+    /**
+     * @param list<string> $ids
+     *
+     * @return list<TimeSlot> those that go on, one for the event and one for each part
+     */
+    private function slots(Kind $kind, array $ids): array
+    {
+        $slots = [];
+        foreach ($ids as $id) {
+            $slot = $this->occasions->slot($id);
+            $part = $slot?->getPart();
+            if ($slot !== null && ! $slot->isCalledOff() && $slot->getOccasion() === $kind->getOccasion() && ($part === null || $kind->accessTo($part) !== null)) {
+                $slots[$part?->getId() ?? ''] = $slot;
+            }
+        }
+
+        return array_values($slots);
     }
 
     public function takeBack(string $saleId): void

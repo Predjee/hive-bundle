@@ -17,8 +17,10 @@ return static function (ContainerConfigurator $container): void {
     $services->set(\Yiggle\Hive\Ticket\Application\Admin\NewsView::class);
     $services->set(\Yiggle\Hive\Ticket\Application\Admin\OccasionEditor::class);
     $services->set(\Yiggle\Hive\Ticket\Application\Admin\OccasionView::class);
+    $services->set(\Yiggle\Hive\Ticket\Application\Admin\PlanEditor::class);
+    $services->set(\Yiggle\Hive\Ticket\Application\Admin\PlanView::class);
     $services->set(\Yiggle\Hive\Ticket\Application\Admin\SalesView::class);
-    $services->set(\Yiggle\Hive\Ticket\Application\Admin\TimeMaker::class);
+    $services->set(\Yiggle\Hive\Ticket\Application\Admin\TimeEditor::class);
     $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Sulu\\', '../../modules/tickets/src/Ticket/Infrastructure/Sulu/{Inbox,Security,Settings}/')->public();
     $services->alias(\Yiggle\Hive\Ticket\Application\Admin\NewsRightsInterface::class, \Yiggle\Hive\Ticket\Infrastructure\Sulu\Security\NewsRights::class);
     $services->load('Yiggle\\Hive\\Ticket\\UserInterface\\Controller\\Door\\', '../../modules/tickets/src/Ticket/UserInterface/Controller/Door/');

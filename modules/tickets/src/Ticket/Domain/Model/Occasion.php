@@ -172,6 +172,22 @@ class Occasion
     }
 
     /**
+     * People choose one time for the event itself.
+     */
+    public function hasSharedTimes(): bool
+    {
+        return array_any($this->getParts(), static fn (Part $part): bool => $part->isAtChosenTime() && ! $part->hasOwnTimes());
+    }
+
+    /**
+     * @return list<Part|null> what times are planned for: null is the event itself
+     */
+    public function plannedFor(): array
+    {
+        return [...($this->hasSharedTimes() ? [null] : []), ...array_values(array_filter($this->getParts(), static fn (Part $part): bool => $part->hasOwnTimes()))];
+    }
+
+    /**
      * Every part of it is over.
      */
     public function isOverAt(\DateTimeImmutable $now): bool

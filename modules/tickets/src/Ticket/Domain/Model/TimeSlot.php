@@ -15,7 +15,7 @@ use Symfony\Component\Uid\Uuid;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_ticket_slots')]
-#[ORM\UniqueConstraint(name: 'hive_ticket_slots_time', columns: ['occasion_id', 'starts_at', 'ends_at'])]
+#[ORM\Index(name: 'hive_ticket_slots_when', columns: ['occasion_id', 'ends_at'])]
 class TimeSlot
 {
     #[ORM\Id]
@@ -31,6 +31,22 @@ class TimeSlot
     #[ORM\Column(name: 'called_off_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $calledOffAt = null;
 
+    /**
+     * Nobody can choose it any more. Who has a ticket for it comes all the same.
+     */
+    #[ORM\Column(name: 'closed', type: Types::BOOLEAN)]
+    private bool $closed = false;
+
+    /**
+     * Somebody changed this one time, so the planning leaves it as it is.
+     */
+    #[ORM\Column(name: 'by_hand', type: Types::BOOLEAN)]
+    private bool $byHand = false;
+
+    /**
+     * @param Part|null   $part      the only one it is for, null for the whole event
+     * @param string|null $plannedAs what the planning knows it by, also after it was moved
+     */
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Occasion::class)]
         #[ORM\JoinColumn(name: 'occasion_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
@@ -41,6 +57,11 @@ class TimeSlot
         private \DateTimeImmutable $endsAt,
         #[ORM\Column(name: 'places', type: Types::INTEGER, nullable: true)]
         private ?int $places,
+        #[ORM\ManyToOne(targetEntity: Part::class)]
+        #[ORM\JoinColumn(name: 'part_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
+        private ?Part $part = null,
+        #[ORM\Column(name: 'planned_as', length: 40, nullable: true)]
+        private ?string $plannedAs = null,
     ) {
         $this->id = Uuid::v7()->toRfc4122();
     }
@@ -63,6 +84,36 @@ class TimeSlot
     public function getEndsAt(): \DateTimeImmutable
     {
         return $this->endsAt;
+    }
+
+    public function getPart(): ?Part
+    {
+        return $this->part;
+    }
+
+    public function getPlannedAs(): ?string
+    {
+        return $this->plannedAs;
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->closed;
+    }
+
+    public function close(bool $closed = true): void
+    {
+        $this->closed = $closed;
+    }
+
+    public function isByHand(): bool
+    {
+        return $this->byHand;
+    }
+
+    public function leaveToHand(): void
+    {
+        $this->byHand = true;
     }
 
     public function isCalledOff(): bool

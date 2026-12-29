@@ -13,10 +13,13 @@ use Yiggle\Hive\Ticket\Domain\PaidWith;
  */
 final readonly class SellAtDoor
 {
+    /**
+     * @param list<string> $slotIds one for the event, and one for each part with times of its own
+     */
     public function __construct(
         public string $occasionId,
         public string $kindId,
-        public ?string $slotId,
+        public array $slotIds,
         public int $quantity,
         public PaidWith $paidWith,
         public ?string $by,

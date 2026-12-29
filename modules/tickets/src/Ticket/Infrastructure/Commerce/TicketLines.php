@@ -8,6 +8,7 @@ use Yiggle\Hive\Ordering\Application\Refund\MoneyOfOrdersInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
+use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 use Yiggle\Hive\Ticket\Domain\Repository\OccasionRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\Repository\ProductTicketsRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
@@ -70,11 +71,13 @@ final readonly class TicketLines
     {
         $open = array_intersect_key($soldAs, $free);
         $same = array_find_key($open, static fn (string $sold): bool => $sold === $id);
-        if ($same !== null || ! $ticket->isTimeChanged() || $id !== $ticket->getSlot()?->getId()) {
+        if ($same !== null || ! $ticket->isTimeChanged() || ! \in_array($id, array_map(static fn (TimeSlot $slot): string => $slot->getId(), $ticket->getSlots()), true)) {
             return $same;
         }
 
-        return array_find_key($open, fn (string $sold): bool => $this->occasions->slot($sold)?->getOccasion() === $ticket->getOccasion());
+        $part = $this->occasions->slot($id)?->getPart();
+
+        return array_find_key($open, fn (string $sold): bool => ($slot = $this->occasions->slot($sold))?->getOccasion() === $ticket->getOccasion() && $slot->getPart() === $part);
     }
 
     /**
@@ -125,6 +128,6 @@ final readonly class TicketLines
      */
     private static function idsOf(Ticket $ticket): array
     {
-        return array_values(array_filter([...array_map(static fn (Kind $kind): string => $kind->getId(), $ticket->getKinds()), $ticket->getSlot()?->getId()]));
+        return array_map(static fn (Kind|TimeSlot $record): string => $record->getId(), [...$ticket->getKinds(), ...$ticket->getSlots()]);
     }
 }

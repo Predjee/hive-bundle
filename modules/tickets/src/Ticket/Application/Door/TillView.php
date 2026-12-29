@@ -9,6 +9,7 @@ use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Ticket\Application\EventDay;
 use Yiggle\Hive\Ticket\Application\Places\PlacesLeft;
+use Yiggle\Hive\Ticket\Domain\Model\Access;
 use Yiggle\Hive\Ticket\Domain\Model\DoorSale;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
@@ -42,7 +43,7 @@ final readonly class TillView
     {
         $now = $this->clock->now();
         $left = $this->places->ofKinds($occasion);
-        $slots = $occasion->usesTimes() ? array_values(array_filter($this->occasions->slots($occasion, $now, $this->day->nextAfter($now)), static fn (TimeSlot $slot): bool => ! $slot->isCalledOff())) : [];
+        $slots = $occasion->usesTimes() ? array_values(array_filter($this->occasions->slots($occasion, $now, $this->day->nextAfter($now)), static fn (TimeSlot $slot): bool => ! $slot->isCalledOff() && ! $slot->isClosed())) : [];
         $free = $this->places->ofTimes($occasion, $slots);
 
         return [
@@ -52,12 +53,15 @@ final readonly class TillView
                 'name' => $kind->getName(),
                 'priceMinor' => $kind->getPriceMinor(),
                 'extra' => $kind->isExtra(),
+                'parts' => array_map(static fn (Access $access): string => $access->getPart()->getId(), $kind->getAccess()),
                 'left' => $left[$kind->getId()],
             ], array_values(array_filter($occasion->getKinds(), static fn (Kind $kind): bool => $kind->isForSaleAt($now)))),
             'times' => array_map(fn (TimeSlot $slot): array => [
                 'id' => $slot->getId(),
                 'from' => $this->clock->write($slot->getStartsAt()),
                 'until' => $this->clock->write($slot->getEndsAt()),
+                'part' => $slot->getPart()?->getId(),
+                'partName' => $slot->getPart()?->getName(),
                 'surchargeMinor' => $slot->getSurchargeMinor(),
                 'left' => $free[$slot->getId()],
             ], $slots),

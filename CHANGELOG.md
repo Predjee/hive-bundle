@@ -17,6 +17,9 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   was called off gets no ticket but the news, and the money back. A refund the payment provider refuses days later shows with the event, and can be tried again. A product in the shop that is a ticket is
   sold out when the places are, and when the event is called off. That also holds for whoever pays at the very moment it is called off.
 - For developers: `OrderRefundFailedEvent`, `RefundInterface::releasesPlaces()`, `SubmissionHoldsInterface::itemsOfOptions()` and `LatestPaymentStatusesInterface`.
+- **A planning for tickets with a time.** Say once what a usual week looks like, and only what is different for a season, a week or a single day; the shortest period counts. A calendar shows it with
+  who comes. It goes on by itself, and a day you close keeps the tickets people have and shows who to tell. A part of an event can have times of its own: one ticket for the park on Saturday, with the
+  water park at 12:00. See [Tickets](docs/user/tickets.md#planning).
 - **Tickets, and a door that scans them.** Say what is checked, such as the entrance, each day or a drink, and what each kind of ticket opens: once, once a day, ten times or as often as they
   like, at a time they chose or whenever. People choose them in a form, each participant their own, buy them as a product in the shop, or you sell them at the door. Everybody gets a code in
   the mail and on a page to show or print. Any phone is the scanner, without an account: it scans the code of a door once. An organiser sees whose phones are connected, disconnects one, and a door stops by itself after its last day. It
