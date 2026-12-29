@@ -428,12 +428,10 @@ own, so the form sits in your layout. For example `config/templates/blocks/form.
 ```
 
 Add the block to the `blocks` property of your page templates and render it in its Twig template; `block.form` is
-the selected form, or empty when the editor chose none:
+the selected form, or empty when the editor chose none, and then nothing shows:
 
 ```twig
-{% if block.form %}
-    {{ hive_form(block.form.uuid) }}
-{% endif %}
+{{ hive_form(block.form) }}
 ```
 
 Selecting a form records the page as a place where it is used: deleting the form shows that page first, and

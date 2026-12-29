@@ -126,6 +126,11 @@
     gap: $space-xs;
     align-content: start;
     min-width: 0;
+
+    /* A browser never draws a date with a time smaller than this. */
+    &:has(input[type='datetime-local']) {
+        flex-basis: 232px;
+    }
 }
 
 .count {

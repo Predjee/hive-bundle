@@ -34,6 +34,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **A planning for tickets with a time.** Say once what a usual week looks like, and only what is different for a season, a week or a single day; the shortest period counts. A calendar shows it with
   who comes. It goes on by itself, and a day you close keeps the tickets people have and shows who to tell. A part of an event can have times of its own: one ticket for the park on Saturday, with the
   water park at 12:00. See [Tickets](docs/user/tickets.md#planning).
+- `hive_form()` takes the form a page's form selection gives, `{{ hive_form(content.form) }}`, and shows nothing while the editor chose none. A UUID still works.
 - **Tickets, and a door that scans them.** Say what is checked, such as the entrance, each day or a drink, and what each kind of ticket opens: once, once a day, ten times or as often as they
   like, at a time they chose or whenever. People choose them in a form, each participant their own, buy them as a product in the shop, or you sell them at the door. Everybody gets a code in
   the mail and on a page to show or print. Any phone is the scanner, without an account: it scans the code of a door once. An organiser sees whose phones are connected, disconnects one, and a door stops by itself after its last day. It
@@ -323,6 +324,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - **Editors can set up an event right after installing.** The right *Ticket events* had no *View*, so a role that got its rights from the installer or `yiggle:hive:grant-rights` saw *New event*
   and then a refusal. Did you use the version before? Tick *View* at *Ticket events* under *Settings > User roles*.
+- The dates of a kind of ticket no longer lie over each other on a laptop.
 - **The thank-you shows on a page that browsers keep.** Sulu lets a browser keep a page for four minutes. Whoever sent a form or came back from paying within that time got the empty form from their own
   browser back, as if nothing had happened. The way back has `?hive_sent=…` now.
 - **Files right after paying.** The page after an order has a button to the downloads, not only the mail, and that mail no longer waits for a parcel when there is none. For developers:

@@ -28,6 +28,24 @@ final class HiveFormTwigFunctionTest extends IntegrationTestCase
         self::assertStringContainsString('hive_flow[step-contact][name]', $html);
     }
 
+    public function testItTakesWhatTheFormSelectionOfAPageGives(): void
+    {
+        $this->createWizard('twig-wizard');
+        $this->pushRequest();
+        $template = '{{ hive_form(content.form) }}';
+
+        self::assertStringContainsString('hive_flow[step-contact][name]', $this->render($template, [
+            'content' => [
+                'form' => $this->em->find(Form::class, 'twig-wizard'),
+            ],
+        ]));
+        self::assertSame('', trim($this->render($template, [
+            'content' => [
+                'form' => null,
+            ],
+        ])));
+    }
+
     public function testUnknownFormRendersNothing(): void
     {
         $this->pushRequest();
@@ -42,12 +60,15 @@ final class HiveFormTwigFunctionTest extends IntegrationTestCase
         self::assertSame('', trim($this->render('{{ hive_form("twig-wizard") }}')));
     }
 
-    private function render(string $template): string
+    /**
+     * @param array<string, mixed> $context
+     */
+    private function render(string $template, array $context = []): string
     {
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
 
-        return $twig->createTemplate($template)->render();
+        return $twig->createTemplate($template)->render($context);
     }
 
     private function pushRequest(): void

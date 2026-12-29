@@ -9,6 +9,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use Twig\Extension\RuntimeExtensionInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
 
 /**
@@ -27,10 +28,14 @@ final readonly class HiveFormRenderer implements RuntimeExtensionInterface
     ) {
     }
 
-    public function render(string $id): string
+    /**
+     * Takes what the form selection of a page gives: the form, or nothing while the editor chose none.
+     */
+    public function render(FormInterface|string|null $form): string
     {
+        $id = $form instanceof FormInterface ? $form->getUuid() : (string) $form;
         $request = $this->requestStack->getCurrentRequest();
-        if ($request === null) {
+        if ($request === null || $id === '') {
             return '';
         }
 
