@@ -29,6 +29,17 @@ webhooks are handled in the background, so the bundle runs on shared hosting.
 
 They are one package, `yiggle/hive-bundle`. A part that is off has no tables, no menu and no services: a site that only picks orders shows nothing of a shop.
 
+![Four sites on the same package: an evening walk, a concert, a coffee shop and a festival](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/four-sites.jpg)
+
+The same package, four times. What differs is the list of parts, and the look of the site:
+
+| Site | Parts that are on |
+|------|-------------------|
+| An evening walk: a family signs up at once and pays at once, a ticket each, scanned every evening | forms, money, tickets |
+| A concert: a name on every ticket, a limited number of places, scanned once | forms, money, tickets |
+| A coffee shop: products, a cart, order picking, accounts | everything except tickets |
+| A festival: the passes of a group and a mug to take home in one order | everything except the warehouse |
+
 ![The form builder: a step with its fields, and the step's settings with when it shows](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/form-builder.png)
 
 > **`main` is 1.0 in development.** For a site that is live today, take the [latest release](https://github.com/Predjee/hive-bundle/releases) and read the documentation of its tag.
@@ -51,7 +62,7 @@ changes only come in a major release and are listed in
 | [`yiggle/hive-dhl`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-dhl/README.md) | Labels and return labels of DHL Paket, for a shop in Germany | the shop |
 | [`yiggle/hive-woocommerce`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-woocommerce/README.md) | Sell or pick for a WooCommerce shop | the shop, or order picking |
 
-All code, issues and documentation are in this repository, the bundle in [`modules`](https://github.com/Predjee/hive-bundle/tree/main/modules) and these three in
+All code, issues and documentation are in this repository, the bundle in [`modules`](https://github.com/Predjee/hive-bundle/tree/main/modules) and these five in
 [`packages`](https://github.com/Predjee/hive-bundle/tree/main/packages).
 
 ## Features
