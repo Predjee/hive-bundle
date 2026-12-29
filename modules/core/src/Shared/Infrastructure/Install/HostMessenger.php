@@ -38,6 +38,7 @@ final readonly class HostMessenger
         'Crm\Application\Linking\Message\LinkContact',
         'Crm\Application\Linking\Message\RelinkContact',
         'Ticket\Application\Message\MakeTicketsOfForm',
+        'Ticket\Application\Message\TellTicketHolders',
         'Account\Application\Login\Message\SendLoginLink',
         'Shop\Application\Stock\Message\TellBackInStock',
         'Shop\Application\GiftCard\Message\IssueGiftCards',

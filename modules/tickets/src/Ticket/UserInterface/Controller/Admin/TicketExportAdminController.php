@@ -15,6 +15,7 @@ use Yiggle\Hive\Submission\UserInterface\Http\ExportDownloadInterface;
 use Yiggle\Hive\Ticket\Application\Admin\TicketAdminKeys;
 use Yiggle\Hive\Ticket\Application\TicketNotFound;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
+use Yiggle\Hive\Ticket\Domain\Model\TicketEntry;
 use Yiggle\Hive\Ticket\Domain\Repository\OccasionRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
 
@@ -61,7 +62,7 @@ final readonly class TicketExportAdminController
                 $ticket->getLabel(),
                 $ticket->getSubmission()?->getReference(),
                 $this->translator->trans('yiggle_hive.tickets.state.' . $ticket->getState()->value, [], 'admin', $locale),
-                $ticket->days(),
+                TicketEntry::days($ticket->getEntries()),
                 \count($entries),
                 array_first($entries)?->getAt(),
                 array_last($entries)?->getAt(),

@@ -26,6 +26,8 @@ final class AdminInputSwitchesTest extends TestCase
         'KindInput::extra',
         'KindInput::needsTicket',
         'KindInput::onSale',
+        'NewsInput::callsOff',
+        'NewsInput::givesBack',
         'PartInput::atChosenTime',
         'ProductTypeAttributeInput::required',
         'ReceiveOfflinePaymentInput::sendInvoice',

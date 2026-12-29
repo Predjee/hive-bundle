@@ -25,6 +25,12 @@ class TimeSlot
     #[ORM\Column(name: 'surcharge_minor', type: Types::BIGINT)]
     private int $surchargeMinor = 0;
 
+    /**
+     * Nobody can get a ticket for it any more. Those there are, are cancelled.
+     */
+    #[ORM\Column(name: 'called_off_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $calledOffAt = null;
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Occasion::class)]
         #[ORM\JoinColumn(name: 'occasion_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
@@ -57,6 +63,16 @@ class TimeSlot
     public function getEndsAt(): \DateTimeImmutable
     {
         return $this->endsAt;
+    }
+
+    public function isCalledOff(): bool
+    {
+        return $this->calledOffAt !== null;
+    }
+
+    public function callOff(\DateTimeImmutable $now): void
+    {
+        $this->calledOffAt ??= $now;
     }
 
     public function getPlaces(): ?int

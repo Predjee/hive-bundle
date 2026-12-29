@@ -202,6 +202,85 @@ final class Version20280501120000 extends TablesOfASlice
                     'fk_ddda3094034998f' => ['occasion_id', 'hive_ticket_occasions', 'id', 'CASCADE'],
                 ],
             ],
+            'hive_ticket_news' => [
+                'columns' => [
+                    'id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'calls_off' => [Types::BOOLEAN, []],
+                    'gives_back' => [Types::BOOLEAN, []],
+                    'subject' => [
+                        Types::STRING, [
+                            'length' => 190,
+                        ]],
+                    'text' => [Types::TEXT, []],
+                    'written_at' => [Types::DATETIME_IMMUTABLE, []],
+                    'occasion_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'kind_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                            'notnull' => false,
+                        ]],
+                    'slot_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                            'notnull' => false,
+                        ]],
+                ],
+                'primary' => ['id'],
+                'indexes' => [
+                    'idx_99b462564034998f' => ['occasion_id'],
+                    'idx_99b4625630602ca9' => ['kind_id'],
+                    'idx_99b4625659e5119c' => ['slot_id'],
+                ],
+                'foreignKeys' => [
+                    'fk_99b462564034998f' => ['occasion_id', 'hive_ticket_occasions', 'id', 'CASCADE'],
+                    'fk_99b4625630602ca9' => ['kind_id', 'hive_ticket_kinds', 'id', 'SET NULL'],
+                    'fk_99b4625659e5119c' => ['slot_id', 'hive_ticket_slots', 'id', 'SET NULL'],
+                ],
+            ],
+            'hive_ticket_news_receivers' => [
+                'columns' => [
+                    'id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'told' => [
+                        Types::STRING, [
+                            'length' => 10,
+                        ]],
+                    'money' => [
+                        Types::STRING, [
+                            'length' => 10,
+                            'notnull' => false,
+                        ]],
+                    'amount_minor' => [Types::BIGINT, []],
+                    'news_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'submission_uuid' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                ],
+                'primary' => ['id'],
+                'unique' => [
+                    'hive_ticket_news_receivers_once' => ['news_id', 'submission_uuid'],
+                ],
+                'indexes' => [
+                    'idx_a1b05474b5a459a0' => ['news_id'],
+                    'idx_a1b0547443793bc9' => ['submission_uuid'],
+                ],
+                'foreignKeys' => [
+                    'fk_a1b05474b5a459a0' => ['news_id', 'hive_ticket_news', 'id', 'CASCADE'],
+                    'fk_a1b0547443793bc9' => ['submission_uuid', 'hive_submission', 'uuid', 'CASCADE'],
+                ],
+            ],
             'hive_ticket_occasions' => [
                 'columns' => [
                     'id' => [
@@ -210,6 +289,10 @@ final class Version20280501120000 extends TablesOfASlice
                         ]],
                     'days_ahead' => [
                         Types::SMALLINT, [
+                            'notnull' => false,
+                        ]],
+                    'called_off_at' => [
+                        Types::DATETIME_IMMUTABLE, [
                             'notnull' => false,
                         ]],
                     'title' => [
@@ -328,6 +411,10 @@ final class Version20280501120000 extends TablesOfASlice
                             'length' => 36,
                         ]],
                     'surcharge_minor' => [Types::BIGINT, []],
+                    'called_off_at' => [
+                        Types::DATETIME_IMMUTABLE, [
+                            'notnull' => false,
+                        ]],
                     'starts_at' => [Types::DATETIME_IMMUTABLE, []],
                     'ends_at' => [Types::DATETIME_IMMUTABLE, []],
                     'places' => [
@@ -387,6 +474,11 @@ final class Version20280501120000 extends TablesOfASlice
                             'length' => 36,
                             'notnull' => false,
                         ]],
+                    'called_off_by' => [
+                        Types::STRING, [
+                            'length' => 36,
+                            'notnull' => false,
+                        ]],
                     'sale_id' => [
                         Types::STRING, [
                             'length' => 36,
@@ -408,12 +500,14 @@ final class Version20280501120000 extends TablesOfASlice
                     'hive_tickets_changed' => ['occasion_id', 'changed_at'],
                     'idx_d69de6f04034998f' => ['occasion_id'],
                     'idx_d69de6f059e5119c' => ['slot_id'],
+                    'idx_d69de6f0e108fd0d' => ['called_off_by'],
                     'idx_d69de6f04a7e4868' => ['sale_id'],
                     'idx_d69de6f043793bc9' => ['submission_uuid'],
                 ],
                 'foreignKeys' => [
                     'fk_d69de6f04034998f' => ['occasion_id', 'hive_ticket_occasions', 'id', 'CASCADE'],
                     'fk_d69de6f059e5119c' => ['slot_id', 'hive_ticket_slots', 'id', 'SET NULL'],
+                    'fk_d69de6f0e108fd0d' => ['called_off_by', 'hive_ticket_news', 'id', 'SET NULL'],
                     'fk_d69de6f04a7e4868' => ['sale_id', 'hive_ticket_sales', 'id', 'CASCADE'],
                     'fk_d69de6f043793bc9' => ['submission_uuid', 'hive_submission', 'uuid', 'CASCADE'],
                 ],

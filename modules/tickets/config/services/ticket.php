@@ -9,12 +9,18 @@ use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
+use Yiggle\Hive\Ticket\Application\Admin\NewsRightsInterface;
+use Yiggle\Hive\Ticket\Application\Admin\NewsView;
 use Yiggle\Hive\Ticket\Application\Admin\OccasionEditor;
 use Yiggle\Hive\Ticket\Application\Admin\OccasionView;
 use Yiggle\Hive\Ticket\Application\Admin\TicketProductsInterface;
 use Yiggle\Hive\Ticket\Application\Admin\TimeMaker;
 use Yiggle\Hive\Ticket\Application\Message\MakeTicketsOfForm;
+use Yiggle\Hive\Ticket\Application\Message\TellTicketHolders;
+use Yiggle\Hive\Ticket\Application\News\MoneyOfTicketsInterface;
+use Yiggle\Hive\Ticket\Infrastructure\Commerce\MoneyOfTickets;
 use Yiggle\Hive\Ticket\Infrastructure\Shop\TicketProducts;
+use Yiggle\Hive\Ticket\Infrastructure\Sulu\Security\NewsRights;
 use Yiggle\Hive\Ticket\Infrastructure\Sulu\Settings\TicketKindValuesProvider;
 use Yiggle\Hive\Ticket\Infrastructure\Sulu\Settings\TicketQuestionValuesProvider;
 
@@ -42,20 +48,22 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Ticket\\Domain\\Repository\\', '../../src/Ticket/Domain/Repository/');
     if ($builder->has(OrdersOfSubmissionsInterface::class)) {
         $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Commerce\\', '../../src/Ticket/Infrastructure/Commerce/');
+        $services->alias(MoneyOfTicketsInterface::class, MoneyOfTickets::class);
     }
     if ($builder->has(CurrentCartInterface::class)) {
         $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Shop\\', '../../src/Ticket/Infrastructure/Shop/');
         $services->alias(TicketProductsInterface::class, TicketProducts::class);
     }
-    SetupCheckParameters::addQueuedMessages($builder, MakeTicketsOfForm::class);
+    SetupCheckParameters::addQueuedMessages($builder, MakeTicketsOfForm::class, TellTicketHolders::class);
     ModuleRoutes::add($builder, website: [\dirname(__DIR__, 2) . '/src/Ticket/UserInterface/Controller/Website/'], admin: [\dirname(__DIR__, 2) . '/src/Ticket/UserInterface/Controller/Admin/']);
 
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Ticket\\Application\\Admin\\MessageHandler\\', '../../src/Ticket/Application/Admin/MessageHandler/');
         $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Sulu\\', '../../src/Ticket/Infrastructure/Sulu/');
-        foreach ([OccasionEditor::class, OccasionView::class, TimeMaker::class] as $service) {
+        foreach ([NewsView::class, OccasionEditor::class, OccasionView::class, TimeMaker::class] as $service) {
             $services->set($service);
         }
+        $services->alias(NewsRightsInterface::class, NewsRights::class);
         $services->get(TicketKindValuesProvider::class)->public();
         $services->get(TicketQuestionValuesProvider::class)->public();
     }

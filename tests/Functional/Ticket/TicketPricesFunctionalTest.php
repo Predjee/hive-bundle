@@ -44,7 +44,7 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
         foreach ([$quiet, $busy] as $time) {
             $this->register([
                 'when' => [
-                    'email' => 'jan@example.test',
+                    'email' => bin2hex(random_bytes(4)) . '@example.test',
                     'time' => $time,
                 ],
                 'who' => [
@@ -135,7 +135,7 @@ final class TicketPricesFunctionalTest extends TicketFunctionalTestCase
         ]);
         $answers = static fn (string $first, string $second): array => [
             'step' => [
-                'email' => 'jan@example.test',
+                'email' => bin2hex(random_bytes(4)) . '@example.test',
                 'ticket' => self::kindOf($event, $first),
                 'more' => self::kindOf($event, $second),
             ],

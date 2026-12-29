@@ -1,0 +1,17 @@
+{#- News of the organiser for who has a ticket. Read `subject`, `text`, `event`, `moneyBack` (an amount, or null), `ticketsUrl` (or null), `senderName`, `branding` and `language`. -#}
+{%- extends '@YiggleHive/notification/mail/_layout.html.twig' -%}
+
+{% block hive_mail_header %}
+    {% if branding.logoUrl %}<p style="{{ s.logo_wrap }}"><img src="{{ branding.logoUrl }}" alt="{{ senderName }}" style="{{ s.logo }}"></p>{% endif %}
+    <h1 style="{{ s.title }}">{{ subject }}</h1>
+{% endblock %}
+
+{% block hive_mail_intro %}<p style="{{ s.lead }}">{{ text|nl2br }}</p>
+    {% if moneyBack %}<p style="{{ s.lead }}">{{ 'yiggle_hive.tickets.mail.money_back'|trans({ '%amount%': moneyBack }, 'yiggle_hive', language) }}</p>{% endif %}{% endblock %}
+
+{% block hive_mail_actions %}
+    {% if ticketsUrl %}<p style="{{ s.button_wrap }}"><a href="{{ ticketsUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.tickets.mail.open'|trans({}, 'yiggle_hive', language) }}</a></p>{% endif %}
+    <p style="{{ s.lead }}">{{ 'yiggle_hive.tickets.mail.why'|trans({ '%event%': event }, 'yiggle_hive', language) }}</p>
+{% endblock %}
+
+{% block hive_mail_footer %}{% if branding.footerText %}{{ branding.footerText|nl2br }}{% else %}&copy; {{ "now"|date("Y") }} {{ senderName }}{% endif %}{% endblock %}

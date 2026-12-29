@@ -311,3 +311,14 @@
         padding-bottom: $space-l;
     }
 }
+
+.text {
+    max-width: 640px;
+    margin: 0;
+    white-space: pre-line;
+}
+
+.outcomes {
+    margin: 0;
+    padding-left: $space-l;
+}

@@ -29,10 +29,13 @@ final readonly class OpenTimes
      */
     public function of(Occasion $occasion, ?string $day = null): array
     {
+        if ($occasion->isCalledOff()) {
+            return [];
+        }
         $now = $this->clock->now();
         $ahead = $occasion->getDaysAhead();
         $slots = $this->occasions->slots($occasion, $now, $ahead === null ? null : $this->clock->endOf($this->clock->today()->modify(\sprintf('+%d days', $ahead))->format('Y-m-d')));
 
-        return $day === null ? $slots : array_values(array_filter($slots, fn (TimeSlot $slot): bool => $this->clock->local($slot->getStartsAt())->format('Y-m-d') === $day));
+        return array_values(array_filter($slots, fn (TimeSlot $slot): bool => ! $slot->isCalledOff() && ($day === null || $this->clock->local($slot->getStartsAt())->format('Y-m-d') === $day)));
     }
 }

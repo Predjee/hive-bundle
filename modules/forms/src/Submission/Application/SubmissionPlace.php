@@ -13,13 +13,14 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  *
  * @internal
  */
-final readonly class SubmissionPlace
+final readonly class SubmissionPlace implements SubmissionPlaceInterface
 {
     public function __construct(
         private FormKindRegistry $kinds,
     ) {
     }
 
+    #[\Override]
     public function of(FormInterface $form, string $submissionUuid): string
     {
         $kind = $this->kinds->of($form);

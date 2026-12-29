@@ -126,10 +126,18 @@ class TicketEntry
     }
 
     /**
-     * Who did not finish did not walk that day.
+     * On how many days somebody came.
+     *
+     * @param list<self> $entries
      */
-    public function counts(): bool
+    public static function days(array $entries): int
     {
+        return \count(array_unique(array_map(static fn (self $entry): string => $entry->day, array_filter($entries, static fn (self $entry): bool => $entry->counts()))));
+    }
+
+    private function counts(): bool
+    {
+        // Who did not finish did not walk that day.
         return $this->part->getLeaving() !== Leaving::Finish || $this->leftAt !== null;
     }
 

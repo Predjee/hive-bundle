@@ -45,7 +45,7 @@ final readonly class TicketMaker
                 continue;
             }
             $ticket->follow($one);
-            $ticket->moveTo($ticket->getState() === TicketState::Cancelled ? TicketState::Valid : $ticket->getState(), $now);
+            $ticket->moveTo(self::stateAgain($ticket), $now);
         }
         foreach (\array_slice($made, \count($planned)) as $surplus) {
             $surplus->moveTo(TicketState::Cancelled, $now);
@@ -71,6 +71,14 @@ final readonly class TicketMaker
         foreach ($this->tickets->ofSubmission($submission->getUuid()) as $ticket) {
             $ticket->forgetWhose();
         }
+    }
+
+    /**
+     * Somebody who was taken out and is back has their ticket back.
+     */
+    private static function stateAgain(Ticket $ticket): TicketState
+    {
+        return $ticket->getState() === TicketState::Cancelled && $ticket->getCalledOffBy() === null ? TicketState::Valid : $ticket->getState();
     }
 
     /**

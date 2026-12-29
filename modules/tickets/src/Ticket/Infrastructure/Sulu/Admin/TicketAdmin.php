@@ -49,7 +49,7 @@ final class TicketAdmin extends Admin
             $tickets->setIcon('su-ticket');
             $tickets->setPosition(self::POSITION);
             $tickets->setView(TicketAdminKeys::LIST_VIEW);
-            $tickets->setChildViews([TicketAdminKeys::DOOR_VIEW, TicketAdminKeys::EVENT_VIEW, TicketAdminKeys::NEW_VIEW]);
+            $tickets->setChildViews([TicketAdminKeys::DOOR_VIEW, TicketAdminKeys::EVENT_VIEW, TicketAdminKeys::NEW_VIEW, TicketAdminKeys::NEWS_VIEW]);
             $navigationItemCollection->add($tickets);
         }
     }
@@ -67,6 +67,7 @@ final class TicketAdmin extends Admin
         }
         if ($this->setsUp(PermissionTypes::EDIT)) {
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::NEW_VIEW, '/ticket-events/new', TicketAdminKeys::EVENT_VIEW_TYPE));
+            $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::NEWS_VIEW, '/ticket-events/:id/news', TicketAdminKeys::NEWS_VIEW_TYPE));
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::EVENT_VIEW, '/ticket-events/:id', TicketAdminKeys::EVENT_VIEW_TYPE)
                 ->setOption('removes', $this->setsUp(PermissionTypes::DELETE)));
         }

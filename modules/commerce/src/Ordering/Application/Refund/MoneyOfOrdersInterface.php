@@ -48,4 +48,13 @@ interface MoneyOfOrdersInterface
      * @throws RefundNotPossible
      */
     public function sendBack(OrderInterface $order, array $units, string $key): bool;
+
+    /**
+     * What {@see sendBack()} did with this key before, sent again when the payment provider never got it.
+     *
+     * @return SentBack|null null when nothing went back with it
+     *
+     * @throws RefundNotPossible
+     */
+    public function resume(OrderInterface $order, string $key): ?SentBack;
 }

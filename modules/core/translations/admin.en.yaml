@@ -190,6 +190,7 @@ yiggle_hive:
       error_class: Exception
     message:
       tickets: 'Tickets for who registered before'
+      ticket_news: 'News for who has a ticket'
       confirmation: 'Confirmation after submitting'
       payment_failed: 'Payment failed mail'
       payment_request: 'Mail with a link to pay'

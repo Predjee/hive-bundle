@@ -190,6 +190,7 @@ yiggle_hive:
       error_class: Exception
     message:
       tickets: 'Tickets voor wie zich al had aangemeld'
+      ticket_news: 'Bericht aan wie een ticket heeft'
       confirmation: 'Bevestiging na inzending'
       payment_failed: 'Mail bij mislukte betaling'
       payment_request: 'Mail met een betaallink'

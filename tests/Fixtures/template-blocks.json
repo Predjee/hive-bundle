@@ -662,6 +662,12 @@
         "title",
         "page_content"
     ],
+    "ticket/mail/news.html.twig": [
+        "hive_mail_header",
+        "hive_mail_intro",
+        "hive_mail_actions",
+        "hive_mail_footer"
+    ],
     "ticket/tickets.html.twig": [
         "title",
         "page_content",

@@ -43,6 +43,7 @@ final readonly class OccasionListAdminController
             'events' => array_map(static fn (Occasion $occasion): array => [
                 'id' => $occasion->getId(),
                 'title' => $occasion->getTitle(),
+                'calledOff' => $occasion->isCalledOff(),
                 'over' => $occasion->isOverAt($now),
                 'made' => $counts[$occasion->getId()]['made'] ?? 0,
                 'in' => $counts[$occasion->getId()]['in'] ?? 0,

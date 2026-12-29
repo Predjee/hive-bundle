@@ -47,6 +47,7 @@ final readonly class OccasionView
         return [
             'id' => $occasion->getId(),
             'title' => $occasion->getTitle(),
+            'calledOff' => $occasion->isCalledOff(),
             'daysAhead' => $occasion->getDaysAhead(),
             'currency' => $this->currency->code,
             'hasShop' => $this->products !== null,
@@ -76,6 +77,7 @@ final readonly class OccasionView
             'from' => $this->clock->write($slot->getStartsAt()),
             'until' => $this->clock->write($slot->getEndsAt()),
             'places' => $slot->getPlaces(),
+            'calledOff' => $slot->isCalledOff(),
             'surcharge' => (float) $this->currency->toDecimal($slot->getSurchargeMinor()),
             'taken' => $taken[$slot->getId()] ?? 0,
         ], $slots);

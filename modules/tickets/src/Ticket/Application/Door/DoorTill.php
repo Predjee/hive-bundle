@@ -44,7 +44,7 @@ final readonly class DoorTill
     {
         $kind = $this->occasions->find($wanted->occasionId)?->kind($wanted->kindId) ?? throw new TicketNotFound();
         $slot = $wanted->slotId === null ? null : $this->occasions->slot($wanted->slotId);
-        if (! $kind->isForSaleAt($this->clock->now())) {
+        if (! $kind->isForSaleAt($this->clock->now()) || $slot?->isCalledOff() === true) {
             throw OccasionNotChanged::because('not_for_sale', $kind->getName());
         }
         if ($wanted->quantity < 1 || $wanted->quantity > self::MOST) {

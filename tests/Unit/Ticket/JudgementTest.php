@@ -102,17 +102,17 @@ final class JudgementTest extends TestCase
         $ticket = self::ticket($occasion, [$kinds['visitor']], self::NOW);
         $at = new \DateTimeImmutable(self::NOW);
         $ticket->show($parts['walk'], new Visit($at, self::day($at)), $at);
-        self::assertSame(0, $ticket->days());
+        self::assertSame(0, TicketEntry::days($ticket->getEntries()));
 
         $ticket->show($parts['walk'], new Visit($at, self::day($at), out: true), $at);
-        self::assertSame(1, $ticket->days());
+        self::assertSame(1, TicketEntry::days($ticket->getEntries()));
         $ticket->takeBackLast($parts['walk'], $at);
-        self::assertSame(0, $ticket->days(), 'The finish was a mistake, the start was not.');
+        self::assertSame(0, TicketEntry::days($ticket->getEntries()), 'The finish was a mistake, the start was not.');
         self::assertCount(1, $ticket->getEntries());
 
         $other = self::ticket($occasion, [$kinds['visitor']], self::NOW);
         $other->show($parts['walk'], new Visit($at, self::day($at), anyway: true, out: true), $at);
-        self::assertSame(1, $other->days(), 'Nobody scanned them at the start.');
+        self::assertSame(1, TicketEntry::days($other->getEntries()), 'Nobody scanned them at the start.');
     }
 
     public function testWhoStandsAtTheDoorDecides(): void

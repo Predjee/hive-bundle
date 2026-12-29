@@ -102,7 +102,7 @@ export default class TimesCard extends React.Component {
     return h('div', { className: styles.record },
       field('hive-times-day', t('times_day'), { type: 'date', value: day, onChange: ({ target }) => this.load(target.value) }),
       times?.length === 0 && h('p', { className: styles.sub, role: 'status' }, t('times_none')),
-      h('ul', { className: styles.list }, (times ?? []).map((time) => h(TimeRow, { key: `${time.id} ${time.from} ${time.until}`, time, currency: this.props.currency, onChange: (values) => this.offer(time, values), onMove: (moved) => this.move(time, moved), onRemove: () => this.remove([time]) }))),
+      h('ul', { className: styles.list }, (times ?? []).map((time) => h(TimeRow, { key: `${time.id} ${time.from} ${time.until}`, time, currency: this.props.currency, onChange: (values) => this.offer(time, values), onMove: (moved) => this.move(time, moved), onRemove: () => this.remove([time]), onTell: () => this.props.onTell(time) }))),
       times?.some((time) => time.taken === 0) && h(Button, { small: true, variant: 'ghost', icon: 'trash', onClick: () => this.remove(times) }, t('times_remove_day')));
   }
 

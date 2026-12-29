@@ -46,12 +46,28 @@ final readonly class MoneyOfOrders implements MoneyOfOrdersInterface
     #[\Override]
     public function sendBack(OrderInterface $order, array $units, string $key): bool
     {
-        $repeated = array_any($this->made->forOrder($order), static fn (RefundInterface $refund): bool => $refund->getIdempotencyKey() === $key);
+        $repeated = $this->made($order, $key) !== null;
         $refund = $this->refunds->refund($order, $this->lines->selection($order, $units), $key);
         if (! $repeated) {
             $this->log?->record(OrderingActivity::refunded($refund));
         }
 
         return $refund->getStatus() === RefundStatus::Refunded;
+    }
+
+    #[\Override]
+    public function resume(OrderInterface $order, string $key): ?SentBack
+    {
+        if ($this->made($order, $key) === null) {
+            return null;
+        }
+        $refund = $this->refunds->refund($order, null, $key);
+
+        return new SentBack(new Money($refund->getAmountMinor(), $order->getCurrency()), $refund->getStatus() === RefundStatus::Refunded);
+    }
+
+    private function made(OrderInterface $order, string $key): ?RefundInterface
+    {
+        return array_find($this->made->forOrder($order), static fn (RefundInterface $refund): bool => $refund->getIdempotencyKey() === $key);
     }
 }

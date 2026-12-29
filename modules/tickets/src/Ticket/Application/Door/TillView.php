@@ -42,7 +42,7 @@ final readonly class TillView
     {
         $now = $this->clock->now();
         $left = $this->places->ofKinds($occasion);
-        $slots = $occasion->usesTimes() ? $this->occasions->slots($occasion, $now, $this->day->nextAfter($now)) : [];
+        $slots = $occasion->usesTimes() ? array_values(array_filter($this->occasions->slots($occasion, $now, $this->day->nextAfter($now)), static fn (TimeSlot $slot): bool => ! $slot->isCalledOff())) : [];
         $free = $this->places->ofTimes($occasion, $slots);
 
         return [

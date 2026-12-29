@@ -15,14 +15,16 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   like, at a time they chose or whenever. People choose them in a form, each participant their own, buy them as a product in the shop, or you sell them at the door. Everybody gets a code in
   the mail and on a page to show or print. Any phone is the scanner: green is come in, red says why not, and whoever stands there can let somebody in anyway. More phones work
   together, it goes on when the connection is gone, and somebody without a phone is found by name. Places count once for the site, the shop and the door. A place can scan who leaves too: a park sees how many are inside, a walk who is still on the way. A busy day can cost
-  more, an early price ends by itself, and an extra can be for who has a ticket only. Off unless `tickets.enabled` is
+  more, an early price ends by itself, and an extra can be for who has a ticket only. You tell everybody at once that it starts later, or call it off and give
+  the money back. Off unless `tickets.enabled` is
   set; see [Tickets](docs/user/tickets.md) ([ADR 095](docs/adr/095-a-ticket-is-one-person-of-a-registration.md), [ADR 096](docs/adr/096-a-kind-of-ticket-says-what-it-opens.md),
   [ADR 097](docs/adr/097-a-visit-ends-when-somebody-looks.md)).
 - **A question in a group can take its options from a list too**, such as products of the shop or tickets of an event. That only worked for questions outside one.
 - **A repeated group calls its rows what they are.** *Walker 1*, *Walker 2* instead of *Row 1*, with one word in the settings of the group.
 - **Whoever comes back from paying sees the result.** With a form halfway down a page they landed at the top, and had to look for *Thank you* themselves.
 - **Starting a form over empties the overview of what it costs too.** It kept the old total beside an empty form.
-- For developers: `SubmissionAnswersCorrectedEvent`, `SubmissionAnonymizedEvent` and `CountedEntriesInterface`, which gives everybody in a submission with what they chose. `KeepsPlacesInterface` says that an availability of yours keeps places for people
+- For developers: `OwnMailInterface` sends a mail of your own to who sent a form, `MoneyOfOrdersInterface::resume()` sends a refund again that did not reach the payment provider,
+  `SubmissionAnswersCorrectedEvent`, `SubmissionAnonymizedEvent` and `CountedEntriesInterface`, which gives everybody in a submission with what they chose. `KeepsPlacesInterface` says that an availability of yours keeps places for people
   and no goods, `Field::getOptionSources()` gives the lists of a group too, and `SiteClock::text()` writes the parts of a moment you name.
 - **A wrong address can be put right.** Until an order is sent, *Correct the address…* changes where it goes, on the packing slip, the label and in a connected system. The invoice stays.
 - **So can what somebody typed.** *More actions > Correct the details…* is for a misspelled name, another runner in the team or a mistyped email address, which gets the confirmation at once. Lists and

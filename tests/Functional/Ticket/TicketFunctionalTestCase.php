@@ -8,6 +8,10 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\TicketTestKernel;
 use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
@@ -79,10 +83,33 @@ abstract class TicketFunctionalTestCase extends FunctionalTestCase
 
     /**
      * @param array<string, array<string, mixed>> $answers by step
+     *
+     * @return string where they go after it
      */
-    protected function register(array $answers): void
+    protected function register(array $answers): string
     {
-        new WebsiteFlowWalker($this->client)->complete('park', $answers);
+        $next = new WebsiteFlowWalker($this->client)->complete('park', $answers);
+        $this->em->clear();
+
+        return $next;
+    }
+
+    /**
+     * The form is paid online, by a provider that asks what should happen.
+     */
+    protected function takePayments(): void
+    {
+        $form = $this->em->find(Form::class, 'park') ?? self::fail('There is no form yet.');
+        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(PaymentMode::Online, FakePaymentProvider::ALIAS)));
+        $this->em->flush();
+        $this->em->clear();
+    }
+
+    protected function pay(string $url): void
+    {
+        $page = $this->client->request('GET', $url);
+        self::assertResponseIsSuccessful();
+        $this->client->submit($page->selectButton('Paid')->form());
         $this->em->clear();
     }
 

@@ -203,6 +203,10 @@ erDiagram
     hive_tickets ||--|{ hive_ticket_has_kind : "is"
     hive_ticket_has_kind }o--|| hive_ticket_kinds : "of"
     hive_ticket_slots |o--o{ hive_tickets : "for"
+    hive_ticket_occasions ||--o{ hive_ticket_news : "is told"
+    hive_ticket_news ||--o{ hive_ticket_news_receivers : "to"
+    hive_ticket_news_receivers }o--|| hive_submission : "of"
+    hive_ticket_news |o--o{ hive_tickets : "calls off"
     hive_tickets ||--o{ hive_ticket_entries : "let somebody in"
 ```
 
@@ -214,6 +218,7 @@ erDiagram
 | `hive_ticket_slots` | A time people can choose, with its places and what a ticket costs more then |
 | `hive_ticket_forms`, `hive_ticket_products` | This form gives everybody that kind; this item of the shop is that kind |
 | `hive_ticket_sales` | So many were sold at the door, and how they were paid |
+| `hive_ticket_news`, `hive_ticket_news_receivers` | What everybody was told, also that it is called off; per registration whether they heard it and what happened to their money |
 | `hive_tickets`, `hive_ticket_has_kind` | One person of a registration, an order or a sale, with the code, whether it still counts, what it is and what that cost |
 | `hive_ticket_entries` | Somebody came in, once per ticket, part and `turn`: `#1` of a card, `2027-05-18#1` of a day. `left_at` when they were scanned on the way out |
 

@@ -3,6 +3,9 @@ yiggle_hive:
     surcharge: '+ %amount% per ticket'
     needs_ticket: '%ticket% hoort bij een ticket. Kies er ook een ticket bij.'
     mail:
+      money_back: 'Je krijgt %amount% terug, op dezelfde manier als je betaalde.'
+      open: 'Open je tickets'
+      why: 'Je krijgt deze mail omdat je een ticket hebt voor %event%.'
       button: 'Open je ticket|Open je %count% tickets'
       text: 'Laat de code bij de ingang zien, op je telefoon of op papier.|Iedereen heeft een eigen code. Laat die bij de ingang zien, op een telefoon of op papier.'
     page:

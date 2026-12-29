@@ -66,7 +66,7 @@ each, for 40 people. Look at a day and open a time to change its places, to move
 **A busy day costs more?** Give its times an *Extra per ticket*, such as 7.50 in the holidays. Everybody of a family pays it; what is free stays free, and an extra costs the same on any day.
 Fill in the period again with *Change the times that are there already too* to change a season at once.
 
-**Moving a time** moves everybody who has a ticket for it, and every door hears it.
+**Moving a time** moves everybody who has a ticket for it, and every door hears it. They do not know yet, so press *Tell them*.
 
 ## How people get one
 
@@ -150,6 +150,24 @@ from the start. Whoever shows up on another day than they chose is looked up, wh
 
 *Download the list* gives everybody with the number of days they came, how often, and the first and the last time. With *Days to complete it*, such as 4 for a walk of four evenings, the filter
 *Did them all* shows who earned the medal. *Copy* makes the same event for next year.
+
+## Tell everybody
+
+It starts an hour later, bring a coat, parking is full: open the event and press *Tell everybody*. Write to everybody with a ticket, to one kind of ticket or to one time. It says how many mails
+that are before anything goes out. The mail comes from the sender of the form somebody used, in its look, with a button to their tickets. Who bought at the door gave no address.
+
+**It does not go on?** Switch on *Call it off* on the same screen, for all of it or for one time. Right away the tickets let nobody in and nobody can get one any more. With *Give the money back*
+everybody gets what they paid for these tickets, the way they paid, and their mail says how much. The rest of their order stays, such as a T-shirt.
+
+Under *Told before* you see who heard it, how much went back, and what is left for you:
+
+| It says | Do this |
+|---------|---------|
+| *No mail address: call them* | The form did not ask for one. Open the name to see what they filled in |
+| *Pay back €30.00 by bank or in cash* | They paid by bank or at the desk, so no payment provider can send it back |
+| *The money did not go back* | The payment provider did not answer. *Try again*; nobody gets a second mail or their money twice |
+
+Calling off needs *Delete* on *Ticket events*, and giving money back the right to refund orders. You cannot take it back: for a new date, *Copy* the event.
 
 ## When something changes
 

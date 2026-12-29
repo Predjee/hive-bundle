@@ -32,6 +32,12 @@ class Occasion
     private ?int $daysAhead = null;
 
     /**
+     * Nobody can get a ticket for it any more. Those there are, are cancelled.
+     */
+    #[ORM\Column(name: 'called_off_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $calledOffAt = null;
+
+    /**
      * @var Collection<int, Part>
      */
     #[ORM\OneToMany(targetEntity: Part::class, mappedBy: 'occasion', cascade: ['persist'], orphanRemoval: true)]
@@ -71,6 +77,16 @@ class Occasion
     public function rename(string $title): void
     {
         $this->title = $title;
+    }
+
+    public function isCalledOff(): bool
+    {
+        return $this->calledOffAt !== null;
+    }
+
+    public function callOff(\DateTimeImmutable $now): void
+    {
+        $this->calledOffAt ??= $now;
     }
 
     public function getDaysAhead(): ?int

@@ -59,6 +59,13 @@ class Ticket
     #[ORM\JoinColumn(name: 'slot_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?TimeSlot $slot;
 
+    /**
+     * With what it was for. A correction of the registration does not bring it back.
+     */
+    #[ORM\ManyToOne(targetEntity: News::class)]
+    #[ORM\JoinColumn(name: 'called_off_by', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?News $calledOffBy = null;
+
     #[ORM\Column(name: 'made_at', type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $madeAt;
 
@@ -203,7 +210,7 @@ class Ticket
     }
 
     /**
-     * As it was registered, also after a correction. The code stays.
+     * As it was registered, also after a correction. The code stays, and so does what it cost when only a name changed.
      */
     public function follow(PlannedTicket $planned): void
     {
@@ -216,7 +223,6 @@ class Ticket
             $this->kinds->clear();
             array_map($this->kinds->add(...), $planned->kinds);
         }
-        // Somebody corrected a name: a price that changed since is not theirs.
         $this->worthMinor = $isSame ? $this->worthMinor : $planned->worthMinor();
     }
 
@@ -224,6 +230,11 @@ class Ticket
     {
         $this->holder = null;
         $this->label = null;
+    }
+
+    public function getCalledOffBy(): ?News
+    {
+        return $this->calledOffBy;
     }
 
     public function moveTo(TicketState $state, \DateTimeImmutable $now): void
@@ -265,13 +276,5 @@ class Ticket
             $last->getLeftAt() === null ? $this->entries->removeElement($last) : $last->stay();
             $this->changedAt = $now;
         }
-    }
-
-    /**
-     * On how many days they came.
-     */
-    public function days(): int
-    {
-        return \count(array_unique(array_map(static fn (TicketEntry $entry): string => $entry->getDay(), array_filter($this->getEntries(), static fn (TicketEntry $entry): bool => $entry->counts()))));
     }
 }

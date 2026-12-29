@@ -149,7 +149,7 @@ class Kind
      */
     public function isForSaleAt(\DateTimeImmutable $now): bool
     {
-        return ($this->saleFrom === null || $now >= $this->saleFrom) && ($this->saleUntil === null || $now <= $this->saleUntil);
+        return ! $this->occasion->isCalledOff() && ($this->saleFrom === null || $now >= $this->saleFrom) && ($this->saleUntil === null || $now <= $this->saleUntil);
     }
 
     public function sellBetween(?\DateTimeImmutable $from, ?\DateTimeImmutable $until): void

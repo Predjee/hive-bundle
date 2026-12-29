@@ -9,6 +9,7 @@ use Yiggle\Hive\Ticket\Application\TicketPicture;
 use Yiggle\Hive\Ticket\Domain\Model\Access;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
+use Yiggle\Hive\Ticket\Domain\Model\TicketEntry;
 
 /**
  * A ticket as its page shows it.
@@ -36,7 +37,7 @@ final readonly class ShownTicket
             'state' => $ticket->getState()->value,
             'time' => $ticket->getSlot() === null ? null : $this->times->full($ticket->getSlot(), $locale),
             'opens' => self::opens($ticket),
-            'days' => $ticket->days(),
+            'days' => TicketEntry::days($ticket->getEntries()),
             'picture' => $this->picture->svg($ticket->getCode()),
         ];
     }
