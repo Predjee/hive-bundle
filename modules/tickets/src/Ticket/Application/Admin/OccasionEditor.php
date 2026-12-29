@@ -92,13 +92,21 @@ final readonly class OccasionEditor
         $part->expectAtChosenTime($input->atChosenTime, $input->minutesEarly);
         $part->completeAfter($input->goal);
         $part->watchWhoLeaves($input->leaving);
+        $this->during($name, static fn (?\DateTimeImmutable $from, ?\DateTimeImmutable $until) => $part->open($from, $until), $input->from, $input->until);
+
+        return $part;
+    }
+
+    /**
+     * @param \Closure(\DateTimeImmutable|null, \DateTimeImmutable|null): void $set
+     */
+    private function during(string $name, \Closure $set, ?string $from, ?string $until): void
+    {
         try {
-            $part->open($this->clock->read($input->from), $this->clock->read($input->until));
+            $set($this->clock->read($from), $this->clock->read($until));
         } catch (\InvalidArgumentException) {
             throw OccasionNotChanged::because('until_before_from', $name);
         }
-
-        return $part;
     }
 
     /**
@@ -111,7 +119,8 @@ final readonly class OccasionEditor
         $kind->rename($name, $position);
         $kind->sell($this->currency->toMinor($input->price ?? 0), $input->places, $input->onSale);
         $kind->lastFor($input->daysValid);
-        $kind->comeOnTop($input->extra);
+        $kind->comeOnTop($input->extra, $input->needsTicket);
+        $this->during($name, static fn (?\DateTimeImmutable $from, ?\DateTimeImmutable $until) => $kind->sellBetween($from, $until), $input->saleFrom, $input->saleUntil);
         foreach ($parts as $id => $part) {
             $access = $input->access[$id] ?? null;
             $access === null ? $kind->giveNoAccessTo($part) : $kind->giveAccess($part, $access['times'], $access['per']);

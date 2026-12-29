@@ -54,18 +54,26 @@ final readonly class DayOptions implements OptionListsInterface
         $slots = $occasion === null ? [] : $this->times->of($occasion);
         $left = $occasion === null ? [] : $this->places->ofTimes($occasion, $slots);
         $days = [];
-        $free = [];
         foreach ($slots as $slot) {
-            $day = $this->texts->dayOf($slot);
-            $days[$day] ??= $slot;
-            $free[$day] = ($free[$day] ?? false) || $left[$slot->getId()] !== 0;
+            $days[$this->texts->dayOf($slot)][] = $slot;
         }
 
-        return array_map(function (string $day, TimeSlot $slot) use ($request, $free): SourceOption {
-            $option = new SourceOption($day, $this->texts->day($slot, $request->locale));
+        return array_map(fn (string $day, array $ofDay): SourceOption => $this->option($day, $ofDay, $left, $request->locale), array_keys($days), array_values($days));
+    }
 
-            return $free[$day] ? $option : $option->soldOut();
-        }, array_keys($days), array_values($days));
+    /**
+     * @param non-empty-list<TimeSlot> $slots
+     * @param array<string, int|null>  $left  by time
+     */
+    private function option(string $day, array $slots, array $left, string $locale): SourceOption
+    {
+        $option = new SourceOption($day, $this->texts->day($slots[0], $locale));
+        // With one price all day they know it now.
+        $isOnePrice = \count(array_unique(array_map(static fn (TimeSlot $slot): int => $slot->getSurchargeMinor(), $slots))) === 1;
+        $more = $isOnePrice ? $this->texts->surcharge($slots[0], $locale) : null;
+        $option = $more === null ? $option : $option->withHint($more);
+
+        return array_any($slots, static fn (TimeSlot $slot): bool => $left[$slot->getId()] !== 0) ? $option : $option->soldOut();
     }
 
     #[\Override]

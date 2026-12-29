@@ -47,6 +47,8 @@ midnight belongs to the day it started, as a new day begins at five in the morni
 | Two drinks with a ticket | Check *Bar*, and make a ticket *Two drinks* that *comes on top of a ticket*. It goes on the same code |
 | A family ticket with one code | A ticket that opens the entrance five times. The door says how many are left |
 | A backstage pass | Check *Backstage*, and open it with one kind of ticket |
+| A water park that only goes with the park | Check it by itself, and make a ticket that *comes on top of a ticket* and is there *Only with a ticket*. A form refuses it without one |
+| An early price | Two tickets: one that is *On sale until* the first of March, one that is *On sale from* then. *How many there are* ends it sooner |
 | Not more than 60 on the balcony | *How many there are* on that ticket. It counts the site, the shop and the door together |
 
 **Do you want to know who left?** With *Scan who leaves too?* a phone at that place scans in or out. *They may come back in that day* is for a park or a festival: who goes for a sandwich
@@ -59,7 +61,12 @@ instead.
 ### Times
 
 With *Only at the time they chose* on something you check, *Times* appears. Make them for a whole period at once, such as every Saturday and Sunday in June from 10:00 to 17:00, an hour
-each, for 40 people. Look at a day to change the places of one time, or to remove those nobody chose. *Minutes early* is how long before their time the door lets people in.
+each, for 40 people. Look at a day and open a time to change its places, to move it, or to remove it when nobody chose it. *Minutes early* is how long before their time the door lets people in.
+
+**A busy day costs more?** Give its times an *Extra per ticket*, such as 7.50 in the holidays. Everybody of a family pays it; what is free stays free, and an extra costs the same on any day.
+Fill in the period again with *Change the times that are there already too* to change a season at once.
+
+**Moving a time** moves everybody who has a ticket for it, and every door hears it.
 
 ## How people get one
 
@@ -69,7 +76,7 @@ Add a question of the type *Choice with price*, and under *Options from* choose 
 out cannot be chosen. In a [group](building-forms.md) such as *Participants* everybody chooses their own, and each gets a code with their name.
 
 For times, add another question with the times of the event. Asked once, the whole family comes at that time and takes a place each. When there are many days, ask for the day in an earlier
-step with the list of days; the times then are only those of that day.
+step with the list of days; the times then are only those of that day. Do some times cost more? Ask for the time in a step before the tickets, so people see what each ticket costs then.
 
 Does everybody get the same? Then there is nothing to choose: open the form, go to *Settings* and switch on *Give tickets*.
 

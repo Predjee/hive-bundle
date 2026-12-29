@@ -6,9 +6,11 @@ namespace Yiggle\Hive\Ticket\Application\Offer;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
+use Yiggle\Hive\Form\Application\OptionSource\FollowsAnswersInterface;
 use Yiggle\Hive\Form\Application\OptionSource\OptionListsInterface;
 use Yiggle\Hive\Form\Application\OptionSource\OptionRequest;
 use Yiggle\Hive\Form\Application\OptionSource\SourceOption;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Ticket\Application\Places\PlacesLeft;
 use Yiggle\Hive\Ticket\Application\Places\TicketPlaces;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
@@ -16,18 +18,19 @@ use Yiggle\Hive\Ticket\Domain\Model\Occasion;
 use Yiggle\Hive\Ticket\Domain\Repository\OccasionRepositoryInterface;
 
 /**
- * The kinds of tickets of an occasion as choices in any form, with their price and the places that are left.
+ * The kinds of tickets of an occasion as choices in any form, with their price at the time somebody chose and the places that are left.
  *
  * @internal
  */
 #[AsOptionSource(self::KEY)]
-final readonly class KindOptions implements OptionListsInterface
+final readonly class KindOptions implements OptionListsInterface, FollowsAnswersInterface
 {
     public const string KEY = 'tickets';
 
     public function __construct(
         private OccasionRepositoryInterface $occasions,
         private PlacesLeft $places,
+        private SiteClock $clock,
         private TranslatorInterface $translator,
     ) {
     }
@@ -51,9 +54,14 @@ final readonly class KindOptions implements OptionListsInterface
         $occasion = $this->occasions->find($list);
         $left = $occasion === null ? [] : $this->places->ofKinds($occasion);
 
-        return array_map(static function (Kind $kind) use ($left): SourceOption {
-            $option = new SourceOption($kind->getId(), mb_strcut($kind->getName(), 0, SourceOption::MAX_LENGTH), $kind->getPriceMinor(), itemReference: TicketPlaces::reference($kind->getId())->value);
-            if (! $kind->isOnSale()) {
+        $chosen = ChosenAnswer::in($request, TimeOptions::KEY . ':' . $list);
+        $slot = $chosen === null ? null : $this->occasions->slot($chosen);
+        $slot = $slot?->getOccasion() === $occasion ? $slot : null;
+        $now = $this->clock->now();
+
+        return array_map(static function (Kind $kind) use ($left, $slot, $now): SourceOption {
+            $option = new SourceOption($kind->getId(), mb_strcut($kind->getName(), 0, SourceOption::MAX_LENGTH), $kind->priceAt($slot), itemReference: TicketPlaces::reference($kind->getId())->value);
+            if (! $kind->isOnSale() || ! $kind->isForSaleAt($now)) {
                 return $option->notOffered();
             }
 

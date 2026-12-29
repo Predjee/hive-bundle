@@ -3,10 +3,11 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { interfaceLocale } from '../../shared/interfaceLocale';
 import { getJson, sendForJson } from '../../shared/request';
-import { Button, Card, FieldLabel, Hint, Note, PillChoices, SectionHeader, TextInput } from '../../shared/ui';
+import { Button, Card, FieldLabel, Hint, MoneyInput, Note, PillChoices, SectionHeader, SwitchRow, TextInput } from '../../shared/ui';
 import styles from '../Tickets.scss';
 import { numberOf } from './eventModel';
-import { dayOf, hoursText, weekdays } from './timesModel';
+import TimeRow from './TimeRow';
+import { dayOf, weekdays } from './timesModel';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.event.${key}`, parameters);
@@ -17,7 +18,7 @@ const field = (id, label, input, hint = null) => h('div', { className: styles.fi
 export default class TimesCard extends React.Component {
   state = {
     day: dayOf(new Date()), times: null, error: null, busy: false,
-    plan: { from: dayOf(new Date()), until: dayOf(new Date()), weekdays: [], starts: '10:00', ends: '17:00', minutes: 60, places: 20 },
+    plan: { from: dayOf(new Date()), until: dayOf(new Date()), weekdays: [], starts: '10:00', ends: '17:00', minutes: 60, places: 20, surcharge: null, changesOthers: false },
   };
 
   componentDidMount() {
@@ -59,11 +60,19 @@ export default class TimesCard extends React.Component {
     }, this.fail);
   };
 
-  offer = (time, places) => {
-    this.setState(({ times }) => ({ times: times.map((one) => (one.id === time.id ? { ...one, places } : one)) }));
-    window.clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => sendForJson('PUT', `${this.url}/${time.id}`, { places }).catch(this.fail), 500);
+  offer = (time, values) => {
+    const changed = { ...time, ...values };
+    this.setState(({ times }) => ({ times: times.map((one) => (one.id === time.id ? changed : one)) }));
+    window.clearTimeout(this.timers[time.id]);
+    this.timers[time.id] = window.setTimeout(() => sendForJson('PUT', `${this.url}/${time.id}`, { places: changed.places, surcharge: changed.surcharge }).catch(this.fail), 500);
   };
+
+  timers = {};
+
+  move = (time, { from, until }) => sendForJson('PUT', `${this.url}/${time.id}`, { places: time.places, surcharge: time.surcharge, from, until }).then(() => {
+    snackbarStore.add({ type: 'success', text: t('times_moved') }, 4000);
+    this.load(from.slice(0, 10));
+  }, this.fail);
 
   remove = (times) => sendForJson('DELETE', this.url, { ids: times.map((time) => time.id) }).then(({ removed }) => {
     snackbarStore.add({ type: removed > 0 ? 'success' : 'warning', text: t('times_removed', { count: removed }) }, 4000);
@@ -78,7 +87,12 @@ export default class TimesCard extends React.Component {
     return h('div', { className: styles.record },
       h('div', { className: styles.fields }, text('from', t('times_from'), 'date'), text('until', t('times_until'), 'date')),
       h(PillChoices, { name: 'hive-times-weekdays', legend: t('times_weekdays'), multiple: true, value: plan.weekdays, onChange: (days) => this.plan({ weekdays: days }), choices: weekdays(interfaceLocale()) }),
-      h('div', { className: styles.fields }, text('starts', t('times_starts'), 'time'), text('ends', t('times_ends'), 'time'), number('minutes', t('times_minutes')), number('places', t('times_places'))),
+      h('div', { className: styles.fields }, text('starts', t('times_starts'), 'time'), text('ends', t('times_ends'), 'time'), number('minutes', t('times_minutes')), number('places', t('times_places')),
+        h('div', { className: styles.field },
+          h(FieldLabel, { htmlFor: 'hive-times-surcharge' }, t('times_surcharge')),
+          h(MoneyInput, { id: 'hive-times-surcharge', value: plan.surcharge ?? undefined, currency: this.props.currency, locale: interfaceLocale(), onChange: (surcharge) => this.plan({ surcharge: surcharge ?? null }) }),
+          h(Hint, null, t('times_surcharge_text')))),
+      h(SwitchRow, { id: 'hive-times-others', label: t('times_others'), checked: plan.changesOthers, onChange: (changesOthers) => this.plan({ changesOthers }) }),
       h(Button, { loading: busy, disabled: busy, onClick: this.make }, t('times_make')));
   }
 
@@ -88,14 +102,7 @@ export default class TimesCard extends React.Component {
     return h('div', { className: styles.record },
       field('hive-times-day', t('times_day'), { type: 'date', value: day, onChange: ({ target }) => this.load(target.value) }),
       times?.length === 0 && h('p', { className: styles.sub, role: 'status' }, t('times_none')),
-      h('ul', { className: styles.list }, (times ?? []).map((time) => {
-        const hours = hoursText(time, interfaceLocale());
-
-        return h('li', { key: time.id, className: styles.person },
-          h('span', { className: styles.what }, h('strong', null, hours), h('span', { className: styles.sub }, t('times_taken', { taken: time.taken }))),
-          h(TextInput, { type: 'number', min: 0, className: styles.count, 'aria-label': `${t('times_places')} ${hours}`, value: time.places ?? '', onChange: ({ target }) => this.offer(time, numberOf(target.value)) }),
-          time.taken === 0 && h(Button, { small: true, iconOnly: true, icon: 'trash', onClick: () => this.remove([time]) }, t('times_remove', { time: hours })));
-      })),
+      h('ul', { className: styles.list }, (times ?? []).map((time) => h(TimeRow, { key: `${time.id} ${time.from} ${time.until}`, time, currency: this.props.currency, onChange: (values) => this.offer(time, values), onMove: (moved) => this.move(time, moved), onRemove: () => this.remove([time]) }))),
       times?.some((time) => time.taken === 0) && h(Button, { small: true, variant: 'ghost', icon: 'trash', onClick: () => this.remove(times) }, t('times_remove_day')));
   }
 

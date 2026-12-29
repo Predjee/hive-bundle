@@ -2,7 +2,7 @@ import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Button, Card, FieldLabel, Hint, SectionHeader, Select, SwitchRow, TextInput } from '../../shared/ui';
 import styles from '../Tickets.scss';
-import { numberOf } from './eventModel';
+import { minuteOf, numberOf } from './eventModel';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.event.${key}`, parameters);
@@ -12,9 +12,6 @@ const LEAVING = {
   return: 'yiggle_hive.tickets.event.leaving_return',
   finish: 'yiggle_hive.tickets.event.leaving_finish',
 };
-
-/** `2027-05-18T17:00:00` for a field that takes no seconds. */
-const minuteOf = (moment) => (moment ?? '').slice(0, 16);
 
 function Field({ id, label, hint = null, ...input }) {
   return h('div', { className: styles.field },

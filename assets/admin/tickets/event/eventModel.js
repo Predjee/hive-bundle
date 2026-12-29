@@ -10,7 +10,7 @@ const newId = () => {
 };
 
 const PART = { from: null, until: null, atChosenTime: false, minutesEarly: 0, goal: null, leaving: 'free', inUse: false };
-const KIND = { price: null, places: null, daysValid: null, extra: false, onSale: true, access: [], skus: [], inUse: false, taken: 0 };
+const KIND = { price: null, places: null, daysValid: null, extra: false, needsTicket: false, onSale: true, saleFrom: null, saleUntil: null, access: [], skus: [], inUse: false, taken: 0 };
 
 export const newPart = (values) => ({ ...PART, id: newId(), ...values });
 
@@ -106,8 +106,11 @@ export function copyOf(event, title) {
   const parts = event.parts.map((part) => newPart({ ...part, id: newId(), from: null, until: null, inUse: false }));
   const idOf = Object.fromEntries(event.parts.map((part, index) => [part.id, parts[index].id]));
 
-  return { title, daysAhead: event.daysAhead, parts, kinds: event.kinds.map((kind) => newKind({ ...kind, id: newId(), inUse: false, taken: 0, skus: [], access: kind.access.map((access) => ({ ...access, part: idOf[access.part] })) })) };
+  return { title, daysAhead: event.daysAhead, parts, kinds: event.kinds.map((kind) => newKind({ ...kind, id: newId(), inUse: false, taken: 0, skus: [], saleFrom: null, saleUntil: null, access: kind.access.map((access) => ({ ...access, part: idOf[access.part] })) })) };
 }
+
+/** `2027-05-18T17:00:00+02:00` for a field that takes no seconds. */
+export const minuteOf = (moment) => (moment ?? '').slice(0, 16);
 
 /** An empty number field is no limit. */
 export const numberOf = (text) => {

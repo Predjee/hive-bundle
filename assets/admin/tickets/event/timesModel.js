@@ -14,3 +14,6 @@ export function weekdays(locale) {
 const hour = (iso, locale) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
 export const hoursText = (time, locale) => `${hour(time.from, locale)} – ${hour(time.until, locale)}`;
+
+/** What one costs at a time. As the server counts it: what is free stays free, and what comes on top costs the same at any time. */
+export const priceAt = (kind, time) => (!kind?.priceMinor || kind.extra ? kind?.priceMinor ?? 0 : kind.priceMinor + (time?.surchargeMinor ?? 0));

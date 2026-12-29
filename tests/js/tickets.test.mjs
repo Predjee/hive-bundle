@@ -4,7 +4,7 @@ import test from 'node:test';
 import { counts, found, isComplete, isOnce } from '../../assets/admin/tickets/doorCounts.js';
 import { dayAt, detailsOf, isInside, judged, judgedOut, mayBeOverruled, merged, opensPart, partToCheck, ticketOf, timesLeft, withTicket, withVisit, written } from '../../assets/admin/tickets/doorModel.js';
 import { copyOf, openingOf, started, withNewPart, withOpening, withoutPart, withTimes } from '../../assets/admin/tickets/event/eventModel.js';
-import { dayOf, weekdays } from '../../assets/admin/tickets/event/timesModel.js';
+import { dayOf, priceAt, weekdays } from '../../assets/admin/tickets/event/timesModel.js';
 import { momentOfToday } from '../../assets/admin/shared/moments.js';
 import { doorPart, doorQueue } from '../../assets/admin/tickets/doorQueue.js';
 import { DoorSync } from '../../assets/admin/tickets/doorSync.js';
@@ -237,6 +237,15 @@ test('a copy is for next year: nobody has a ticket yet', () => {
   assert.deepEqual([next.title, next.parts[0].from, next.kinds[0].taken, next.kinds[0].inUse, next.kinds[0].skus], ['Next', null, 0, false, []]);
   assert.deepEqual(next.kinds.map((kind) => next.parts.map((part) => openingOf(kind, part))), event.kinds.map((kind) => event.parts.map((part) => openingOf(kind, part))));
   assert.equal(next.parts.some((part) => event.parts.some((other) => other.id === part.id)), false);
+});
+
+test('a busy time costs more, except for what is free or comes on top', () => {
+  const busy = { surchargeMinor: 750 };
+  assert.equal(priceAt({ priceMinor: 3000, extra: false }, busy), 3750);
+  assert.equal(priceAt({ priceMinor: 3000, extra: true }, busy), 3000);
+  assert.equal(priceAt({ priceMinor: 0, extra: false }, busy), 0);
+  assert.equal(priceAt({ priceMinor: 3000, extra: false }, undefined), 3000);
+  assert.equal(priceAt(undefined, busy), 0);
 });
 
 test('days are those of the editor, and the week starts on Monday', () => {

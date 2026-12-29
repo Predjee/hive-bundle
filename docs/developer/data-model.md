@@ -211,10 +211,10 @@ erDiagram
 | `hive_ticket_occasions` | What there are tickets for: an evening, a festival, a season |
 | `hive_ticket_parts` | Something of it that is checked by itself, with its hours |
 | `hive_ticket_kinds`, `hive_ticket_access` | A kind of ticket with its price and places; how often it opens a part |
-| `hive_ticket_slots` | A time people can choose, with its places |
+| `hive_ticket_slots` | A time people can choose, with its places and what a ticket costs more then |
 | `hive_ticket_forms`, `hive_ticket_products` | This form gives everybody that kind; this item of the shop is that kind |
 | `hive_ticket_sales` | So many were sold at the door, and how they were paid |
-| `hive_tickets`, `hive_ticket_has_kind` | One person of a registration, an order or a sale, with the code, whether it still counts and what it is |
+| `hive_tickets`, `hive_ticket_has_kind` | One person of a registration, an order or a sale, with the code, whether it still counts, what it is and what that cost |
 | `hive_ticket_entries` | Somebody came in, once per ticket, part and `turn`: `#1` of a card, `2027-05-18#1` of a day. `left_at` when they were scanned on the way out |
 
 Places that are taken are rows of `hive_reservations`, as for any form, with `ticket:` and the id of the kind or the time.

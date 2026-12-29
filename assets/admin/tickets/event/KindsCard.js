@@ -1,10 +1,10 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { interfaceLocale } from '../../shared/interfaceLocale';
-import { Button, Card, FieldLabel, Hint, MoneyInput, SectionHeader, Select, SwitchRow, TextInput } from '../../shared/ui';
+import { Button, Card, FieldLabel, Hint, MoneyInput, SectionHeader, Select, TextInput } from '../../shared/ui';
 import styles from '../Tickets.scss';
 import { numberOf, openingOf, OPENING_KEYS, timesOf, withOpening, withTimes } from './eventModel';
-import ProductsField from './ProductsField';
+import KindMore from './KindMore';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.event.${key}`, parameters);
@@ -46,20 +46,7 @@ function Kind({ event, kind, currency, hasShop, onChange, onRemove }) {
     h('fieldset', { className: styles.openings },
       h('legend', null, t('opens')),
       event.parts.map((part) => h(Opening, { key: part.id, id: `${id}-opens-${part.id}`, kind, part, onChange: (access) => change({ access }) }))),
-    h('details', null,
-      h('summary', { className: styles.summary }, t('more')),
-      h('div', { className: styles.fields },
-        h('div', { className: styles.field },
-          h(FieldLabel, { htmlFor: `${id}-days` }, t('kind_days')),
-          h(TextInput, { id: `${id}-days`, type: 'number', min: 1, value: kind.daysValid ?? '', 'aria-describedby': `${id}-days-hint`, onChange: ({ target }) => change({ daysValid: numberOf(target.value) }) }),
-          h(Hint, { id: `${id}-days-hint` }, t('kind_days_text'))),
-        h('div', { className: styles.field },
-          h(SwitchRow, { id: `${id}-extra`, label: t('kind_extra'), describedBy: `${id}-extra-hint`, checked: kind.extra, onChange: (extra) => change({ extra }) }),
-          h(Hint, { id: `${id}-extra-hint` }, t('kind_extra_text'))),
-        h('div', { className: styles.field },
-          h(SwitchRow, { id: `${id}-sale`, label: t('kind_on_sale'), describedBy: `${id}-sale-hint`, checked: kind.onSale, onChange: (onSale) => change({ onSale }) }),
-          h(Hint, { id: `${id}-sale-hint` }, t('kind_on_sale_text')))),
-      hasShop && h(ProductsField, { id: `${id}-products`, skus: kind.skus, onChange: (skus) => change({ skus }) })),
+    h(KindMore, { id, kind, hasShop, change }),
     event.kinds.length > 1 && !kind.inUse && h(Button, { small: true, variant: 'ghost', icon: 'trash', onClick: () => onRemove(kind.id) }, t('kind_remove', { name: kind.name })));
 }
 

@@ -45,10 +45,11 @@ class DoorSale
         private \DateTimeImmutable $soldAt,
         #[ORM\Column(name: 'sold_by', type: Types::INTEGER, nullable: true)]
         private ?int $soldBy,
+        ?TimeSlot $slot = null,
     ) {
         $this->id = Uuid::v7()->toRfc4122();
         $this->occasion = $kind->getOccasion();
-        $this->amountMinor = $paidWith === PaidWith::Free ? 0 : $kind->getPriceMinor() * $quantity;
+        $this->amountMinor = $paidWith === PaidWith::Free ? 0 : $kind->priceAt($slot) * $quantity;
     }
 
     public function getId(): string

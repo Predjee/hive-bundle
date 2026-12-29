@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Ticket\Domain\Repository;
 
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
+use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 
 /**
  * @internal
@@ -52,6 +53,11 @@ interface TicketRepositoryInterface
      * @return array<string, true> the ids of kinds, parts and times that a ticket or an entry holds on to
      */
     public function inUse(Occasion $occasion): array;
+
+    /**
+     * What everybody has for a time changed, so doors ask for them again.
+     */
+    public function changedAt(TimeSlot $slot, \DateTimeImmutable $now): void;
 
     /**
      * Stored with the next flush.

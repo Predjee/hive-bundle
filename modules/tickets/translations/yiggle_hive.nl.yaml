@@ -1,5 +1,7 @@
 yiggle_hive:
   tickets:
+    surcharge: '+ %amount% per ticket'
+    needs_ticket: '%ticket% hoort bij een ticket. Kies er ook een ticket bij.'
     mail:
       button: 'Open je ticket|Open je %count% tickets'
       text: 'Laat de code bij de ingang zien, op je telefoon of op papier.|Iedereen heeft een eigen code. Laat die bij de ingang zien, op een telefoon of op papier.'

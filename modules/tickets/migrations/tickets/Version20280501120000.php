@@ -174,7 +174,16 @@ final class Version20280501120000 extends TablesOfASlice
                             'notnull' => false,
                         ]],
                     'extra' => [Types::BOOLEAN, []],
+                    'needs_ticket' => [Types::BOOLEAN, []],
                     'on_sale' => [Types::BOOLEAN, []],
+                    'sale_from' => [
+                        Types::DATETIME_IMMUTABLE, [
+                            'notnull' => false,
+                        ]],
+                    'sale_until' => [
+                        Types::DATETIME_IMMUTABLE, [
+                            'notnull' => false,
+                        ]],
                     'name' => [
                         Types::STRING, [
                             'length' => 190,
@@ -318,6 +327,7 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::STRING, [
                             'length' => 36,
                         ]],
+                    'surcharge_minor' => [Types::BIGINT, []],
                     'starts_at' => [Types::DATETIME_IMMUTABLE, []],
                     'ends_at' => [Types::DATETIME_IMMUTABLE, []],
                     'places' => [
@@ -361,6 +371,7 @@ final class Version20280501120000 extends TablesOfASlice
                             'length' => 190,
                             'notnull' => false,
                         ]],
+                    'worth_minor' => [Types::BIGINT, []],
                     'state' => [
                         Types::STRING, [
                             'length' => 10,

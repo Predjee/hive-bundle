@@ -69,7 +69,7 @@ final readonly class OccasionHandlers
     public function changeTime(ChangeTime $message): TimeSlot
     {
         $slot = $this->occasions->slot($message->slotId) ?? throw new TicketNotFound();
-        $slot->offer($message->places);
+        $this->times->change($slot, $message->input);
 
         return $slot;
     }

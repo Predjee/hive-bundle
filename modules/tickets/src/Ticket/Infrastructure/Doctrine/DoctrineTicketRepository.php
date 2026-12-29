@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ticket\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\RowLock;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\Model\TicketEntry;
+use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\TicketState;
 
@@ -147,6 +149,15 @@ final readonly class DoctrineTicketRepository implements TicketRepositoryInterfa
         }
 
         return $ids;
+    }
+
+    #[\Override]
+    public function changedAt(TimeSlot $slot, \DateTimeImmutable $now): void
+    {
+        $this->em->createQuery('UPDATE ' . Ticket::class . ' ticket SET ticket.changedAt = :now WHERE ticket.slot = :slot')
+            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
+            ->setParameter('slot', $slot)
+            ->execute();
     }
 
     #[\Override]

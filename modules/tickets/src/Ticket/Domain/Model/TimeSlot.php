@@ -22,6 +22,9 @@ class TimeSlot
     #[ORM\Column(name: 'id', length: 36)]
     private string $id;
 
+    #[ORM\Column(name: 'surcharge_minor', type: Types::BIGINT)]
+    private int $surchargeMinor = 0;
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Occasion::class)]
         #[ORM\JoinColumn(name: 'occasion_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
@@ -61,8 +64,29 @@ class TimeSlot
         return $this->places;
     }
 
-    public function offer(?int $places): void
+    /**
+     * What a ticket costs more at this time, such as in the holidays.
+     */
+    public function getSurchargeMinor(): int
+    {
+        return $this->surchargeMinor;
+    }
+
+    public function offer(?int $places, int $surchargeMinor = 0): void
     {
         $this->places = $places === null ? null : max(0, $places);
+        $this->surchargeMinor = max(0, $surchargeMinor);
+    }
+
+    /**
+     * For everybody who has a ticket for it.
+     */
+    public function moveTo(\DateTimeImmutable $startsAt, \DateTimeImmutable $endsAt): void
+    {
+        if ($startsAt >= $endsAt) {
+            throw new \InvalidArgumentException('It ends after it starts.');
+        }
+        $this->startsAt = $startsAt;
+        $this->endsAt = $endsAt;
     }
 }

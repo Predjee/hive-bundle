@@ -27,4 +27,9 @@ final readonly class PlannedTicket
         public ?TimeSlot $slot = null,
     ) {
     }
+
+    public function worthMinor(): int
+    {
+        return array_sum(array_map(fn (Kind $kind): int => $kind->priceAt($this->slot), $this->kinds));
+    }
 }

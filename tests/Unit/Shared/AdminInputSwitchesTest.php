@@ -24,6 +24,7 @@ final class AdminInputSwitchesTest extends TestCase
         'CopyProductLanguageInput::overwrite',
         // KindInput and PartInput read what the screen sent themselves, with a default.
         'KindInput::extra',
+        'KindInput::needsTicket',
         'KindInput::onSale',
         'PartInput::atChosenTime',
         'ProductTypeAttributeInput::required',
@@ -32,6 +33,7 @@ final class AdminInputSwitchesTest extends TestCase
         'StartImportInput::newChoices',
         'StartImportInput::trial',
         'StepFieldSettingsInput::required',
+        'TimesInput::changesOthers',
     ];
 
     public function testASwitchNobodyTouchedIsNoError(): void

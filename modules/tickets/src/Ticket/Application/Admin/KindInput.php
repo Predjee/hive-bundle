@@ -24,7 +24,13 @@ final readonly class KindInput
 
     public bool $extra;
 
+    public bool $needsTicket;
+
     public bool $onSale;
+
+    public ?string $saleFrom;
+
+    public ?string $saleUntil;
 
     /**
      * @var array<string, array{times: int|null, per: Period}> by part
@@ -54,6 +60,9 @@ final readonly class KindInput
         $this->places = WholeNumber::of($data['places'] ?? null);
         $this->daysValid = WholeNumber::of($data['daysValid'] ?? null);
         $this->extra = ($data['extra'] ?? false) === true;
+        $this->needsTicket = ($data['needsTicket'] ?? false) === true;
+        $this->saleFrom = OccasionInput::text($data, 'saleFrom') ?: null;
+        $this->saleUntil = OccasionInput::text($data, 'saleUntil') ?: null;
         $this->onSale = ($data['onSale'] ?? true) !== false;
         $this->access = $access;
         $this->skus = array_values(array_filter(array_map(static fn (mixed $sku): string => \is_scalar($sku) ? trim((string) $sku) : '', \is_array($data['skus'] ?? null) ? $data['skus'] : [])));

@@ -28,6 +28,13 @@ final readonly class TimesInput
 
     public ?int $places;
 
+    public mixed $surcharge;
+
+    /**
+     * Those that are there already get these places and this surcharge too.
+     */
+    public bool $changesOthers;
+
     /**
      * @param array<mixed> $data
      */
@@ -41,6 +48,8 @@ final readonly class TimesInput
         $this->ends = OccasionInput::text($data, 'ends');
         $this->minutes = WholeNumber::of($data['minutes'] ?? null) ?? 0;
         $this->places = WholeNumber::of($data['places'] ?? null);
+        $this->surcharge = $data['surcharge'] ?? null;
+        $this->changesOthers = ($data['changesOthers'] ?? false) === true;
     }
 
     /**

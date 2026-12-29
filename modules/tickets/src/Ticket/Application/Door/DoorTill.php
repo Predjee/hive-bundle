@@ -44,12 +44,15 @@ final readonly class DoorTill
     {
         $kind = $this->occasions->find($wanted->occasionId)?->kind($wanted->kindId) ?? throw new TicketNotFound();
         $slot = $wanted->slotId === null ? null : $this->occasions->slot($wanted->slotId);
+        if (! $kind->isForSaleAt($this->clock->now())) {
+            throw OccasionNotChanged::because('not_for_sale', $kind->getName());
+        }
         if ($wanted->quantity < 1 || $wanted->quantity > self::MOST) {
             throw OccasionNotChanged::because('quantity');
         }
 
         return $this->whilePlacesLast(array_values(array_filter([$kind, $slot])), $wanted->quantity, function () use ($kind, $slot, $wanted): array {
-            $sale = new DoorSale($kind, $wanted->quantity, $wanted->paidWith, $this->clock->now(), $wanted->by);
+            $sale = new DoorSale($kind, $wanted->quantity, $wanted->paidWith, $this->clock->now(), $wanted->by, $slot);
             $this->sales->add($sale);
             $sold = array_map(static fn (int $place): Ticket => Ticket::soldAtTheDoor($sale, $place, new PlannedTicket($kind->getOccasion(), [$kind], null, $kind->getName(), $slot)), range(1, $wanted->quantity));
             array_map($this->tickets->add(...), $sold);

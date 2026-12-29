@@ -39,8 +39,20 @@ class Kind
     #[ORM\Column(name: 'extra', type: Types::BOOLEAN)]
     private bool $extra = false;
 
+    /**
+     * Such an extra is not sold to who has no ticket yet.
+     */
+    #[ORM\Column(name: 'needs_ticket', type: Types::BOOLEAN)]
+    private bool $needsTicket = false;
+
     #[ORM\Column(name: 'on_sale', type: Types::BOOLEAN)]
     private bool $onSale = true;
+
+    #[ORM\Column(name: 'sale_from', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $saleFrom = null;
+
+    #[ORM\Column(name: 'sale_until', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $saleUntil = null;
 
     /**
      * @var Collection<int, Access>
@@ -86,6 +98,14 @@ class Kind
         return $this->priceMinor;
     }
 
+    /**
+     * A busy time costs more. What is free stays free, and what comes on top costs the same at any time.
+     */
+    public function priceAt(?TimeSlot $slot): int
+    {
+        return $this->priceMinor === 0 || $this->extra ? $this->priceMinor : $this->priceMinor + ($slot?->getSurchargeMinor() ?? 0);
+    }
+
     public function getPlaces(): ?int
     {
         return $this->places;
@@ -109,6 +129,38 @@ class Kind
         return $this->onSale;
     }
 
+    public function needsTicket(): bool
+    {
+        return $this->extra && $this->needsTicket;
+    }
+
+    public function getSaleFrom(): ?\DateTimeImmutable
+    {
+        return $this->saleFrom;
+    }
+
+    public function getSaleUntil(): ?\DateTimeImmutable
+    {
+        return $this->saleUntil;
+    }
+
+    /**
+     * On the site and at the door.
+     */
+    public function isForSaleAt(\DateTimeImmutable $now): bool
+    {
+        return ($this->saleFrom === null || $now >= $this->saleFrom) && ($this->saleUntil === null || $now <= $this->saleUntil);
+    }
+
+    public function sellBetween(?\DateTimeImmutable $from, ?\DateTimeImmutable $until): void
+    {
+        if ($from !== null && $until !== null && $from >= $until) {
+            throw new \InvalidArgumentException('It ends after it starts.');
+        }
+        $this->saleFrom = $from;
+        $this->saleUntil = $until;
+    }
+
     public function rename(string $name, int $position): void
     {
         $this->name = $name;
@@ -127,9 +179,10 @@ class Kind
         $this->daysValid = $daysValid !== null && $daysValid > 0 ? $daysValid : null;
     }
 
-    public function comeOnTop(bool $extra): void
+    public function comeOnTop(bool $extra, bool $needsTicket = false): void
     {
         $this->extra = $extra;
+        $this->needsTicket = $needsTicket;
     }
 
     /**

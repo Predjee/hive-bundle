@@ -71,6 +71,12 @@ class Ticket
     #[ORM\Column(name: 'label', length: self::MAX_LENGTH, nullable: true)]
     private ?string $label;
 
+    /**
+     * What its kinds cost when it was made, before a discount.
+     */
+    #[ORM\Column(name: 'worth_minor', type: Types::BIGINT)]
+    private int $worthMinor;
+
     #[ORM\Column(name: 'state', length: 10, enumType: TicketState::class)]
     private TicketState $state = TicketState::Valid;
 
@@ -178,14 +184,14 @@ class Ticket
         return $this->label;
     }
 
+    public function getWorthMinor(): int
+    {
+        return $this->worthMinor;
+    }
+
     public function getState(): TicketState
     {
         return $this->state;
-    }
-
-    public function getChangedAt(): \DateTimeImmutable
-    {
-        return $this->changedAt;
     }
 
     /**
@@ -201,6 +207,7 @@ class Ticket
      */
     public function follow(PlannedTicket $planned): void
     {
+        $isSame = isset($this->slot) && $this->slot === $planned->slot && $this->getKinds() === $planned->kinds;
         $this->occasion = $planned->occasion;
         $this->slot = $planned->slot;
         $this->holder = $planned->holder === null ? null : mb_substr($planned->holder, 0, self::MAX_LENGTH);
@@ -209,6 +216,8 @@ class Ticket
             $this->kinds->clear();
             array_map($this->kinds->add(...), $planned->kinds);
         }
+        // Somebody corrected a name: a price that changed since is not theirs.
+        $this->worthMinor = $isSame ? $this->worthMinor : $planned->worthMinor();
     }
 
     public function forgetWhose(): void

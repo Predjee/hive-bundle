@@ -76,6 +76,7 @@ final readonly class OccasionView
             'from' => $this->clock->write($slot->getStartsAt()),
             'until' => $this->clock->write($slot->getEndsAt()),
             'places' => $slot->getPlaces(),
+            'surcharge' => (float) $this->currency->toDecimal($slot->getSurchargeMinor()),
             'taken' => $taken[$slot->getId()] ?? 0,
         ], $slots);
     }
@@ -110,7 +111,10 @@ final readonly class OccasionView
             'places' => $kind->getPlaces(),
             'daysValid' => $kind->getDaysValid(),
             'extra' => $kind->isExtra(),
+            'needsTicket' => $kind->needsTicket(),
             'onSale' => $kind->isOnSale(),
+            'saleFrom' => $this->clock->write($kind->getSaleFrom()),
+            'saleUntil' => $this->clock->write($kind->getSaleUntil()),
             'access' => array_map(static fn (Access $access): array => [
                 'part' => $access->getPart()->getId(),
                 'times' => $access->getTimes(),
