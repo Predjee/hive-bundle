@@ -33,11 +33,27 @@ final class PageRoutesTest extends TestCase
         self::assertSame([
             'cart.nl' => '/winkelwagen',
             'section.nl' => '/mijn-account/{slug}',
+            'section_save.nl' => '/mijn-account/{slug}',
             'search.nl' => '/zoeken',
             'search.en' => '/search',
         ], array_map(static fn (Route $route): string => $route->getPath(), array_filter($routes->all(), static fn (string $name): bool => str_contains($name, '.'), \ARRAY_FILTER_USE_KEY)));
         self::assertSame('', $routes->get('cart.nl')?->getCondition());
         self::assertSame('/_hive/{_locale}/cart', $routes->get('cart')?->getPath());
+    }
+
+    /**
+     * A form without an address of its own is sent to the page it is on.
+     */
+    public function testAPageTakesWhatItsOwnFormSends(): void
+    {
+        $routes = $this->with([
+            'account' => [
+                'nl' => '/mijn-account',
+            ],
+        ]);
+
+        self::assertSame(['POST'], $routes->get('section_save.nl')?->getMethods());
+        self::assertNull($routes->get('cart_add.nl'));
     }
 
     public function testAPageNobodyKnowsIsNamedWithTheOnesThereAre(): void
@@ -92,6 +108,7 @@ final class PageRoutesTest extends TestCase
         $routes->add('cart', new Route('/_hive/{_locale}/cart', methods: ['GET']));
         $routes->add('cart_add', new Route('/_hive/{_locale}/cart/add', methods: ['POST']));
         $routes->add('section', new Route('/_hive/{_locale}/account/{slug}', methods: ['GET']));
+        $routes->add('section_save', new Route('/_hive/{_locale}/account/{slug}', methods: ['POST']));
         $routes->add('search', new Route('/_hive/{_locale}/catalog/search'));
         $routes->add('webhook', new Route('/_hive/webhook/{provider}', methods: ['POST']));
         new PageRoutes(new PageAddresses($pages, [], new KernelPlaces('nl', ['en'])))->addTo($routes);

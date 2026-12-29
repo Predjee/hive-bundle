@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Matcher\RequestMatcherInterface;
+use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouterInterface;
 use Yiggle\Hive\Shared\Application\Url\WebsitePathsInterface;
 use Yiggle\Hive\Shop\Application\Review\ReviewLink;
@@ -61,10 +62,32 @@ final class PageAddressesFunctionalTest extends ShopFunctionalTestCase
     {
         $router = self::getContainer()->get('router');
         self::assertInstanceOf(RouterInterface::class, $router);
-        foreach (['hive_shop_cart_add', 'hive_shop_cart_change', 'hive_payment_webhook', 'hive_form'] as $name) {
+        foreach (['hive_shop_cart_add', 'hive_payment_webhook', 'hive_form'] as $name) {
             self::assertStringStartsWith('/_hive/', (string) $router->getRouteCollection()->get($name)?->getPath(), $name);
             self::assertNull($router->getRouteCollection()->get($name . '.nl'), $name);
         }
+    }
+
+    /**
+     * A form without an address of its own is sent to the page it is on, such as the one to choose another time for a ticket.
+     */
+    public function testAPageTakesWhatItsOwnFormSends(): void
+    {
+        $router = self::getContainer()->get('router');
+        self::assertInstanceOf(RouterInterface::class, $router);
+        $routes = $router->getRouteCollection();
+        $sent = 0;
+        foreach ($routes->all() as $name => $route) {
+            if (\in_array('GET', $route->getMethods(), true) || $route->getMethods() === [] || str_contains($name, '.')) {
+                continue;
+            }
+            $page = array_find_key($routes->all(), static fn (Route $other, string $of): bool => $other->getPath() === $route->getPath() && \in_array('GET', $other->getMethods(), true) && $routes->get($of . '.nl') !== null);
+            if ($page !== null) {
+                ++$sent;
+                self::assertSame($routes->get($page . '.nl')?->getPath(), $routes->get($name . '.nl')?->getPath(), $name);
+            }
+        }
+        self::assertGreaterThan(0, $sent);
     }
 
     public function testLinksOnAPageLeadToTheAddressesOfThatWebsite(): void

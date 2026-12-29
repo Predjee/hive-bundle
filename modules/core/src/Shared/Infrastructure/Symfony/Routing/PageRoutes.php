@@ -35,8 +35,9 @@ final readonly class PageRoutes
     {
         $pages = $this->addresses->all();
         $used = [];
+        $shown = self::shown($routes);
         foreach ($routes->all() as $name => $route) {
-            $page = self::pageOf($route, array_keys($pages));
+            $page = \in_array($route->getPath(), $shown, true) ? self::pageOf($route, array_keys($pages)) : null;
             if ($page !== null) {
                 $used[$page] = true;
                 $this->addLanguages($routes, $name, $page, $everywhere);
@@ -112,13 +113,23 @@ final readonly class PageRoutes
     }
 
     /**
+     * What somebody can open. A form on such a page is sent to the address of the page itself, so what takes it has that address as well.
+     *
+     * @return list<string>
+     */
+    private static function shown(RouteCollection $routes): array
+    {
+        return array_values(array_map(
+            static fn (Route $route): string => $route->getPath(),
+            array_filter($routes->all(), static fn (Route $route): bool => $route->getMethods() === [] || \in_array('GET', $route->getMethods(), true)),
+        ));
+    }
+
+    /**
      * @param list<string> $pages
      */
     private static function pageOf(Route $route, array $pages): ?string
     {
-        if ($route->getMethods() !== [] && ! \in_array('GET', $route->getMethods(), true)) {
-            return null;
-        }
         $found = array_filter($pages, static fn (string $page): bool => str_starts_with($route->getPath() . '/', self::START . $page . '/'));
         usort($found, static fn (string $one, string $other): int => \strlen($other) <=> \strlen($one));
 
@@ -131,8 +142,8 @@ final readonly class PageRoutes
     private static function known(RouteCollection $routes): array
     {
         $pages = [];
-        foreach ($routes as $route) {
-            if (preg_match('#^' . preg_quote(self::START, '#') . '([^{]+?)(?:/\{.*)?$#', $route->getPath(), $match) === 1 && ($route->getMethods() === [] || \in_array('GET', $route->getMethods(), true))) {
+        foreach (self::shown($routes) as $path) {
+            if (preg_match('#^' . preg_quote(self::START, '#') . '([^{]+?)(?:/\{.*)?$#', $path, $match) === 1) {
                 $pages[] = $match[1];
             }
         }
