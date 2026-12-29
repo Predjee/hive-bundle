@@ -37,6 +37,10 @@ final readonly class ConditionalFieldOptions
                 ...(\is_array($fieldOptions['row_attr'] ?? null) ? $fieldOptions['row_attr'] : []),
                 self::REQUIRED_WHEN_SHOWN => '1',
             ];
+            if (($fieldOptions['expanded'] ?? false) === true) {
+                // Without it Symfony offers "None of these", which is no answer to this question.
+                $fieldOptions['placeholder'] = false;
+            }
         }
 
         return [

@@ -32,7 +32,7 @@
     margin: 0;
     padding: 12px 16px;
     border-radius: var(--hive-radius-md);
-    background: var(--hive-primary-soft);
+    background: var(--hive-success-bg);
     color: var(--hive-text);
 }
 

@@ -22,6 +22,9 @@
     --hive-danger-bg: rgba(190, 18, 60, 0.08);
     --hive-danger-border: rgba(190, 18, 60, 0.25);
 
+    --hive-success: #15803d;
+    --hive-success-bg: rgba(21, 128, 61, 0.1);
+
     --hive-font-body: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
     --hive-font-heading: var(--hive-font-body);
 
@@ -2278,8 +2281,8 @@ legend.hive-catalog-choice__label {
 }
 
 .hive-catalog-product__available {
-    background: var(--hive-primary-soft);
-    color: var(--hive-primary-text);
+    background: var(--hive-success-bg);
+    color: var(--hive-success);
 }
 
 .hive-catalog-product__sold-out {
@@ -2565,9 +2568,9 @@ a.hive-catalog-card:hover .hive-catalog-card__name {
 .hive-finder__found.is-fitting,
 .hive-finder__found.is-not-fitting {
     padding: 12px 16px;
-    border-inline-start: 4px solid var(--hive-primary-dark);
+    border-inline-start: 4px solid var(--hive-success);
     border-radius: var(--hive-radius-sm);
-    background: var(--hive-primary-soft);
+    background: var(--hive-success-bg);
     font-weight: 600;
 }
 
@@ -3041,7 +3044,7 @@ a.hive-catalog-button {
     margin: 0;
     padding: 12px 16px;
     border-radius: var(--hive-radius-md);
-    background: var(--hive-primary-soft);
+    background: var(--hive-success-bg);
     color: var(--hive-text);
 }
 

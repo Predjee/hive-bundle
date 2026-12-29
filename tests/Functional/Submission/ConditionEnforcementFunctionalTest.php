@@ -191,6 +191,31 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         ], json_decode((string) $details->attr('data-hive-condition'), true));
     }
 
+    public function testARequiredChoiceThatIsHiddenOffersNoWayOut(): void
+    {
+        $hiveForm = $this->hiveForm();
+        $step = new Step('contact');
+        $hiveForm->formSteps()->add($step);
+        $this->field($step, 'gate', 'checkbox', 0);
+        $roof = $this->field($step, 'roof', 'choice_with_price', 1);
+        $roof->makeRequired(true);
+        $roof->showWhen(new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('contact', 'gate'), ConditionOperator::IsChecked)]));
+        $roof->getField()->configure([
+            'presentation' => 'tiles',
+            'options' => [[
+                'type' => 'option',
+                'label' => 'Clay tiles',
+                'value' => 'clay',
+            ]],
+        ]);
+        $this->save($hiveForm);
+
+        $row = $this->client->request('GET', '/_hive/form/conditional')->filter('[data-hive-condition-name="roof"]');
+
+        self::assertSame(['clay'], $row->filter('input[type="radio"]')->extract(['value']));
+        self::assertStringNotContainsString('None of these', $row->text());
+    }
+
     public function testHiddenFieldStaysRenderedAfterAValidationError(): void
     {
         $hiveForm = $this->hiveForm();

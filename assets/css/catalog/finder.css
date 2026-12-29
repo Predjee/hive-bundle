@@ -51,9 +51,9 @@
 .hive-finder__found.is-fitting,
 .hive-finder__found.is-not-fitting {
     padding: 12px 16px;
-    border-inline-start: 4px solid var(--hive-primary-dark);
+    border-inline-start: 4px solid var(--hive-success);
     border-radius: var(--hive-radius-sm);
-    background: var(--hive-primary-soft);
+    background: var(--hive-success-bg);
     font-weight: 600;
 }
 
