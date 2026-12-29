@@ -114,6 +114,25 @@ final class TicketMoneyFunctionalTest extends TicketFunctionalTestCase
         ], $this->callOff()['money']['done'], 'What was refunded before does not go back again, and what her time cost does.');
     }
 
+    public function testOneOfThreeEqualTicketsIsTheOneOfThatPerson(): void
+    {
+        $this->pay($this->order([
+            'Jan' => 'Adult',
+            'Mia' => 'Adult',
+            'Lea' => 'Adult',
+        ]));
+        $mia = array_find($this->json('GET', $this->refund())['lines'], static fn (array $line): bool => str_contains((string) $line['label'], '# 2') && str_contains((string) $line['label'], 'Adult')) ?? self::fail('Her line is not there.');
+        $this->json('POST', $this->refund(), [
+            'quantities' => [
+                $mia['key'] => 1,
+            ],
+            'idempotencyKey' => 'mia',
+        ]);
+
+        self::assertSame(['valid', 'blocked', 'valid'], $this->states());
+        self::assertSame([3, 0, 3, 0], $this->taken(), 'Her place stays hers until somebody gives it away.');
+    }
+
     public function testWhoPaysAfterItWasCalledOffHearsItAndGetsTheMoneyBack(): void
     {
         $pay = $this->order([

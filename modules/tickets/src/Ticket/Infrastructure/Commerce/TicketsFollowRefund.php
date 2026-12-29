@@ -15,8 +15,7 @@ use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\TicketState;
 
 /**
- * No money, no entry. A part of an order blocks the tickets of which nothing is paid any more. Which of three equal ones it was for, somebody at the desk
- * has to say.
+ * No money, no entry. A part of an order blocks the tickets of which nothing is paid any more.
  *
  * After the units of the refund itself are given back, and before the mail about it.
  *
@@ -28,7 +27,7 @@ final readonly class TicketsFollowRefund
     public function __construct(
         private TicketMaker $maker,
         private TicketRepositoryInterface $tickets,
-        private TicketLines $lines,
+        private GivenBack $givenBack,
         private TicketPlaces $places,
         private SiteClock $clock,
     ) {
@@ -41,7 +40,7 @@ final readonly class TicketsFollowRefund
         if ($event->order->getState() === OrderState::Refunded) {
             $this->maker->cancel($submission);
         } else {
-            foreach ($this->lines->givenBack($event->order, array_values(array_filter($tickets, self::isValid(...)))) as $ticket) {
+            foreach ($this->givenBack->among($event->order, array_values(array_filter($tickets, self::isValid(...)))) as $ticket) {
                 $ticket->moveTo(TicketState::Blocked, $this->clock->now());
             }
         }

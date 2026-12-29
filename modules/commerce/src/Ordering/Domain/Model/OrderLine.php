@@ -145,6 +145,17 @@ final class OrderLine implements OrderLineInterface
         return $this->text->itemTitle;
     }
 
+    /**
+     * The title of a row ends with it. A group inside a row counts its own rows.
+     */
+    #[\Override]
+    public function getRow(): ?int
+    {
+        $isInGroup = $this->text->groupKey !== null && ! str_contains($this->text->groupKey, '.');
+
+        return $isInGroup && preg_match('/ (\d+)$/', (string) $this->text->itemTitle, $number) === 1 ? (int) $number[1] : null;
+    }
+
     #[\Override]
     public function getArticleNumber(): ?string
     {

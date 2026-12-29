@@ -191,7 +191,7 @@ tickets do not count. What came in on the bank, with discounts and fees, is unde
 | What happens | What the ticket does |
 |--------------|----------------------|
 | You cancel the registration, or give all the money back | It does not let anybody in any more |
-| You give the money of one of their tickets back | That ticket is blocked. With three of the same kind it cannot know who does not come: block that one at the door |
+| You give the money of one of their tickets back | That ticket is blocked. Where nobody has a row of their own, such as three of the same in the shop, it cannot know which one: block it at the door |
 | Their bank takes the payment back | Nothing. The door says so with their name, and you decide |
 | You take back a sale at the door | Its tickets do not let anybody in any more, and the places are free |
 | Somebody comes at another time | The code stays, and every door knows. Correcting the registration later does not put the old time back |

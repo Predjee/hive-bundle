@@ -28,7 +28,13 @@ final readonly class PlannedTicket
         public ?string $holder = null,
         public ?string $label = null,
         public ?TimeSlot $slot = null,
+        public ?FormRow $row = null,
     ) {
+    }
+
+    public function inRow(FormRow $row): self
+    {
+        return new self($this->occasion, $this->kinds, $this->holder, $this->label, $this->slot, $row);
     }
 
     /**

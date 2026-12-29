@@ -8,6 +8,7 @@ use Yiggle\Hive\Shared\Domain\Joined;
 use Yiggle\Hive\Submission\Application\Entries\CountedEntriesInterface;
 use Yiggle\Hive\Submission\Application\Entries\CountedEntry;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Ticket\Domain\FormRow;
 use Yiggle\Hive\Ticket\Domain\Model\FormTickets;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
@@ -38,8 +39,10 @@ final readonly class FormTicketSource implements TicketSourceInterface
             return [];
         }
         $planned = [];
-        foreach ($this->entries->of($submission, $question) as $entry) {
-            $planned = [...$planned, ...$this->ofEntry($entry, $shared, $settings)];
+        foreach ($this->entries->of($submission, $question) as $number => $entry) {
+            foreach ($this->ofEntry($entry, $shared, $settings) as $one) {
+                $planned[] = $question === null ? $one : $one->inRow(new FormRow($question, $number + 1));
+            }
         }
 
         return $planned;

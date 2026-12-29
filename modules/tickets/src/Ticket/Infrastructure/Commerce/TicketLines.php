@@ -63,30 +63,6 @@ final readonly class TicketLines
     }
 
     /**
-     * Those of which everything that was paid went back.
-     *
-     * @param list<Ticket> $tickets
-     *
-     * @return list<Ticket>
-     */
-    public function givenBack(OrderInterface $order, array $tickets): array
-    {
-        $soldAs = $this->soldAs($order, $tickets);
-        $left = [];
-        foreach ($this->money->itemsOf($order) as $item) {
-            if (isset($soldAs[$item->position])) {
-                $left[$soldAs[$item->position]] = ($left[$soldAs[$item->position]] ?? 0) + $item->left;
-            }
-        }
-
-        return array_values(array_filter($tickets, static function (Ticket $ticket) use ($left): bool {
-            $paid = array_intersect_key($left, array_flip(array_map(static fn (Kind $kind): string => $kind->getId(), $ticket->getKinds())));
-
-            return $paid !== [] && array_sum($paid) === 0;
-        }));
-    }
-
-    /**
      * @param array<int, string> $soldAs
      * @param array<int, int>    $free   positions with something left
      */
@@ -117,13 +93,13 @@ final readonly class TicketLines
     }
 
     /**
-     * What was chosen in a form is the value of the choice; what was bought in the shop is an item.
+     * Which lines are for a kind or a time. What was chosen in a form is the value of the choice; what was bought in the shop is an item.
      *
      * @param list<Ticket> $tickets
      *
      * @return array<int, string> the id of a kind or a time, by position
      */
-    private function soldAs(OrderInterface $order, array $tickets): array
+    public function soldAs(OrderInterface $order, array $tickets): array
     {
         $references = $options = [];
         foreach ($order->getLines() as $line) {

@@ -34,6 +34,11 @@ interface OrderLineInterface
     public function getItemTitle(): ?string;
 
     /**
+     * Which row of a group that repeats, such as 2 for the second walker; null for what belongs to no row.
+     */
+    public function getRow(): ?int;
+
+    /**
      * What was sold, as it was numbered when the order was placed; null for what has no article number.
      */
     public function getArticleNumber(): ?string;
