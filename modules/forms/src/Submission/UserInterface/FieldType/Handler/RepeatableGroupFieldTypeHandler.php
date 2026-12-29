@@ -15,6 +15,7 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\FieldType\RowContainerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\Application\Rows\CountedRows;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\RepeatableGroupType;
 
@@ -65,6 +66,10 @@ final class RepeatableGroupFieldTypeHandler extends AbstractFieldTypeHandler imp
         }
 
         return FieldSetting::list(
+            FieldSetting::singleSelect('presentation', 'yiggle_hive.form.field.repeatable_group.presentation', [
+                'rows' => 'yiggle_hive.form.field.repeatable_group.presentation_rows',
+                CountedRows::PRESENTATION => 'yiggle_hive.form.field.repeatable_group.presentation_counts',
+            ]),
             FieldSetting::number('minRows', 'yiggle_hive.form.field.repeatable_group.min_rows')->colspan(6)->min('0')->step('1'),
             FieldSetting::number('maxRows', 'yiggle_hive.form.field.repeatable_group.max_rows')->colspan(6)->min('0')->step('1'),
             FieldSetting::toggle('takesList', 'yiggle_hive.form.field.repeatable_group.takes_list'),
@@ -96,7 +101,8 @@ final class RepeatableGroupFieldTypeHandler extends AbstractFieldTypeHandler imp
         $message = fn (string $key): string => $this->translator->trans($key, [], 'yiggle_hive');
 
         return [...parent::getConstraints($config), new Assert\Count(
-            min: max(0, $settings->int('minRows', 0)),
+            // Somebody who chooses nothing sends no row at all, where a group with rows always has one.
+            min: max(CountedRows::of($config) !== null && $settings->bool('required') ? 1 : 0, $settings->int('minRows', 0)),
             max: $this->maximum($settings),
             exactMessage: $message('yiggle_hive.form.validation.repeatable_group.exact_rows'),
             minMessage: $message('yiggle_hive.form.validation.repeatable_group.min_rows'),

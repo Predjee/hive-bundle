@@ -47,6 +47,7 @@ final readonly class OccasionView
         return [
             'id' => $occasion->getId(),
             'title' => $occasion->getTitle(),
+            'place' => $occasion->getPlace() ?? '',
             'calledOff' => $occasion->isCalledOff(),
             'daysAhead' => $occasion->getDaysAhead(),
             'changeHours' => $occasion->getChangeHours(),
@@ -113,6 +114,7 @@ final readonly class OccasionView
         return [
             'id' => $kind->getId(),
             'name' => $kind->getName(),
+            'description' => $kind->getDescription() ?? '',
             'price' => (float) $this->currency->toDecimal($kind->getPriceMinor()),
             'places' => $kind->getPlaces(),
             'daysValid' => $kind->getDaysValid(),

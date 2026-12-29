@@ -12,6 +12,9 @@
 @import "./forms/fields.css" layer(yiggle.components);
 @import "./forms/inputs.css" layer(yiggle.components);
 @import "./forms/choices.css" layer(yiggle.components);
+@import "./forms/offers.css" layer(yiggle.components);
+@import "./forms/count.css" layer(yiggle.components);
+@import "./forms/calendar.css" layer(yiggle.components);
 @import "./forms/scale.css" layer(yiggle.components);
 @import "./forms/uploads.css" layer(yiggle.components);
 @import "./forms/signature.css" layer(yiggle.components);

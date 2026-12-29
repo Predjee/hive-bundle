@@ -587,6 +587,9 @@ yiggle_hive:
         presentation: Presentation
         presentation_list: 'In a list'
         presentation_all: 'All choices in view, with their pictures'
+        presentation_cards: 'Cards, with what it is and what it costs'
+        presentation_tiles: 'Small tiles, such as times'
+        presentation_calendar: 'A calendar, for days'
         multiple: 'Multiple choices possible'
         options_with_price: 'Options with price'
         option: Option
@@ -601,6 +604,9 @@ yiggle_hive:
         min_rows: 'Minimum number of rows'
         max_rows: 'Maximum number of rows'
         takes_list: 'People can paste a list'
+        presentation: 'How people fill it in'
+        presentation_rows: 'Row by row'
+        presentation_counts: 'A number of each choice'
         row_label: 'What one of them is, such as Walker'
         add_label: "Label 'Add' button"
         remove_label: "Label 'Remove' button"

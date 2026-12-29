@@ -1,0 +1,122 @@
+/* Days to choose, a month at a time. */
+
+.hive-shell .hive-calendar {
+    display: grid;
+    gap: 24px;
+    max-width: 560px;
+}
+
+.hive-shell .hive-calendar__head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.hive-shell .hive-calendar__title {
+    flex: 1 1 auto;
+    margin: 0;
+    font-family: var(--hive-font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.hive-shell .hive-calendar__title:focus {
+    outline: none;
+}
+
+.hive-shell .hive-calendar__title::first-letter {
+    text-transform: uppercase;
+}
+
+.hive-shell .hive-calendar__table {
+    width: 100%;
+    border-spacing: 4px;
+    border-collapse: separate;
+    table-layout: fixed;
+
+    th {
+        padding: 4px 0;
+        color: var(--hive-muted);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    td {
+        padding: 0;
+    }
+}
+
+.hive-shell .hive-calendar__day {
+    position: relative;
+    display: grid;
+    gap: 1px;
+    align-content: center;
+    justify-items: center;
+    width: 100%;
+    min-height: 56px;
+    padding: 4px 0;
+    color: var(--hive-text);
+    font: inherit;
+    line-height: 1.15;
+    background: var(--hive-day-bg, color-mix(in srgb, var(--hive-primary) 12%, var(--hive-card)));
+    border: 0;
+    border-radius: var(--hive-day-radius, var(--hive-radius-md));
+    cursor: pointer;
+}
+
+.hive-shell .hive-calendar__day.is-dearer {
+    background: var(--hive-day-dearer-bg, color-mix(in srgb, var(--hive-primary) 34%, var(--hive-card)));
+}
+
+.hive-shell .hive-calendar__day.is-sold-out,
+.hive-shell .hive-calendar__day.is-closed {
+    color: var(--hive-muted);
+    background: none;
+    cursor: default;
+}
+
+.hive-shell .hive-calendar__day[aria-pressed="true"],
+.hive-shell .hive-calendar__day:has(.hive-offer__input:checked) {
+    color: var(--hive-day-chosen-text, var(--hive-card));
+    background: var(--hive-day-chosen-bg, var(--hive-text));
+}
+
+.hive-shell .hive-calendar__day:has(:focus-visible) {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+}
+
+.hive-shell .hive-calendar__number {
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.hive-shell .hive-calendar__note {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.hive-shell .hive-calendar__times .hive-calendar__title {
+    margin-bottom: 8px;
+    text-align: start;
+}
+
+.hive-shell .hive-calendar [hidden] {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .hive-shell .hive-calendar__table {
+        border-spacing: 2px;
+    }
+
+    .hive-shell .hive-calendar__note {
+        font-size: 0.6875rem;
+        font-variant-numeric: normal;
+        letter-spacing: -0.03em;
+    }
+}

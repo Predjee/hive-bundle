@@ -587,6 +587,9 @@ yiggle_hive:
         presentation: Weergave
         presentation_list: 'In een lijst'
         presentation_all: 'Alle keuzes in beeld, met hun afbeelding'
+        presentation_cards: 'Kaarten, met wat het is en wat het kost'
+        presentation_tiles: 'Kleine tegels, zoals tijden'
+        presentation_calendar: 'Een kalender, voor dagen'
         multiple: 'Meerdere keuzes mogelijk'
         options_with_price: 'Opties met prijs'
         option: Optie
@@ -601,6 +604,9 @@ yiggle_hive:
         min_rows: 'Minimum aantal rijen'
         max_rows: 'Maximum aantal rijen'
         takes_list: 'Mensen kunnen een lijst plakken'
+        presentation: 'Hoe mensen het invullen'
+        presentation_rows: 'Rij voor rij'
+        presentation_counts: 'Een aantal per keuze'
         row_label: 'Wat er één is, zoals Wandelaar'
         add_label: "Label knop 'Toevoegen'"
         remove_label: "Label knop 'Verwijderen'"

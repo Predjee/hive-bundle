@@ -42,6 +42,14 @@ yiggle_hive:
       none: 'Geen van deze'
       select_option: 'Maak je keuze...'
       sold_out: 'uitverkocht'
+    offer:
+      left: 'Nog maar %count%'
+      full: 'vol'
+      times: '%count% tijd|%count% tijden'
+      less: 'Eén minder: %name%'
+      more: 'Eén meer: %name%'
+      month_before: 'Vorige maand'
+      month_after: 'Volgende maand'
     country:
       select: 'Kies een land...'
     receipt:

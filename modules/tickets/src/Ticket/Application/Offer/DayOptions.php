@@ -67,7 +67,9 @@ final readonly class DayOptions implements OptionListsInterface
      */
     private function option(string $day, array $slots, array $left, string $locale): SourceOption
     {
-        $option = new SourceOption($day, $this->texts->day($slots[0], $locale));
+        $option = new SourceOption($day, $this->texts->day($slots[0], $locale))
+            ->onDay($day)
+            ->startingAt($this->texts->least($slots));
         // With one price all day they know it now.
         $isOnePrice = \count(array_unique(array_map(static fn (TimeSlot $slot): int => $slot->getSurchargeMinor(), $slots))) === 1;
         $more = $isOnePrice ? $this->texts->surcharge($slots[0], $locale) : null;

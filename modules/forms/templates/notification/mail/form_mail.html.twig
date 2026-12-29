@@ -75,7 +75,14 @@
                 {% endfor %}
                 {% for group in receipt.groupedLines %}
                     <tr><td colspan="2" style="{{ s.receipt_group }}">{{ group.title }}</td></tr>
-                    {% for item in group.items %}
+                    {% set counted = group.countedLines %}
+                    {% for line in counted %}
+                        <tr>
+                            <td style="{{ s.receipt_item_line }}">{{ line.title }}</td>
+                            <td align="right" style="{{ s.receipt_item_amount }}">{{ line.amountMinor|hive_money(money) }}</td>
+                        </tr>
+                    {% endfor %}
+                    {% for item in counted is empty ? group.items : [] %}
                         {% for line in item.lines %}
                             <tr>
                                 <td style="{{ s.receipt_item_line }}">

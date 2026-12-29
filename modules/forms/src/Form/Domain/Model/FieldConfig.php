@@ -9,7 +9,7 @@ use Yiggle\Hive\Shared\Domain\WholeNumber;
 /**
  * Every getter tolerates missing keys and wrong types, as the JSON is edited by people.
  *
- * @phpstan-type Option array{label: string, value: string, price: mixed, capacity: mixed, conditions: mixed, priceMinor: int|null, taxCategory: string|null, supplyKind: string|null, itemReference: string|null, soldOut: bool, offered: bool, hint: string|null, image: string|null, surcharge: bool}
+ * @phpstan-type Option array{label: string, value: string, price: mixed, capacity: mixed, conditions: mixed, priceMinor: int|null, taxCategory: string|null, supplyKind: string|null, itemReference: string|null, soldOut: bool, offered: bool, hint: string|null, image: string|null, surcharge: bool, description: string|null, day: string|null, shortLabel: string|null, left: int|null, fromMinor: int|null, onTop: bool}
  * @api
  */
 final readonly class FieldConfig
@@ -137,6 +137,12 @@ final readonly class FieldConfig
             'hint' => self::text($option, 'hint'),
             'image' => self::text($option, 'image'),
             'surcharge' => ($option['surcharge'] ?? false) === true,
+            'description' => self::text($option, 'description'),
+            'day' => self::text($option, 'day'),
+            'shortLabel' => self::text($option, 'shortLabel'),
+            'left' => \is_int($option['left'] ?? null) ? $option['left'] : null,
+            'fromMinor' => \is_int($option['fromMinor'] ?? null) ? $option['fromMinor'] : null,
+            'onTop' => ($option['onTop'] ?? false) === true,
         ];
     }
 

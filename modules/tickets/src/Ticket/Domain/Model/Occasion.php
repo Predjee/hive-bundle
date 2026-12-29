@@ -26,6 +26,12 @@ class Occasion
     private string $id;
 
     /**
+     * Where it is, on every ticket.
+     */
+    #[ORM\Column(name: 'place', length: self::MAX_LENGTH, nullable: true)]
+    private ?string $place = null;
+
+    /**
      * How many days ahead a time can be chosen, null for as far as there are times.
      */
     #[ORM\Column(name: 'days_ahead', type: Types::SMALLINT, nullable: true)]
@@ -83,6 +89,16 @@ class Occasion
     public function rename(string $title): void
     {
         $this->title = $title;
+    }
+
+    public function getPlace(): ?string
+    {
+        return $this->place;
+    }
+
+    public function happenAt(?string $place): void
+    {
+        $this->place = $place === null || $place === '' ? null : mb_substr($place, 0, self::MAX_LENGTH);
     }
 
     public function isCalledOff(): bool

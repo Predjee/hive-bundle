@@ -1,0 +1,71 @@
+/* A number of each choice, with a button to add one and one to take it away. */
+
+.hive-shell .hive-count {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.hive-shell .hive-count__button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--hive-count-text, currentcolor);
+    font: inherit;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1;
+    background: var(--hive-count-bg, transparent);
+    border: var(--hive-count-border, 2px solid currentcolor);
+    border-radius: var(--hive-count-radius, 999px);
+    cursor: pointer;
+}
+
+.hive-shell .hive-count__button[hidden] {
+    display: none;
+}
+
+.hive-shell .hive-count__button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.hive-shell .hive-count__input {
+    width: 64px;
+    min-height: 44px;
+    padding: 4px;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    background: transparent;
+    border: 1px solid currentcolor;
+    border-radius: var(--hive-radius-md);
+}
+
+.hive-shell .has-buttons .hive-count__input {
+    width: 36px;
+    border-color: transparent;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .hive-shell .hive-offer__words {
+        padding: 12px 14px;
+    }
+
+    .hive-shell .hive-offer__stub {
+        padding: 12px 10px;
+    }
+
+    .hive-shell .hive-offer__date {
+        flex-basis: 62px;
+    }
+}

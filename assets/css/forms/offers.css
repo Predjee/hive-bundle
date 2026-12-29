@@ -1,0 +1,182 @@
+/* What somebody can choose, shown as what is for sale: a card, a tile, a day in a calendar, or a number of each. */
+
+.hive-shell .hive-offers {
+    --hive-offer-line: 1px solid var(--hive-border);
+    display: grid;
+    gap: var(--hive-offer-gap, 12px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-shell .hive-offer {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--hive-offer-text, var(--hive-text));
+    background: var(--hive-offer-bg, var(--hive-card));
+    border: var(--hive-offer-border, var(--hive-offer-line));
+    border-radius: var(--hive-offer-radius, var(--hive-radius-lg));
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.hive-shell label.hive-offer {
+    cursor: pointer;
+}
+
+.hive-shell .hive-offer > label {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.hive-shell .hive-offer.is-chosen,
+.hive-shell .hive-offer:has(> .hive-offer__input:checked) {
+    color: var(--hive-offer-chosen-text, var(--hive-offer-text, var(--hive-text)));
+    background: var(--hive-offer-chosen-bg, color-mix(in srgb, var(--hive-primary) 14%, var(--hive-card)));
+    border-color: var(--hive-primary);
+}
+
+.hive-shell .hive-offer:has(:focus-visible) {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+}
+
+/* The box itself is the whole card. */
+.hive-shell .hive-offer__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.hive-shell .hive-offer__words {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 2px;
+    align-content: center;
+    min-width: 0;
+    padding: 16px 18px;
+    overflow-wrap: anywhere;
+}
+
+.hive-shell .hive-offer__name {
+    font-family: var(--hive-offer-font, var(--hive-font-heading));
+    font-size: var(--hive-offer-size, 1.25rem);
+    font-weight: var(--hive-offer-weight, 700);
+    line-height: 1.15;
+    text-transform: var(--hive-offer-case, none);
+}
+
+.hive-shell .hive-offer__text {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+.hive-shell .hive-offer__left {
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.hive-shell .hive-offer__date {
+    display: grid;
+    flex: 0 0 76px;
+    align-content: center;
+    justify-items: center;
+    padding: 12px 6px;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    border-inline-end: var(--hive-offer-tear, 2px dashed var(--hive-border));
+
+    b {
+        font-family: var(--hive-offer-font, var(--hive-font-heading));
+        font-size: 1.875rem;
+        line-height: 1;
+    }
+}
+
+/* What is torn off at the entrance. */
+.hive-shell .hive-offer__stub {
+    display: grid;
+    flex: 0 0 auto;
+    gap: 8px;
+    align-content: center;
+    justify-items: center;
+    min-width: 112px;
+    padding: 14px;
+    border-inline-start: var(--hive-offer-tear, 2px dashed var(--hive-border));
+}
+
+.hive-shell .hive-offer__price {
+    font-family: var(--hive-offer-font, var(--hive-font-heading));
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.hive-shell .hive-offer > .hive-selection-picture,
+.hive-shell .hive-offer > label > .hive-selection-picture {
+    flex: 0 0 96px;
+    border-radius: 0;
+}
+
+.hive-shell .hive-offer.is-sold-out {
+    cursor: not-allowed;
+}
+
+.hive-shell .hive-offer.is-sold-out .hive-offer__name {
+    text-decoration: line-through;
+}
+
+.hive-shell .hive-offer.is-sold-out > *,
+.hive-shell .hive-offer.is-sold-out > label > * {
+    color: var(--hive-muted);
+}
+
+/* An extra belongs to the tickets above it. */
+.hive-shell .hive-offer.is-on-top {
+    border-style: dashed;
+}
+
+/* Tiles, for what needs no more than a word: the times of a day. */
+.hive-shell .hive-offers[data-look="tiles"] {
+    grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr));
+    gap: 8px;
+}
+
+.hive-shell [data-look="tiles"] > .hive-offer {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 60px;
+    text-align: center;
+}
+
+.hive-shell [data-look="tiles"] .hive-offer__words {
+    flex: 0 0 auto;
+    padding: 8px;
+}
+
+.hive-shell [data-look="tiles"] .hive-offer__name {
+    font-size: 1rem;
+}
+
+.hive-shell [data-look="tiles"] .hive-offer__date {
+    display: none;
+}
+
+.hive-shell [data-look="tiles"] .hive-offer__stub {
+    min-width: 0;
+    padding: 0 8px 8px;
+    border: 0;
+}
+
+.hive-shell [data-look="tiles"] .hive-offer__price {
+    font-size: 0.875rem;
+}

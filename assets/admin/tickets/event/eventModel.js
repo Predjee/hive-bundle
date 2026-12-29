@@ -10,7 +10,7 @@ const newId = () => {
 };
 
 const PART = { from: null, until: null, atChosenTime: false, ownTimes: false, minutesEarly: 0, goal: null, leaving: 'free', inUse: false };
-const KIND = { price: null, places: null, daysValid: null, extra: false, needsTicket: false, onSale: true, saleFrom: null, saleUntil: null, access: [], skus: [], inUse: false, taken: 0 };
+const KIND = { description: '', price: null, places: null, daysValid: null, extra: false, needsTicket: false, onSale: true, saleFrom: null, saleUntil: null, access: [], skus: [], inUse: false, taken: 0 };
 
 export const newPart = (values) => ({ ...PART, id: newId(), ...values });
 
@@ -38,7 +38,7 @@ export const STARTS = {
   times: (names) => withOne(names, { atChosenTime: true, minutesEarly: 15 }, {}),
 };
 
-export const started = (key, names) => ({ title: '', daysAhead: null, changeHours: null, ...STARTS[key](names) });
+export const started = (key, names) => ({ title: '', place: '', daysAhead: null, changeHours: null, ...STARTS[key](names) });
 
 const changed = (list, id, values) => list.map((one) => (one.id === id ? { ...one, ...values } : one));
 
@@ -106,7 +106,7 @@ export function copyOf(event, title) {
   const parts = event.parts.map((part) => newPart({ ...part, id: newId(), from: null, until: null, inUse: false }));
   const idOf = Object.fromEntries(event.parts.map((part, index) => [part.id, parts[index].id]));
 
-  return { title, daysAhead: event.daysAhead, changeHours: event.changeHours, parts, kinds: event.kinds.map((kind) => newKind({ ...kind, id: newId(), inUse: false, taken: 0, skus: [], saleFrom: null, saleUntil: null, access: kind.access.map((access) => ({ ...access, part: idOf[access.part] })) })) };
+  return { title, place: event.place, daysAhead: event.daysAhead, changeHours: event.changeHours, parts, kinds: event.kinds.map((kind) => newKind({ ...kind, id: newId(), inUse: false, taken: 0, skus: [], saleFrom: null, saleUntil: null, access: kind.access.map((access) => ({ ...access, part: idOf[access.part] })) })) };
 }
 
 /** `2027-05-18T17:00:00+02:00` for a field that takes no seconds. */

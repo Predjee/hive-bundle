@@ -16,6 +16,8 @@ final readonly class KindInput
 
     public string $name;
 
+    public string $description;
+
     public mixed $price;
 
     public ?int $places;
@@ -56,6 +58,7 @@ final readonly class KindInput
         }
         $this->id = OccasionInput::text($data, 'id');
         $this->name = OccasionInput::text($data, 'name');
+        $this->description = OccasionInput::text($data, 'description');
         $this->price = $data['price'] ?? null;
         $this->places = WholeNumber::of($data['places'] ?? null);
         $this->daysValid = WholeNumber::of($data['daysValid'] ?? null);

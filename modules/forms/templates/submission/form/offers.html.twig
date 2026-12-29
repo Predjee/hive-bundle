@@ -1,0 +1,142 @@
+{#
+    What somebody can choose, shown as what is for sale: cards, tiles, a calendar, or a number of each. Used by the form theme.
+    An offer has `name` (for your CSS, as data-offer), `label`, `description`, `date` (`number`, `weekday`, `month`), `image`, `price`, `from`,
+    `left` (only when it are few), `soldOut` and `onTop`. Override one block, or style the classes; the tokens are in docs/user/styling.md.
+#}
+{% trans_default_domain 'yiggle_hive' %}
+
+{%- block hive_offer_date -%}
+    {%- if offer.date -%}<span class="{{ hive_class('offer_date') }}" aria-hidden="true"><span>{{ offer.date.weekday }}</span> <b>{{ offer.date.number }}</b> <span>{{ offer.date.month }}</span></span>{%- endif -%}
+{%- endblock -%}
+
+{%- block hive_offer_words -%}
+    {%- if offer.image -%}<span class="{{ hive_class('choice_picture') }}"><img src="{{ offer.image }}" alt="" width="260" height="260" loading="lazy" decoding="async"></span>{%- endif -%}
+    {{- block('hive_offer_date') -}}
+    <span class="{{ hive_class('offer_words') }}">
+        <span class="{{ hive_class('offer_name') }}">{{ offer.label }}</span>
+        {%- if offer.description %} <span class="{{ hive_class('offer_text') }}">{{ offer.description }}</span>{% endif -%}
+        {%- if offer.soldOut %} <span class="{{ hive_class('offer_left') }}">{{ 'yiggle_hive.form.choice.sold_out'|trans }}</span>
+        {%- elseif offer.left is not null %} <span class="{{ hive_class('offer_left') }}">{{ 'yiggle_hive.form.offer.left'|trans({ '%count%': offer.left }) }}</span>{% endif -%}
+    </span>
+{%- endblock -%}
+
+{%- block hive_offer_price -%}
+    {%- if offer.price %} <span class="{{ hive_class('offer_price') }}">{{ offer.price }}</span>{% endif -%}
+{%- endblock -%}
+
+{#- One option: `child` is its radio button or checkbox. The option for no choice at all has no offer. -#}
+{%- block hive_offer -%}
+    {%- set offer = offers[child.vars.value]|default(null) -%}
+    <label class="{{ hive_class('offer', offer and offer.soldOut ? 'is-sold-out' : '') }}"{% if offer %} data-offer="{{ offer.name }}"{% endif %}>
+        {{- form_widget(child, { attr: child.vars.attr|merge({ class: hive_class('offer_input', child.vars.attr.class|default('')) }) }) -}}
+        {%- if offer -%}
+            {{- block('hive_offer_words') -}}
+            {%- if offer.price -%}<span class="{{ hive_class('offer_stub') }}">{{ block('hive_offer_price') }}</span>{%- endif -%}
+        {%- else -%}
+            <span class="{{ hive_class('offer_words') }}"><span class="{{ hive_class('offer_name') }}">{{ child.vars.translation_domain is same as(false) ? child.vars.label : child.vars.label|trans(child.vars.label_translation_parameters, child.vars.translation_domain) }}</span></span>
+        {%- endif -%}
+    </label>
+{%- endblock -%}
+
+{%- block hive_offers -%}
+    {%- if look == 'calendar' -%}
+        {{- block('hive_offer_calendar') -}}
+    {%- else -%}
+        {%- set attr = attr|merge({ class: hive_class('offers', attr.class|default('')), 'data-look': look }) -%}
+        <div {{ block('attributes') }}>
+            {%- for child in form -%}{{- block('hive_offer') -}}{%- endfor -%}
+        </div>
+    {%- endif -%}
+{%- endblock -%}
+
+{#- Every month is there without JavaScript; with it one at a time. A day with more than one time opens them below. -#}
+{%- block hive_offer_calendar -%}
+    {%- set calendar = 'yiggle--hive-bundle--calendar' -%}
+    {%- set children = {} -%}
+    {%- for child in form -%}{%- set children = children|merge({ ('v' ~ child.vars.value): child }) -%}{%- endfor -%}
+    {%- set prices = offers|filter(one => one.fromMinor)|map(one => one.fromMinor) -%}
+    {%- set least = prices is empty ? 0 : min(prices) -%}
+    {%- set attr = attr|merge({ class: hive_class('calendar', attr.class|default('')), 'data-controller': calendar }) -%}
+    <div {{ block('attributes') }}>
+        {%- for month in months -%}
+            <section class="{{ hive_class('calendar_month') }}" data-{{ calendar }}-target="month">
+                <div class="{{ hive_class('calendar_head') }}">
+                    <button type="button" class="{{ hive_class('count_button') }}" data-action="{{ calendar }}#back" data-{{ calendar }}-target="button" hidden aria-label="{{ 'yiggle_hive.form.offer.month_before'|trans }}">‹</button>
+                    <p class="{{ hive_class('calendar_title') }}" tabindex="-1">{{ month.title }}</p>
+                    <button type="button" class="{{ hive_class('count_button') }}" data-action="{{ calendar }}#on" data-{{ calendar }}-target="button" hidden aria-label="{{ 'yiggle_hive.form.offer.month_after'|trans }}">›</button>
+                </div>
+                <table class="{{ hive_class('calendar_table') }}">
+                    <thead><tr>{% for day in weekdays %}<th scope="col">{{ day }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                        {%- for week in month.weeks -%}
+                            <tr>{%- for cell in week -%}<td>{%- if cell -%}{{- block('hive_calendar_day') -}}{%- endif -%}</td>{%- endfor -%}</tr>
+                        {%- endfor -%}
+                    </tbody>
+                </table>
+            </section>
+        {%- endfor -%}
+        {%- for month in months -%}{%- for week in month.weeks -%}{%- for cell in week -%}
+            {%- if cell and cell.values|length > 1 -%}
+                {%- set first = offers[cell.values|first] -%}
+                <div class="{{ hive_class('calendar_times') }}" data-{{ calendar }}-target="times" data-day="{{ first.day }}">
+                    <p class="{{ hive_class('calendar_title') }}">{{ first.date.weekday }} {{ first.date.number }} {{ first.date.month }}</p>
+                    <div class="{{ hive_class('offers') }}" data-look="tiles">
+                        {%- for value in cell.values -%}{%- set child = children['v' ~ value] -%}{{- block('hive_offer') -}}{%- endfor -%}
+                    </div>
+                </div>
+            {%- endif -%}
+        {%- endfor -%}{%- endfor -%}{%- endfor -%}
+        {%- if children['v'] is defined -%}{%- set child = children['v'] -%}{{- block('hive_offer') -}}{%- endif -%}
+    </div>
+{%- endblock -%}
+
+{%- block hive_calendar_day -%}
+    {%- if cell.values|length == 1 -%}
+        {%- set offer = offers[cell.values|first] -%}
+        {%- set child = children['v' ~ offer.value] -%}
+        <label class="{{ hive_class('calendar_day', (offer.soldOut ? 'is-sold-out ') ~ (offer.fromMinor > least ? 'is-dearer')) }}">
+            {{- form_widget(child, { attr: child.vars.attr|merge({ class: hive_class('offer_input', child.vars.attr.class|default('')) }) }) -}}
+            <span class="hive-sr-only">{{ child.vars.label }}</span>
+            <span class="{{ hive_class('calendar_number') }}" aria-hidden="true">{{ cell.number }}</span>
+            {%- if offer.soldOut %} <span class="{{ hive_class('calendar_note') }}" aria-hidden="true">{{ 'yiggle_hive.form.offer.full'|trans }}</span>
+            {%- elseif offer.from ?? offer.price %} <span class="{{ hive_class('calendar_note') }}">{{ offer.from ?? offer.price }}</span>{% endif -%}
+        </label>
+    {%- elseif cell.values|length > 1 -%}
+        {%- set open = cell.values|filter(value => not offers[value].soldOut)|length -%}
+        <button type="button" class="{{ hive_class('calendar_day', open == 0 ? 'is-sold-out' : '') }}" aria-pressed="false" data-day="{{ offers[cell.values|first].day }}" data-{{ calendar }}-target="day" data-action="{{ calendar }}#open">
+            <span class="{{ hive_class('calendar_number') }}">{{ cell.number }}</span>
+            <span class="{{ hive_class('calendar_note') }}">{{ open == 0 ? 'yiggle_hive.form.offer.full'|trans : 'yiggle_hive.form.offer.times'|trans({ '%count%': open }) }}</span>
+        </button>
+    {%- else -%}
+        <span class="{{ hive_class('calendar_day', 'is-closed') }}"><span class="{{ hive_class('calendar_number') }}">{{ cell.number }}</span></span>
+    {%- endif -%}
+{%- endblock -%}
+
+{#- A group where somebody says how many of each. The numbers go by themselves; the buttons come with JavaScript. -#}
+{%- block hive_counts_row -%}
+    {%- do form.setRendered() -%}
+    {%- set count = 'yiggle--hive-bundle--count' -%}
+    <fieldset class="{{ hive_class('fieldset', block('hive_width')) }}"{% if form.vars.required %} data-required-group="1"{% endif %}{{ block('hive_condition_row_attributes') }}>
+        {%- if form.vars.label -%}<legend class="{{ hive_class('legend') }}">{{ form.vars.label|trans({}, form.vars.translation_domain ?? 'yiggle_hive') }}</legend>{%- endif -%}
+        {{- form_help(form) -}}
+        <ul class="{{ hive_class('offers') }}" data-look="counts">
+            {%- for offer in form.vars.offers -%}
+                {%- set input = form.vars.id ~ '_counts_' ~ loop.index -%}
+                <li class="{{ hive_class('offer', (offer.soldOut ? 'is-sold-out ') ~ (offer.onTop ? 'is-on-top')) }}" data-offer="{{ offer.name }}">
+                    <label for="{{ input }}">{{ block('hive_offer_words') }}</label>
+                    <span class="{{ hive_class('offer_stub') }}">
+                        {{- block('hive_offer_price') -}}
+                        {%- if not offer.soldOut or form.vars.counts[offer.value] is defined -%}
+                            <span class="{{ hive_class('count') }}" data-controller="{{ count }}">
+                                <button type="button" class="{{ hive_class('count_button') }}" data-{{ count }}-target="button" data-action="{{ count }}#less" aria-label="{{ 'yiggle_hive.form.offer.less'|trans({ '%name%': offer.label }) }}" hidden>−</button>
+                                <input class="{{ hive_class('count_input') }}" type="number" inputmode="numeric" id="{{ input }}" name="{{ form.vars.full_name }}[counts][{{ offer.value }}]" value="{{ form.vars.counts[offer.value] ?? 0 }}" min="0" max="{{ offer.left ?? form.vars.most_rows }}" data-{{ count }}-target="number" data-action="input->{{ count }}#changed change->{{ count }}#changed">
+                                <button type="button" class="{{ hive_class('count_button') }}" data-{{ count }}-target="button" data-action="{{ count }}#more" aria-label="{{ 'yiggle_hive.form.offer.more'|trans({ '%name%': offer.label }) }}" hidden>+</button>
+                            </span>
+                        {%- endif -%}
+                    </span>
+                </li>
+            {%- endfor -%}
+        </ul>
+        {{- form_errors(form) -}}
+    </fieldset>
+{%- endblock -%}

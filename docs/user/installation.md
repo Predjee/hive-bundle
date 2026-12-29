@@ -244,6 +244,8 @@ them to `assets/controllers.json`, keeping any setting you changed; the result l
             "frame-exit": { "enabled": true, "fetch": "lazy" },
             "receipt-trigger": { "enabled": true, "fetch": "lazy" },
             "repeatable": { "enabled": true, "fetch": "lazy" },
+            "count": { "enabled": true, "fetch": "lazy" },
+            "calendar": { "enabled": true, "fetch": "lazy" },
             "row-list": { "enabled": true, "fetch": "lazy" },
             "step-focus": { "enabled": true, "fetch": "lazy" },
             "captcha": { "enabled": true, "fetch": "lazy" }

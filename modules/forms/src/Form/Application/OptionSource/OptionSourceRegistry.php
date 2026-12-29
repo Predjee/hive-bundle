@@ -157,22 +157,7 @@ final class OptionSourceRegistry implements ResetInterface, OptionSourcesInterfa
      */
     private function config(string $key, ?OptionRequest $request): array
     {
-        $options = array_map(static fn (SourceOption $option): array => [
-            // The form builder shows options as blocks, and Sulu's block editor breaks on one without a type.
-            'type' => 'option',
-            'label' => $option->label,
-            'value' => $option->value,
-            'price' => \sprintf('%d.%02d', intdiv($option->unitMinor, 100), $option->unitMinor % 100),
-            'priceMinor' => $option->unitMinor,
-            'taxCategory' => $option->taxCategory?->value,
-            'supplyKind' => $option->supplyKind?->value,
-            'itemReference' => $option->itemReference,
-            'soldOut' => $option->isSoldOut,
-            'offered' => $option->isOffered,
-            'hint' => $option->hint,
-            'image' => $option->image,
-            'surcharge' => $option->isSurcharge,
-        ], $this->options($key, $request));
+        $options = array_map(static fn (SourceOption $option): array => $option->toArray(), $this->options($key, $request));
         $service = $this->serviceOf($key);
         $includesTax = $service instanceof OptionListsInterface ? $service->pricesIncludeTax() : null;
 

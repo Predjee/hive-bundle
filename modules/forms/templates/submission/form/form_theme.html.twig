@@ -6,6 +6,7 @@
     choice inputs inside their <label>.
 #}
 {% use "form_div_layout.html.twig" %}
+{% use "@YiggleHive/submission/form/offers.html.twig" %}
 {% trans_default_domain 'yiggle_hive' %}
 
 {%- block hive_width -%}
@@ -96,6 +97,10 @@
 
 {# Options of an expanded choice: the input sits inside its label (condition_controller hides that label). #}
 {%- block choice_widget_expanded -%}
+    {%- if look|default(null) -%}{{- block('hive_offers') -}}{%- else -%}{{- block('hive_choices') -}}{%- endif -%}
+{%- endblock -%}
+
+{%- block hive_choices -%}
     {#- Keeps the other attributes, such as the live receipt's data-action that a priced choice carries. -#}
     {%- set pictured = form|filter(child => child.vars.attr['data-hive-image'] is defined) is not empty -%}
     {%- set attr = attr|merge({ class: hive_class('choices', (attr.class|default('') ~ (pictured ? ' has-pictures'))|trim) }) -%}
@@ -171,6 +176,10 @@
 {%- endblock -%}
 
 {%- block hive_repeatable_group_row -%}
+    {%- if form.vars.offers|default(null) is not null -%}{{- block('hive_counts_row') -}}{%- else -%}{{- block('hive_rows_row') -}}{%- endif -%}
+{%- endblock -%}
+
+{%- block hive_rows_row -%}
     {%- set config = form.vars.fields_config ?? {} -%}
     {%- set rowLabel = config.rowLabel|default('yiggle_hive.submission.flow.row_label'|trans) -%}
     {%- set addLabel = config.addLabel|default('yiggle_hive.submission.flow.row_add'|trans) -%}

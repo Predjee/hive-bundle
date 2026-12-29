@@ -15,6 +15,7 @@ use Yiggle\Hive\Ticket\Application\Places\PlacesLeft;
 use Yiggle\Hive\Ticket\Application\Places\TicketPlaces;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
+use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
 use Yiggle\Hive\Ticket\Domain\Repository\OccasionRepositoryInterface;
 
 /**
@@ -30,6 +31,7 @@ final readonly class KindOptions implements OptionListsInterface, FollowsAnswers
     public function __construct(
         private OccasionRepositoryInterface $occasions,
         private PlacesLeft $places,
+        private KindTexts $texts,
         private SiteClock $clock,
         private TranslatorInterface $translator,
     ) {
@@ -59,14 +61,24 @@ final readonly class KindOptions implements OptionListsInterface, FollowsAnswers
         $slot = $slot?->getOccasion() === $occasion ? $slot : null;
         $now = $this->clock->now();
 
-        return array_map(static function (Kind $kind) use ($left, $slot, $now): SourceOption {
-            $option = new SourceOption($kind->getId(), mb_strcut($kind->getName(), 0, SourceOption::MAX_LENGTH), $kind->priceAt($slot), itemReference: TicketPlaces::reference($kind->getId())->value);
+        return array_map(function (Kind $kind) use ($left, $slot, $now): SourceOption {
+            $option = $this->option($kind, $slot)->withLeft($left[$kind->getId()]);
             if (! $kind->isOnSale() || ! $kind->isForSaleAt($now)) {
                 return $option->notOffered();
             }
 
             return $left[$kind->getId()] === 0 ? $option->soldOut() : $option;
         }, $occasion?->getKinds() ?? []);
+    }
+
+    private function option(Kind $kind, ?TimeSlot $slot): SourceOption
+    {
+        $option = new SourceOption($kind->getId(), mb_strcut($kind->getName(), 0, SourceOption::MAX_LENGTH), $kind->priceAt($slot), itemReference: TicketPlaces::reference($kind->getId())->value)
+            ->describedAs($this->texts->description($kind));
+        $day = $this->texts->day($kind);
+        $option = $day === null ? $option : $option->onDay($day);
+
+        return $kind->isExtra() ? $option->onTop() : $option;
     }
 
     #[\Override]

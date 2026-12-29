@@ -252,6 +252,11 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::STRING, [
                             'length' => 36,
                         ]],
+                    'description' => [
+                        Types::STRING, [
+                            'length' => 190,
+                            'notnull' => false,
+                        ]],
                     'price_minor' => [Types::BIGINT, []],
                     'places' => [
                         Types::INTEGER, [
@@ -374,6 +379,11 @@ final class Version20280501120000 extends TablesOfASlice
                     'id' => [
                         Types::STRING, [
                             'length' => 36,
+                        ]],
+                    'place' => [
+                        Types::STRING, [
+                            'length' => 190,
+                            'notnull' => false,
                         ]],
                     'days_ahead' => [
                         Types::SMALLINT, [

@@ -22,6 +22,7 @@ export default function KindMore({ id, kind, hasShop, change }) {
   return h('details', null,
     h('summary', { className: styles.summary }, t('more')),
     h('div', { className: styles.fields },
+      input('description', t('kind_description_text'), t('kind_description'), { value: kind.description, maxLength: 190, onChange: ({ target }) => change({ description: target.value }) }),
       moment('saleFrom', t('kind_from_text'), t('kind_from')),
       moment('saleUntil', t('kind_until_text'), t('kind_until')),
       input('daysValid', t('kind_days_text'), t('kind_days'), { type: 'number', min: 1, value: kind.daysValid ?? '', onChange: ({ target }) => change({ daysValid: numberOf(target.value) }) }),

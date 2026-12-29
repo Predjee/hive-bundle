@@ -7,8 +7,11 @@ import { gzipSync } from 'node:zlib';
 // What a visitor's browser loads per kind of page, as controllers load only where they are used. AssetMapper serves these modules
 // unchanged apart from import paths, so the sources are the measure.
 const CART_ONLY = ['shop/cart_controller.js', 'shop/cart_fit_controller.js'];
+const CHOOSING_ONLY = ['submission/calendar_controller.js', 'submission/count_controller.js', 'submission/count.js'];
 const BUDGETS = {
-  form: { uses: (file) => ['submission', 'pricing'].includes(folderOf(file)), bytes: 15 * 1024 },
+  form: { uses: (file) => ['submission', 'pricing'].includes(folderOf(file)) && !CHOOSING_ONLY.includes(file), bytes: 15 * 1024 },
+  // On top of the form, where people choose a day in a calendar or a number of each.
+  choosing: { uses: (file) => CHOOSING_ONLY.includes(file), bytes: 2 * 1024 },
   list: { uses: (file) => folderOf(file) === 'list', bytes: 3 * 1024 },
   catalogue: { uses: (file) => ['catalog', 'shop'].includes(folderOf(file)) && !CART_ONLY.includes(file), bytes: 8 * 1024 },
   cart: { uses: (file) => [...CART_ONLY, 'shop/cart_count_controller.js', 'shop/cart_units.js', 'catalog/live_search.js', 'catalog/fit_memory.js'].includes(file), bytes: 4 * 1024 },

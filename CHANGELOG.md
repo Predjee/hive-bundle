@@ -17,6 +17,10 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   was called off gets no ticket but the news, and the money back. A refund the payment provider refuses days later shows with the event, and can be tried again. A product in the shop that is a ticket is
   sold out when the places are, and when the event is called off. That also holds for whoever pays at the very moment it is called off.
 - For developers: `OrderRefundFailedEvent`, `RefundInterface::releasesPlaces()`, `SubmissionHoldsInterface::itemsOfOptions()` and `LatestPaymentStatusesInterface`.
+- **A form can look like what it sells.** A concert shows tickets with a number beside each, a park a calendar with what every day costs, a museum the times of a day as tiles, and a walk asks person by
+  person. It is a setting of the question, works without JavaScript, and a few lines of CSS give each event a face of its own; see [Styling](docs/user/styling.md#what-is-for-sale). The overview says
+  *2 × Adult* instead of a row for each. Not only for tickets: any question with prices can.
+- **A ticket says where it is and what it is.** An event has a place, a kind of ticket a few words for who chooses.
 - **A planning for tickets with a time.** Say once what a usual week looks like, and only what is different for a season, a week or a single day; the shortest period counts. A calendar shows it with
   who comes. It goes on by itself, and a day you close keeps the tickets people have and shows who to tell. A part of an event can have times of its own: one ticket for the park on Saturday, with the
   water park at 12:00. See [Tickets](docs/user/tickets.md#planning).

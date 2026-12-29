@@ -16,6 +16,7 @@ use Yiggle\Hive\Form\Domain\FieldType\OptionSourceFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
+use Yiggle\Hive\Submission\UserInterface\Form\Offer\OfferedChoiceTypeExtension;
 
 /**
  * @internal Built-in field type handler.
@@ -61,6 +62,9 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
             FieldSetting::singleSelect('presentation', 'yiggle_hive.form.field.choice.presentation', [
                 'select' => 'yiggle_hive.form.field.choice.presentation_list',
                 'radio' => 'yiggle_hive.form.field.choice.presentation_all',
+                'cards' => 'yiggle_hive.form.field.choice.presentation_cards',
+                'tiles' => 'yiggle_hive.form.field.choice.presentation_tiles',
+                'calendar' => 'yiggle_hive.form.field.choice.presentation_calendar',
             ])->colspan(4),
             FieldSetting::toggle('multiple', 'yiggle_hive.form.field.choice.multiple')->colspan(4),
             FieldSetting::shownPrice(),
@@ -91,7 +95,8 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
     public function buildSymfonyOptions(array $config): array
     {
         $settings = FieldConfig::of($config);
-        $showsAll = $settings->string('presentation', 'select') === 'radio';
+        $isOffer = \in_array($settings->string('presentation'), OfferedChoiceTypeExtension::LOOKS, true);
+        $showsAll = $isOffer || $settings->string('presentation') === 'radio';
         $choices = [];
         $attributes = [];
         foreach ($settings->options() as $option) {
@@ -113,6 +118,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
                 'yiggle_hive'
             ),
             'empty_data' => null,
+            ...($isOffer ? OfferedChoiceTypeExtension::show($settings) : []),
         ];
     }
 

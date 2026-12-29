@@ -14,6 +14,8 @@ use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\Application\Rows\CountedRows;
+use Yiggle\Hive\Submission\UserInterface\Form\Offer\Offers;
 
 /**
  * @extends AbstractType<mixed>
@@ -22,9 +24,21 @@ use Yiggle\Hive\Form\Domain\Model\FieldConfig;
  */
 final class RepeatableGroupType extends AbstractType
 {
+    public function __construct(
+        private readonly Offers $offers,
+    ) {
+    }
+
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $counted = CountedRows::of($options['fields_config']);
+        if ($counted !== null) {
+            // Before the collection reads them as rows.
+            $builder->addEventListener(FormEvents::PRE_SUBMIT, static fn (FormEvent $event) => $event->setData($counted->rows($event->getData())), 1);
+
+            return;
+        }
         $minimumRows = max(1, FieldConfig::of($options['fields_config'])->int('minRows', 0));
 
         // Runs before the collection builds its rows, so the first rows are in the HTML and do not wait for JavaScript.
@@ -41,6 +55,9 @@ final class RepeatableGroupType extends AbstractType
     {
         $view->vars['fields_config'] = $options['fields_config'];
         $view->vars['most_rows'] = $options['most_rows'];
+        $counted = CountedRows::of($options['fields_config']);
+        $view->vars['offers'] = $counted === null ? null : $this->offers->of($counted->question(), array_values(array_merge(...array_values($options['full_options']))));
+        $view->vars['counts'] = $counted?->counts($form->getData()) ?? [];
         $view->vars['columns'] = self::columns(FieldConfig::of($options['fields_config']));
     }
 
@@ -77,7 +94,7 @@ final class RepeatableGroupType extends AbstractType
             'by_reference' => false,
             'data_class' => null,
             'compound' => true,
-            'empty_data' => static fn (): array => [[]],
+            'empty_data' => static fn (FormInterface $form): array => CountedRows::of($form->getConfig()->getOption('fields_config')) === null ? [[]] : [],
             'most_rows' => null,
             'condition_context' => null,
             'condition_step' => null,

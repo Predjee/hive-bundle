@@ -19,7 +19,7 @@
     <li class="{{ hive_class('receipt_line') }}">
         <span>
             {{- line.title -}}
-            {%- if line.description %} <small class="{{ hive_class('receipt_line_description') }}">{{ line.description }}</small>{% endif -%}
+            {%- if line.description|default(null) %} <small class="{{ hive_class('receipt_line_description') }}">{{ line.description }}</small>{% endif -%}
         </span>
         <span>{% if line.insteadMinor|default(null) %}{% include '@YiggleHive/shared/_instead.html.twig' with { minor: line.insteadMinor, currency: currency, locale: locale } only %} {% endif %}{{ line.amountMinor|hive_money(currency, locale) }}</span>
     </li>
@@ -62,12 +62,17 @@
             {% for group in receipt.groupedLines %}
                 <div class="{{ hive_class('receipt_group') }}">
                     <div class="{{ hive_class('receipt_group_title') }}">{{ group.title }}</div>
-                    {% for item in group.items %}
+                    {% set counted = group.countedLines %}
+                    {% if counted is not empty %}
+                        <ul class="{{ hive_class('receipt_lines') }}">
+                            {% for line in counted %}{{ _self.line(line, currency, locale) }}{% endfor %}
+                        </ul>
+                    {% else %}{% for item in group.items %}
                         <div class="{{ hive_class('receipt_item_title') }}">{{ item.title }}</div>
                         <ul class="{{ hive_class('receipt_lines') }}">
                             {% for line in item.lines %}{{ _self.line(line, currency, locale) }}{% endfor %}
                         </ul>
-                    {% endfor %}
+                    {% endfor %}{% endif %}
                 </div>
             {% endfor %}
         {% endif %}

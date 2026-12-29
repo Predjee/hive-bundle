@@ -134,6 +134,12 @@ final class FieldConfigTest extends TestCase
                 'hint' => null,
                 'image' => null,
                 'surcharge' => false,
+                'description' => null,
+                'day' => null,
+                'shortLabel' => null,
+                'left' => null,
+                'fromMinor' => null,
+                'onTop' => false,
             ],
             [
                 'label' => 'Ten km',
@@ -150,6 +156,12 @@ final class FieldConfigTest extends TestCase
                 'hint' => null,
                 'image' => null,
                 'surcharge' => false,
+                'description' => null,
+                'day' => null,
+                'shortLabel' => null,
+                'left' => null,
+                'fromMinor' => null,
+                'onTop' => false,
             ],
         ], $config->options());
     }

@@ -27,6 +27,18 @@ final class SourceOption
 
     public private(set) ?string $image = null;
 
+    public private(set) ?string $description = null;
+
+    public private(set) ?string $day = null;
+
+    public private(set) ?string $shortLabel = null;
+
+    public private(set) ?int $left = null;
+
+    public private(set) ?int $fromMinor = null;
+
+    public private(set) bool $isOnTop = false;
+
     public function __construct(
         public readonly string $value,
         public readonly string $label,
@@ -83,6 +95,65 @@ final class SourceOption
     }
 
     /**
+     * A sentence below the label where options are shown as cards, such as what a ticket opens.
+     */
+    public function describedAs(string $description): self
+    {
+        $option = clone $this;
+        $option->description = trim($description) === '' ? null : $description;
+
+        return $option;
+    }
+
+    /**
+     * It is for one day, so a calendar can show it.
+     *
+     * @param string      $day        such as `2027-07-24`
+     * @param string|null $shortLabel what to call it where the day is said already, such as `10:00 – 12:00`
+     */
+    public function onDay(string $day, ?string $shortLabel = null): self
+    {
+        $option = clone $this;
+        $option->day = $day;
+        $option->shortLabel = $shortLabel;
+
+        return $option;
+    }
+
+    /**
+     * How many there still are, which a card says when it are few.
+     */
+    public function withLeft(?int $left): self
+    {
+        $option = clone $this;
+        $option->left = $left;
+
+        return $option;
+    }
+
+    /**
+     * What the cheapest thing costs that somebody chooses next, such as a ticket on this day. The option itself costs its own price.
+     */
+    public function startingAt(?int $minor): self
+    {
+        $option = clone $this;
+        $option->fromMinor = $minor;
+
+        return $option;
+    }
+
+    /**
+     * It goes with another option and not by itself: where people say how many they want, it comes with one of the others.
+     */
+    public function onTop(): self
+    {
+        $option = clone $this;
+        $option->isOnTop = true;
+
+        return $option;
+    }
+
+    /**
      * Text behind the label where a visitor chooses, such as the price; not on the order.
      */
     public function withHint(string $hint): self
@@ -103,5 +174,38 @@ final class SourceOption
         $option->image = $url;
 
         return $option;
+    }
+
+    /**
+     * In the shape of the editor's own.
+     *
+     * @internal
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            // The form builder shows options as blocks, and Sulu's block editor breaks on one without a type.
+            'type' => 'option',
+            'label' => $this->label,
+            'value' => $this->value,
+            'price' => \sprintf('%d.%02d', intdiv($this->unitMinor, 100), $this->unitMinor % 100),
+            'priceMinor' => $this->unitMinor,
+            'taxCategory' => $this->taxCategory?->value,
+            'supplyKind' => $this->supplyKind?->value,
+            'itemReference' => $this->itemReference,
+            'soldOut' => $this->isSoldOut,
+            'offered' => $this->isOffered,
+            'hint' => $this->hint,
+            'image' => $this->image,
+            'surcharge' => $this->isSurcharge,
+            'description' => $this->description,
+            'day' => $this->day,
+            'shortLabel' => $this->shortLabel,
+            'left' => $this->left,
+            'fromMinor' => $this->fromMinor,
+            'onTop' => $this->isOnTop,
+        ];
     }
 }

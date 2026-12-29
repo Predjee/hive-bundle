@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
 use Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver;
+use Yiggle\Hive\Submission\Application\Rows\CountedRows;
 use Yiggle\Hive\Submission\UserInterface\Preview\ShownForm;
 use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
@@ -46,7 +47,7 @@ final readonly class FormInProgress implements FormInProgressInterface
             $posted[$stepUuid] = array_replace(\is_array($step) ? $step : [], $values);
         }
 
-        return $posted;
+        return CountedRows::inAnswers($form, $posted);
     }
 
     #[\Override]

@@ -38,6 +38,7 @@ final readonly class OccasionEditor
     {
         self::check($input);
         $occasion->rename(mb_substr($input->title, 0, Occasion::MAX_LENGTH));
+        $occasion->happenAt($input->place);
         $occasion->offerTimes($input->daysAhead, $input->changeHours);
         $inUse = $this->inUse->of($occasion);
         $this->removeOthers($occasion, $input, $inUse);
@@ -117,6 +118,7 @@ final readonly class OccasionEditor
         $name = mb_substr($input->name, 0, Occasion::MAX_LENGTH);
         $kind = $occasion->kind($input->id) ?? $occasion->addKind($name);
         $kind->rename($name, $position);
+        $kind->describe($input->description);
         $kind->sell($this->currency->toMinor($input->price ?? 0), $input->places, $input->onSale);
         $kind->lastFor($input->daysValid);
         $kind->comeOnTop($input->extra, $input->needsTicket);

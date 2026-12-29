@@ -110,6 +110,8 @@ final class PlantLists implements OptionListsInterface
   per step; `null` in the admin and in workers. Ask in a later step than the answers it reads.
 - A field that has nothing to offer is left out of the form, also when it is required.
 - With `true` or `false` from `pricesIncludeTax()`, a buyer who pays no VAT pays the price without yours, as in a shop.
+- Say more than a name with `describedAs()`, `onDay()`, `withLeft()` and `startingAt()`: cards show the sentence and how few there are, a calendar needs the day. `onTop()` says that it goes with
+  another option, such as a drink with a ticket.
 - Return no options for a list that is gone. The form overview then warns, as `lists()` no longer has it.
 
 The shop's own source, `shop_products`, works this way ([shop](../../user/shop.md)), and so do the `tickets`, `ticket_days` and `ticket_times` of an event

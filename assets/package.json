@@ -48,6 +48,18 @@
         "fetch": "lazy",
         "enabled": true
       },
+      "count": {
+        "main": "controllers/submission/count_controller.js",
+        "name": "yiggle/hive-bundle/count",
+        "fetch": "lazy",
+        "enabled": true
+      },
+      "calendar": {
+        "main": "controllers/submission/calendar_controller.js",
+        "name": "yiggle/hive-bundle/calendar",
+        "fetch": "lazy",
+        "enabled": true
+      },
       "row-list": {
         "main": "controllers/list/row_list_controller.js",
         "name": "yiggle/hive-bundle/row-list",

@@ -95,6 +95,18 @@ the door still can, with *Another time* beside their name.
 Add a question of the type *Choice with price*, and under *Options from* choose the tickets of your event. The names, prices and places come from the event, and what is sold
 out cannot be chosen. In a [group](building-forms.md) such as *Participants* everybody chooses their own, and each gets a code with their name.
 
+**How do people choose?** That is a setting of the question, and the same form can look like four things:
+
+| Looks like | Set it to | For |
+|---|---|---|
+| Tickets with a number beside each | On the group: *How people fill it in* > *A number of each choice* | A concert, a festival, the tickets of a park |
+| A calendar with what each day costs | On the question with the days or times: *A calendar, for days* | A park, a museum |
+| Tiles | *Small tiles, such as times* | The times of one day |
+| Person by person | *Row by row*, with a name | A walk, a school that pastes its list |
+
+With a number beside each, everybody gets a ticket without a name on it. What *Comes on top of a ticket* goes on the first of the others. To make it look like your event, see
+[Styling](styling.md#what-is-for-sale).
+
 For times, add another question with the times of the event. Asked once, the whole family comes at that time and takes a place each. When there are many days, ask for the day in an earlier
 step with the list of days; the times then are only those of that day. A part with times of its own has its own list, which follows the day in the same way. Do some times cost more? Ask for the time in a step before the tickets, so people see what each ticket costs then.
 

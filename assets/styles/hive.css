@@ -526,6 +526,390 @@ turbo-frame[id^="hive-frame-"] {
 }
 
 @layer yiggle.components {
+/* What somebody can choose, shown as what is for sale: a card, a tile, a day in a calendar, or a number of each. */
+
+.hive-shell .hive-offers {
+    --hive-offer-line: 1px solid var(--hive-border);
+    display: grid;
+    gap: var(--hive-offer-gap, 12px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hive-shell .hive-offer {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--hive-offer-text, var(--hive-text));
+    background: var(--hive-offer-bg, var(--hive-card));
+    border: var(--hive-offer-border, var(--hive-offer-line));
+    border-radius: var(--hive-offer-radius, var(--hive-radius-lg));
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.hive-shell label.hive-offer {
+    cursor: pointer;
+}
+
+.hive-shell .hive-offer > label {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.hive-shell .hive-offer.is-chosen,
+.hive-shell .hive-offer:has(> .hive-offer__input:checked) {
+    color: var(--hive-offer-chosen-text, var(--hive-offer-text, var(--hive-text)));
+    background: var(--hive-offer-chosen-bg, color-mix(in srgb, var(--hive-primary) 14%, var(--hive-card)));
+    border-color: var(--hive-primary);
+}
+
+.hive-shell .hive-offer:has(:focus-visible) {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+}
+
+/* The box itself is the whole card. */
+.hive-shell .hive-offer__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.hive-shell .hive-offer__words {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 2px;
+    align-content: center;
+    min-width: 0;
+    padding: 16px 18px;
+    overflow-wrap: anywhere;
+}
+
+.hive-shell .hive-offer__name {
+    font-family: var(--hive-offer-font, var(--hive-font-heading));
+    font-size: var(--hive-offer-size, 1.25rem);
+    font-weight: var(--hive-offer-weight, 700);
+    line-height: 1.15;
+    text-transform: var(--hive-offer-case, none);
+}
+
+.hive-shell .hive-offer__text {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+.hive-shell .hive-offer__left {
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.hive-shell .hive-offer__date {
+    display: grid;
+    flex: 0 0 76px;
+    align-content: center;
+    justify-items: center;
+    padding: 12px 6px;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    border-inline-end: var(--hive-offer-tear, 2px dashed var(--hive-border));
+
+    b {
+        font-family: var(--hive-offer-font, var(--hive-font-heading));
+        font-size: 1.875rem;
+        line-height: 1;
+    }
+}
+
+/* What is torn off at the entrance. */
+.hive-shell .hive-offer__stub {
+    display: grid;
+    flex: 0 0 auto;
+    gap: 8px;
+    align-content: center;
+    justify-items: center;
+    min-width: 112px;
+    padding: 14px;
+    border-inline-start: var(--hive-offer-tear, 2px dashed var(--hive-border));
+}
+
+.hive-shell .hive-offer__price {
+    font-family: var(--hive-offer-font, var(--hive-font-heading));
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.hive-shell .hive-offer > .hive-selection-picture,
+.hive-shell .hive-offer > label > .hive-selection-picture {
+    flex: 0 0 96px;
+    border-radius: 0;
+}
+
+.hive-shell .hive-offer.is-sold-out {
+    cursor: not-allowed;
+}
+
+.hive-shell .hive-offer.is-sold-out .hive-offer__name {
+    text-decoration: line-through;
+}
+
+.hive-shell .hive-offer.is-sold-out > *,
+.hive-shell .hive-offer.is-sold-out > label > * {
+    color: var(--hive-muted);
+}
+
+/* An extra belongs to the tickets above it. */
+.hive-shell .hive-offer.is-on-top {
+    border-style: dashed;
+}
+
+/* Tiles, for what needs no more than a word: the times of a day. */
+.hive-shell .hive-offers[data-look="tiles"] {
+    grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr));
+    gap: 8px;
+}
+
+.hive-shell [data-look="tiles"] > .hive-offer {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 60px;
+    text-align: center;
+}
+
+.hive-shell [data-look="tiles"] .hive-offer__words {
+    flex: 0 0 auto;
+    padding: 8px;
+}
+
+.hive-shell [data-look="tiles"] .hive-offer__name {
+    font-size: 1rem;
+}
+
+.hive-shell [data-look="tiles"] .hive-offer__date {
+    display: none;
+}
+
+.hive-shell [data-look="tiles"] .hive-offer__stub {
+    min-width: 0;
+    padding: 0 8px 8px;
+    border: 0;
+}
+
+.hive-shell [data-look="tiles"] .hive-offer__price {
+    font-size: 0.875rem;
+}
+}
+
+@layer yiggle.components {
+/* A number of each choice, with a button to add one and one to take it away. */
+
+.hive-shell .hive-count {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.hive-shell .hive-count__button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--hive-count-text, currentcolor);
+    font: inherit;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1;
+    background: var(--hive-count-bg, transparent);
+    border: var(--hive-count-border, 2px solid currentcolor);
+    border-radius: var(--hive-count-radius, 999px);
+    cursor: pointer;
+}
+
+.hive-shell .hive-count__button[hidden] {
+    display: none;
+}
+
+.hive-shell .hive-count__button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.hive-shell .hive-count__input {
+    width: 64px;
+    min-height: 44px;
+    padding: 4px;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    background: transparent;
+    border: 1px solid currentcolor;
+    border-radius: var(--hive-radius-md);
+}
+
+.hive-shell .has-buttons .hive-count__input {
+    width: 36px;
+    border-color: transparent;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .hive-shell .hive-offer__words {
+        padding: 12px 14px;
+    }
+
+    .hive-shell .hive-offer__stub {
+        padding: 12px 10px;
+    }
+
+    .hive-shell .hive-offer__date {
+        flex-basis: 62px;
+    }
+}
+}
+
+@layer yiggle.components {
+/* Days to choose, a month at a time. */
+
+.hive-shell .hive-calendar {
+    display: grid;
+    gap: 24px;
+    max-width: 560px;
+}
+
+.hive-shell .hive-calendar__head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.hive-shell .hive-calendar__title {
+    flex: 1 1 auto;
+    margin: 0;
+    font-family: var(--hive-font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.hive-shell .hive-calendar__title:focus {
+    outline: none;
+}
+
+.hive-shell .hive-calendar__title::first-letter {
+    text-transform: uppercase;
+}
+
+.hive-shell .hive-calendar__table {
+    width: 100%;
+    border-spacing: 4px;
+    border-collapse: separate;
+    table-layout: fixed;
+
+    th {
+        padding: 4px 0;
+        color: var(--hive-muted);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    td {
+        padding: 0;
+    }
+}
+
+.hive-shell .hive-calendar__day {
+    position: relative;
+    display: grid;
+    gap: 1px;
+    align-content: center;
+    justify-items: center;
+    width: 100%;
+    min-height: 56px;
+    padding: 4px 0;
+    color: var(--hive-text);
+    font: inherit;
+    line-height: 1.15;
+    background: var(--hive-day-bg, color-mix(in srgb, var(--hive-primary) 12%, var(--hive-card)));
+    border: 0;
+    border-radius: var(--hive-day-radius, var(--hive-radius-md));
+    cursor: pointer;
+}
+
+.hive-shell .hive-calendar__day.is-dearer {
+    background: var(--hive-day-dearer-bg, color-mix(in srgb, var(--hive-primary) 34%, var(--hive-card)));
+}
+
+.hive-shell .hive-calendar__day.is-sold-out,
+.hive-shell .hive-calendar__day.is-closed {
+    color: var(--hive-muted);
+    background: none;
+    cursor: default;
+}
+
+.hive-shell .hive-calendar__day[aria-pressed="true"],
+.hive-shell .hive-calendar__day:has(.hive-offer__input:checked) {
+    color: var(--hive-day-chosen-text, var(--hive-card));
+    background: var(--hive-day-chosen-bg, var(--hive-text));
+}
+
+.hive-shell .hive-calendar__day:has(:focus-visible) {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+}
+
+.hive-shell .hive-calendar__number {
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.hive-shell .hive-calendar__note {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.hive-shell .hive-calendar__times .hive-calendar__title {
+    margin-bottom: 8px;
+    text-align: start;
+}
+
+.hive-shell .hive-calendar [hidden] {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .hive-shell .hive-calendar__table {
+        border-spacing: 2px;
+    }
+
+    .hive-shell .hive-calendar__note {
+        font-size: 0.6875rem;
+        font-variant-numeric: normal;
+        letter-spacing: -0.03em;
+    }
+}
+}
+
+@layer yiggle.components {
 /* A rating: numbers or stars. */
 
 .hive-scale {

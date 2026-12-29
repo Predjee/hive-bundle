@@ -5,7 +5,7 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { withHelp } from '../../shared/help';
 import { getJson, sendJson, sendForJson } from '../../shared/request';
-import { Card, ConsequenceDialog, FieldLabel, ListFrame, Note, TextInput } from '../../shared/ui';
+import { Card, ConsequenceDialog, FieldLabel, Hint, ListFrame, Note, TextInput } from '../../shared/ui';
 import styles from '../Tickets.scss';
 import { copyOf, started, usesTimes, withNewKind, withNewPart, withKind, withPart, withoutKind, withoutPart } from './eventModel';
 import EventTabs from '../EventTabs';
@@ -123,9 +123,14 @@ class EventView extends React.Component {
       this.id !== undefined && h(EventTabs, { router: this.props.router, disabled: this.state.dirty }),
       error !== null && h(Note, { tone: 'attention' }, error),
       event.calledOff && h(Note, { tone: 'attention' }, t('is_off')),
-      h(Card, null,
-        h(FieldLabel, { htmlFor: 'hive-event-title' }, t('name')),
-        h(TextInput, { id: 'hive-event-title', value: event.title, maxLength: 190, autoFocus: event.title === '', onChange: ({ target }) => this.change({ title: target.value }) })),
+      h(Card, null, h('div', { className: styles.fields },
+        h('div', { className: styles.field },
+          h(FieldLabel, { htmlFor: 'hive-event-title' }, t('name')),
+          h(TextInput, { id: 'hive-event-title', value: event.title, maxLength: 190, autoFocus: event.title === '', onChange: ({ target }) => this.change({ title: target.value }) })),
+        h('div', { className: styles.field },
+          h(FieldLabel, { htmlFor: 'hive-event-place' }, t('place')),
+          h(TextInput, { id: 'hive-event-place', value: event.place, maxLength: 190, 'aria-describedby': 'hive-event-place-hint', onChange: ({ target }) => this.change({ place: target.value }) }),
+          h(Hint, { id: 'hive-event-place-hint' }, t('place_text'))))),
       h(PartsCard, { parts: event.parts, onAdd: this.with(withNewPart), onChange: this.with(withPart), onRemove: this.with(withoutPart) }),
       h(KindsCard, { event, ...about, onAdd: this.with(withNewKind), onChange: this.with(withKind), onRemove: this.with(withoutKind) }),
       usesTimes(event) && h(TimesOffer, { event, isSaved: this.id !== undefined, onOffer: this.change }),

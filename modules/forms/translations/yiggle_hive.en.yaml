@@ -42,6 +42,14 @@ yiggle_hive:
       none: 'None of these'
       select_option: 'Make your choice...'
       sold_out: 'sold out'
+    offer:
+      left: 'Only %count% left'
+      full: 'full'
+      times: '%count% time|%count% times'
+      less: 'One less: %name%'
+      more: 'One more: %name%'
+      month_before: 'Month before'
+      month_after: 'Month after'
     country:
       select: 'Choose a country...'
     receipt:

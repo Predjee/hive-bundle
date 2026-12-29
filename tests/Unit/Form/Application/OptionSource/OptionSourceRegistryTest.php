@@ -48,6 +48,12 @@ final class OptionSourceRegistryTest extends TestCase
             'hint' => null,
             'image' => null,
             'surcharge' => false,
+            'description' => null,
+            'day' => null,
+            'shortLabel' => null,
+            'left' => null,
+            'fromMinor' => null,
+            'onTop' => false,
         ], [
             'type' => 'option',
             'label' => 'Evening session',
@@ -62,6 +68,12 @@ final class OptionSourceRegistryTest extends TestCase
             'hint' => null,
             'image' => null,
             'surcharge' => false,
+            'description' => null,
+            'day' => null,
+            'shortLabel' => null,
+            'left' => null,
+            'fromMinor' => null,
+            'onTop' => false,
         ]], $field->getConfig()['options']);
         self::assertSame('workshops', $field->getConfig()['optionSource']);
     }

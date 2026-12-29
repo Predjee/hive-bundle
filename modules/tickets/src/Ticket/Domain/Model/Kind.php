@@ -24,6 +24,12 @@ class Kind
     #[ORM\Column(name: 'id', length: 36)]
     private string $id;
 
+    /**
+     * What somebody reads who chooses, such as where it is.
+     */
+    #[ORM\Column(name: 'description', length: Occasion::MAX_LENGTH, nullable: true)]
+    private ?string $description = null;
+
     #[ORM\Column(name: 'price_minor', type: Types::BIGINT)]
     private int $priceMinor = 0;
 
@@ -86,6 +92,16 @@ class Kind
     public function getName(): string
     {
         return $this->name;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function describe(?string $description): void
+    {
+        $this->description = $description === null || $description === '' ? null : mb_substr($description, 0, Occasion::MAX_LENGTH);
     }
 
     public function getPosition(): int

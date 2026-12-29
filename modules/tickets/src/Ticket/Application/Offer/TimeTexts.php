@@ -55,6 +55,24 @@ final readonly class TimeTexts
         ], 'yiggle_hive', $locale);
     }
 
+    /**
+     * What the cheapest ticket costs at these times, without what is free and what comes on top.
+     *
+     * @param non-empty-list<TimeSlot> $slots
+     */
+    public function least(array $slots): ?int
+    {
+        $now = $this->clock->now();
+        $prices = [];
+        foreach ($slots[0]->getOccasion()->getKinds() as $kind) {
+            if (! $kind->isExtra() && $kind->getPriceMinor() > 0 && $kind->isOnSale() && $kind->isForSaleAt($now)) {
+                $prices = [...$prices, ...array_map($kind->priceAt(...), $slots)];
+            }
+        }
+
+        return $prices === [] ? null : min($prices);
+    }
+
     public function full(TimeSlot $slot, string $locale): string
     {
         return $slot->isAllDay() ? $this->day($slot, $locale) : $this->day($slot, $locale) . ', ' . $this->time($slot, $locale);

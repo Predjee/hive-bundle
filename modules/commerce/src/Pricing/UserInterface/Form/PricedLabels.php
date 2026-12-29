@@ -36,6 +36,12 @@ final readonly class PricedLabels
      */
     public function add(FormView $question, array $config, Currency $currency, string $locale): void
     {
+        if (\is_array($question->vars['offers'] ?? null)) {
+            // Shown as what is for sale, it says what it costs.
+            $question->vars['offers'] = array_map(fn (array $offer): array => $this->priced($offer, $currency, $locale), $question->vars['offers']);
+
+            return;
+        }
         $rowFields = $config['rowFields'] ?? null;
         if (\is_array($rowFields)) {
             $this->addInRows($question, $rowFields, $currency, $locale);
@@ -50,6 +56,23 @@ final readonly class PricedLabels
             CoreFieldType::QUANTITY_WITH_PRICE => $this->toQuestion($question, $config, 'yiggle_hive.form.price_each', $currency, $locale),
             default => $this->toQuestion($question, $config, 'yiggle_hive.form.price_at', $currency, $locale),
         };
+    }
+
+    /**
+     * @param array<string, mixed> $offer
+     *
+     * @return array<string, mixed>
+     */
+    private function priced(array $offer, Currency $currency, string $locale): array
+    {
+        $text = fn (mixed $minor): ?string => \is_int($minor) && $minor > 0 ? $this->money->format($minor, $currency->code, $locale) : null;
+
+        return [
+            ...$offer,
+            'price' => $offer['price'] ?? $text($offer['priceMinor'] ?? $currency->toMinor($offer['priceEntered'] ?? 0)),
+            // In a calendar there is no room for the cents that are not there.
+            'from' => preg_replace('/[.,]00(?!\d)/', '', (string) $text($offer['fromMinor'])) ?: null,
+        ];
     }
 
     /**
