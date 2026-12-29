@@ -1,7 +1,9 @@
 {#- The tickets of one registration or order, on a phone or on paper. Read `title` and `tickets`, each with `event`, `name`, `kind`, `code`, `state`
-    (`valid`, `blocked` or `cancelled`), `time` (the one they chose, or null), `days`, `picture`, `changes` (to come at another time, each
+    (`valid`, `blocked` or `cancelled`), `dayText` and `hours` (when to come, or null), `place` (or null), `stamps` (the days of an event of more days, each `day` and
+    `done`), `time` (the one they chose, or null), `days`, `picture`, `changes` (to come at another time, each
     with `ticket`, `part` and its `name`, null for the event, `asksDay`, `people`, `day` and `times` by id, null before they asked) and `opens`: what it
-    is good for, each with `part` (null when there is one), `time` (its own, or null), `times` (null for as often as they like), `per` (`total` or `day`), `from` and `until`. -#}
+    is good for, each with `part` (null when there is one), `time` (its own, or null), `times` (null for as often as they like), `per` (`total` or `day`), `from` and `until`, and `open` when it has both,
+    written out. -#}
 {% extends '@YiggleHive/shared/pages/_site_page.html.twig' %}
 {% trans_default_domain 'yiggle_hive' %}
 {# They look like the form they came from. #}
@@ -18,18 +20,34 @@
         {% for ticket in tickets %}
             {% block ticket %}
                 <article class="{{ hive_class('ticket') }}" data-state="{{ ticket.state }}">
+                    {% block ticket_head %}
+                        <header class="{{ hive_class('ticket_head') }}">
+                            <p class="{{ hive_class('ticket_event') }}">{{ ticket.event }}</p>
+                            {% if ticket.dayText %}<p class="{{ hive_class('ticket_when') }}">{{ ticket.dayText }}{% if ticket.hours %}<br>{{ ticket.hours }}{% endif %}</p>{% endif %}
+                            {% if ticket.place %}<p class="{{ hive_class('ticket_place') }}">{{ ticket.place }}</p>{% endif %}
+                        </header>
+                    {% endblock %}
+                    <div class="{{ hive_class('ticket_body') }}">
                     {% if ticket.state == 'valid' %}<div class="{{ hive_class('ticket_picture') }}">{{ ticket.picture|raw }}</div>{% endif %}
                     <div class="{{ hive_class('ticket_words') }}">
-                        <p class="{{ hive_class('ticket_event') }}">{{ ticket.event }}</p>
-                        <h2 class="{{ hive_class('ticket_name') }}">{{ ticket.name ?? 'yiggle_hive.tickets.page.ticket'|trans({ '%number%': loop.index }) }}</h2>
-                        {% if ticket.kind %}<p class="{{ hive_class('ticket_detail') }}">{{ ticket.kind }}</p>{% endif %}
-                        {% if ticket.time %}<p class="{{ hive_class('ticket_detail') }}">{{ ticket.time }}</p>{% endif %}
-                        {% for one in ticket.opens %}
-                            {% set day = one.from and one.until and one.from|hive_date == one.until|hive_date ? one.from|hive_date : [one.from ? one.from|hive_date, one.until ? 'yiggle_hive.tickets.page.until'|trans({ '%date%': one.until|hive_date })]|filter(part => part)|join(' ') %}
-                            {% set often = one.times is null ? 'yiggle_hive.tickets.page.always'|trans : (one.per == 'day' ? 'yiggle_hive.tickets.page.daily'|trans({ '%count%': one.times }) : (one.times > 1 ? 'yiggle_hive.tickets.page.times'|trans({ '%count%': one.times }))) %}
-                            {% set line = [one.part, day, one.time, often]|filter(part => part)|join(' · ') %}
-                            {% if line %}<p class="{{ hive_class('ticket_detail') }}">{{ line }}</p>{% endif %}
-                        {% endfor %}
+                        <h2 class="{{ hive_class('ticket_name') }}">{{ ticket.name ?? ticket.kind ?? 'yiggle_hive.tickets.page.ticket'|trans({ '%number%': loop.index }) }}</h2>
+                        {% if ticket.kind and ticket.name %}<p class="{{ hive_class('ticket_detail') }}">{{ ticket.kind }}</p>{% endif %}
+                        {% if ticket.stamps %}
+                            <ul class="{{ hive_class('ticket_stamps') }}">
+                                {% for stamp in ticket.stamps %}<li class="{{ hive_class('ticket_stamp') }}"{% if stamp.done %} data-done{% endif %}>{{ stamp.day }}{% if stamp.done %}<span class="hive-sr-only"> {{ 'yiggle_hive.tickets.page.been'|trans }}</span>{% endif %}</li>{% endfor %}
+                            </ul>
+                        {% endif %}
+                        {% block ticket_opens %}
+                            <ul class="{{ hive_class('ticket_opens') }}">
+                                {% for one in ticket.opens %}
+                                    {# The head says when an event of one part is. #}
+                                    {% set day = one.part is null ? null : (one.open ?? [one.from ? one.from|hive_date, one.until ? 'yiggle_hive.tickets.page.until'|trans({ '%date%': one.until|hive_date })]|filter(part => part)|join(' ')) %}
+                                    {% set often = one.times is null ? (one.part ? null : 'yiggle_hive.tickets.page.always'|trans) : (one.per == 'day' ? 'yiggle_hive.tickets.page.daily'|trans({ '%count%': one.times }) : (one.times > 1 ? 'yiggle_hive.tickets.page.times'|trans({ '%count%': one.times }))) %}
+                                    {% set what = [one.time ?: day, often]|filter(part => part)|join(' · ') %}
+                                    {% if what or (one.part and ticket.opens|length > 1) %}<li class="{{ hive_class('ticket_detail') }}">{% if one.part %}<span>{{ one.part }}</span> {% endif %}{% if what %}<strong>{{ what }}</strong>{% endif %}</li>{% endif %}
+                                {% endfor %}
+                            </ul>
+                        {% endblock %}
                         {% if ticket.state == 'valid' %}
                             <p class="{{ hive_class('ticket_code') }}">{{ ticket.code }}</p>
                         {% else %}
@@ -62,6 +80,7 @@
                                 {% endif %}
                             </details>
                         {% endblock %}{% endfor %}
+                    </div>
                     </div>
                 </article>
             {% endblock %}

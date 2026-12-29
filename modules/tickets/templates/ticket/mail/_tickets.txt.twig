@@ -1,5 +1,7 @@
 {%- trans_default_domain 'yiggle_hive' -%}
-{%- if ticketsUrl|default(null) and not forOrganisation|default(false) %}{{ 'yiggle_hive.tickets.mail.button'|trans({ '%count%': ticketCount }) }}: {{ ticketsUrl }}
+{%- if ticketsUrl|default(null) and not forOrganisation|default(false) %}{% for card in ticketCards %}{{ [card.event, card.days, card.hours, card.place]|filter(line => line)|merge(card.people)|merge(card.parts)|join("\n") }}
+
+{% endfor %}{{ 'yiggle_hive.tickets.mail.button'|trans({ '%count%': ticketCount }) }}: {{ ticketsUrl }}
 {{ 'yiggle_hive.tickets.mail.text'|trans({ '%count%': ticketCount }) }}
 
 {% endif %}

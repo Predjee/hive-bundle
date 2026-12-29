@@ -19,6 +19,13 @@ final readonly class TicketThemeHooks implements ThemeHooksInterface
     private const array HOOKS = [
         'tickets' => 'hive-tickets',
         'ticket' => 'hive-ticket',
+        'ticket_head' => 'hive-ticket__head',
+        'ticket_when' => 'hive-ticket__when',
+        'ticket_place' => 'hive-ticket__place',
+        'ticket_body' => 'hive-ticket__body',
+        'ticket_opens' => 'hive-ticket__opens',
+        'ticket_stamps' => 'hive-ticket__stamps',
+        'ticket_stamp' => 'hive-ticket__stamp',
         'ticket_words' => 'hive-ticket__words',
         'ticket_event' => 'hive-ticket__event',
         'ticket_name' => 'hive-ticket__name',

@@ -54,6 +54,8 @@ Coming from an earlier version, do the steps of every version in between.
      whole line, or the total looks wrong to customers.
    - `shop/cart.html.twig` has a block `cart_prices_of` for editors who enter an order, a block `cart_offers`, and the choices of a field in `form_theme.html.twig` can have a picture.
    - `catalog/_filters.html.twig`: the filters are in a `<details>` that a wide screen always shows.
+   - `notification/mail/form_mail.html.twig` lists the answers in one table with `s.facts`, `s.fact_label` and `s.fact_value`; `s.group…` and `s.answer…` are gone. The mail to a customer has them below
+     the receipt. A customer's mail without a subject says what they did instead of the subject of the mail to you.
    - `submission/flow/_success.html.twig`: a new block `success_reference`, and the receipt comes before the answers.
    - `shop/cart.html.twig` leads to all products when it is empty and has a block `back`, and `shop/checkout.html.twig` leads there once it is
      `ordered`.

@@ -391,7 +391,7 @@ yiggle_hive:
     email:
       include_receipt: 'Show cost overview'
       include_copy_admin: 'Show submitted data'
-      subject_customer: 'Subject (empty = same as the mail to us)'
+      subject_customer: 'Subject (empty = fits what somebody did, such as ''You are registered'')'
       subject_admin: Subject
       section_customer: 'Confirmation to the person who filled in the form'
       section_customer_info: 'Sent to the email address they filled in, so they know their form arrived.'

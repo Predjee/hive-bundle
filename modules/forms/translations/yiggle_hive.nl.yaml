@@ -214,6 +214,20 @@ yiggle_hive:
       registration_cancelled:
         subject: 'Geannuleerd: %form%'
         text: 'Dit is geannuleerd: %form%. Neem contact met ons op als je dit niet verwachtte.'
+    received:
+      to_pay:
+        subject: 'Bijna klaar: %form%'
+        text: 'We hebben je antwoorden voor %form%. Het is rond zodra je betaling binnen is.'
+      place:
+        subject: 'Je bent ingeschreven: %form%'
+        text: 'Je plek staat vast. Hieronder staat wat je hebt doorgegeven; laat het weten als er iets niet klopt.'
+      order:
+        subject: 'Je bestelling: %form%'
+        text: 'Bedankt voor je bestelling. Dit heb je gekozen.'
+      message:
+        subject: 'We hebben je bericht ontvangen'
+        text: 'Bedankt voor je bericht over %form%. Iemand leest het, en dit is jouw exemplaar.'
+    your_answers: 'Wat je hebt ingevuld'
     summary_title: 'Ingevulde gegevens'
     over_limit: 'Boven het maximum: deze inzending is betaald nadat de plaatsen vol waren en neemt één plaats meer dan er zijn.|Boven het maximum: deze inzending is betaald nadat de plaatsen vol waren en neemt %count% plaatsen meer dan er zijn.'
     over_limit_items: 'Uitverkocht: deze bestelling is betaald nadat iemand anders de laatste kocht. In de inbox staat welk product te weinig is.'

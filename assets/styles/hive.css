@@ -3882,16 +3882,33 @@ a.hive-cart__name:hover {
 }
 
 .hive-ticket {
+    margin-top: 24px;
+    overflow: hidden;
+    color: var(--hive-text);
+    background: var(--hive-card);
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-ticket-radius, var(--hive-radius-xl));
+    overflow-wrap: anywhere;
+}
+
+.hive-ticket__head {
+    padding: 28px 24px 24px;
+    color: var(--hive-ticket-text, var(--hive-on-primary));
+    background: var(--hive-ticket-bg, var(--hive-primary));
+}
+
+.hive-ticket__head > * {
+    margin: 0;
+}
+
+/* Where it is torn off at the entrance. */
+.hive-ticket__body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 24px;
-    margin-top: 24px;
     padding: 24px;
-    background: var(--hive-card);
-    border: 1px solid var(--hive-border);
-    border-radius: var(--hive-radius-lg);
-    overflow-wrap: anywhere;
+    border-top: var(--hive-ticket-tear, 3px dashed var(--hive-border));
 }
 
 /* The picture brings the white a scanner looks for, whatever the theme. */
@@ -3917,8 +3934,64 @@ a.hive-cart__name:hover {
 }
 
 .hive-ticket__event {
-    color: var(--hive-primary-text);
+    font-family: var(--hive-font-heading);
+    font-size: var(--hive-ticket-size, clamp(2rem, 9vw, 3rem));
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: var(--hive-offer-case, none);
+}
+
+.hive-ticket__when,
+.hive-ticket__place {
+    font-size: 1.0625rem;
     font-weight: 600;
+    line-height: 1.45;
+}
+
+.hive-ticket__event + * {
+    margin-top: 16px;
+}
+
+.hive-ticket__opens,
+.hive-ticket__stamps {
+    padding: 0;
+    list-style: none;
+}
+
+.hive-ticket__opens li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 16px;
+    padding: 6px 0;
+}
+
+.hive-ticket__opens strong {
+    color: var(--hive-text);
+}
+
+.hive-ticket__stamps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hive-ticket__stamp {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    border: 2px dashed var(--hive-muted);
+    border-radius: 50%;
+}
+
+.hive-ticket__stamp[data-done] {
+    color: var(--hive-ticket-text, var(--hive-on-primary));
+    background: var(--hive-ticket-bg, var(--hive-primary));
+    border: 0;
 }
 
 .hive-ticket__name {
@@ -3954,7 +4027,8 @@ a.hive-cart__name:hover {
 
 @media (max-width: 480px) {
     .hive-ticket__picture {
-        flex-basis: 100%;
+        flex-basis: 260px;
+        margin: 0 auto;
     }
 }
 
@@ -3965,9 +4039,10 @@ a.hive-cart__name:hover {
         background: Canvas;
     }
 
-    .hive-ticket__event,
+    .hive-ticket__head,
     .hive-ticket__detail {
         color: CanvasText;
+        background: Canvas;
     }
 }
 }

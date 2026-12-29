@@ -32,9 +32,9 @@ final class FormLocaleMailFunctionalTest extends FunctionalTestCase
 
         $mail = self::getMailerMessage();
         self::assertInstanceOf(TemplatedEmail::class, $mail);
-        self::assertStringContainsString('Ingevulde gegevens', (string) $mail->getHtmlBody());
-        self::assertStringNotContainsString('Submitted data', (string) $mail->getHtmlBody());
-        self::assertStringContainsString('Ingevulde gegevens', (string) $mail->getTextBody());
+        self::assertStringContainsString('Wat je hebt ingevuld', (string) $mail->getHtmlBody());
+        self::assertStringNotContainsString('What you filled in', (string) $mail->getHtmlBody());
+        self::assertStringContainsString('Wat je hebt ingevuld', (string) $mail->getTextBody());
         self::assertSame('en', $locales->getLocale());
     }
 
@@ -50,7 +50,7 @@ final class FormLocaleMailFunctionalTest extends FunctionalTestCase
 
         $mail = self::getMailerMessage();
         self::assertInstanceOf(TemplatedEmail::class, $mail);
-        self::assertStringContainsString('Submitted data', (string) $mail->getHtmlBody());
+        self::assertStringContainsString('What you filled in', (string) $mail->getHtmlBody());
     }
 
     private function form(?string $locale): Form

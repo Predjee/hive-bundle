@@ -391,7 +391,7 @@ yiggle_hive:
     email:
       include_receipt: 'Overzicht van kosten tonen'
       include_copy_admin: 'Ingevulde gegevens tonen'
-      subject_customer: 'Onderwerp (leeg = zelfde als de mail naar ons)'
+      subject_customer: 'Onderwerp (leeg = past bij wat iemand deed, zoals ''Je bent ingeschreven'')'
       subject_admin: Onderwerp
       section_customer: 'Bevestiging aan degene die het formulier invulde'
       section_customer_info: 'Gaat naar het ingevulde e-mailadres, zodat diegene weet dat het formulier is aangekomen.'

@@ -38,13 +38,13 @@ final readonly class MailTexts
         $variables = $this->variables->variables($form, $submission, $visibleData, $receipt);
         $lists = $this->variables->lists($form, $visibleData);
         $texts = [
-            $statusMail['text'] ?? $this->words->text($form, $isAdmin),
+            $statusMail['text'] ?? $this->words->text($form, $isAdmin, $submission),
             ...($isAdmin || $statusMail !== null ? [] : array_column($this->blocks($form, $visibleData), 'text')),
         ];
         $parts = array_map(fn (?string $text): string => $this->renderer->render($text, $variables, true, $lists), $texts);
 
         return [
-            'subject' => $this->renderer->render($statusMail['subject'] ?? $this->words->subject($form, $isAdmin), $variables, false, $lists),
+            'subject' => $this->renderer->render($statusMail['subject'] ?? $this->words->subject($form, $isAdmin, $submission), $variables, false, $lists),
             'intro' => implode("\n", array_filter($parts, static fn (string $part): bool => trim($part) !== '')),
         ];
     }

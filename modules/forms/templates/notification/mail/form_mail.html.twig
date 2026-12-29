@@ -8,9 +8,10 @@
         <p style="{{ s.notice }}">{{ 'yiggle_hive.mail.over_limit_items'|trans({'%count%': overLimitItems}, 'yiggle_hive') }}</p>
     {% endif %}
     {% if introText %}
-        <p style="{{ s.intro }}">{{ introText|sanitize_html('yiggle_hive.admin_html') }}</p>
+        {# It has paragraphs of its own, and one within another loses its colour. #}
+        <div style="{{ s.intro }}">{{ introText|sanitize_html('yiggle_hive.admin_html') }}</div>
     {% endif %}
-    {{ hive_mail_parts('notice') }}
+    {{ hive_mail_parts('lead') }}{{ hive_mail_parts('notice') }}
 {% endblock %}
 
 {% block hive_mail_actions %}
@@ -19,41 +20,35 @@
 
 {% block hive_mail_answers %}
     {% if showData and fields|length > 0 %}
-        <p style="{{ s.section_title }}">{{ 'yiggle_hive.mail.summary_title'|trans({}, 'yiggle_hive') }}</p>
-        {% for field in fields %}
-            {% if field.value is iterable and field.value is not empty and field.value|first is iterable %}
-                <div style="{{ s.group }}">
-                    <div style="{{ s.group_label }}">{{ field.label }}</div>
-                    {% for row in field.value %}
-                        <div style="{{ s.group_row }}">
-                            {% for subField in row %}
-                                <div style="{{ s.group_field }}">
-                                    <div style="{{ s.group_field_label }}">{{ subField.label }}</div>
-                                    <div style="{{ s.group_field_value }}">{{ subField.value|default('-') }}</div>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div style="{{ s.answer }}">
-                    <div style="{{ s.answer_label }}">{{ field.label }}</div>
-                    <div style="{{ s.answer_value }}">
-                        {% if field.files|default(null) is not null %}
-                            {% for file in field.files %}
-                                {% if file.url %}<a href="{{ file.url }}" style="{{ s.link }}">{{ file.name }}</a>{% else %}{{ file.name }}{% endif %}{% if not loop.last %}<br>{% endif %}
-                            {% else %}
+        <p style="{{ s.section_title }}">{{ (forOrganisation|default(false) ? 'yiggle_hive.mail.summary_title' : 'yiggle_hive.mail.your_answers')|trans({}, 'yiggle_hive') }}</p>
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="{{ s.facts }}">
+            {% for field in fields %}
+                {% set is_group = field.value is iterable and field.value is not empty and field.value|first is iterable %}
+                {# Who sent it knows what they left empty. #}
+                {% if forOrganisation|default(false) or field.value is not empty %}
+                    <tr>
+                        <td width="38%" style="{{ s.fact_label }}">{{ field.label }}</td>
+                        <td style="{{ s.fact_value }}">
+                            {% if is_group %}
+                                {% for row in field.value %}
+                                    {% for subField in row %}<span style="{{ s.receipt_detail }}">{{ subField.label }}:</span> {{ subField.value|default('-') }}{% if not loop.last %} &middot; {% endif %}{% endfor %}{% if not loop.last %}<br>{% endif %}
+                                {% endfor %}
+                            {% elseif field.files|default(null) is not null %}
+                                {% for file in field.files %}
+                                    {% if file.url %}<a href="{{ file.url }}" style="{{ s.link }}">{{ file.name }}</a>{% else %}{{ file.name }}{% endif %}{% if not loop.last %}<br>{% endif %}
+                                {% else %}
+                                    <em style="{{ s.empty }}">-</em>
+                                {% endfor %}
+                            {% elseif field.value is empty %}
                                 <em style="{{ s.empty }}">-</em>
-                            {% endfor %}
-                        {% elseif field.value is empty %}
-                            <em style="{{ s.empty }}">-</em>
-                        {% else %}
-                            {{ field.value|nl2br }}
-                        {% endif %}
-                    </div>
-                </div>
-            {% endif %}
-        {% endfor %}
+                            {% else %}
+                                {{ field.value|nl2br }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endif %}
+            {% endfor %}
+        </table>
     {% endif %}
 {% endblock %}
 

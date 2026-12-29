@@ -132,7 +132,17 @@ class TicketEntry
      */
     public static function days(array $entries): int
     {
-        return \count(array_unique(array_map(static fn (self $entry): string => $entry->day, array_filter($entries, static fn (self $entry): bool => $entry->counts()))));
+        return \count(self::daysOf($entries));
+    }
+
+    /**
+     * @param list<self> $entries
+     *
+     * @return list<string> such as `2027-05-18`
+     */
+    public static function daysOf(array $entries): array
+    {
+        return array_values(array_unique(array_map(static fn (self $entry): string => $entry->day, array_filter($entries, static fn (self $entry): bool => $entry->counts()))));
     }
 
     private function counts(): bool

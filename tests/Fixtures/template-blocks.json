@@ -686,6 +686,8 @@
         "page_content",
         "tickets_title",
         "ticket",
+        "ticket_head",
+        "ticket_opens",
         "ticket_change"
     ],
     "warehouse/place_labels.html.twig": [

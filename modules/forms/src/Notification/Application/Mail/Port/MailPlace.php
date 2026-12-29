@@ -17,6 +17,11 @@ enum MailPlace: string
     case Warning = 'warning';
 
     /**
+     * After the text, as what the mail is about: a ticket, a delivery. A template writes it as a card with `s.lead_card`.
+     */
+    case Lead = 'lead';
+
+    /**
      * After the text.
      */
     case Notice = 'notice';

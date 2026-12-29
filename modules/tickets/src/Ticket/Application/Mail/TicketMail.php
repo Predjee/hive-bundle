@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ticket\Application\Mail;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailFile;
 use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
@@ -12,6 +13,7 @@ use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailPartsInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailPlace;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Ticket\Application\Calendar\CalendarFile;
 use Yiggle\Hive\Ticket\Application\TicketLinkInterface;
 use Yiggle\Hive\Ticket\Application\TicketPicture;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
@@ -34,6 +36,9 @@ final readonly class TicketMail implements MailAttachmentProviderInterface, Mail
         private TicketRepositoryInterface $tickets,
         private TicketPicture $picture,
         private TicketLinkInterface $link,
+        private TicketCards $cards,
+        private CalendarFile $calendar,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -41,17 +46,19 @@ final readonly class TicketMail implements MailAttachmentProviderInterface, Mail
     public function templates(): array
     {
         return [
-            MailPlace::Action->value => '@YiggleHive/ticket/mail/_tickets',
+            MailPlace::Lead->value => '@YiggleHive/ticket/mail/_tickets',
         ];
     }
 
     #[\Override]
     public function context(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array
     {
-        $count = \count($this->valid($submission));
+        $tickets = $this->valid($submission);
+        $count = \count($tickets);
 
         return [
             'ticketCount' => $count,
+            'ticketCards' => $this->cards->of($tickets, $this->translator->getLocale()),
             'ticketsUrl' => $count === 0 ? null : $this->link->of($submission),
         ];
     }
@@ -61,11 +68,14 @@ final readonly class TicketMail implements MailAttachmentProviderInterface, Mail
     {
         $tickets = $statusMail === null ? $this->valid($submission) : [];
 
-        return \count($tickets) > self::MOST_FILES ? [] : array_map(fn (Ticket $ticket): MailFile => new MailFile(
+        $pictures = \count($tickets) > self::MOST_FILES ? [] : array_map(fn (Ticket $ticket): MailFile => new MailFile(
             $this->picture->png($ticket->getCode()),
             \sprintf('ticket-%d-%s.png', $ticket->getPlace(), $ticket->getCode()),
             'image/png',
         ), $tickets);
+        $calendar = $this->calendar->of($tickets);
+
+        return $calendar === null ? $pictures : [...$pictures, new MailFile($calendar, 'calendar.ics', 'text/calendar')];
     }
 
     /**

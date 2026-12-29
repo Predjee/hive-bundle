@@ -10,6 +10,7 @@
 | `Notification\Application\Mail\Port\MailVariablesInterface` | Variables an editor can use in subjects and texts (autoconfigured). |
 | `Notification\Application\Mail\Port\MailAttachmentProviderInterface` | Files with the mail to the customer (autoconfigured). |
 | `Notification\Application\Mail\Port\MailPartsInterface` | A button, a line or a notice of your own in every mail (autoconfigured). |
+| `Notification\Application\Mail\Port\MailWordingInterface` | What the confirmation says while the editor wrote nothing (autoconfigured). |
 | `Notification\Application\Mail\Port\MailContextProviderInterface` | Extra variables for a mail template of your own (autoconfigured). |
 | `Notification\Application\Mail\Port\SubmissionMailerInterface` | Sends the confirmation and notification mails of a submission. |
 
@@ -191,9 +192,31 @@ final readonly class TicketInMails implements MailContextProviderInterface, Mail
 {% if ticketUrl and not forOrganisation %}<p style="{{ s.button_wrap }}"><a href="{{ ticketUrl }}" style="{{ s.button }}">Your ticket</a></p>{% endif %}
 ```
 
-The places are `Warning` before the text, `Notice` after it, `Action` for buttons, `Link` for less important ways on and
+The places are `Warning` before the text, `Lead` right after it for what the mail is about, `Notice` after that, `Action` for buttons, `Link` for less important ways on and
 `Reference` below what was ordered. A mail template of your own shows them with `{{ hive_mail_parts('action') }}`, or
 `hive_mail_parts('action', 'txt')` in plain text.
+
+A `Lead` is a card, as the one of a ticket: a table with `s.lead_card`, a cell with `s.lead_head` in the main colour and `s.lead_title` in it, and one with
+`s.lead_body`.
+
+### Words that fit
+
+Somebody who has a ticket, a place, an order or a question should not get the same mail. While the editor wrote no subject and no text, the first
+`MailWordingInterface` that knows this submission says it:
+
+```php
+final readonly class MembershipWording implements MailWordingInterface
+{
+    public function wording(FormInterface $form, SubmissionInterface $submission): ?MailWording
+    {
+        return $this->memberships->isNew($submission)
+            ? new MailWording('Welcome to the club', 'Your card is on its way. You can come to the first evening without it.')
+            : null;
+    }
+}
+```
+
+A [form kind](form-kinds.md) with mails of its own comes before it.
 
 ## Mail templates
 

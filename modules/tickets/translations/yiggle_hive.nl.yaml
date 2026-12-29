@@ -6,6 +6,8 @@ yiggle_hive:
     called_off: '%event% gaat niet door, dus aanmelden kan niet meer.'
     not_for_sale: 'Aanmelden voor %event% kan op dit moment niet.'
     mail:
+      subject: 'Je ticket voor %event%|Je tickets voor %event%'
+      intro: 'Tot dan! Dit is je ticket.|Tot dan! Dit zijn je %count% tickets.'
       time_subject: 'Een andere tijd voor %event%'
       time_text: 'Je komt nu op deze tijd: %time%.'
       money_back: 'Je krijgt %amount% terug, op dezelfde manier als je betaalde.'
@@ -14,6 +16,7 @@ yiggle_hive:
       button: 'Open je ticket|Open je %count% tickets'
       text: 'Laat de code bij de ingang zien, op je telefoon of op papier.|Iedereen heeft een eigen code. Laat die bij de ingang zien, op een telefoon of op papier.'
     page:
+      been: '(je was er)'
       change: 'Op een andere tijd komen|Met alle %count% op een andere tijd komen'
       change_part: 'Op een andere tijd naar %part%|Met alle %count% op een andere tijd naar %part%'
       day: 'Dag'

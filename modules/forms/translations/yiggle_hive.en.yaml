@@ -214,6 +214,20 @@ yiggle_hive:
       registration_cancelled:
         subject: 'Cancelled: %form%'
         text: 'This is cancelled: %form%. Contact us if this is not what you expected.'
+    received:
+      to_pay:
+        subject: 'Nearly there: %form%'
+        text: 'We have your answers for %form%. It is complete once your payment is in.'
+      place:
+        subject: 'You are registered: %form%'
+        text: 'Your place is settled. Below is what you gave us; let us know if something is not right.'
+      order:
+        subject: 'Your order: %form%'
+        text: 'Thank you for your order. This is what you chose.'
+      message:
+        subject: 'We received your message'
+        text: 'Thank you for your message about %form%. Somebody reads it, and this is your copy.'
+    your_answers: 'What you filled in'
     summary_title: 'Submitted data'
     over_limit: 'Over the limit: this submission was paid after the places were taken and takes one place more than there are.|Over the limit: this submission was paid after the places were taken and takes %count% places more than there are.'
     over_limit_items: 'Sold out: this order was paid after somebody else bought the last one. The inbox shows which product is short.'

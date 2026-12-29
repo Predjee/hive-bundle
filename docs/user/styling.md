@@ -83,6 +83,17 @@ template:
 For other HTML, override one block of `submission/form/offers.html.twig`, such as `hive_offer_words`
 ([Templates and styling](../developer/extending/templates.md)).
 
+## Tickets
+
+The page with the ticket follows the house style, or the look of the form. These tokens change the ticket alone:
+
+| Token | Default | What it changes |
+|---|---|---|
+| `--hive-ticket-bg`, `--hive-ticket-text` | the primary colour and the text on it | The head with the event, and a stamp |
+| `--hive-ticket-size` | `clamp(2rem, 9vw, 3rem)` | The name of the event |
+| `--hive-ticket-tear` | `3px dashed` border colour | The line above the code |
+| `--hive-ticket-radius` | `--hive-radius-xl` | Its corners |
+
 ## Order summary
 
 The cost overview next to the form, on the payment page and after sending uses the same tokens:

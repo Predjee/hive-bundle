@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ticket\UserInterface\Website;
 
+use Yiggle\Hive\Ticket\Application\Calendar\Moment;
+use Yiggle\Hive\Ticket\Application\Calendar\TicketMoments;
 use Yiggle\Hive\Ticket\Application\Offer\TimeTexts;
 use Yiggle\Hive\Ticket\Application\TicketPicture;
 use Yiggle\Hive\Ticket\Application\Times\OtherTime;
@@ -25,6 +27,8 @@ final readonly class ShownTicket
         private TicketPicture $picture,
         private TimeTexts $times,
         private OtherTime $other,
+        private TicketMoments $moments,
+        private Stamps $stamps,
     ) {
     }
 
@@ -33,8 +37,14 @@ final readonly class ShownTicket
      */
     public function of(Ticket $ticket, string $locale, ?AskedTimes $asked = null): array
     {
+        $moment = $this->moments->of($ticket);
+
         return [
             'event' => $ticket->getOccasion()->getTitle(),
+            'dayText' => $moment === null ? null : $this->moments->days($moment, $locale),
+            'hours' => $moment === null ? null : $this->moments->hours($moment, $locale),
+            'place' => $ticket->getOccasion()->getPlace(),
+            'stamps' => $this->stamps->of($ticket, $moment, $locale),
             'name' => $ticket->getHolder(),
             'kind' => $ticket->getLabel(),
             'code' => $ticket->getCode(),
@@ -89,7 +99,7 @@ final readonly class ShownTicket
     }
 
     /**
-     * @return list<array{part: string|null, time: string|null, times: int|null, per: string, from: \DateTimeImmutable|null, until: \DateTimeImmutable|null}> the part without a name when there is one
+     * @return list<array{part: string|null, time: string|null, times: int|null, per: string, from: \DateTimeImmutable|null, until: \DateTimeImmutable|null, open: string|null}> the part without a name when there is one
      */
     private function opens(Ticket $ticket, string $locale): array
     {
@@ -103,6 +113,7 @@ final readonly class ShownTicket
             'per' => $one->getPer()->value,
             'from' => $one->getPart()->getFrom(),
             'until' => $one->getPart()->getUntil(),
+            'open' => $one->getPart()->getFrom() === null || $one->getPart()->getUntil() === null ? null : $this->moments->short(new Moment($one->getPart()->getFrom(), $one->getPart()->getUntil()), $locale),
         ], $access));
     }
 

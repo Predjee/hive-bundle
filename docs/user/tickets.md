@@ -137,6 +137,11 @@ bookkeeper. These sales are not in *Revenue and VAT*, and get no invoice.
 
 ## What people get
 
+The confirmation is about their evening, not about your form: *Your tickets for Night Tide*, with the day, the hours, the place and who comes, and a file that puts
+it in their calendar. Write a subject or a text of your own on the *Emails* tab and that comes instead; the ticket stays. The page itself is the ticket: the
+event large, when and where, and the code below the line. For an event of more evenings it shows a stamp for each one somebody was there. It wears the
+[look](configuration.md#a-look-for-one-event) of the form.
+
 The page after sending or paying has a button to their tickets, and so does the confirmation mail, with up to eight of them as pictures. The page shows a code per person, with what it
 opens, to hold up on a phone or to print. The link works for as long as the registration is kept, so let the
 [time you keep submissions](submissions.md#retention-and-purging) be longer than a season pass.

@@ -11,8 +11,8 @@
 {% if introPlain|default('') %}{{ introPlain }}
 
 {% endif %}
-{{- hive_mail_parts('notice', 'txt') }}{{ hive_mail_parts('action', 'txt') }}{{ hive_mail_parts('link', 'txt') -}}
-{%- if showData and fields|length > 0 %}{{ 'yiggle_hive.mail.summary_title'|trans }}
+{{- hive_mail_parts('lead', 'txt') }}{{ hive_mail_parts('notice', 'txt') }}{{ hive_mail_parts('action', 'txt') }}{{ hive_mail_parts('link', 'txt') -}}
+{%- if showData and fields|length > 0 %}{{ (forOrganisation|default(false) ? 'yiggle_hive.mail.summary_title' : 'yiggle_hive.mail.your_answers')|trans }}
 {% for field in fields %}
 {% if field.value is iterable and field.value is not empty and field.value|first is iterable %}
 {{ field.label }}:

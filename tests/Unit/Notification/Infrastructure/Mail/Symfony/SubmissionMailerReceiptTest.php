@@ -185,7 +185,7 @@ final class SubmissionMailerReceiptTest extends TestCase
     public static function customerSubjects(): iterable
     {
         yield 'own subject' => ['Thanks for registering', 'Thanks for registering'];
-        yield 'falls back to the shared subject' => [null, 'New registration'];
+        yield 'says what they did, never what the organisation reads' => [null, 'Registration'];
     }
 
     /**

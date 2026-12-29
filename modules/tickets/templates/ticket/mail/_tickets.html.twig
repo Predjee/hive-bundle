@@ -1,4 +1,13 @@
 {% if ticketsUrl|default(null) and not forOrganisation|default(false) %}
+    {% for card in ticketCards %}
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="{{ s.lead_card }}">
+            <tr><td style="{{ s.lead_head }}">
+                <p style="{{ s.lead_title }}">{{ card.event }}</p>
+                {% for line in [card.days, card.hours, card.place]|filter(line => line) %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+            </td></tr>
+            <tr><td style="{{ s.lead_body }}">{% for line in card.people|merge(card.parts) %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td></tr>
+        </table>
+    {% endfor %}
     <p style="{{ s.button_wrap }}"><a href="{{ ticketsUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.tickets.mail.button'|trans({ '%count%': ticketCount }, 'yiggle_hive') }}</a></p>
-    <p style="{{ s.intro }}">{{ 'yiggle_hive.tickets.mail.text'|trans({ '%count%': ticketCount }, 'yiggle_hive') }}</p>
+    <p style="{{ s.lead }}">{{ 'yiggle_hive.tickets.mail.text'|trans({ '%count%': ticketCount }, 'yiggle_hive') }}</p>
 {% endif %}
