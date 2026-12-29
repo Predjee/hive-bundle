@@ -39,6 +39,11 @@ interface OccasionRepositoryInterface
     public function ofThese(Occasion $occasion, array $ids): array;
 
     /**
+     * As it is stored at this moment, whatever this request read before; whoever changes it now is waited for.
+     */
+    public function readAgain(Occasion|TimeSlot $record): void;
+
+    /**
      * Stored with the next flush.
      */
     public function add(Occasion|TimeSlot $record): void;

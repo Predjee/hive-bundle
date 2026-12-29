@@ -13,7 +13,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - **Tickets and money say the same.** A ticket whose money you gave back opens nothing any more, also when the rest of the order stays, and its place is free when you say so. Who pays after an event
   was called off gets no ticket but the news, and the money back. A refund the payment provider refuses days later shows with the event, and can be tried again. A product in the shop that is a ticket is
-  sold out when the places are, and when the event is called off.
+  sold out when the places are, and when the event is called off. That also holds for whoever pays at the very moment it is called off.
 - For developers: `OrderRefundFailedEvent`, `RefundInterface::releasesPlaces()`, `SubmissionHoldsInterface::itemsOfOptions()` and `LatestPaymentStatusesInterface`.
 - **Tickets, and a door that scans them.** Say what is checked, such as the entrance, each day or a drink, and what each kind of ticket opens: once, once a day, ten times or as often as they
   like, at a time they chose or whenever. People choose them in a form, each participant their own, buy them as a product in the shop, or you sell them at the door. Everybody gets a code in

@@ -6,12 +6,15 @@ namespace Yiggle\Hive\Tests\Integration\Ticket;
 
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Kernel\MySqlTicketTestKernel;
 use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 use Yiggle\Hive\Ticket\Application\Door\DoorList;
 use Yiggle\Hive\Ticket\Domain\Model\DoorSale;
+use Yiggle\Hive\Ticket\Domain\Model\FormTickets;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
@@ -79,6 +82,40 @@ final class DoorMySqlTest extends MySqlConcurrencyTestCase
         $this->em->flush();
 
         self::assertSame(['moved', 'moved'], ParallelProcesses::run(self::REQUEST, array_map(fn (array $move): array => ['move', $this->occasion->getId(), $move[0]->getId(), $move[1]->getId()], $moves), ['moved', 'gone']));
+    }
+
+    public function testWhoPaysWhileItIsCalledOffIsNotForgotten(): void
+    {
+        $form = new Form('swap');
+        $form->publish();
+        $this->em->persist($form);
+        $gives = new FormTickets($form, $this->occasion);
+        $gives->give($this->occasion, $this->kind);
+        $this->em->persist($gives);
+        $sent = array_map(static function () use ($form): Submission {
+            $submission = new Submission($form);
+            $submission->recordAnswers([
+                'step' => [
+                    'name' => 'Jan',
+                ],
+            ], SearchText::none(), AnswerKeys::none());
+            $submission->complete();
+
+            return $submission;
+        }, range(1, 4));
+        array_map($this->em->persist(...), $sent);
+        $this->em->flush();
+
+        ParallelProcesses::run(self::REQUEST, [
+            ['off', $this->occasion->getId(), '-', '-'],
+            ...array_map(fn (Submission $submission): array => ['make', $this->occasion->getId(), $submission->getUuid(), '-'], $sent),
+        ], ['make', 'off']);
+
+        self::assertSame([[
+            'state' => 'cancelled',
+            'tickets' => 4,
+        ]], $this->connection->fetchAllAssociative('SELECT state, COUNT(*) AS tickets FROM hive_tickets GROUP BY state'));
+        self::assertSame(4, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM hive_ticket_news_receivers'));
     }
 
     /**

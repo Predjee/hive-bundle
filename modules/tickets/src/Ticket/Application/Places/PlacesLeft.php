@@ -66,12 +66,20 @@ final readonly class PlacesLeft
      */
     public function now(Kind|TimeSlot $record, string $exceptSubmissionUuid = ''): ?int
     {
+        if (self::isOff($record)) {
+            return 0;
+        }
         if ($record->getPlaces() === null) {
             return null;
         }
         $held = $this->reservations->takenOf(TicketPlaces::reference($record->getId()), $exceptSubmissionUuid, $this->clock->now());
 
         return max(0, $record->getPlaces() - $held - ($this->tickets->soldAtTheDoor($record->getOccasion())[$record->getId()] ?? 0));
+    }
+
+    private static function isOff(Kind|TimeSlot $record): bool
+    {
+        return $record->getOccasion()->isCalledOff() || ($record instanceof TimeSlot && $record->isCalledOff());
     }
 
     /**

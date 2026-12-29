@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ticket\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
@@ -67,8 +68,11 @@ final readonly class DoctrineNewsRepository implements NewsRepositoryInterface
     {
         $this->em->wrapInTransaction(function () use ($news): void {
             $this->em->persist($news);
+            $this->em->flush();
+            // First, as it finds tickets that were made a moment ago too; then it is for whoever has one of them.
+            $news->callsOff() ? $this->cancel($news) : null;
             /** @var list<string> $registrations */
-            $registrations = $this->audience($news->getOccasion(), $news->getKind(), $news->getSlot())
+            $registrations = ($news->callsOff() ? $this->calledOffBy($news) : $this->audience($news->getOccasion(), $news->getKind(), $news->getSlot()))
                 ->select('DISTINCT IDENTITY(ticket.submission)')
                 ->andWhere('ticket.submission IS NOT NULL')
                 ->getQuery()
@@ -79,16 +83,25 @@ final readonly class DoctrineNewsRepository implements NewsRepositoryInterface
                 $this->em->flush();
                 array_map($this->em->detach(...), $receivers);
             }
-            if ($news->callsOff()) {
-                $this->cancel($news);
-            }
         });
     }
 
     #[\Override]
     public function thatCalledOff(Ticket $ticket): ?News
     {
-        return array_find($this->ofOccasion($ticket->getOccasion()), static fn (News $news): bool => $news->callsOff() && ($news->getSlot() === null || $news->getSlot() === $ticket->getSlot()));
+        // Locked, as that reads what is stored now: this transaction may have begun before it was called off.
+        $all = $this->em->wrapInTransaction(fn (): array => $this->em->createQueryBuilder()
+            ->select('news')
+            ->from(News::class, 'news')
+            ->where('news.occasion = :occasion')
+            ->orderBy('news.writtenAt', 'DESC')
+            ->addOrderBy('news.id', 'DESC')
+            ->setParameter('occasion', $ticket->getOccasion())
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_READ)
+            ->getResult());
+
+        return array_find($all, static fn (News $news): bool => $news->callsOff() && ($news->getSlot() === null || $news->getSlot() === $ticket->getSlot()));
     }
 
     #[\Override]
@@ -195,6 +208,14 @@ final readonly class DoctrineNewsRepository implements NewsRepositoryInterface
             $query->andWhere('ticket.slot = :slot')->setParameter('slot', $news->getSlot());
         }
         $query->getQuery()->execute();
+    }
+
+    private function calledOffBy(News $news): QueryBuilder
+    {
+        return $this->em->createQueryBuilder()
+            ->from(Ticket::class, 'ticket')
+            ->where('ticket.calledOffBy = :news')
+            ->setParameter('news', $news);
     }
 
     private function audience(Occasion $occasion, ?Kind $kind, ?TimeSlot $slot): QueryBuilder

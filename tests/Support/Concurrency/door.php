@@ -5,16 +5,21 @@ declare(strict_types=1);
 // For DoorMySqlTest: sells one ticket of a kind, moves one to another time, or shows it. Prints "sold", "moved" or "gone", or what the door says.
 
 use Doctrine\ORM\EntityManagerInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Kernel\MySqlTicketTestKernel;
 use Yiggle\Hive\Ticket\Application\Admin\Message\LetIn;
 use Yiggle\Hive\Ticket\Application\Admin\Message\SellAtDoor;
 use Yiggle\Hive\Ticket\Application\Door\ClaimedVisit;
 use Yiggle\Hive\Ticket\Application\Door\Door;
 use Yiggle\Hive\Ticket\Application\Door\DoorTill;
+use Yiggle\Hive\Ticket\Application\TicketMaker;
 use Yiggle\Hive\Ticket\Application\Times\OtherTime;
+use Yiggle\Hive\Ticket\Domain\Model\News;
+use Yiggle\Hive\Ticket\Domain\Model\Occasion;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\OccasionNotChanged;
 use Yiggle\Hive\Ticket\Domain\PaidWith;
+use Yiggle\Hive\Ticket\Domain\Repository\NewsRepositoryInterface;
 
 require __DIR__ . '/../../../vendor/autoload.php';
 
@@ -47,6 +52,20 @@ if ($action === 'sell') {
     } catch (OccasionNotChanged) {
         echo 'gone';
     }
+} elseif ($action === 'make' || $action === 'off') {
+    $em = $kernel->getContainer()->get('doctrine.orm.entity_manager');
+    $maker = $kernel->getContainer()->get('test.maker');
+    $news = $kernel->getContainer()->get('test.news');
+    assert($em instanceof EntityManagerInterface && $maker instanceof TicketMaker && $news instanceof NewsRepositoryInterface);
+    if ($action === 'make') {
+        // In one transaction with what the payment stores.
+        $em->wrapInTransaction(static fn () => $maker->bringUpToDate($em->find(Submission::class, $id) ?? throw new LogicException('It is not there.')));
+    } else {
+        $off = new News($em->find(Occasion::class, $occasionId) ?? throw new LogicException('It is not there.'), 'Off', 'Off', new DateTimeImmutable());
+        $off->callOff(true);
+        $news->add($off);
+    }
+    echo $action;
 } else {
     echo $door->show(new LetIn($occasionId, $partId, $id, new ClaimedVisit(null, null)))->admission->value;
 }

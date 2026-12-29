@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ticket\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\RowLock;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
@@ -78,6 +79,12 @@ final readonly class DoctrineOccasionRepository implements OccasionRepositoryInt
             ->getSingleColumnResult();
 
         return [...$slots, ...array_values(array_intersect(array_map(static fn (Kind $kind): string => $kind->getId(), $occasion->getKinds()), $ids))];
+    }
+
+    #[\Override]
+    public function readAgain(Occasion|TimeSlot $record): void
+    {
+        $this->em->wrapInTransaction(fn () => $this->em->refresh($record, LockMode::PESSIMISTIC_READ));
     }
 
     #[\Override]
