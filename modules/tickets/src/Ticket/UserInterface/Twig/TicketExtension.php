@@ -36,7 +36,8 @@ final class TicketExtension extends AbstractExtension
     public function ticketsOf(string $submissionUuid): ?array
     {
         $tickets = array_values(array_filter($this->tickets->ofSubmission($submissionUuid), static fn (Ticket $ticket): bool => $ticket->getState() === TicketState::Valid));
-        $url = $tickets === [] ? null : $this->link->of($tickets[0]->getSubmission());
+        $submission = ($tickets[0] ?? null)?->getSubmission();
+        $url = $submission === null ? null : $this->link->of($submission);
 
         return $url === null ? null : [
             'count' => \count($tickets),

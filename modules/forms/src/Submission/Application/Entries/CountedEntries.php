@@ -45,16 +45,33 @@ final readonly class CountedEntries implements CountedEntriesInterface
     #[\Override]
     public function of(SubmissionInterface $submission, ?string $question): array
     {
-        $data = $submission->getData();
-        $visible = $this->conditions->visibleFields($submission->answeredForm(), $data)->filter($data);
-        $answers = array_values(array_filter([...Answers::of($submission->getDefinition(), $visible, static fn (): bool => true)], static fn (Answer $answer): bool => $answer->isGiven()));
+        $answers = $this->given($submission);
         $sender = self::sender($answers);
         if ($question === null) {
             return [new CountedEntry($sender, null)];
         }
         $counted = array_find($answers, static fn (Answer $answer): bool => $answer->field->name === $question);
 
-        return $counted === null ? [] : array_map(static fn (CountedEntry $entry): CountedEntry => new CountedEntry($entry->name ?? $sender, $entry->kind), self::entries($counted));
+        return $counted === null ? [] : array_map(static fn (CountedEntry $entry): CountedEntry => new CountedEntry($entry->name ?? $sender, $entry->kind, $entry->choices), self::entries($counted));
+    }
+
+    #[\Override]
+    public function choices(SubmissionInterface $submission): array
+    {
+        return self::sourced(array_map(static fn (Answer $answer): array => [$answer->field->config, $answer->value], $this->given($submission)));
+    }
+
+    /**
+     * What was asked and answered.
+     *
+     * @return list<Answer>
+     */
+    private function given(SubmissionInterface $submission): array
+    {
+        $data = $submission->getData();
+        $visible = $this->conditions->visibleFields($submission->answeredForm(), $data)->filter($data);
+
+        return array_values(array_filter([...Answers::of($submission->getDefinition(), $visible, static fn (): bool => true)], static fn (Answer $answer): bool => $answer->isGiven()));
     }
 
     /**
@@ -98,22 +115,44 @@ final readonly class CountedEntries implements CountedEntriesInterface
             'type' => \is_string($field['type'] ?? null) ? $field['type'] : '',
             'role' => $field['role'] ?? null,
         ], array_keys($fields), array_values($fields));
-        $chosen = array_map(static fn (string $name, array $field): string => self::chosen($field, $row[$name] ?? []), array_keys($fields), array_values($fields));
+        $own = array_filter($fields, static fn (array $field): bool => FieldConfig::of($field)->nullableString('optionSource') === null);
+        $chosen = array_map(static fn (string $name, array $field): string => implode(', ', self::chosen($field, $row[$name] ?? [])), array_keys($own), array_values($own));
 
         return new CountedEntry(
             PersonNameFields::written(array_map(static fn (int $position): mixed => $row[$asked[$position]['name']] ?? null, PersonNameFields::among($asked))),
             Joined::with(', ', $chosen) ?: null,
+            self::sourced(array_map(static fn (string $name, array $field): array => [$field, $row[$name] ?? []], array_keys($fields), array_values($fields))),
         );
     }
 
     /**
-     * @param array<string, mixed> $field
+     * @param list<array{array<string, mixed>, mixed}> $asked the settings of a question, and its answer
+     *
+     * @return array<string, array<string, string>>
      */
-    private static function chosen(array $field, mixed $answer): string
+    private static function sourced(array $asked): array
+    {
+        $choices = [];
+        foreach ($asked as [$settings, $answer]) {
+            $source = FieldConfig::of($settings)->nullableString('optionSource');
+            if ($source !== null) {
+                $choices[$source] = ($choices[$source] ?? []) + self::chosen($settings, $answer);
+            }
+        }
+
+        return array_filter($choices);
+    }
+
+    /**
+     * @param array<string, mixed> $field
+     *
+     * @return array<string, string> labels by value
+     */
+    private static function chosen(array $field, mixed $answer): array
     {
         $values = array_map(strval(...), array_filter((array) $answer, \is_scalar(...)));
         $options = array_filter(FieldConfig::of($field)->options(), static fn (array $option): bool => \in_array($option['value'], $values, true));
 
-        return implode(', ', array_column($options, 'label'));
+        return array_column($options, 'label', 'value');
     }
 }

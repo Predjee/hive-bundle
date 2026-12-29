@@ -142,6 +142,149 @@
 .badges,
 .presses {
     display: flex;
+    margin: 0;
     flex-wrap: wrap;
     gap: $space-s;
+}
+
+.stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-l;
+}
+
+.summary {
+    padding: $space-s 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.starts,
+.records {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.starts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+    gap: $space-m;
+}
+
+.start {
+    display: grid;
+    gap: $space-xs;
+    align-content: start;
+    width: 100%;
+    height: 100%;
+    padding: $space-l;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    background: $color-paper;
+    border: 1px solid $color-line;
+    border-radius: $radius-field;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        border-color: $color-ink;
+    }
+}
+
+.record {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-m;
+    justify-items: start;
+    padding: $space-l 0;
+    border-bottom: 1px solid $color-line;
+}
+
+.record > .list {
+    width: 100%;
+}
+
+.records {
+    margin-bottom: $space-l;
+}
+
+.fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-m $space-l;
+    width: 100%;
+}
+
+.field {
+    display: grid;
+    flex: 1 1 180px;
+    gap: $space-xs;
+    align-content: start;
+    min-width: 0;
+}
+
+.openings {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+    gap: $space-m $space-l;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    > legend {
+        padding: 0 0 $space-s;
+        font-weight: 600;
+    }
+}
+
+.opening {
+    display: grid;
+    gap: $space-xs;
+    align-content: start;
+}
+
+.count {
+    width: 96px;
+}
+
+.products {
+    display: grid;
+    gap: $space-s;
+    margin-top: $space-l;
+}
+
+.found {
+    display: flex;
+    gap: $space-m;
+    justify-content: space-between;
+    width: 100%;
+    padding: $space-s;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        background: $color-wait-wash;
+    }
+}
+
+.code {
+    display: block;
+    width: 200px;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.total {
+    margin: 0;
+    font-size: $font-size-title;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }

@@ -41,6 +41,19 @@ interface ReservationRepositoryInterface
     public function waitingFor(ItemReference $item, string $exceptSubmissionUuid, \DateTimeImmutable $now): int;
 
     /**
+     * Units of one item that others hold or have, as stored at this moment: for an item whose stock is not counted elsewhere. Call it while something is
+     * locked that every reservation of the item locks too.
+     */
+    public function takenOf(ItemReference $item, string $exceptSubmissionUuid, \DateTimeImmutable $now): int;
+
+    /**
+     * What is held or taken now, per item reference that starts with the prefix.
+     *
+     * @return array<string, int>
+     */
+    public function takenByItem(string $itemPrefix, \DateTimeImmutable $now): array;
+
+    /**
      * For the submissions that have any.
      *
      * @param list<string> $submissionUuids

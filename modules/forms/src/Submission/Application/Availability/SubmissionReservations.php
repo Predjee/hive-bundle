@@ -140,7 +140,7 @@ final readonly class SubmissionReservations implements SubmissionHoldsInterface
     {
         $reservations = $this->reservations->forSubmission($submission->getUuid());
 
-        return $reservations !== [] && array_all($reservations, static fn (Reservation $reservation): bool => $reservation->getItem()->formUuid() === null);
+        return $reservations !== [] && array_all($reservations, fn (Reservation $reservation): bool => ! $this->isPlace($reservation->getItem()));
     }
 
     /**
@@ -205,6 +205,11 @@ final readonly class SubmissionReservations implements SubmissionHoldsInterface
         ksort($quantities);
 
         return $quantities;
+    }
+
+    private function isPlace(ItemReference $item): bool
+    {
+        return $item->formUuid() !== null || $this->availabilityOf($item) instanceof KeepsPlacesInterface;
     }
 
     private function availabilityOf(ItemReference $item): ?AvailabilityInterface

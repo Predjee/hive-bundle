@@ -31,7 +31,7 @@ Prices, payments, discount codes, VAT, invoices and refunds are switched on with
 | [Returns](returns.md) | What customers send back: announce, take in, refund, labels |
 | [Your order flow](order-flow.md) | Build the checkout yourself: steps, questions, extras, rules, mails and versions, with an example |
 | [Picking orders](picking.md) | The goods of several orders off the shelves in one round |
-| [Tickets](tickets.md) | A code for everybody who registers, and a phone at the entrance that scans it |
+| [Tickets](tickets.md) | What each ticket opens, how people get one, and a phone at the entrance that scans it |
 | [Warehouse](warehouse.md) | What lies on which shelf: put away, move, count, and stickers |
 | [Selling by the rules](selling-rules.md) | What the law asks per country, what Hive does and what you fill in, cookies |
 | [Contacts](contacts.md) | Who sent and bought what, and how often they were here |

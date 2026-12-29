@@ -73,6 +73,26 @@ final class InMemoryReservations implements ReservationRepositoryInterface
     }
 
     #[\Override]
+    public function takenOf(ItemReference $item, string $exceptSubmissionUuid, \DateTimeImmutable $now): int
+    {
+        return array_sum(array_map(static fn (Reservation $reservation): int => $reservation->getItem()->equals($item) && $reservation->isActiveAt($now) && $reservation->getSubmission()->getUuid() !== $exceptSubmissionUuid ? $reservation->getQuantity() : 0, $this->reservations));
+    }
+
+    #[\Override]
+    public function takenByItem(string $itemPrefix, \DateTimeImmutable $now): array
+    {
+        $taken = [];
+        foreach ($this->reservations as $reservation) {
+            $item = $reservation->getItem()->value;
+            if (str_starts_with($item, $itemPrefix) && $reservation->isActiveAt($now)) {
+                $taken[$item] = ($taken[$item] ?? 0) + $reservation->getQuantity();
+            }
+        }
+
+        return $taken;
+    }
+
+    #[\Override]
     public function overLimitBySubmission(array $submissionUuids): array
     {
         $overLimit = [];

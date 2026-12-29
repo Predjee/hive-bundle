@@ -78,8 +78,7 @@ final readonly class FormSales
     private function fieldKinds(Field $field): array
     {
         $kinds = self::fromConfig($field->getConfig());
-        $source = $field->getOptionSource();
-        foreach ($source === null ? [] : $this->optionSources->options($source) as $option) {
+        foreach (array_merge(...array_map($this->optionSources->options(...), $field->getOptionSources())) as $option) {
             if ($option->supplyKind !== null) {
                 $kinds[] = $option->supplyKind;
             }

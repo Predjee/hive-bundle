@@ -143,6 +143,18 @@ final readonly class SiteClock
     }
 
     /**
+     * The parts of a moment that matter, in the order of the language: `EEEdMMM` is "Sat 12 Jun", `jmm` is "18:00" or "6:00 PM".
+     *
+     * @param string $parts as ICU names them
+     */
+    public function text(\DateTimeImmutable $moment, string $parts, string $locale): string
+    {
+        $pattern = new \IntlDatePatternGenerator($locale)->getBestPattern($parts);
+
+        return str_replace("\u{202F}", ' ', (string) \IntlDateFormatter::formatObject($this->local($moment), $pattern === false ? $parts : $pattern, $locale));
+    }
+
+    /**
      * A calendar day, written out: "31 December 2026".
      */
     public static function dayText(\DateTimeInterface $day, string $locale, int $style = \IntlDateFormatter::LONG): string

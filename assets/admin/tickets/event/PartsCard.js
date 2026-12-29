@@ -1,0 +1,43 @@
+import React from 'react';
+import { translate } from 'sulu-admin-bundle/utils';
+import { Button, Card, FieldLabel, Hint, SectionHeader, SwitchRow, TextInput } from '../../shared/ui';
+import styles from '../Tickets.scss';
+import { numberOf } from './eventModel';
+
+const h = React.createElement;
+const t = (key, parameters) => translate(`yiggle_hive.tickets.event.${key}`, parameters);
+
+/** `2027-05-18T17:00:00` for a field that takes no seconds. */
+const minuteOf = (moment) => (moment ?? '').slice(0, 16);
+
+function Field({ id, label, hint = null, ...input }) {
+  return h('div', { className: styles.field },
+    h(FieldLabel, { htmlFor: id }, label),
+    h(TextInput, { id, 'aria-describedby': hint ? `${id}-hint` : undefined, ...input }),
+    hint && h(Hint, { id: `${id}-hint` }, hint));
+}
+
+function Part({ part, canGo, onChange, onRemove }) {
+  const id = `hive-part-${part.id}`;
+  const change = (values) => onChange(part.id, values);
+
+  return h('li', { className: styles.record },
+    h('div', { className: styles.fields },
+      h(Field, { id: `${id}-name`, label: t('part_name'), value: part.name, maxLength: 190, autoFocus: part.name === '', onChange: ({ target }) => change({ name: target.value }) }),
+      h(Field, { id: `${id}-from`, label: t('part_from'), type: 'datetime-local', value: minuteOf(part.from), onChange: ({ target }) => change({ from: target.value || null }) }),
+      h(Field, { id: `${id}-until`, label: t('part_until'), type: 'datetime-local', value: minuteOf(part.until), onChange: ({ target }) => change({ until: target.value || null }) })),
+    h('div', { className: styles.fields },
+      h('div', { className: styles.field },
+        h(SwitchRow, { id: `${id}-times`, label: t('part_times'), checked: part.atChosenTime, onChange: (atChosenTime) => change({ atChosenTime, minutesEarly: atChosenTime ? part.minutesEarly || 15 : part.minutesEarly }) })),
+      part.atChosenTime && h(Field, { id: `${id}-early`, label: t('part_early'), type: 'number', min: 0, value: part.minutesEarly, onChange: ({ target }) => change({ minutesEarly: numberOf(target.value) ?? 0 }) }),
+      h(Field, { id: `${id}-goal`, label: t('part_goal'), hint: t('part_goal_text'), type: 'number', min: 2, value: part.goal ?? '', onChange: ({ target }) => change({ goal: numberOf(target.value) }) })),
+    canGo && !part.inUse && h(Button, { small: true, variant: 'ghost', icon: 'trash', onClick: () => onRemove(part.id) }, t('part_remove', { name: part.name })));
+}
+
+/** What is checked by itself, such as each day of a festival. */
+export default function PartsCard({ parts, onAdd, onChange, onRemove }) {
+  return h(Card, { as: 'section' },
+    h(SectionHeader, { title: t('parts'), help: t('parts_text') }),
+    h('ul', { className: styles.records }, parts.map((part) => h(Part, { key: part.id, part, canGo: parts.length > 1, onChange, onRemove }))),
+    h(Button, { icon: 'plus', onClick: () => onAdd() }, t('part_add')));
+}

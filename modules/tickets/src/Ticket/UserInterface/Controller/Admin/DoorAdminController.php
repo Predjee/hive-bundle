@@ -17,11 +17,12 @@ use Yiggle\Hive\Ticket\Application\Admin\Message\BlockTicket;
 use Yiggle\Hive\Ticket\Application\Admin\Message\LetIn;
 use Yiggle\Hive\Ticket\Application\Admin\Message\TakeBackEntry;
 use Yiggle\Hive\Ticket\Application\Admin\TicketAdminKeys;
+use Yiggle\Hive\Ticket\Application\Door\ClaimedVisit;
 use Yiggle\Hive\Ticket\Application\Door\DoorAnswer;
 use Yiggle\Hive\Ticket\Application\Door\DoorList;
 use Yiggle\Hive\Ticket\Application\TicketNotFound;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
-use Yiggle\Hive\Ticket\Domain\Repository\TicketTermsRepositoryInterface;
+use Yiggle\Hive\Ticket\Domain\Repository\OccasionRepositoryInterface;
 
 /**
  * One door: who is expected, and who shows a ticket. Several doors work on one list.
@@ -31,10 +32,10 @@ use Yiggle\Hive\Ticket\Domain\Repository\TicketTermsRepositoryInterface;
 #[AsController]
 final readonly class DoorAdminController
 {
-    private const string PATH = '/admin/api/hive/tickets/{form}';
+    private const string PATH = '/admin/api/hive/tickets/{id}';
 
     public function __construct(
-        private TicketTermsRepositoryInterface $terms,
+        private OccasionRepositoryInterface $occasions,
         private DoorList $list,
         private AdminCommands $commands,
         private EditorsInterface $editors,
@@ -47,22 +48,28 @@ final readonly class DoorAdminController
      */
     #[Route(self::PATH, name: 'hive_ticket_door', methods: ['GET'])]
     #[RequiresPermission(TicketAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
-    public function show(string $form, Request $request): JsonResponse
+    public function show(string $id, Request $request): JsonResponse
     {
-        $terms = $this->terms->ofForm($form) ?? throw new TicketNotFound();
+        $occasion = $this->occasions->find($id) ?? throw new TicketNotFound();
 
-        return new JsonResponse($this->list->of($terms, $request->getLocale(), $this->clock->read($request->query->getString('since'))));
+        return new JsonResponse($this->list->of($occasion, $request->getLocale(), $this->clock->read($request->query->getString('since'))));
     }
 
     /**
-     * `{ticket, at}`: a code or the id of a ticket, and when it was shown if that is not now.
+     * `{ticket, part, at, visit, anyway}`: a code or the id of a ticket, what it is shown for, when that was if it is not now, an id the phone gave the
+     * visit so it counts once, and whether to let them in whatever the ticket says.
      */
     #[Route(self::PATH . '/entries', name: 'hive_ticket_let_in', methods: ['POST'])]
     #[RequiresPermission(TicketAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function letIn(string $form, Request $request): JsonResponse
+    public function letIn(string $id, Request $request): JsonResponse
     {
         $data = $request->getPayload();
-        $answer = $this->commands->write(new LetIn($form, $data->getString('ticket'), $this->clock->read($data->getString('at')), $this->editors->current()), DoorAnswer::class);
+        $answer = $this->commands->write(new LetIn(
+            $id,
+            $data->getString('part'),
+            $data->getString('ticket'),
+            new ClaimedVisit($this->clock->read($data->getString('at')), $this->editors->current(), $data->getString('visit') ?: null, $data->getBoolean('anyway')),
+        ), DoorAnswer::class);
 
         return new JsonResponse([
             'admission' => $answer->admission->value,
@@ -70,11 +77,11 @@ final readonly class DoorAdminController
         ]);
     }
 
-    #[Route(self::PATH . '/{ticket}/entry', name: 'hive_ticket_take_back', methods: ['DELETE'])]
+    #[Route(self::PATH . '/{ticket}/entry/{part}', name: 'hive_ticket_take_back', methods: ['DELETE'])]
     #[RequiresPermission(TicketAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function takeBack(string $ticket, Request $request): JsonResponse
+    public function takeBack(string $ticket, string $part, Request $request): JsonResponse
     {
-        return new JsonResponse($this->row($this->commands->write(new TakeBackEntry($ticket), Ticket::class), $request));
+        return new JsonResponse($this->row($this->commands->write(new TakeBackEntry($ticket, $part), Ticket::class), $request));
     }
 
     #[Route(self::PATH . '/{ticket}/block', name: 'hive_ticket_block', methods: ['PUT', 'DELETE'])]

@@ -11,13 +11,12 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
-use Yiggle\Hive\Ticket\Application\TicketPicture;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
-use Yiggle\Hive\Ticket\Domain\Repository\TicketTermsRepositoryInterface;
+use Yiggle\Hive\Ticket\UserInterface\Website\ShownTicket;
 
 /**
- * The tickets of one registration, to show on a phone or to print, for whoever has the link from the mail.
+ * The tickets of one registration, order or sale, to show on a phone or to print, for whoever has the link from the mail.
  *
  * @internal
  */
@@ -25,37 +24,27 @@ final class TicketsController extends AbstractController
 {
     public function __construct(
         private readonly TicketRepositoryInterface $tickets,
-        private readonly TicketTermsRepositoryInterface $terms,
-        private readonly TicketPicture $picture,
+        private readonly ShownTicket $shown,
         #[Autowire(service: 'yiggle_hive.uri_signer')]
         private readonly UriSigner $signer,
     ) {
     }
 
-    #[Route('/_hive/{_locale}/tickets/{submission}', name: 'hive_tickets_of', requirements: [
+    /**
+     * @param string $of the uuid of a registration or an order, or the id of a sale at the door
+     */
+    #[Route('/_hive/{_locale}/tickets/{of}', name: 'hive_tickets_of', requirements: [
         '_locale' => PageRoute::LOCALE,
     ], methods: ['GET'])]
-    public function __invoke(Request $request, string $submission): Response
+    public function __invoke(Request $request, string $of): Response
     {
-        $tickets = $this->signer->checkRequest($request) ? $this->tickets->ofSubmission($submission) : [];
+        $tickets = $this->signer->checkRequest($request) ? ($this->tickets->ofSubmission($of) ?: $this->tickets->ofSale($of)) : [];
         if ($tickets === []) {
             throw $this->createNotFoundException();
         }
-        $form = $tickets[0]->getSubmission()->getForm();
-        $terms = $this->terms->ofForm($form->getUuid());
         $response = $this->render('@YiggleHive/ticket/tickets.html.twig', [
-            'title' => $form->getTitle(),
-            'rule' => $terms?->getRule()->value,
-            'from' => $terms?->getValidFrom(),
-            'until' => $terms?->getValidUntil(),
-            'tickets' => array_map(fn (Ticket $ticket): array => [
-                'name' => $ticket->getHolder(),
-                'kind' => $ticket->getKind(),
-                'code' => $ticket->getCode(),
-                'state' => $ticket->getState()->value,
-                'days' => $ticket->days(),
-                'picture' => $this->picture->svg($ticket->getCode()),
-            ], $tickets),
+            'title' => $tickets[0]->getOccasion()->getTitle(),
+            'tickets' => array_map(fn (Ticket $ticket): array => $this->shown->of($ticket, $request->getLocale()), $tickets),
         ]);
         $response->headers->set('X-Robots-Tag', 'noindex');
         // The address opens the tickets, so it goes to no other site.

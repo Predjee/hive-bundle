@@ -189,16 +189,35 @@ erDiagram
 
 ```mermaid
 erDiagram
-    hive_forms ||--o| hive_ticket_terms : "gives tickets on"
-    hive_submission ||--o{ hive_tickets : "has"
+    hive_ticket_occasions ||--|{ hive_ticket_parts : "checks"
+    hive_ticket_occasions ||--|{ hive_ticket_kinds : "has"
+    hive_ticket_occasions ||--o{ hive_ticket_slots : "at"
+    hive_ticket_kinds ||--|{ hive_ticket_access : "opens"
+    hive_ticket_access }o--|| hive_ticket_parts : "for"
+    hive_forms ||--o| hive_ticket_forms : "gives"
+    hive_ticket_forms }o--|| hive_ticket_occasions : "tickets of"
+    hive_ticket_kinds ||--o{ hive_ticket_products : "is sold as"
+    hive_ticket_kinds ||--o{ hive_ticket_sales : "sold at the door"
+    hive_submission |o--o{ hive_tickets : "has"
+    hive_ticket_sales |o--o{ hive_tickets : "has"
+    hive_tickets ||--|{ hive_ticket_has_kind : "is"
+    hive_ticket_has_kind }o--|| hive_ticket_kinds : "of"
+    hive_ticket_slots |o--o{ hive_tickets : "for"
     hive_tickets ||--o{ hive_ticket_entries : "let somebody in"
 ```
 
 | Table | One row says |
 |-------|--------------|
-| `hive_ticket_terms` | This form gives tickets: for whom, how often they let in and between which moments |
-| `hive_tickets` | One person of a registration, with the code, and whether it still counts |
-| `hive_ticket_entries` | Somebody came in, once per ticket and `slot`: `once`, a day, or a minute for a season pass |
+| `hive_ticket_occasions` | What there are tickets for: an evening, a festival, a season |
+| `hive_ticket_parts` | Something of it that is checked by itself, with its hours |
+| `hive_ticket_kinds`, `hive_ticket_access` | A kind of ticket with its price and places; how often it opens a part |
+| `hive_ticket_slots` | A time people can choose, with its places |
+| `hive_ticket_forms`, `hive_ticket_products` | This form gives everybody that kind; this item of the shop is that kind |
+| `hive_ticket_sales` | So many were sold at the door, and how they were paid |
+| `hive_tickets`, `hive_ticket_has_kind` | One person of a registration, an order or a sale, with the code, whether it still counts and what it is |
+| `hive_ticket_entries` | Somebody came in, once per ticket, part and `turn`: `#1` of a card, `2027-05-18#1` of a day |
+
+Places that are taken are rows of `hive_reservations`, as for any form, with `ticket:` and the id of the kind or the time.
 
 ## Contacts and account
 

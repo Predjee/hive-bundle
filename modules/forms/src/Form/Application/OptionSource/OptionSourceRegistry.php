@@ -117,10 +117,9 @@ final class OptionSourceRegistry implements ResetInterface, OptionSourcesInterfa
      */
     public function applyTo(Field $field, ?FormInterface $form = null): void
     {
-        $key = $field->getOptionSource();
-        if ($key !== null) {
-            $followsAnswers = $this->serviceOf($key) instanceof FollowsAnswersInterface;
-            $field->useSourcedOptions(function () use ($key, $field, $followsAnswers, &$form): array {
+        if ($field->getOptionSources() !== []) {
+            $field->useSourcedOptions(function (string $key) use ($field, &$form): array {
+                $followsAnswers = $this->serviceOf($key) instanceof FollowsAnswersInterface;
                 $request = $this->requests?->of($field, $form, $followsAnswers, $this->answers);
                 $form = $request?->form;
 

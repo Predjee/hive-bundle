@@ -13,6 +13,7 @@ final readonly class TakeBackEntry
 {
     public function __construct(
         public string $ticketId,
+        public string $partId,
     ) {
     }
 }

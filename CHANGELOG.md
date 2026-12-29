@@ -11,14 +11,17 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
-- **Tickets, and a door that scans them.** Switch it on for a form, and everybody in a registration gets a code in the confirmation mail and on a page to show or print. At the entrance any phone is the
-  scanner: green is come in, red says why not. A ticket works once for a concert, once a day for a walk of four evenings with a list of who did them all, or as often as they like
-  until a date for a season pass. More phones work together, it goes on when the connection is gone, and somebody without a phone is found by name. Off unless `tickets.enabled` is set; see
-  [Tickets](docs/user/tickets.md) ([ADR 095](docs/adr/095-a-ticket-is-one-person-of-a-registration.md)).
+- **Tickets, and a door that scans them.** Say what is checked, such as the entrance, each day or a drink, and what each kind of ticket opens: once, once a day, ten times or as often as they
+  like, at a time they chose or whenever. People choose them in a form, each participant their own, buy them as a product in the shop, or you sell them at the door. Everybody gets a code in
+  the mail and on a page to show or print. Any phone is the scanner: green is come in, red says why not, and whoever stands there can let somebody in anyway. More phones work
+  together, it goes on when the connection is gone, and somebody without a phone is found by name. Places count once for the site, the shop and the door. Off unless `tickets.enabled` is
+  set; see [Tickets](docs/user/tickets.md) ([ADR 095](docs/adr/095-a-ticket-is-one-person-of-a-registration.md), [ADR 096](docs/adr/096-a-kind-of-ticket-says-what-it-opens.md)).
+- **A question in a group can take its options from a list too**, such as products of the shop or tickets of an event. That only worked for questions outside one.
 - **A repeated group calls its rows what they are.** *Walker 1*, *Walker 2* instead of *Row 1*, with one word in the settings of the group.
 - **Whoever comes back from paying sees the result.** With a form halfway down a page they landed at the top, and had to look for *Thank you* themselves.
 - **Starting a form over empties the overview of what it costs too.** It kept the old total beside an empty form.
-- For developers: `SubmissionAnswersCorrectedEvent`, `SubmissionAnonymizedEvent` and `CountedEntriesInterface`, which gives everybody in a submission.
+- For developers: `SubmissionAnswersCorrectedEvent`, `SubmissionAnonymizedEvent` and `CountedEntriesInterface`, which gives everybody in a submission with what they chose. `KeepsPlacesInterface` says that an availability of yours keeps places for people
+  and no goods, `Field::getOptionSources()` gives the lists of a group too, and `SiteClock::text()` writes the parts of a moment you name.
 - **A wrong address can be put right.** Until an order is sent, *Correct the address…* changes where it goes, on the packing slip, the label and in a connected system. The invoice stays.
 - **So can what somebody typed.** *More actions > Correct the details…* is for a misspelled name, another runner in the team or a mistyped email address, which gets the confirmation at once. Lists and
   exports follow, and the contact moves along. A gift card that was sold goes to the right address too, with a new code when nobody used it yet; WooCommerce gets the corrected addresses.

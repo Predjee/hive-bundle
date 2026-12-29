@@ -62,13 +62,11 @@ final readonly class HandlerSettingsMetadata
     }
 
     /**
-     * Row fields are stored inside their group, not as fields of their own, so only the form's fields take sources.
-     *
      * @return array<string, string> labels by source key
      */
-    public function optionSources(FieldTypeHandlerInterface $handler, bool $prefillable, string $locale): array
+    public function optionSources(FieldTypeHandlerInterface $handler, string $locale): array
     {
-        return $prefillable && $handler instanceof OptionSourceFieldTypeInterface ? $this->optionSources->labels($locale) : [];
+        return $handler instanceof OptionSourceFieldTypeInterface ? $this->optionSources->labels($locale) : [];
     }
 
     /**

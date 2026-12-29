@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Unit\Ticket;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Uid\Uuid;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Tests\Support\Shared\FixedTimeZone;
+use Yiggle\Hive\Ticket\Application\EventDay;
+use Yiggle\Hive\Ticket\Domain\Admission;
+use Yiggle\Hive\Ticket\Domain\Model\DoorSale;
+use Yiggle\Hive\Ticket\Domain\Model\Kind;
+use Yiggle\Hive\Ticket\Domain\Model\Occasion;
+use Yiggle\Hive\Ticket\Domain\Model\Part;
+use Yiggle\Hive\Ticket\Domain\Model\Ticket;
+use Yiggle\Hive\Ticket\Domain\Model\TicketEntry;
+use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
+use Yiggle\Hive\Ticket\Domain\PaidWith;
+use Yiggle\Hive\Ticket\Domain\Period;
+use Yiggle\Hive\Ticket\Domain\PlannedTicket;
+use Yiggle\Hive\Ticket\Domain\TicketState;
+use Yiggle\Hive\Ticket\Domain\Visit;
+
+/**
+ * The answers of the door, the same that the door in the browser has to give.
+ */
+final class JudgementTest extends TestCase
+{
+    private const string NOW = '2027-05-21T20:00:00+02:00';
+
+    /**
+     * @param array<string, mixed> $case
+     */
+    #[DataProvider('cases')]
+    public function testTheDoorAnswers(array $case): void
+    {
+        [$occasion, $parts, $kinds] = self::occasion();
+        $slot = isset($case['slot']) ? new TimeSlot($occasion, new \DateTimeImmutable($case['slot'][0]), new \DateTimeImmutable($case['slot'][1]), null) : null;
+        $ticket = self::ticket($occasion, array_values(array_map(static fn (string $id): Kind => $kinds[$id], $case['kinds'])), $case['madeAt'] ?? self::NOW, $slot);
+        $part = $parts[$case['part']];
+        self::use($ticket, $part, $case['used'] ?? []);
+        $ticket->moveTo(TicketState::from($case['state'] ?? 'valid'), new \DateTimeImmutable(self::NOW));
+
+        $at = new \DateTimeImmutable($case['at'] ?? self::NOW);
+        $before = \count($ticket->getEntries());
+        $admission = $ticket->comeIn($part, new Visit($at, self::day($at)), $at);
+
+        self::assertSame($case['answer'], $admission->value);
+        self::assertCount($before + ($admission === Admission::Welcome ? 1 : 0), $ticket->getEntries());
+        if (isset($case['turn'])) {
+            self::assertSame($case['turn'], array_last($ticket->getEntries())?->getTurn());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function cases(): iterable
+    {
+        foreach (self::fixture()['cases'] as $case) {
+            yield $case['name'] => [$case];
+        }
+    }
+
+    public function testWhatIsSentTwiceCountsOnce(): void
+    {
+        [$occasion, $parts, $kinds] = self::occasion();
+        $ticket = self::ticket($occasion, [$kinds['ten']], self::NOW);
+        $at = new \DateTimeImmutable(self::NOW);
+        $visit = new Visit($at, self::day($at), id: Uuid::v4()->toRfc4122());
+
+        self::assertSame(Admission::Welcome, $ticket->comeIn($parts['pool'], $visit, $at));
+        self::assertSame(Admission::Welcome, $ticket->comeIn($parts['pool'], $visit, $at));
+        self::assertCount(1, $ticket->getEntries());
+    }
+
+    public function testWhoStandsAtTheDoorDecides(): void
+    {
+        [$occasion, $parts, $kinds] = self::occasion();
+        $ticket = self::ticket($occasion, [$kinds['friday']], self::NOW);
+        $at = new \DateTimeImmutable(self::NOW);
+        $anyway = static fn (): Visit => new Visit($at, self::day($at), anyway: true);
+
+        self::assertSame(Admission::Welcome, $ticket->comeIn($parts['saturday'], $anyway(), $at));
+        self::assertStringStartsWith('anyway ', (string) array_last($ticket->getEntries())?->getTurn());
+        self::assertSame(Admission::Welcome, $ticket->comeIn($parts['friday'], new Visit($at, self::day($at)), $at), 'Their own time is still there.');
+
+        $ticket->moveTo(TicketState::Blocked, $at);
+        self::assertSame(Admission::Blocked, $ticket->comeIn($parts['friday'], $anyway(), $at), 'Somebody stopped it on purpose.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function fixture(): array
+    {
+        return json_decode((string) file_get_contents(\dirname(__DIR__, 2) . '/Fixtures/door-cases.json'), true, flags: \JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @return array{Occasion, array<string, Part>, array<string, Kind>}
+     */
+    private static function occasion(): array
+    {
+        $fixture = self::fixture();
+        $occasion = new Occasion('Harbour Days');
+        $moment = static fn (?string $moment): ?\DateTimeImmutable => $moment === null ? null : new \DateTimeImmutable($moment);
+        $parts = [];
+        foreach ($fixture['parts'] as $row) {
+            $part = $occasion->addPart($row['name']);
+            $part->open($moment($row['from']), $moment($row['until']));
+            $part->expectAtChosenTime($row['atChosenTime'], $row['minutesEarly']);
+            $parts[$row['id']] = $part;
+        }
+        $kinds = [];
+        foreach ($fixture['kinds'] as $row) {
+            $kind = $occasion->addKind($row['id']);
+            $kind->lastFor($row['daysValid']);
+            foreach ($row['access'] as $access) {
+                $kind->giveAccess($parts[$access['part']], $access['times'], Period::from($access['per']));
+            }
+            $kinds[$row['id']] = $kind;
+        }
+
+        return [$occasion, $parts, $kinds];
+    }
+
+    /**
+     * @param list<Kind> $kinds
+     */
+    private static function ticket(Occasion $occasion, array $kinds, string $madeAt, ?TimeSlot $slot = null): Ticket
+    {
+        return Ticket::soldAtTheDoor(new DoorSale($kinds[0], 1, PaidWith::Cash, new \DateTimeImmutable($madeAt), null), 1, new PlannedTicket($occasion, $kinds, slot: $slot));
+    }
+
+    /**
+     * @param list<string> $turns
+     */
+    private static function use(Ticket $ticket, Part $part, array $turns): void
+    {
+        $entries = new \ReflectionProperty(Ticket::class, 'entries')->getValue($ticket);
+        foreach ($turns as $turn) {
+            $at = new \DateTimeImmutable('2027-05-21T18:00:00+02:00');
+            $entries->add(new TicketEntry($ticket, $part, new Visit($at, '2027-05-21'), $turn));
+        }
+    }
+
+    private static function day(\DateTimeImmutable $at): string
+    {
+        return new EventDay(new SiteClock(new FixedTimeZone('Europe/Amsterdam')))->of($at);
+    }
+}

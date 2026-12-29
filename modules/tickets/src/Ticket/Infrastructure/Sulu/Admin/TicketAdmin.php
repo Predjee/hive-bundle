@@ -49,7 +49,7 @@ final class TicketAdmin extends Admin
             $tickets->setIcon('su-ticket');
             $tickets->setPosition(self::POSITION);
             $tickets->setView(TicketAdminKeys::LIST_VIEW);
-            $tickets->setChildViews([TicketAdminKeys::DOOR_VIEW]);
+            $tickets->setChildViews([TicketAdminKeys::DOOR_VIEW, TicketAdminKeys::EVENT_VIEW, TicketAdminKeys::NEW_VIEW]);
             $navigationItemCollection->add($tickets);
         }
     }
@@ -58,10 +58,17 @@ final class TicketAdmin extends Admin
     public function configureViews(ViewCollection $viewCollection): void
     {
         if ($this->can(PermissionTypes::VIEW)) {
-            $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::LIST_VIEW, '/tickets', TicketAdminKeys::LIST_VIEW_TYPE));
+            $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::LIST_VIEW, '/tickets', TicketAdminKeys::LIST_VIEW_TYPE)
+                ->setOption('setsUp', $this->setsUp(PermissionTypes::EDIT)));
             $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::DOOR_VIEW, '/tickets/:id', TicketAdminKeys::DOOR_VIEW_TYPE)
                 ->setOption('letsIn', $this->can(PermissionTypes::EDIT))
+                ->setOption('sells', $this->can(PermissionTypes::ADD))
                 ->setOption('blocks', $this->can(PermissionTypes::DELETE)));
+        }
+        if ($this->setsUp(PermissionTypes::EDIT)) {
+            $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::NEW_VIEW, '/ticket-events/new', TicketAdminKeys::EVENT_VIEW_TYPE));
+            $viewCollection->add($this->views->createViewBuilder(TicketAdminKeys::EVENT_VIEW, '/ticket-events/:id', TicketAdminKeys::EVENT_VIEW_TYPE)
+                ->setOption('removes', $this->setsUp(PermissionTypes::DELETE)));
         }
     }
 
@@ -71,7 +78,8 @@ final class TicketAdmin extends Admin
         return [
             'Sulu' => [
                 HiveAdminKeys::SECURITY_GROUP => [
-                    TicketAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
+                    TicketAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::ADD, PermissionTypes::EDIT, PermissionTypes::DELETE],
+                    TicketAdminKeys::EVENTS_CONTEXT => [PermissionTypes::EDIT, PermissionTypes::DELETE],
                 ],
             ],
         ];
@@ -80,5 +88,10 @@ final class TicketAdmin extends Admin
     private function can(string $permission): bool
     {
         return $this->securityChecker->hasPermission(TicketAdminKeys::SECURITY_CONTEXT, $permission);
+    }
+
+    private function setsUp(string $permission): bool
+    {
+        return $this->securityChecker->hasPermission(TicketAdminKeys::EVENTS_CONTEXT, $permission);
     }
 }

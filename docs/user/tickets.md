@@ -1,40 +1,99 @@
 # Tickets and the door
 
-> **Who is this for:** whoever organises something people register for, and the volunteers at the entrance.
-> **What you will know:** how a registration becomes a ticket, how to scan it with a phone, and what to do when something is off.
+> **Who is this for:** whoever organises something people come to, and the volunteers at the entrance.
+> **What you will know:** how to say what a ticket opens, how people get one, how to scan it with a phone and sell at the door, and what to do when something is off.
 
-A concert, a walk of four evenings, a fair, a swimming pool with season passes: people register with a [form](building-forms.md), and come. A ticket says who may come in. A developer
-switches the part on with `tickets.enabled: true`, see [Configuration](configuration.md), and gives your role the right with
-`bin/adminconsole yiggle:hive:grant-rights`. After that you choose per form.
+A concert, a festival of three days, a walk of four evenings, a pool with cards of ten, a museum with times: they all work the same way. An **event** has things you check,
+such as the entrance or each day, and **tickets** that each open some of them, once, a number of times or as often as people like. A developer switches the part on with
+`tickets.enabled: true`, see [Configuration](configuration.md), and gives your role the rights with `bin/adminconsole yiggle:hive:grant-rights`.
 
 ```mermaid
 flowchart LR
-    Register["Somebody registers,<br/>and pays if it costs money"] --> Mail["The confirmation brings<br/>a code for each person"]
-    Mail --> Show["On a phone<br/>or on paper"]
-    Show --> Door{"Scanned<br/>at the door"}
+    Event["An event:<br/>what you check, and<br/>what each ticket opens"] --> Form["Chosen in a form"]
+    Event --> Shop["Bought in the shop"]
+    Event --> Till["Sold at the door"]
+    Form --> Code["A code for<br/>each person"]
+    Shop --> Code
+    Till --> Code
+    Code --> Door{"Scanned<br/>with a phone"}
     Door -->|Green| In["Come in"]
-    Door -->|Red| Why["Not, and why:<br/>in already, cancelled,<br/>another day"]
+    Door -->|Red| Why["Not, and why"]
 ```
 
-## Let a form give tickets
+## Set up an event
 
-Open the form, go to *Settings*, and switch on *Give tickets*.
+Open *Tickets* and press *New event*. Choose what it is like; everything can be changed after.
+
+| It is like | Starts with |
+|------------|-------------|
+| One evening | One entrance, everybody comes in once |
+| Several days | Two days, a ticket for each and one for all of it |
+| Every day again | Once a day, with who did all four |
+| A card of ten | Ten times, valid for a year |
+| A season pass | As often as they like, for a year |
+| Times to choose | Only at the time they chose, with a number of places each |
+
+Then there are two lists.
+
+**What you check** is everything that is checked by itself: the entrance, the Friday and the Saturday, backstage, a drink. Give it hours when it has any; an evening that ends after
+midnight belongs to the day it started, as a new day begins at five in the morning.
+
+**Tickets** are what people can get. For each of the things you check, choose what the ticket does: nothing, once, once a day, a number of times, or always.
+
+| You want | Do this |
+|----------|---------|
+| Day tickets and a weekend ticket | Check each day by itself. The Friday ticket opens the Friday, the weekend opens both |
+| A card of ten | One ticket that opens the pool ten times, with *Days it is valid* on 365 |
+| Two drinks with a ticket | Check *Bar*, and make a ticket *Two drinks* that *comes on top of a ticket*. It goes on the same code |
+| A family ticket with one code | A ticket that opens the entrance five times. The door says how many are left |
+| A backstage pass | Check *Backstage*, and open it with one kind of ticket |
+| Not more than 60 on the balcony | *How many there are* on that ticket. It counts the site, the shop and the door together |
+
+A change counts for tickets people have too, so a Friday that starts an hour later needs no new tickets. What somebody has a ticket for cannot be removed; switch it off on the site
+instead.
+
+### Times
+
+With *Only at the time they chose* on something you check, *Times* appears. Make them for a whole period at once, such as every Saturday and Sunday in June from 10:00 to 17:00, an hour
+each, for 40 people. Look at a day to change the places of one time, or to remove those nobody chose. *Minutes early* is how long before their time the door lets people in.
+
+## How people get one
+
+### In a form
+
+Add a question of the type *Choice with price*, and under *Options from* choose the tickets of your event. The names, prices and places come from the event, and what is sold
+out cannot be chosen. In a [group](building-forms.md) such as *Participants* everybody chooses their own, and each gets a code with their name.
+
+For times, add another question with the times of the event. Asked once, the whole family comes at that time and takes a place each. When there are many days, ask for the day in an earlier
+step with the list of days; the times then are only those of that day.
+
+Does everybody get the same? Then there is nothing to choose: open the form, go to *Settings* and switch on *Give tickets*.
 
 | Setting | Choose |
 |---------|--------|
+| *What they get* | A new event with the name of the form, or a ticket of one you have |
 | *One ticket for* | Every registration, or everybody in a question: the participants somebody adds, or the number of people they fill in |
-| *How often does a ticket let somebody in?* | *Once* for a concert, *once a day* for a walk or a festival of more days, *as often as they like* for a season pass |
-| *Days to complete it* | Such as 4 for four evenings. The door then shows who did them all, for the medals |
-| *Valid from* and *until* | When the doors open and when it is over. An evening that ends after midnight belongs to the day it started: a new day begins at five in the morning |
-
-With names in the question, such as *First name* and *Last name* per participant, each ticket has its own name. Otherwise it has the name of who registered.
 
 Who registered before you switched it on gets a ticket too, within a minute. They have no mail with it yet: open a submission and choose *Send the confirmation again*.
 
+### In the shop
+
+With the [shop](shop.md) on, a ticket has *Products in the shop that are this ticket*, under *More*. Who buys two gets two codes, once it is paid. The price is the one of the product. A
+product has no time to choose; sell those with a form.
+
+### At the door
+
+Press *Sell* on the door. Choose the ticket, how many and how they paid, and let them in right away. For a ticket they need again, such as a card of ten, they scan the code on your
+screen with their own phone and keep the page.
+
+The money goes in your cash box, or through your own card machine first: Hive does not talk to it. It counts what came in today, and *Download the sales* gives every sale for the
+bookkeeper. These sales are not in *Revenue and VAT*, and get no invoice.
+
 ## What people get
 
-The page after sending or paying has a button to their tickets, and so does the confirmation mail, with up to eight of them as pictures. The page shows a code per person, with the name, to hold up on a phone or to print. The link works
-for as long as the registration is kept, so let the [time you keep submissions](submissions.md#retention-and-purging) be longer than a season pass.
+The page after sending or paying has a button to their tickets, and so does the confirmation mail, with up to eight of them as pictures. The page shows a code per person, with what it
+opens, to hold up on a phone or to print. The link works for as long as the registration is kept, so let the
+[time you keep submissions](submissions.md#retention-and-purging) be longer than a season pass.
 
 Somebody lost the mail? Send the confirmation again, or find the name at the door.
 
@@ -42,26 +101,37 @@ Somebody lost the mail? Send the confirmation again, or find the name at the doo
 
 Open *Tickets* and press *Open the door*. It works on any phone with a browser; the camera needs a site with https, and asks for permission once.
 
-1. *Scan with the camera* and hold a ticket in front of it. A scanner that types works too, and so does typing the code.
-2. **Green: come in.** With a high tone, so you can look at the person instead of the screen.
-3. **Red: not**, with a low tone twice, and why. *Already in, since 19:42* is a ticket somebody passed on, or a picture of it.
-4. Something to know shows with the name, such as *Still to pay: €15.00* for who pays at the door. They may come in: you decide.
+1. Is there more than one thing to check? Choose which one this door is. The phone remembers it.
+2. *Scan with the camera* and hold a ticket in front of it. A scanner that types works too, and so does typing the code.
+3. **Green: come in.** With a high tone, so you can look at the person instead of the screen. A card says how many times are left, and *One more* takes another.
+4. **Red: not**, with a low tone twice, and why.
 5. Nothing to scan? Type a part of the name under it, and press *Let in*.
 
-*Undo* takes back a scan by mistake. *Block* stops a ticket, such as of somebody who does not come after all; that needs the right to delete.
+| It says | It means |
+|---------|----------|
+| *Already in, since 19:42* | Somebody passed the ticket on, or showed a picture of it |
+| *All used, last 3 May* | The card is full |
+| *Not for this. It is for: Friday* | A ticket for another day or door |
+| *Too early. From 14:00* | It is not open yet, or not their time yet |
+| *Not valid any more* | It is over, their time has passed or the card is too old |
+| *Not a ticket for this* | A ticket of another event, or no ticket at all |
+
+You decide: *Let in anyway* is there for each of these except the last. Not for a ticket that somebody blocked or cancelled. Something to know shows with the name, such as *Still to
+pay: €15.00*. *Undo* takes back a scan by mistake. *Block* stops a ticket, such as of somebody who does not come after all.
 
 More phones can work at one entrance, or at several: each hears within five seconds who came in anywhere, and the server lets nobody in twice.
 
 ### No connection
 
 Go on scanning. The phone has the list and judges by itself, and tells the server when the connection is back, also after you closed the screen. In that time another door
-does not know who came in here. When somebody did get in twice that way, the screen tells you afterwards who.
+does not know who came in here. When somebody did get in twice that way, the screen tells you afterwards who. Selling needs a connection.
 
 Open the door screen before the queue starts, while there is a connection.
 
 ## Afterwards
 
-*Download the list* gives everybody with the number of days they came, the first and the last visit. The filter *Did them all* shows who earned the medal.
+*Download the list* gives everybody with the number of days they came, how often, and the first and the last time. With *Days to complete it*, such as 4 for a walk of four evenings, the filter
+*Did them all* shows who earned the medal. *Copy* makes the same event for next year.
 
 ## When something changes
 
@@ -69,21 +139,26 @@ Open the door screen before the queue starts, while there is a connection.
 |--------------|----------------------|
 | You cancel the registration, or give all the money back | It does not let anybody in any more |
 | You give a part of the money back | Nothing. Block the ticket it was for |
+| You take back a sale at the door | Its tickets do not let anybody in any more, and the places are free |
 | You correct a name | The ticket has the new name. The code stays, so what was printed still works |
 | You take somebody out of the registration | Their ticket is cancelled |
 | The answers are erased after the time you keep them | The names go too. When they came stays, without a name |
 
 ## Rights
 
-The permission *tickets* (`yiggle.hive.tickets`) is enough for a volunteer: they see names, kinds and who is in, and no other answers, addresses or amounts paid. *View* looks,
-*Edit* lets in, *Delete* blocks. Give them a role with only that.
+| Permission | For |
+|------------|-----|
+| *Tickets* (`yiggle.hive.tickets`) | The door. *View* looks, *Edit* lets in, *Add* sells, *Delete* blocks |
+| *Ticket events* (`yiggle.hive.ticket_events`) | Setting up events, their tickets and times |
+
+The first is enough for a volunteer: they see names, tickets and who is in, and no other answers or addresses. Give them a role with only that.
 
 ## What it is not
 
-It has no turnstiles, seats with numbers or time slots, and people cannot pass a ticket on by themselves. A place per time works with a question for the time, with a maximum per answer.
+It has no turnstiles and no seats with numbers, people cannot pass a ticket on by themselves, and it does not know who left again. The names of tickets are in one language.
 
 ## See also
 
-- [Forms](building-forms.md): questions, participants and a maximum number of places.
+- [Forms](building-forms.md): questions and participants.
 - [Payments](payments.md): what it costs.
 - For developers: [something the door has to know](../developer/extending/door-notes.md).

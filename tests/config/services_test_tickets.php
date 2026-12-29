@@ -13,6 +13,9 @@ return static function (ContainerConfigurator $container): void {
         ->autowire()
         ->autoconfigure();
     $services->load('Yiggle\\Hive\\Ticket\\Application\\Admin\\MessageHandler\\', '../../modules/tickets/src/Ticket/Application/Admin/MessageHandler/');
+    $services->set(\Yiggle\Hive\Ticket\Application\Admin\OccasionEditor::class);
+    $services->set(\Yiggle\Hive\Ticket\Application\Admin\OccasionView::class);
+    $services->set(\Yiggle\Hive\Ticket\Application\Admin\TimeMaker::class);
     $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Sulu\\', '../../modules/tickets/src/Ticket/Infrastructure/Sulu/{Inbox,Settings}/')->public();
     $services->load('Yiggle\\Hive\\Ticket\\UserInterface\\Controller\\Admin\\', '../../modules/tickets/src/Ticket/UserInterface/Controller/Admin/');
 };

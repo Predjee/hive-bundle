@@ -292,7 +292,7 @@ before anything is stored.
 | `picking.orders_per_round` | `10` | A round should start with more or fewer of the oldest orders, up to 50. |
 | `picking.keep_days` | `90` | Rounds that are done should be kept shorter or longer. |
 | `warehouse.enabled` | `false` | You want to know what lies on every place, not only where to look. It needs `catalog.enabled`. See [Warehouse](warehouse.md). |
-| `tickets.enabled` | `false` | Who registers should get a ticket that you scan at the entrance. Each form has a switch of its own. See [Tickets](tickets.md). |
+| `tickets.enabled` | `false` | People should get a ticket that you scan at the entrance: from a form, from the shop or sold at the door. See [Tickets](tickets.md). |
 | `crm.enabled` | `false` | You want to see who sent and bought what. `true` finds or makes a contact in Sulu for everybody who completes a form with an email address; say so in your privacy statement. See [Contacts](contacts.md). |
 | `account.enabled` | `false` | Customers should find their own orders. It needs `crm.enabled`. See [Customer account](account.md). |
 | `account.days` | `30` | A browser should stay logged in for a shorter or longer time. |

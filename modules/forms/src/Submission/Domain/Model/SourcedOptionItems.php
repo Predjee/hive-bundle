@@ -29,7 +29,8 @@ final readonly class SourcedOptionItems
     public function exist(): bool
     {
         foreach ($this->sourcedFields() as $field) {
-            if (array_any(FieldConfig::of($field->getConfig())->options(), static fn (array $option): bool => $option['itemReference'] !== null)) {
+            $settings = FieldConfig::of($field->getConfig());
+            if (array_any([$settings, ...array_map(FieldConfig::of(...), $settings->rowFields())], self::namesItems(...))) {
                 return true;
             }
         }
@@ -65,19 +66,43 @@ final readonly class SourcedOptionItems
      */
     private static function chosenIn(Field $field, array $stepAnswers): array
     {
-        if ($field->getOptionSource() === null) {
+        if ($field->getOptionSources() === []) {
             return [];
         }
-        $chosen = $stepAnswers[$field->getName()] ?? null;
-        $chosen = array_map(strval(...), array_filter(\is_array($chosen) ? $chosen : [$chosen], \is_scalar(...)));
+        $settings = FieldConfig::of($field->getConfig());
+        $answer = $stepAnswers[$field->getName()] ?? null;
+        $items = self::chosenOf($settings, $answer);
+        foreach (\is_array($answer) ? array_filter($answer, \is_array(...)) : [] as $row) {
+            foreach ($settings->namedRowFields() as $name => $rowField) {
+                $items = [...$items, ...self::chosenOf(FieldConfig::of($rowField), $row[$name] ?? null)];
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * @return list<ItemReference>
+     */
+    private static function chosenOf(FieldConfig $settings, mixed $answer): array
+    {
+        if ($settings->nullableString('optionSource') === null) {
+            return [];
+        }
+        $chosen = array_map(strval(...), array_filter(\is_array($answer) ? $answer : [$answer], \is_scalar(...)));
         $items = [];
-        foreach (FieldConfig::of($field->getConfig())->options() as $option) {
+        foreach ($settings->options() as $option) {
             if ($option['itemReference'] !== null && \in_array($option['value'], $chosen, true)) {
                 $items[] = new ItemReference($option['itemReference']);
             }
         }
 
         return $items;
+    }
+
+    private static function namesItems(FieldConfig $settings): bool
+    {
+        return $settings->nullableString('optionSource') !== null && array_any($settings->options(), static fn (array $option): bool => $option['itemReference'] !== null);
     }
 
     /**
@@ -87,7 +112,7 @@ final readonly class SourcedOptionItems
     {
         foreach ($this->form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
-                if ($stepField->getField()->getOptionSource() !== null) {
+                if ($stepField->getField()->getOptionSources() !== []) {
                     yield $stepField->getField();
                 }
             }

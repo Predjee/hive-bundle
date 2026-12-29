@@ -24,7 +24,7 @@ final class SlicesTest extends TestCase
     private const array SUGGESTED = [
         'picking' => ['catalog', 'shop'],
         'warehouse' => ['commerce', 'shop', 'picking'],
-        'tickets' => ['commerce'],
+        'tickets' => ['commerce', 'catalog', 'shop'],
         'crm' => ['commerce', 'shop'],
         'account' => ['commerce', 'shop'],
     ];
@@ -48,6 +48,7 @@ final class SlicesTest extends TestCase
         yield 'order picking with our catalogue' => [['catalog', 'picking'], ['shared', 'catalog', 'picking']];
         yield 'a warehouse' => [['catalog', 'warehouse'], ['shared', 'catalog', 'warehouse']];
         yield 'order picking in a warehouse' => [['catalog', 'picking', 'warehouse'], ['shared', 'catalog', 'picking', 'warehouse']];
+        yield 'a shop that sells tickets' => [['forms', 'commerce', 'catalog', 'shop', 'tickets'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'returns', 'ticket']];
         yield 'a shop with contacts' => [['forms', 'commerce', 'catalog', 'shop', 'crm'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'returns', 'crm']];
         yield 'everything' => [['forms', 'commerce', 'catalog', 'shop', 'picking', 'warehouse', 'tickets', 'crm', 'account'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'returns', 'picking', 'warehouse', 'ticket', 'crm', 'account']];
     }

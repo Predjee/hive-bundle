@@ -19,6 +19,6 @@ final class ProductForms
     public static function sells(FormInterface $form): bool
     {
         return $form->getKind() === CheckoutFormKind::KEY
-            || array_any([...$form->getSteps()], static fn (Step $step): bool => array_any($step->getStepFields(), static fn (StepField $stepField): bool => str_starts_with((string) $stepField->getField()->getOptionSource(), ProductOptions::KEY . ':')));
+            || array_any([...$form->getSteps()], static fn (Step $step): bool => array_any($step->getStepFields(), static fn (StepField $stepField): bool => array_any($stepField->getField()->getOptionSources(), static fn (string $source): bool => str_starts_with($source, ProductOptions::KEY . ':'))));
     }
 }

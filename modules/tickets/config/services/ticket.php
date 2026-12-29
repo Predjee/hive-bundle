@@ -8,7 +8,14 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
+use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
+use Yiggle\Hive\Ticket\Application\Admin\OccasionEditor;
+use Yiggle\Hive\Ticket\Application\Admin\OccasionView;
+use Yiggle\Hive\Ticket\Application\Admin\TicketProductsInterface;
+use Yiggle\Hive\Ticket\Application\Admin\TimeMaker;
 use Yiggle\Hive\Ticket\Application\Message\MakeTicketsOfForm;
+use Yiggle\Hive\Ticket\Infrastructure\Shop\TicketProducts;
+use Yiggle\Hive\Ticket\Infrastructure\Sulu\Settings\TicketKindValuesProvider;
 use Yiggle\Hive\Ticket\Infrastructure\Sulu\Settings\TicketQuestionValuesProvider;
 
 /*
@@ -28,7 +35,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Ticket/Application/Message/',
             __DIR__ . '/../../src/Ticket/Application/Door/DoorAnswer.php',
             __DIR__ . '/../../src/Ticket/Application/TicketNotFound.php',
-            __DIR__ . '/../../src/Ticket/Infrastructure/{Commerce,Sulu}/',
+            __DIR__ . '/../../src/Ticket/Infrastructure/{Commerce,Shop,Sulu}/',
             // Who stands at the door is a user of the admin.
             ...($config['enable_sulu'] ? [] : [__DIR__ . '/../../src/Ticket/UserInterface/Controller/Admin/']),
         ]);
@@ -36,12 +43,20 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     if ($builder->has(OrdersOfSubmissionsInterface::class)) {
         $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Commerce\\', '../../src/Ticket/Infrastructure/Commerce/');
     }
+    if ($builder->has(CurrentCartInterface::class)) {
+        $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Shop\\', '../../src/Ticket/Infrastructure/Shop/');
+        $services->alias(TicketProductsInterface::class, TicketProducts::class);
+    }
     SetupCheckParameters::addQueuedMessages($builder, MakeTicketsOfForm::class);
     ModuleRoutes::add($builder, website: [\dirname(__DIR__, 2) . '/src/Ticket/UserInterface/Controller/Website/'], admin: [\dirname(__DIR__, 2) . '/src/Ticket/UserInterface/Controller/Admin/']);
 
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Ticket\\Application\\Admin\\MessageHandler\\', '../../src/Ticket/Application/Admin/MessageHandler/');
         $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Sulu\\', '../../src/Ticket/Infrastructure/Sulu/');
+        foreach ([OccasionEditor::class, OccasionView::class, TimeMaker::class] as $service) {
+            $services->set($service);
+        }
+        $services->get(TicketKindValuesProvider::class)->public();
         $services->get(TicketQuestionValuesProvider::class)->public();
     }
 };

@@ -11,9 +11,11 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Ticket\Domain\Admission;
-use Yiggle\Hive\Ticket\Domain\EntryRule;
+use Yiggle\Hive\Ticket\Domain\Judgement;
+use Yiggle\Hive\Ticket\Domain\PlannedTicket;
 use Yiggle\Hive\Ticket\Domain\TicketCode;
 use Yiggle\Hive\Ticket\Domain\TicketState;
+use Yiggle\Hive\Ticket\Domain\Visit;
 
 /**
  * Lets one person in.
@@ -24,7 +26,7 @@ use Yiggle\Hive\Ticket\Domain\TicketState;
 #[ORM\Table(name: 'hive_tickets')]
 #[ORM\UniqueConstraint(name: 'hive_tickets_code', columns: ['code'])]
 #[ORM\UniqueConstraint(name: 'hive_tickets_place', columns: ['submission_uuid', 'place'])]
-#[ORM\Index(name: 'hive_tickets_form', columns: ['form_uuid', 'changed_at'])]
+#[ORM\Index(name: 'hive_tickets_changed', columns: ['occasion_id', 'changed_at'])]
 class Ticket
 {
     public const int MAX_LENGTH = 190;
@@ -36,14 +38,37 @@ class Ticket
     #[ORM\Column(name: 'code', length: 19)]
     private string $code;
 
-    #[ORM\Column(name: 'form_uuid', length: 36)]
-    private string $formUuid;
+    #[ORM\ManyToOne(targetEntity: Occasion::class)]
+    #[ORM\JoinColumn(name: 'occasion_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
+    private Occasion $occasion;
+
+    /**
+     * @var Collection<int, Kind>
+     */
+    #[ORM\ManyToMany(targetEntity: Kind::class)]
+    #[ORM\JoinTable(name: 'hive_ticket_has_kind')]
+    #[ORM\JoinColumn(name: 'ticket_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    #[ORM\InverseJoinColumn(name: 'kind_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    #[ORM\OrderBy([
+        'position' => 'ASC',
+    ])]
+    private Collection $kinds;
+
+    #[ORM\ManyToOne(targetEntity: TimeSlot::class)]
+    #[ORM\JoinColumn(name: 'slot_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?TimeSlot $slot;
+
+    #[ORM\Column(name: 'made_at', type: Types::DATETIME_IMMUTABLE)]
+    private \DateTimeImmutable $madeAt;
 
     #[ORM\Column(name: 'holder', length: self::MAX_LENGTH, nullable: true)]
-    private ?string $holder = null;
+    private ?string $holder;
 
-    #[ORM\Column(name: 'kind', length: self::MAX_LENGTH, nullable: true)]
-    private ?string $kind = null;
+    /**
+     * What it is, in words: the kinds, and what else was chosen for this person.
+     */
+    #[ORM\Column(name: 'label', length: self::MAX_LENGTH, nullable: true)]
+    private ?string $label;
 
     #[ORM\Column(name: 'state', length: 10, enumType: TicketState::class)]
     private TicketState $state = TicketState::Valid;
@@ -58,21 +83,37 @@ class Ticket
     private Collection $entries;
 
     /**
-     * @param int $place which of the registration, from 1
+     * @param int $place which of the registration or the sale, from 1
      */
-    public function __construct(
+    private function __construct(
         #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
-        #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private SubmissionInterface $submission,
+        #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: true, onDelete: 'CASCADE')]
+        private ?SubmissionInterface $submission,
+        #[ORM\ManyToOne(targetEntity: DoorSale::class)]
+        #[ORM\JoinColumn(name: 'sale_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
+        private ?DoorSale $sale,
         #[ORM\Column(name: 'place', type: Types::SMALLINT)]
         private int $place,
+        PlannedTicket $planned,
         #[ORM\Column(name: 'changed_at', type: Types::DATETIME_IMMUTABLE)]
         private \DateTimeImmutable $changedAt,
     ) {
         $this->id = Uuid::v7()->toRfc4122();
         $this->code = TicketCode::draw();
-        $this->formUuid = $submission->getForm()->getUuid();
+        $this->madeAt = $changedAt;
         $this->entries = new ArrayCollection();
+        $this->kinds = new ArrayCollection();
+        $this->follow($planned);
+    }
+
+    public static function ofRegistration(SubmissionInterface $submission, int $place, PlannedTicket $planned, \DateTimeImmutable $now): self
+    {
+        return new self($submission, null, $place, $planned, $now);
+    }
+
+    public static function soldAtTheDoor(DoorSale $sale, int $place, PlannedTicket $planned): self
+    {
+        return new self(null, $sale, $place, $planned, $sale->getSoldAt());
     }
 
     public function getId(): string
@@ -85,14 +126,40 @@ class Ticket
         return $this->code;
     }
 
-    public function getFormUuid(): string
+    public function getOccasion(): Occasion
     {
-        return $this->formUuid;
+        return $this->occasion;
     }
 
-    public function getSubmission(): SubmissionInterface
+    /**
+     * Null when it was sold at the door.
+     */
+    public function getSubmission(): ?SubmissionInterface
     {
         return $this->submission;
+    }
+
+    public function getSale(): ?DoorSale
+    {
+        return $this->sale;
+    }
+
+    public function getSlot(): ?TimeSlot
+    {
+        return $this->slot;
+    }
+
+    public function getMadeAt(): \DateTimeImmutable
+    {
+        return $this->madeAt;
+    }
+
+    /**
+     * @return list<Kind>
+     */
+    public function getKinds(): array
+    {
+        return array_values($this->kinds->toArray());
     }
 
     public function getPlace(): int
@@ -105,9 +172,9 @@ class Ticket
         return $this->holder;
     }
 
-    public function getKind(): ?string
+    public function getLabel(): ?string
     {
-        return $this->kind;
+        return $this->label;
     }
 
     public function getState(): TicketState
@@ -128,10 +195,25 @@ class Ticket
         return array_values($this->entries->toArray());
     }
 
-    public function isFor(?string $holder, ?string $kind): void
+    /**
+     * As it was registered, also after a correction. The code stays.
+     */
+    public function follow(PlannedTicket $planned): void
     {
-        $this->holder = $holder === null ? null : mb_substr($holder, 0, self::MAX_LENGTH);
-        $this->kind = $kind === null ? null : mb_substr($kind, 0, self::MAX_LENGTH);
+        $this->occasion = $planned->occasion;
+        $this->slot = $planned->slot;
+        $this->holder = $planned->holder === null ? null : mb_substr($planned->holder, 0, self::MAX_LENGTH);
+        $this->label = $planned->label === null ? null : mb_substr($planned->label, 0, self::MAX_LENGTH);
+        if ($this->getKinds() !== $planned->kinds) {
+            $this->kinds->clear();
+            array_map($this->kinds->add(...), $planned->kinds);
+        }
+    }
+
+    public function forgetWhose(): void
+    {
+        $this->holder = null;
+        $this->label = null;
     }
 
     public function moveTo(TicketState $state, \DateTimeImmutable $now): void
@@ -140,32 +222,26 @@ class Ticket
         $this->changedAt = $now;
     }
 
-    /**
-     * @param string $day the evening it is, also after midnight
-     */
-    public function comeIn(TicketTerms $terms, string $day, \DateTimeImmutable $at, ?int $by, \DateTimeImmutable $now): Admission
+    public function comeIn(Part $part, Visit $visit, \DateTimeImmutable $now): Admission
     {
-        $slot = $terms->getRule()->slot($day, $at);
-        $admission = match (true) {
-            $this->state === TicketState::Cancelled => Admission::Cancelled,
-            $this->state === TicketState::Blocked => Admission::Blocked,
-            $this->entryOf($slot) !== null => $terms->getRule() === EntryRule::Always ? $terms->admissionAt($at) : Admission::AlreadyIn,
-            default => $terms->admissionAt($at),
-        };
-        if ($admission === Admission::Welcome && $this->entryOf($slot) === null) {
-            $this->entries->add(new TicketEntry($this, $slot, $at, $by));
+        if (array_any($this->getEntries(), static fn (TicketEntry $entry): bool => $entry->getId() === $visit->id)) {
+            return Admission::Welcome;
+        }
+        $judgement = Judgement::of($this, $part, $visit);
+        if ($judgement->turn !== null) {
+            $this->entries->add(new TicketEntry($this, $part, $visit, $judgement->turn));
             $this->changedAt = $now;
         }
 
-        return $admission;
+        return $judgement->admission;
     }
 
     /**
      * Scanned by mistake.
      */
-    public function takeBackLastEntry(\DateTimeImmutable $now): void
+    public function takeBackLastEntry(Part $part, \DateTimeImmutable $now): void
     {
-        $last = array_last($this->getEntries());
+        $last = array_last(array_filter($this->getEntries(), static fn (TicketEntry $entry): bool => $entry->getPart() === $part));
         if ($last !== null) {
             $this->entries->removeElement($last);
             $this->changedAt = $now;
@@ -177,11 +253,6 @@ class Ticket
      */
     public function days(): int
     {
-        return \count(array_unique(array_map(static fn (TicketEntry $entry): string => substr($entry->getSlot(), 0, 10), $this->getEntries())));
-    }
-
-    public function entryOf(string $slot): ?TicketEntry
-    {
-        return array_find($this->getEntries(), static fn (TicketEntry $entry): bool => $entry->getSlot() === $slot);
+        return \count(array_unique(array_map(static fn (TicketEntry $entry): string => $entry->getDay(), $this->getEntries())));
     }
 }

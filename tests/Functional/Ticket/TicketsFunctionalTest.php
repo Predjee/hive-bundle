@@ -17,9 +17,10 @@ use Yiggle\Hive\Tests\Kernel\TicketTestKernel;
 use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
 use Yiggle\Hive\Ticket\Application\Message\MakeTicketsOfForm;
 use Yiggle\Hive\Ticket\Application\MessageHandler\MakeTicketsOfFormHandler;
-use Yiggle\Hive\Ticket\Domain\EntryRule;
+use Yiggle\Hive\Ticket\Application\OccasionStart;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
-use Yiggle\Hive\Ticket\Domain\Model\TicketTerms;
+use Yiggle\Hive\Ticket\Domain\Pattern;
+use Yiggle\Hive\Ticket\Domain\Repository\FormTicketsRepositoryInterface;
 use Yiggle\Hive\Ticket\Domain\TicketState;
 use Yiggle\Hive\Ticket\Infrastructure\Sulu\Inbox\TicketDetailContributor;
 use Yiggle\Hive\Ticket\Infrastructure\Sulu\Settings\TicketsSection;
@@ -29,7 +30,9 @@ use Yiggle\Hive\Ticket\Infrastructure\Sulu\Settings\TicketsSection;
  */
 final class TicketsFunctionalTest extends FunctionalTestCase
 {
-    private const string DOOR = '/admin/api/hive/tickets/walk';
+    private string $door = '';
+
+    private string $entrance = '';
 
     #[\Override]
     protected function setUp(): void
@@ -40,10 +43,10 @@ final class TicketsFunctionalTest extends FunctionalTestCase
 
     public function testEverybodyInARegistrationGetsATicketInTheMailAndOnAPage(): void
     {
-        $this->walk(EntryRule::Daily);
+        $this->walk(Pattern::Daily);
         $this->register(['Jan', 'Mia'], ['5km', '10km']);
 
-        self::assertSame([['Jan de Vries', '5 km'], ['Mia de Vries', '10 km']], array_map(static fn (Ticket $ticket): array => [$ticket->getHolder(), $ticket->getKind()], $this->tickets()));
+        self::assertSame([['Jan de Vries', '5 km'], ['Mia de Vries', '10 km']], array_map(static fn (Ticket $ticket): array => [$ticket->getHolder(), $ticket->getLabel()], $this->tickets()));
         $this->client->followRedirect();
         self::assertSelectorTextSame('.hive-success-card a.hive-btn-primary', 'Open your 2 tickets', 'Without waiting for the mail.');
         $mail = self::getMailerMessages()[0] ?? null;
@@ -59,18 +62,18 @@ final class TicketsFunctionalTest extends FunctionalTestCase
         self::assertResponseHeaderSame('Referrer-Policy', 'no-referrer');
 
         $this->expectLoggedErrors('/No route|Not Found|NotFound/');
-        $this->client->request('GET', '/_hive/en/tickets/' . $this->tickets()[0]->getSubmission()->getUuid());
+        $this->client->request('GET', '/_hive/en/tickets/' . $this->tickets()[0]->getSubmission()?->getUuid());
         self::assertResponseStatusCodeSame(404, 'Only with the link from the mail.');
     }
 
     public function testADoorLetsSomebodyInOnceADay(): void
     {
-        $this->walk(EntryRule::Daily, 4);
+        $this->walk(Pattern::Daily, 4);
         $this->register(['Jan'], ['5km']);
         [$jan] = $this->tickets();
 
-        $list = $this->json('GET', self::DOOR);
-        self::assertSame(['Evening Walk', 'daily', 4, ['Jan de Vries']], [$list['title'], $list['rule'], $list['goal'], array_column($list['tickets'], 'name')]);
+        $list = $this->json('GET', $this->door);
+        self::assertSame(['Evening Walk', 'Entrance', 4, ['Jan de Vries']], [$list['title'], $list['parts'][0]['name'], $list['parts'][0]['goal'], array_column($list['tickets'], 'name')]);
 
         self::assertSame('welcome', $this->letIn(strtolower(str_replace('-', '', $jan->getCode())))['admission']);
         $again = $this->letIn($jan->getId());
@@ -84,15 +87,15 @@ final class TicketsFunctionalTest extends FunctionalTestCase
         ]], array_map(static fn (array $form): array => array_intersect_key($form, [
             'made' => 1,
             'in' => 1,
-        ]), $this->json('GET', '/admin/api/hive/tickets')['forms']));
+        ]), $this->json('GET', '/admin/api/hive/tickets')['events']));
 
-        $this->json('DELETE', self::DOOR . '/' . $jan->getId() . '/entry');
+        $this->json('DELETE', $this->door . '/' . $jan->getId() . '/entry/' . $this->entrance);
         self::assertSame('welcome', $this->letIn($jan->getCode())['admission']);
     }
 
     public function testAPhoneThatHadNoConnectionSaysLaterWhoCame(): void
     {
-        $this->walk(EntryRule::Once);
+        $this->walk(Pattern::Once);
         $this->register(['Jan'], ['5km']);
         [$jan] = $this->tickets();
         $came = new \DateTimeImmutable('-3 hours');
@@ -105,25 +108,25 @@ final class TicketsFunctionalTest extends FunctionalTestCase
 
     public function testADoorHearsWhatChanged(): void
     {
-        $this->walk(EntryRule::Once);
+        $this->walk(Pattern::Once);
         $this->register(['Jan'], ['5km']);
         $this->register(['Mia'], ['5km']);
         $this->em->getConnection()->executeStatement("UPDATE hive_tickets SET changed_at = '2020-01-01 00:00:00'");
         $this->em->clear();
         $since = urlencode(new \DateTimeImmutable('-1 minute')->format(\DATE_ATOM));
-        self::assertSame([], $this->json('GET', self::DOOR . '?since=' . $since)['tickets']);
+        self::assertSame([], $this->json('GET', $this->door . '?since=' . $since)['tickets']);
 
-        $this->json('PUT', self::DOOR . '/' . $this->tickets()[1]->getId() . '/block');
+        $this->json('PUT', $this->door . '/' . $this->tickets()[1]->getId() . '/block');
 
-        self::assertSame([['Mia de Vries', 'blocked']], array_map(static fn (array $ticket): array => [$ticket['name'], $ticket['state']], $this->json('GET', self::DOOR . '?since=' . $since)['tickets']));
+        self::assertSame([['Mia de Vries', 'blocked']], array_map(static fn (array $ticket): array => [$ticket['name'], $ticket['state']], $this->json('GET', $this->door . '?since=' . $since)['tickets']));
         self::assertSame('blocked', $this->letIn($this->tickets()[1]->getCode())['admission']);
-        $this->json('DELETE', self::DOOR . '/' . $this->tickets()[1]->getId() . '/block');
+        $this->json('DELETE', $this->door . '/' . $this->tickets()[1]->getId() . '/block');
         self::assertSame('welcome', $this->letIn($this->tickets()[1]->getCode())['admission']);
     }
 
     public function testATicketFollowsItsRegistration(): void
     {
-        $this->walk(EntryRule::Once);
+        $this->walk(Pattern::Once);
         $submission = $this->register(['Jan', 'Mia'], ['5km', '5km']);
         $codes = array_map(static fn (Ticket $ticket): string => $ticket->getCode(), $this->tickets());
 
@@ -152,20 +155,12 @@ final class TicketsFunctionalTest extends FunctionalTestCase
             'givesTickets' => true,
             'ticketQuestion' => 'walkers',
             'ticketRule' => 'daily',
-            'ticketGoal' => 4,
-            'ticketsFrom' => '2027-05-18T17:00:00',
-            'ticketsUntil' => null,
         ]);
         $this->em->flush();
-        self::assertSame([
-            'givesTickets' => true,
-            'ticketQuestion' => 'walkers',
-            'ticketRule' => 'daily',
-            'ticketsFrom' => '2027-05-18T17:00:00',
-            'ticketsUntil' => null,
-            'ticketGoal' => 4,
-        ], $section->read($form));
-        self::assertSame('yiggle_hive.tickets.form.summary_daily', $section->summary($form)?->key);
+        $stored = $section->read($form);
+        self::assertSame([true, 'walkers'], [$stored['givesTickets'], $stored['ticketQuestion']]);
+        self::assertNotSame('new', $stored['ticketKind'], 'Saved again, it does not make another event.');
+        self::assertSame('yiggle_hive.tickets.form.summary', $section->summary($form)?->key);
 
         $handler = self::getContainer()->get(MakeTicketsOfFormHandler::class);
         self::assertInstanceOf(MakeTicketsOfFormHandler::class, $handler);
@@ -186,15 +181,15 @@ final class TicketsFunctionalTest extends FunctionalTestCase
 
     public function testTheListIsDownloadedWithTheDaysTheyCame(): void
     {
-        $this->walk(EntryRule::Daily, 4);
+        $this->walk(Pattern::Daily, 4);
         $this->register(['Jan'], ['5km']);
         $this->letIn($this->tickets()[0]->getCode());
 
-        $this->client->request('GET', self::DOOR . '/export');
+        $this->client->request('GET', $this->door . '/export');
         self::assertResponseIsSuccessful();
     }
 
-    private function walk(?EntryRule $rule, ?int $goal = null): void
+    private function walk(?Pattern $pattern, ?int $goal = null): void
     {
         $form = new Form('walk');
         $form->rename('Evening Walk');
@@ -229,11 +224,18 @@ final class TicketsFunctionalTest extends FunctionalTestCase
             ->withFromEmail('walk@example.test')
             ->withCustomerMail($form->getMailSettings()->customerMail()->withToField('email')));
         $this->em->persist($form);
-        if ($rule !== null) {
-            $terms = new TicketTerms($form);
-            $terms->giveOnePer('walkers');
-            $terms->letIn($rule, $goal);
-            $this->em->persist($terms);
+        if ($pattern !== null) {
+            $start = self::getContainer()->get(OccasionStart::class);
+            $forms = self::getContainer()->get(FormTicketsRepositoryInterface::class);
+            self::assertInstanceOf(OccasionStart::class, $start);
+            self::assertInstanceOf(FormTicketsRepositoryInterface::class, $forms);
+            $occasion = $start->make('Evening Walk', $pattern);
+            $occasion->getParts()[0]->completeAfter($goal);
+            $tickets = $forms->start($form, $occasion);
+            $tickets->giveOnePer('walkers');
+            $tickets->give($occasion, $occasion->getKinds()[0]);
+            $this->door = '/admin/api/hive/tickets/' . $occasion->getId();
+            $this->entrance = $occasion->getParts()[0]->getId();
         }
         $this->em->flush();
     }
@@ -276,8 +278,9 @@ final class TicketsFunctionalTest extends FunctionalTestCase
     private function letIn(string $shown, ?string $at = null): array
     {
         /** @var array{admission: string, ticket: array<string, mixed>} */
-        return $this->json('POST', self::DOOR . '/entries', [
+        return $this->json('POST', $this->door . '/entries', [
             'ticket' => $shown,
+            'part' => $this->entrance,
             'at' => $at,
         ]);
     }

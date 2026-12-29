@@ -36,7 +36,7 @@ final class Field
     /**
      * What its option source sets, read when asked for and never stored.
      *
-     * @var (\Closure(): array<string, mixed>)|null
+     * @var (\Closure(string): array<string, mixed>)|null
      */
     private ?\Closure $sourced = null;
 
@@ -110,21 +110,21 @@ final class Field
     }
 
     /**
-     * A field with an option source gets that source's options.
+     * A question with an option source gets that source's options, also one in the rows of a group.
      *
      * @return array<string, mixed>
      */
     public function getConfig(): array
     {
-        if ($this->getOptionSource() === null) {
+        if ($this->getOptionSources() === []) {
             return $this->config;
         }
 
-        return [
-            ...$this->config,
+        return $this->eachSettings(fn (array $settings): array => self::sourceOf($settings) === null ? $settings : [
+            ...$settings,
             'options' => [],
-            ...$this->sourced === null ? [] : ($this->sourced)(),
-        ];
+            ...$this->sourced === null ? [] : ($this->sourced)((string) self::sourceOf($settings)),
+        ]);
     }
 
     /**
@@ -145,9 +145,9 @@ final class Field
     {
         $this->sourced = null;
         $this->config = $config;
-        if ($this->getOptionSource() !== null) {
-            unset($this->config['options']);
-        }
+        $this->config = $this->eachSettings(static fn (array $settings): array => self::sourceOf($settings) === null ? $settings : array_diff_key($settings, [
+            'options' => true,
+        ]));
 
         return $this;
     }
@@ -157,17 +157,56 @@ final class Field
      */
     public function getOptionSource(): ?string
     {
-        $source = $this->config['optionSource'] ?? null;
+        return self::sourceOf($this->config);
+    }
 
-        return \is_string($source) && $source !== '' ? $source : null;
+    /**
+     * Its own, and those of the questions in its rows.
+     *
+     * @return list<string>
+     */
+    public function getOptionSources(): array
+    {
+        return array_values(array_unique(array_filter([
+            self::sourceOf($this->config),
+            ...array_map(self::sourceOf(...), FieldConfig::of($this->config)->rowFields()),
+        ], static fn (?string $source): bool => $source !== null)));
     }
 
     /**
      * @internal
-     * @param \Closure(): array<string, mixed> $config its `options`, and other settings the source decides
+     * @param \Closure(string): array<string, mixed> $config for a source: its `options`, and other settings it decides
      */
     public function useSourcedOptions(\Closure $config): void
     {
         $this->sourced = $config;
+    }
+
+    /**
+     * Its own settings and those of each row field.
+     *
+     * @param \Closure(array<string, mixed>): array<string, mixed> $change
+     *
+     * @return array<string, mixed>
+     */
+    private function eachSettings(\Closure $change): array
+    {
+        $config = $change($this->config);
+        if (\is_array($config['rowFields'] ?? null)) {
+            // As they were, so what an editor left half finished stays where it is.
+            $config['rowFields'] = array_map(static fn (mixed $row): mixed => \is_array($row) ? $change($row) : $row, $config['rowFields']);
+        }
+
+        return $config;
+    }
+
+    /**
+     * @param array<mixed> $settings
+     */
+    private static function sourceOf(array $settings): ?string
+    {
+        $source = $settings['optionSource'] ?? null;
+
+        return \is_string($source) && $source !== '' ? $source : null;
     }
 }

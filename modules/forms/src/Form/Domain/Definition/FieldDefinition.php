@@ -93,14 +93,32 @@ final readonly class FieldDefinition
     private static function question(Field $field): array
     {
         $config = $field->getConfig();
-        if ($field->getOptionSource() !== null) {
-            $config['options'] = array_map(static fn (array $option): array => [
-                'value' => $option['value'],
-                'label' => $option['label'],
-            ], FieldConfig::of($config)->options());
+        if ($field->getOptionSources() === []) {
+            return $config;
+        }
+        $config = self::readable($config);
+        if (\is_array($config['rowFields'] ?? null)) {
+            $config['rowFields'] = array_map(static fn (mixed $row): mixed => \is_array($row) ? self::readable($row) : $row, $config['rowFields']);
         }
 
         return $config;
+    }
+
+    /**
+     * @param array<string, mixed> $settings
+     *
+     * @return array<string, mixed>
+     */
+    private static function readable(array $settings): array
+    {
+        if (\is_string($settings['optionSource'] ?? null) && $settings['optionSource'] !== '') {
+            $settings['options'] = array_map(static fn (array $option): array => [
+                'value' => $option['value'],
+                'label' => $option['label'],
+            ], FieldConfig::of($settings)->options());
+        }
+
+        return $settings;
     }
 
     /**

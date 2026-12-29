@@ -50,7 +50,7 @@ final readonly class FieldMetadataFactory
         );
 
         $this->settings->addCommon($fieldType, $handler, $locale);
-        $sources = $this->settings->optionSources($handler, $prefillable, $locale);
+        $sources = $this->settings->optionSources($handler, $locale);
         foreach ($this->withoutAbsentParts($handler->getSuluProperties(), $key) as $propertyConfig) {
             if ($sources !== [] && ($propertyConfig['name'] ?? null) === 'options') {
                 $this->settings->addOptionSource($fieldType, $sources, $locale);

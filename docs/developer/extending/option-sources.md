@@ -61,7 +61,7 @@ final class WorkshopOptionSource implements OptionSourceInterface
 
 The class is autoconfigured. Two sources with the same key fail the container build. Put the label translation in the
 `admin` domain, in every admin language you support. The *Options from* setting only appears once a source is
-registered.
+registered, also on a question in the rows of a group.
 
 ```mermaid
 sequenceDiagram
@@ -112,7 +112,8 @@ final class PlantLists implements OptionListsInterface
 - With `true` or `false` from `pricesIncludeTax()`, a buyer who pays no VAT pays the price without yours, as in a shop.
 - Return no options for a list that is gone. The form overview then warns, as `lists()` no longer has it.
 
-The shop's own source, `shop_products`, works this way ([shop](../../user/shop.md)).
+The shop's own source, `shop_products`, works this way ([shop](../../user/shop.md)), and so do the `tickets`, `ticket_days` and `ticket_times` of an event
+([tickets](../../user/tickets.md)).
 
 ## What the site knows by itself
 

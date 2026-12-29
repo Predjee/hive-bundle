@@ -149,6 +149,18 @@ final readonly class FormDefinition
         return $step;
     }
 
+    /**
+     * As they were offered when the definition was made.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function optionsFrom(string $source, FieldDefinition $definition): array
+    {
+        $settings = array_find([$definition->config, ...FieldConfig::of($definition->config)->rowFields()], static fn (array $settings): bool => ($settings['optionSource'] ?? null) === $source);
+
+        return FieldConfig::of($settings ?? [])->options();
+    }
+
     private static function stepFieldOf(Step $step, int $position, FieldDefinition $definition): StepField
     {
         $field = new Field();
@@ -156,11 +168,9 @@ final readonly class FormDefinition
             ->relabel($definition->label)
             ->changeType($definition->type)
             ->configure($definition->config);
-        if ($field->getOptionSource() !== null) {
-            $field->useSourcedOptions(static fn (): array => [
-                'options' => FieldConfig::of($definition->config)->options(),
-            ]);
-        }
+        $field->useSourcedOptions(static fn (string $source): array => [
+            'options' => self::optionsFrom($source, $definition),
+        ]);
         $stepField = new StepField($step, $field, $definition->uuid);
         $stepField->placeAt($position)
             ->makeRequired($definition->required)

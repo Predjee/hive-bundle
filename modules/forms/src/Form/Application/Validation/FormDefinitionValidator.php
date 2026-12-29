@@ -110,12 +110,11 @@ final readonly class FormDefinitionValidator
      */
     private function optionSourceProblems(Field $field, FieldTypeHandlerInterface $type, string $label): array
     {
-        $source = $field->getOptionSource();
-        if ($source === null && $type instanceof KnownAnswerFieldTypeInterface) {
+        if ($field->getOptionSource() === null && $type instanceof KnownAnswerFieldTypeInterface) {
             return [\sprintf('%s does not say what to look at, so no rule can use it.', ucfirst($label))];
         }
 
-        return $source !== null && ! $this->optionSources->has($source)
+        return array_any($field->getOptionSources(), fn (string $source): bool => ! $this->optionSources->has($source))
             ? [\sprintf('%s takes its options from a list that no longer exists, so it offers no options.', ucfirst($label))]
             : [];
     }

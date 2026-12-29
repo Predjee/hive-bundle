@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Ticket\Application\Admin;
+
+use Yiggle\Hive\Shared\Domain\WholeNumber;
+
+/**
+ * @internal
+ */
+final readonly class PartInput
+{
+    public string $id;
+
+    public string $name;
+
+    public ?string $from;
+
+    public ?string $until;
+
+    public bool $atChosenTime;
+
+    public int $minutesEarly;
+
+    public ?int $goal;
+
+    /**
+     * @param array<mixed> $data
+     */
+    private function __construct(array $data)
+    {
+        $this->id = OccasionInput::text($data, 'id');
+        $this->name = OccasionInput::text($data, 'name');
+        $this->from = OccasionInput::text($data, 'from') ?: null;
+        $this->until = OccasionInput::text($data, 'until') ?: null;
+        $this->atChosenTime = ($data['atChosenTime'] ?? false) === true;
+        $this->minutesEarly = WholeNumber::of($data['minutesEarly'] ?? null) ?? 0;
+        $this->goal = WholeNumber::of($data['goal'] ?? null);
+    }
+
+    /**
+     * @param array<mixed> $data
+     */
+    public static function of(array $data): self
+    {
+        return new self($data);
+    }
+}

@@ -43,7 +43,7 @@ final readonly class TicketDetailContributor implements SubmissionSectionsInterf
         ], 'admin', $locale));
 
         return [$this->security->hasPermission(TicketAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)
-            ? $section->withLink(TicketAdminKeys::doorPath($submission->getForm()->getUuid()), $this->translator->trans('yiggle_hive.tickets.navigation', [], 'admin', $locale))
+            ? $section->withLink(TicketAdminKeys::doorPath(array_values($valid)[0]->getOccasion()->getId()), $this->translator->trans('yiggle_hive.tickets.navigation', [], 'admin', $locale))
             : $section];
     }
 }

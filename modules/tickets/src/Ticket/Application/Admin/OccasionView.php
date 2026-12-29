@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Ticket\Application\Admin;
+
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Ticket\Application\Places\PlacesLeft;
+use Yiggle\Hive\Ticket\Domain\Model\Access;
+use Yiggle\Hive\Ticket\Domain\Model\Kind;
+use Yiggle\Hive\Ticket\Domain\Model\Occasion;
+use Yiggle\Hive\Ticket\Domain\Model\Part;
+use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
+use Yiggle\Hive\Ticket\Domain\Repository\TicketRepositoryInterface;
+
+/**
+ * An event as its screen shows it.
+ *
+ * @internal
+ */
+final readonly class OccasionView
+{
+    private Currency $currency;
+
+    public function __construct(
+        private TicketRepositoryInterface $tickets,
+        private PlacesLeft $places,
+        private SiteClock $clock,
+        #[Autowire(param: 'yiggle_hive.currency')]
+        string $currency,
+        private ?TicketProductsInterface $products = null,
+    ) {
+        $this->currency = Currency::of($currency);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function of(Occasion $occasion): array
+    {
+        $inUse = $this->tickets->inUse($occasion);
+        $taken = $this->places->taken($occasion);
+        $skus = $this->products?->skus($occasion) ?? [];
+
+        return [
+            'id' => $occasion->getId(),
+            'title' => $occasion->getTitle(),
+            'daysAhead' => $occasion->getDaysAhead(),
+            'currency' => $this->currency->code,
+            'hasShop' => $this->products !== null,
+            'hasTickets' => $inUse !== [],
+            'parts' => array_map(fn (Part $part): array => $this->part($part, isset($inUse[$part->getId()])), $occasion->getParts()),
+            'kinds' => array_map(fn (Kind $kind): array => [
+                ...$this->kind($kind),
+                'inUse' => isset($inUse[$kind->getId()]),
+                'taken' => $taken[$kind->getId()] ?? 0,
+                'skus' => $skus[$kind->getId()] ?? [],
+            ], $occasion->getKinds()),
+        ];
+    }
+
+    /**
+     * @param list<TimeSlot> $slots
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function times(Occasion $occasion, array $slots): array
+    {
+        $taken = $slots === [] ? [] : $this->places->taken($occasion);
+
+        return array_map(fn (TimeSlot $slot): array => [
+            'id' => $slot->getId(),
+            // As the clock of the site shows them, wherever the editor is.
+            'from' => $this->clock->write($slot->getStartsAt()),
+            'until' => $this->clock->write($slot->getEndsAt()),
+            'places' => $slot->getPlaces(),
+            'taken' => $taken[$slot->getId()] ?? 0,
+        ], $slots);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function part(Part $part, bool $inUse): array
+    {
+        return [
+            'id' => $part->getId(),
+            'name' => $part->getName(),
+            'from' => $this->clock->write($part->getFrom()),
+            'until' => $this->clock->write($part->getUntil()),
+            'atChosenTime' => $part->isAtChosenTime(),
+            'minutesEarly' => $part->getMinutesEarly(),
+            'goal' => $part->getGoal(),
+            'inUse' => $inUse,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function kind(Kind $kind): array
+    {
+        return [
+            'id' => $kind->getId(),
+            'name' => $kind->getName(),
+            'price' => (float) $this->currency->toDecimal($kind->getPriceMinor()),
+            'places' => $kind->getPlaces(),
+            'daysValid' => $kind->getDaysValid(),
+            'extra' => $kind->isExtra(),
+            'onSale' => $kind->isOnSale(),
+            'access' => array_map(static fn (Access $access): array => [
+                'part' => $access->getPart()->getId(),
+                'times' => $access->getTimes(),
+                'per' => $access->getPer()->value,
+            ], $kind->getAccess()),
+        ];
+    }
+}

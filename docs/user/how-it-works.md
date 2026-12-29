@@ -34,7 +34,7 @@ An arrow means *needs*. Order picking stands on its own, as it can also pick the
 |----------|-----------|
 | A site with a contact form, a registration or a quote | Forms |
 | A club, event or course with sign-up and payment | Forms, money |
-| A concert, a festival or a walk of four evenings | The same, with tickets |
+| A concert, a festival, a pool with cards of ten or a museum with times | The same, with tickets |
 | A manufacturer who shows products without selling them | Catalogue |
 | A webshop | Forms, money, catalogue, shop |
 | A webshop with shelves full of parcels | The same, with order picking, and the warehouse when places matter |

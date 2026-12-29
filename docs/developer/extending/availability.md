@@ -8,6 +8,7 @@
 |-------------|------|
 | `Submission\Application\Availability\AvailabilityInterface` | Units left of an item, and reserving, confirming and releasing them for a submission. Implement it for your own stock. |
 | `Submission\Application\Availability\ReleasesUnitsInterface` | Extends it with `releaseUnits()`, for stock that counts units: a refund of one of two units frees one. |
+| `Submission\Application\Availability\KeepsPlacesInterface` | Extends it for places for people, such as at an event. A submission that holds only these is called a registration and not an order. |
 | `Submission\Application\Availability\ItemUnavailable` | Thrown by `reserve()` when fewer units are left than asked. |
 | `Submission\Domain\Model\ItemReference` | What a reservation holds units of: `form:…` for the bundle's own items, anything else for yours. |
 

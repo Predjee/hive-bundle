@@ -1,19 +1,48 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { counts, dayAt, found, isComplete, judged, merged, ticketOf, visitNow, withTicket, withVisit, written } from '../../assets/admin/tickets/doorModel.js';
+import { counts, dayAt, detailsOf, found, isComplete, isOnce, judged, mayBeOverruled, merged, opensPart, partToCheck, ticketOf, timesLeft, withTicket, withVisit, written } from '../../assets/admin/tickets/doorModel.js';
+import { copyOf, openingOf, started, withNewPart, withOpening, withoutPart, withTimes } from '../../assets/admin/tickets/event/eventModel.js';
+import { dayOf, weekdays } from '../../assets/admin/tickets/event/timesModel.js';
 import { momentOfToday } from '../../assets/admin/shared/moments.js';
-import { doorQueue } from '../../assets/admin/tickets/doorQueue.js';
+import { doorPart, doorQueue } from '../../assets/admin/tickets/doorQueue.js';
+import { visitId } from '../../assets/admin/tickets/visitId.js';
 
-const jan = { id: '1', code: 'K7M4-Q2XP-9HTR-3WBA', name: 'Jan de Vries', kind: '5 km', reference: 'AAAA-BBBB', state: 'valid', notes: [], entries: [] };
-const mia = { ...jan, id: '2', code: '22M4-Q2XP-9HTR-3WBA', name: 'Mía Bakker', kind: '10 km', entries: [{ slot: '2027-05-18', at: '2027-05-18T19:42:00+02:00' }] };
-const list = { rule: 'daily', goal: 2, from: null, until: null, day: '2027-05-18', nextDay: '2027-05-19T05:00:00+02:00', now: '2027-05-18T20:00:00+02:00', tickets: [jan, mia] };
+const cases = JSON.parse(readFileSync(new URL('../Fixtures/door-cases.json', import.meta.url), 'utf8'));
+const NOW = '2027-05-21T20:00:00+02:00';
+
+for (const one of cases.cases) {
+  test(`the door in the browser answers as the server does: ${one.name}`, () => {
+    const part = cases.parts.find((row) => row.id === one.part);
+    const ticket = {
+      id: 'ticket', state: one.state ?? 'valid', madeAt: one.madeAt ?? NOW, kinds: one.kinds, slot: one.slot ? { from: one.slot[0], until: one.slot[1] } : null,
+      entries: (one.used ?? []).map((turn, index) => ({ id: String(index), part: part.id, turn, day: '2027-05-21', at: NOW })),
+    };
+    const list = { ...cases, tickets: [ticket] };
+    const at = new Date(one.at ?? NOW);
+
+    assert.equal(judged(list, part, ticket, at), one.answer);
+    if (one.turn) {
+      assert.equal(withVisit(list, ticket, { visit: 'v', part: part.id, at: at.toISOString() }).tickets[0].entries.at(-1).turn, one.turn);
+    }
+  });
+}
+
+const walk = { id: 'walk', name: 'Walk', from: null, until: null, atChosenTime: false, minutesEarly: 0, goal: 2 };
+const bar = { ...walk, id: 'bar', name: 'Bar', goal: null };
+const jan = { id: '1', code: 'K7M4-Q2XP-9HTR-3WBA', name: 'Jan de Vries', label: '5 km', reference: 'AAAA-BBBB', state: 'valid', notes: [], madeAt: '2027-05-01T12:00:00+02:00', kinds: ['walker'], slot: null, entries: [] };
+const mia = { ...jan, id: '2', code: '22M4-Q2XP-9HTR-3WBA', name: 'Mía Bakker', label: '10 km', entries: [{ id: 'e1', part: 'walk', turn: '2027-05-18#1', day: '2027-05-18', at: '2027-05-18T19:42:00+02:00' }] };
+const list = { parts: [walk, bar], kinds: [{ id: 'walker', daysValid: null, access: [{ part: 'walk', times: 1, per: 'day' }] }], day: '2027-05-18', nextDay: '2027-05-19T05:00:00+02:00', now: '2027-05-18T20:00:00+02:00', tickets: [jan, mia] };
 const evening = new Date('2027-05-18T20:00:00+02:00');
+const tomorrow = new Date('2027-05-19T19:00:00+02:00');
+const visit = (at, values = {}) => ({ visit: 'v1', part: 'walk', at: at.toISOString(), ...values });
 
 test('a code is found however it is read', () => {
   assert.equal(written(' k7m4q2xp 9htr-3wba'), jan.code);
   assert.equal(ticketOf(list, 'k7m4 q2xp 9htr 3wba'), jan);
   assert.equal(ticketOf(list, '2'), mia);
   assert.equal(ticketOf(list, 'other'), null);
+  assert.equal(judged(list, walk, null, evening), 'unknown');
 });
 
 test('a door without a connection knows when a new day starts', () => {
@@ -23,73 +52,123 @@ test('a door without a connection knows when a new day starts', () => {
   assert.equal(dayAt(list, new Date('2027-05-20T19:00:00+02:00')), '2027-05-20');
 });
 
-test('the door judges as the server does', () => {
-  assert.equal(judged(list, jan, evening), 'welcome');
-  assert.equal(judged(list, mia, evening), 'already_in');
-  assert.equal(judged(list, mia, new Date('2027-05-19T19:00:00+02:00')), 'welcome');
-  assert.equal(judged({ ...list, rule: 'always' }, mia, evening), 'welcome');
-  assert.equal(judged(list, { ...jan, state: 'blocked' }, evening), 'blocked');
-  assert.equal(judged({ ...list, from: '2027-05-19T18:00:00+02:00' }, jan, evening), 'too_early');
-  assert.equal(judged({ ...list, until: '2027-05-18T18:00:00+02:00' }, jan, evening), 'too_late');
-  assert.equal(judged(list, null, evening), 'unknown');
-});
-
-test('once is once, on any day', () => {
-  const once = withVisit({ ...list, rule: 'once', goal: null }, jan, evening);
-  assert.equal(judged(once, ticketOf(once, '1'), new Date('2027-06-18T20:00:00+02:00')), 'already_in');
-  assert.equal(visitNow(once, ticketOf(once, '1'), evening).at, evening.toISOString());
-});
-
 test('what this door let in stays when the news does not know it yet', () => {
-  const mine = withVisit(list, jan, evening);
+  const mine = withVisit(list, jan, visit(evening));
   const news = { ...list, now: '2027-05-18T20:00:05+02:00', tickets: [jan, { ...mia, state: 'blocked' }] };
 
   const after = merged(mine, news, [{ ticket: '1' }]);
   assert.equal(after.now, news.now);
-  assert.equal(judged(after, ticketOf(after, '1'), evening), 'already_in');
+  assert.equal(judged(after, walk, ticketOf(after, '1'), evening), 'already_in');
   assert.equal(ticketOf(after, '2').state, 'blocked');
-  assert.equal(judged(merged(mine, news), jan, evening), 'welcome', 'Another door took it back.');
+  assert.equal(judged(merged(mine, news), walk, jan, evening), 'welcome', 'Another door took it back.');
   assert.equal(withTicket(list, null), list);
   assert.equal(withTicket(list, { ...jan, id: '3' }).tickets.length, 3);
 });
 
+test('a visit counts once, also when it is remembered and comes back from the server', () => {
+  const once = withVisit(list, jan, visit(evening));
+  assert.equal(withVisit(once, ticketOf(once, '1'), visit(evening)), once);
+});
+
 test('it counts who is in, and who did all of it', () => {
-  assert.deepEqual(counts(list, evening), { all: 2, in: 1, out: 1, complete: 0 });
-  assert.equal(counts(list, new Date('2027-05-19T19:00:00+02:00')).in, 0);
-  const second = withVisit(list, mia, new Date('2027-05-19T19:00:00+02:00'));
-  assert.equal(isComplete(second, ticketOf(second, '2')), true);
-  assert.equal(isComplete({ ...second, goal: null }, ticketOf(second, '2')), false);
+  assert.deepEqual(counts(list, walk, evening), { all: 2, in: 1, out: 1, complete: 0 });
+  assert.deepEqual(counts(list, bar, evening), { all: 0, in: 0, out: 0, complete: 0 }, 'Nobody has a ticket for the bar.');
+  assert.equal(counts(list, walk, tomorrow).in, 0);
+  const second = withVisit(list, mia, visit(tomorrow));
+  assert.equal(isComplete(second, walk, ticketOf(second, '2')), true);
+  assert.equal(counts(second, walk, tomorrow).complete, 1);
+  assert.equal(isOnce(list, walk), false);
 });
 
-test('somebody is found by a part of a name, with or without accents', () => {
-  assert.deepEqual(found(list, 'mia bak', 'all', evening), [mia]);
-  assert.deepEqual(found(list, '', 'out', evening), [jan]);
-  assert.deepEqual(found(list, '10 km', 'in', evening), [mia]);
-  assert.deepEqual(found(list, 'nobody', 'all', evening), []);
+test('people are found by a part of what is known, without accents', () => {
+  assert.deepEqual(found(list, walk, 'mia bak', 'all', evening), [mia]);
+  assert.deepEqual(found(list, walk, '5 km', 'all', evening), [jan]);
+  assert.deepEqual(found(list, walk, '', 'out', evening), [jan]);
+  assert.deepEqual(found(list, walk, '', 'in', evening), [mia]);
 });
 
-test('the queue outlives a reload, holds no names and survives a browser that keeps nothing', () => {
+test('the door says why not, and what is left', () => {
+  const card = { ...list, kinds: [{ id: 'walker', daysValid: null, access: [{ part: 'bar', times: 3, per: 'total' }] }] };
+  assert.equal(timesLeft(card, bar, jan, evening), 3);
+  assert.deepEqual(detailsOf(card, bar, jan, 'welcome', evening), { moment: null, parts: [], left: 3 });
+  assert.deepEqual(detailsOf(card, walk, jan, 'not_included', evening).parts, ['Bar']);
+  assert.equal(detailsOf(list, walk, mia, 'already_in', evening).moment, mia.entries[0].at);
+  assert.equal(detailsOf(list, walk, mia, 'already_in', evening).left, null, 'Nobody counts one.');
+  const early = { ...walk, from: '2027-05-18T21:00:00+02:00' };
+  assert.equal(detailsOf(list, early, jan, 'too_early', evening).moment, new Date(early.from).toISOString());
+  assert.deepEqual([opensPart(card, bar, 'walker'), opensPart(card, walk, 'walker')], [true, false]);
+  assert.equal(mayBeOverruled('used_up'), true);
+  assert.equal(mayBeOverruled('blocked'), false);
+});
+
+test('a door checks what it did before, else what is open now', () => {
+  const days = { parts: [{ ...walk, until: '2027-05-18T02:00:00+02:00' }, { ...bar, from: '2027-05-18T17:00:00+02:00' }] };
+  assert.equal(partToCheck(days, null, evening).id, 'bar');
+  assert.equal(partToCheck(days, 'walk', evening).id, 'walk');
+  assert.equal(partToCheck(days, 'gone', evening).id, 'bar');
+});
+
+test('the queue outlives a reload, and does without storage', () => {
   const kept = new Map();
   const storage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) };
-  const first = { ticket: '1', at: 'x' };
-  const queue = doorQueue(storage, 'walk');
+  const queue = doorQueue(storage, 'event');
+  const first = { ticket: '1', at: 'a' };
   queue.add(first);
-  queue.add({ ticket: '2', at: 'y' });
-  assert.deepEqual(doorQueue(storage, 'walk').waiting(), queue.waiting());
-  assert.deepEqual(doorQueue(storage, 'concert').waiting(), []);
+  queue.add({ ticket: '2', at: 'b' });
+  assert.deepEqual(doorQueue(storage, 'event').waiting(), queue.waiting());
   queue.done(first);
-  assert.deepEqual(queue.waiting(), [{ ticket: '2', at: 'y' }]);
-  queue.done(queue.waiting()[0]);
-  assert.equal(kept.size, 0);
+  assert.deepEqual(doorQueue(storage, 'event').waiting(), [{ ticket: '2', at: 'b' }]);
+  assert.deepEqual(doorQueue(storage, 'other').waiting(), []);
+  doorPart.keep(storage, 'event', 'bar');
+  assert.equal(doorPart.of(storage, 'event'), 'bar');
 
-  const refusing = doorQueue(null, 'walk');
-  refusing.add(first);
-  assert.deepEqual(refusing.waiting(), [first]);
+  const broken = doorQueue({ getItem: () => { throw new Error(); }, setItem: () => { throw new Error(); } }, 'event');
+  broken.add(first);
+  assert.deepEqual(broken.waiting(), [first]);
+  assert.equal(doorPart.of({ getItem: () => { throw new Error(); } }, 'event'), null);
+  assert.match(visitId(), /^[0-9a-f]{8}-[0-9a-f]{4}-4/);
 });
 
-test('a visit of today is told by the clock, an older one with its day', () => {
-  const now = new Date(2027, 4, 18, 21, 0);
-  assert.equal(momentOfToday(new Date(2027, 4, 18, 19, 42).toISOString(), 'en-GB', now), '19:42');
-  assert.match(momentOfToday(new Date(2027, 4, 17, 19, 42).toISOString(), 'en-GB', now), /17 May,? 19:42/);
-  assert.equal(momentOfToday(null, 'en-GB', now), '');
+test('today only shows the time', () => {
+  assert.equal(momentOfToday('2027-05-18T19:42:00', 'en-GB', new Date('2027-05-18T20:00:00')), '19:42');
+  assert.match(momentOfToday('2027-05-17T19:42:00', 'en-GB', new Date('2027-05-18T20:00:00')), /17 May/);
+});
+
+const names = { entrance: 'Entrance', ticket: 'Ticket', day: (number) => `Day ${number}`, all: 'All days', card: 'Card', season: 'Season' };
+
+test('an event starts as the ones people know', () => {
+  const days = started('days', names);
+  assert.deepEqual(days.kinds.map((kind) => [kind.name, ...days.parts.map((part) => openingOf(kind, part))]), [['Day 1', 'once', 'not'], ['Day 2', 'not', 'once'], ['All days', 'once', 'once']]);
+  for (const [key, opening] of [['once', 'once'], ['daily', 'daily'], ['card', 'times'], ['season', 'always'], ['times', 'once']]) {
+    const event = started(key, names);
+    assert.equal(openingOf(event.kinds[0], event.parts[0]), opening, key);
+  }
+});
+
+test('a ticket opens a part or not, and a new part opens for nobody', () => {
+  const event = started('once', names);
+  const [part] = event.parts;
+  const ten = { ...event.kinds[0], access: withOpening(event.kinds[0], part, 'times') };
+  assert.equal(ten.access[0].times, 10);
+  assert.equal(withTimes(ten, part, 5)[0].times, 5);
+  assert.equal(withTimes(ten, part, null)[0].times, 1);
+  assert.deepEqual(withOpening(ten, part, 'not'), []);
+  const wider = withNewPart(event);
+  assert.equal(openingOf(wider.kinds[0], wider.parts[1]), 'not');
+  assert.deepEqual(withoutPart(wider, part.id).kinds[0].access, []);
+});
+
+test('a copy is for next year: nobody has a ticket yet', () => {
+  const event = started('days', names);
+  event.kinds[0] = { ...event.kinds[0], inUse: true, taken: 12, skus: ['A'] };
+  event.parts[0] = { ...event.parts[0], from: '2027-05-18T17:00:00' };
+  const next = copyOf(event, 'Next');
+  assert.deepEqual([next.title, next.parts[0].from, next.kinds[0].taken, next.kinds[0].inUse, next.kinds[0].skus], ['Next', null, 0, false, []]);
+  assert.deepEqual(next.kinds.map((kind) => next.parts.map((part) => openingOf(kind, part))), event.kinds.map((kind) => event.parts.map((part) => openingOf(kind, part))));
+  assert.equal(next.parts.some((part) => event.parts.some((other) => other.id === part.id)), false);
+});
+
+test('days are those of the editor, and the week starts on Monday', () => {
+  assert.equal(dayOf(new Date(2027, 5, 2)), '2027-06-02');
+  assert.deepEqual(weekdays('en').map((day) => day.label), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
 });

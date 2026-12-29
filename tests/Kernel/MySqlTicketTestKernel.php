@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Kernel;
+
+use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
+use Yiggle\Hive\Ticket\Application\Door\Door;
+use Yiggle\Hive\Ticket\Application\Door\DoorTill;
+
+/**
+ * Tickets on MySQL, for their concurrency tests.
+ */
+final class MySqlTicketTestKernel extends TicketTestKernel
+{
+    #[\Override]
+    public function getCacheDir(): string
+    {
+        return parent::getCacheDir() . '_mysql';
+    }
+
+    #[\Override]
+    protected function configureContainer(ContainerBuilder $container, LoaderInterface $loader): void
+    {
+        parent::configureContainer($container, $loader);
+        $container->setAlias('test.door', Door::class)->setPublic(true);
+        $container->setAlias('test.till', DoorTill::class)->setPublic(true);
+        $container->loadFromExtension('doctrine', [
+            'dbal' => [
+                'url' => '%env(' . MigrationDatabase::ENV . ')%',
+            ],
+        ]);
+    }
+}

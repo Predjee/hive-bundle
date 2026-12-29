@@ -31,13 +31,18 @@ final readonly class TicketHandlers
     #[AsMessageHandler(bus: 'sulu_message_bus')]
     public function letIn(LetIn $message): DoorAnswer
     {
-        return $this->door->show($message->formUuid, $message->shown, $message->at, $message->by);
+        return $this->door->show($message);
     }
 
     #[AsMessageHandler(bus: 'sulu_message_bus')]
     public function takeBack(TakeBackEntry $message): Ticket
     {
-        return $this->change($message->ticketId, fn (Ticket $ticket) => $ticket->takeBackLastEntry($this->clock->now()));
+        return $this->change($message->ticketId, function (Ticket $ticket) use ($message): void {
+            $part = $ticket->getOccasion()->part($message->partId);
+            if ($part !== null) {
+                $ticket->takeBackLastEntry($part, $this->clock->now());
+            }
+        });
     }
 
     /**

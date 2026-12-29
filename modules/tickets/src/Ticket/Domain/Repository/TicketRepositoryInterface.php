@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ticket\Domain\Repository;
 
+use Yiggle\Hive\Ticket\Domain\Model\Occasion;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 
 /**
@@ -24,18 +25,33 @@ interface TicketRepositoryInterface
     public function ofSubmission(string $submissionUuid): array;
 
     /**
+     * @return list<Ticket> by place
+     */
+    public function ofSale(string $saleId): array;
+
+    /**
      * With their entries.
      *
      * @return list<Ticket>
      */
-    public function ofForm(string $formUuid, ?\DateTimeImmutable $changedSince = null): array;
+    public function ofOccasion(string $occasionId, ?\DateTimeImmutable $changedSince = null): array;
 
     /**
      * @param string $day such as `2027-05-18`
      *
-     * @return array<string, array{made: int, in: int}> valid tickets, and those that came in on that day, by form
+     * @return array<string, array{made: int, in: int}> valid tickets, and those that came in on that day, by occasion
      */
     public function counts(string $day): array;
+
+    /**
+     * @return array<string, int> valid tickets that were sold at the door, by the id of their kinds and times
+     */
+    public function soldAtTheDoor(Occasion $occasion): array;
+
+    /**
+     * @return array<string, true> the ids of kinds, parts and times that a ticket or an entry holds on to
+     */
+    public function inUse(Occasion $occasion): array;
 
     /**
      * Stored with the next flush.

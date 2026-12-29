@@ -11,18 +11,20 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsChoiceCard;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
-use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Ticket\Application\Message\MakeTicketsOfForm;
-use Yiggle\Hive\Ticket\Domain\EntryRule;
-use Yiggle\Hive\Ticket\Domain\Model\TicketTerms;
-use Yiggle\Hive\Ticket\Domain\Repository\TicketTermsRepositoryInterface;
+use Yiggle\Hive\Ticket\Application\OccasionStart;
+use Yiggle\Hive\Ticket\Domain\Model\FormTickets;
+use Yiggle\Hive\Ticket\Domain\Model\Kind;
+use Yiggle\Hive\Ticket\Domain\Model\Occasion;
+use Yiggle\Hive\Ticket\Domain\Pattern;
+use Yiggle\Hive\Ticket\Domain\Repository\FormTicketsRepositoryInterface;
+use Yiggle\Hive\Ticket\Domain\Repository\OccasionRepositoryInterface;
 
 /**
- * Whether a form gives tickets, for whom, and how often they let somebody in.
+ * Whether a form gives tickets, of which kind and for whom.
  *
  * @internal
  */
@@ -34,18 +36,15 @@ final readonly class TicketsSection implements FormSettingsSectionInterface, For
 
     private const string RULE = 'ticketRule';
 
-    private const string FROM = 'ticketsFrom';
-
-    private const string UNTIL = 'ticketsUntil';
-
-    private const string GOAL = 'ticketGoal';
+    private const string WHAT = 'ticketKind';
 
     private const string LABEL = 'yiggle_hive.tickets.form.';
 
     public function __construct(
-        private TicketTermsRepositoryInterface $terms,
+        private FormTicketsRepositoryInterface $tickets,
+        private OccasionRepositoryInterface $occasions,
+        private OccasionStart $start,
         private MessageBusInterface $bus,
-        private SiteClock $clock,
     ) {
     }
 
@@ -58,7 +57,7 @@ final readonly class TicketsSection implements FormSettingsSectionInterface, For
     #[\Override]
     public static function payloadKeys(): array
     {
-        return [self::GIVES, self::QUESTION, self::RULE, self::FROM, self::UNTIL, self::GOAL];
+        return [self::GIVES, self::WHAT, self::QUESTION, self::RULE];
     }
 
     #[\Override]
@@ -87,43 +86,36 @@ final readonly class TicketsSection implements FormSettingsSectionInterface, For
     {
         $section->title(self::LABEL . 'title')->help(self::LABEL . 'info');
         $section->switch(self::GIVES, self::LABEL . 'gives');
+        $section->singleSelect(self::WHAT, self::LABEL . 'kind')
+            ->visibleWhen(self::GIVES)
+            ->help(self::LABEL . 'kind_info')
+            ->defaultValue(TicketKindValuesProvider::NEW_EVENT)
+            ->choicesFrom(TicketKindValuesProvider::class);
+        $section->field(self::RULE, 'hive_choice_cards', self::LABEL . 'rule')
+            ->visibleIf(\sprintf("%s && %s == '%s'", self::GIVES, self::WHAT, TicketKindValuesProvider::NEW_EVENT))
+            ->defaultValue(Pattern::Once->value)
+            ->cards([
+                Pattern::Once->value => new SettingsChoiceCard(self::LABEL . 'rule_once', self::LABEL . 'rule_once_info', 'ticket'),
+                Pattern::Daily->value => new SettingsChoiceCard(self::LABEL . 'rule_daily', self::LABEL . 'rule_daily_info', 'calendar'),
+                Pattern::Always->value => new SettingsChoiceCard(self::LABEL . 'rule_always', self::LABEL . 'rule_always_info', 'refresh'),
+            ]);
         $section->singleSelect(self::QUESTION, self::LABEL . 'question')
             ->visibleWhen(self::GIVES)
             ->help(self::LABEL . 'question_info')
             ->defaultValue(TicketQuestionValuesProvider::REGISTRATION)
             ->choicesFrom(TicketQuestionValuesProvider::class);
-        $section->field(self::RULE, 'hive_choice_cards', self::LABEL . 'rule')
-            ->visibleWhen(self::GIVES)
-            ->defaultValue(EntryRule::Once->value)
-            ->cards([
-                EntryRule::Once->value => new SettingsChoiceCard(self::LABEL . 'rule_once', self::LABEL . 'rule_once_info', 'ticket'),
-                EntryRule::Daily->value => new SettingsChoiceCard(self::LABEL . 'rule_daily', self::LABEL . 'rule_daily_info', 'calendar'),
-                EntryRule::Always->value => new SettingsChoiceCard(self::LABEL . 'rule_always', self::LABEL . 'rule_always_info', 'refresh'),
-            ]);
-        $section->number(self::GOAL, self::LABEL . 'goal')
-            ->visibleIf(\sprintf("%s && %s == '%s'", self::GIVES, self::RULE, EntryRule::Daily->value))
-            ->help(self::LABEL . 'goal_info')
-            ->param('min', 2);
-        $section->dateTime(self::FROM, self::LABEL . 'from')->colspan(6)
-            ->visibleWhen(self::GIVES)
-            ->help(self::LABEL . 'from_info');
-        $section->dateTime(self::UNTIL, self::LABEL . 'until')->colspan(6)
-            ->visibleWhen(self::GIVES)
-            ->help(self::LABEL . 'until_info');
     }
 
     #[\Override]
     public function read(FormInterface $form): array
     {
-        $terms = $this->terms->ofForm($form->getUuid());
+        $tickets = $this->tickets->ofForm($form->getUuid());
 
         return [
-            self::GIVES => $terms !== null,
-            self::QUESTION => $terms?->getQuestion() ?? TicketQuestionValuesProvider::REGISTRATION,
-            self::RULE => ($terms?->getRule() ?? EntryRule::Once)->value,
-            self::FROM => $this->clock->write($terms?->getValidFrom()),
-            self::UNTIL => $this->clock->write($terms?->getValidUntil()),
-            self::GOAL => $terms?->getGoal(),
+            self::GIVES => $tickets !== null,
+            self::WHAT => $tickets === null ? TicketKindValuesProvider::NEW_EVENT : TicketKindValuesProvider::valueOf($tickets->getOccasion(), $tickets->getKind()),
+            self::QUESTION => $tickets?->getQuestion() ?? TicketQuestionValuesProvider::REGISTRATION,
+            self::RULE => Pattern::Once->value,
         ];
     }
 
@@ -131,47 +123,50 @@ final readonly class TicketsSection implements FormSettingsSectionInterface, For
     public function write(FormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
-        $terms = $this->terms->ofForm($form->getUuid());
-        if ($values->bool(self::GIVES) === false && $terms !== null) {
-            $this->terms->remove($terms);
+        $tickets = $this->tickets->ofForm($form->getUuid());
+        if ($values->bool(self::GIVES) === false && $tickets !== null) {
+            $this->tickets->remove($tickets);
         }
-        if ($values->bool(self::GIVES) ?? $terms !== null) {
-            $this->change($terms ?? $this->terms->start($form), $values, $terms === null);
+        if ($values->bool(self::GIVES) ?? $tickets !== null) {
+            $this->give($form, $tickets, $values);
         }
     }
 
     #[\Override]
     public function summary(FormInterface $form): ?SettingsSummary
     {
-        $terms = $this->terms->ofForm($form->getUuid());
-
-        return $terms === null ? null : new SettingsSummary(self::LABEL . 'summary_' . $terms->getRule()->value);
+        return $this->tickets->ofForm($form->getUuid()) === null ? null : new SettingsSummary(self::LABEL . 'summary');
     }
 
-    private function change(TicketTerms $terms, SettingsPayload $values, bool $isNew): void
+    private function give(FormInterface $form, ?FormTickets $tickets, SettingsPayload $values): void
     {
-        $before = $terms->getQuestion();
+        $before = $tickets === null ? null : [$tickets->getKind(), $tickets->getQuestion()];
+        [$occasion, $kind] = $values->has(self::WHAT) || $tickets === null ? $this->chosen($form, $values) : [$tickets->getOccasion(), $tickets->getKind()];
+        $tickets ??= $this->tickets->start($form, $occasion);
+        $tickets->give($occasion, $kind);
         if ($values->has(self::QUESTION)) {
             $question = $values->string(self::QUESTION);
-            $terms->giveOnePer(\in_array($question, [null, '', TicketQuestionValuesProvider::REGISTRATION], true) ? null : $question);
+            $tickets->giveOnePer(\in_array($question, [null, '', TicketQuestionValuesProvider::REGISTRATION], true) ? null : $question);
         }
-        $terms->letIn(
-            EntryRule::tryFrom($values->string(self::RULE) ?? '') ?? $terms->getRule(),
-            $values->has(self::GOAL) ? $values->int(self::GOAL) : $terms->getGoal(),
-        );
-        try {
-            $terms->areValid($this->moment($values, self::FROM, $terms->getValidFrom()), $this->moment($values, self::UNTIL, $terms->getValidUntil()));
-        } catch (\InvalidArgumentException) {
-            throw InvalidFormDefinition::forSetting(self::UNTIL, self::LABEL . 'until_before_from');
-        }
-        if ($isNew || $terms->getQuestion() !== $before) {
-            // Once these terms are stored: it makes the tickets of those who registered already.
-            $this->bus->dispatch(new MakeTicketsOfForm($terms->getForm()->getUuid()), [new DispatchAfterCurrentBusStamp()]);
+        if ($before !== [$tickets->getKind(), $tickets->getQuestion()]) {
+            // Once this is stored: it makes the tickets of those who registered already.
+            $this->bus->dispatch(new MakeTicketsOfForm($form->getUuid()), [new DispatchAfterCurrentBusStamp()]);
         }
     }
 
-    private function moment(SettingsPayload $values, string $key, ?\DateTimeImmutable $current): ?\DateTimeImmutable
+    /**
+     * @return array{Occasion, Kind|null}
+     */
+    private function chosen(FormInterface $form, SettingsPayload $values): array
     {
-        return $values->has($key) ? $this->clock->read($values->string($key)) : $current;
+        $value = $values->string(self::WHAT) ?? TicketKindValuesProvider::NEW_EVENT;
+        $kind = $this->occasions->kind($value);
+        $occasion = $kind?->getOccasion() ?? $this->occasions->find(TicketKindValuesProvider::occasionIn($value));
+        if ($occasion === null) {
+            $occasion = $this->start->make($form->getTitle(), Pattern::tryFrom($values->string(self::RULE) ?? '') ?? Pattern::Once);
+            $kind = $occasion->getKinds()[0] ?? null;
+        }
+
+        return [$occasion, $kind];
     }
 }

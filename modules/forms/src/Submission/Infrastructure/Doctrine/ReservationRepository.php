@@ -106,6 +106,42 @@ final readonly class ReservationRepository implements ReservationRepositoryInter
     }
 
     #[\Override]
+    public function takenOf(ItemReference $item, string $exceptSubmissionUuid, \DateTimeImmutable $now): int
+    {
+        $quantities = $this->taken($now)
+            ->select('r.quantity')
+            ->andWhere('r.itemReference = :item')
+            ->andWhere('r.submission <> :submission')
+            ->setParameter('item', $item->value)
+            ->setParameter('submission', $exceptSubmissionUuid)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getSingleColumnResult();
+
+        return array_sum(array_map(intval(...), $quantities));
+    }
+
+    #[\Override]
+    public function takenByItem(string $itemPrefix, \DateTimeImmutable $now): array
+    {
+        $rows = $this->withPrefix($this->taken($now)->select('r.itemReference AS item', 'SUM(r.quantity) AS quantity')->groupBy('r.itemReference'), $itemPrefix)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(intval(...), array_column($rows, 'quantity', 'item'));
+    }
+
+    private function taken(\DateTimeImmutable $now): QueryBuilder
+    {
+        return $this->em->createQueryBuilder()
+            ->from(Reservation::class, 'r')
+            ->andWhere('r.state = :confirmed OR (r.state = :held AND r.expiresAt > :now)')
+            ->setParameter('confirmed', ReservationState::Confirmed->value)
+            ->setParameter('held', ReservationState::Held->value)
+            ->setParameter('now', $now);
+    }
+
+    #[\Override]
     public function overLimitBySubmission(array $submissionUuids): array
     {
         if ($submissionUuids === []) {

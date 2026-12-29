@@ -71,8 +71,7 @@ final readonly class FormTaxCategories
     private function ofField(Field $field): array
     {
         $categories = self::fromConfig($field->getConfig());
-        $source = $field->getOptionSource();
-        foreach ($source === null ? [] : $this->optionSources->options($source) as $option) {
+        foreach (array_merge(...array_map($this->optionSources->options(...), $field->getOptionSources())) as $option) {
             if ($option->taxCategory !== null) {
                 $categories[] = $option->taxCategory;
             }

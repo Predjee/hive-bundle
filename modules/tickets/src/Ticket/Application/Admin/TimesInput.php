@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Ticket\Application\Admin;
+
+use Yiggle\Hive\Shared\Domain\WholeNumber;
+
+/**
+ * @internal
+ */
+final readonly class TimesInput
+{
+    public string $from;
+
+    public string $until;
+
+    /**
+     * @var list<int> 1 for Monday to 7 for Sunday
+     */
+    public array $weekdays;
+
+    public string $starts;
+
+    public string $ends;
+
+    public int $minutes;
+
+    public ?int $places;
+
+    /**
+     * @param array<mixed> $data
+     */
+    private function __construct(array $data)
+    {
+        $from = OccasionInput::text($data, 'from');
+        $this->from = $from;
+        $this->until = OccasionInput::text($data, 'until') ?: $from;
+        $this->weekdays = array_values(array_filter(array_map(WholeNumber::of(...), \is_array($data['weekdays'] ?? null) ? $data['weekdays'] : []), static fn (?int $day): bool => $day !== null));
+        $this->starts = OccasionInput::text($data, 'starts');
+        $this->ends = OccasionInput::text($data, 'ends');
+        $this->minutes = WholeNumber::of($data['minutes'] ?? null) ?? 0;
+        $this->places = WholeNumber::of($data['places'] ?? null);
+    }
+
+    /**
+     * @param array<mixed> $data
+     */
+    public static function of(array $data): self
+    {
+        return new self($data);
+    }
+}

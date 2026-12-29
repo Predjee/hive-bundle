@@ -46,7 +46,7 @@ final readonly class TicketPersonalData implements PersonalDataSectionInterface
         return array_map(static fn (Ticket $ticket): array => [
             'code' => $ticket->getCode(),
             'name' => $ticket->getHolder(),
-            'kind' => $ticket->getKind(),
+            'kind' => $ticket->getLabel(),
             'state' => $ticket->getState()->value,
             'cameInAt' => array_map(static fn (TicketEntry $entry): string => $entry->getAt()->format(\DATE_ATOM), $ticket->getEntries()),
         ], $this->tickets->ofSubmission($submission->getUuid()));

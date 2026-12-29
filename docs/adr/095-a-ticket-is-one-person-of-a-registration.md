@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-29).
+Accepted (2026-12-29). The rule per form is replaced by [ADR 096](096-a-kind-of-ticket-says-what-it-opens.md).
 
 ## Context
 
@@ -31,4 +31,4 @@ Ticket shops solve this with events, sessions, seats and barcodes as products. T
 - iPhones cannot read codes by themselves in a browser, so the admin brings a copy of jsQR (Apache-2.0); other phones use what they have. A copy and not a
   dependency, as npm does not install what a `file:` package needs once a site has a lock file.
 - `bacon/bacon-qr-code` is a requirement of the package now instead of a suggestion.
-- Turnstiles, numbered seats and time slots are out of reach. Somebody who needs those has a ticket system.
+- Turnstiles and numbered seats are out of reach. Somebody who needs those has a ticket system.

@@ -23,8 +23,8 @@ const keep = (storage, key, visits) => {
   } catch { /* full, or not allowed */ }
 };
 
-export function doorQueue(storage, form) {
-  const key = KEY + form;
+export function doorQueue(storage, event) {
+  const key = KEY + event;
   let visits = read(storage, key);
   const change = (next) => {
     visits = next;
@@ -38,3 +38,21 @@ export function doorQueue(storage, form) {
     done: (visit) => change(visits.filter((one) => one !== visit)),
   };
 }
+
+const PART = `${KEY}part.`;
+
+/** What this phone checks, kept for when the screen is opened again. */
+export const doorPart = {
+  of: (storage, event) => {
+    try {
+      return storage.getItem(PART + event);
+    } catch {
+      return null;
+    }
+  },
+  keep: (storage, event, part) => {
+    try {
+      storage.setItem(PART + event, part);
+    } catch { /* full, or not allowed */ }
+  },
+};

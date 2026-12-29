@@ -23,7 +23,7 @@ webhooks are handled in the background, so the bundle runs on shared hosting.
 | **Shop** | `shop.enabled`, with the two above | Prices per product, a cart, a checkout, delivery, orders, returns and withdrawals |
 | **Order picking** | `picking.enabled` | Rounds past the shelves for several orders at once, of this shop or another |
 | **Warehouse** | `warehouse.enabled`, with the catalogue | Every place on your shelves, what lies there, and what came in, moved and went out |
-| **Tickets** | `tickets.enabled`, with forms | A ticket for everybody who registers, scanned at the entrance with a phone |
+| **Tickets** | `tickets.enabled`, with forms | Tickets for a day, ten times or a chosen time, scanned at the entrance with a phone |
 | **Contacts** | `crm.enabled` | Who sent and bought what, on Sulu's own contacts |
 | **Account** | `account.enabled`, with contacts | Customers log in with a link, see their orders, and get content by what they bought |
 
@@ -38,7 +38,7 @@ The same package, four times. What differs is the list of parts, and the look of
 | An evening walk: a family signs up at once and pays at once, a ticket each, scanned every evening | forms, money, tickets |
 | A concert: a name on every ticket, a limited number of places, scanned once | forms, money, tickets |
 | A coffee shop: products, a cart, order picking, accounts | everything except tickets |
-| A festival: the passes of a group and a mug to take home in one order | everything except the warehouse |
+| A festival: day and weekend passes of a group, coffees on top and a mug to take home in one order | everything except the warehouse |
 
 ![The form builder: a step with its fields, and the step's settings with when it shows](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/form-builder.png)
 
@@ -120,9 +120,9 @@ All code, issues and documentation are in this repository, the bundle in [`modul
 - **Warehouse (optional):** scan a product and see *row A1, shelf 14*. Put goods away, move and count them, and print stickers with a barcode for the shelves. The stock
   follows, order picking walks to where the goods are, and what is sent comes off its place by itself. Off unless `warehouse.enabled` is set. See
   [Warehouse](https://github.com/Predjee/hive-bundle/blob/main/docs/user/warehouse.md).
-- **Tickets (optional):** everybody in a registration gets a code in the mail and on a page to show or print. A phone at the entrance scans it: green is come in, red says why
-  not. For one visit, once a day with a list of who came every day, or as often as they like until a date. Several doors know the same, and a queue goes on when the
-  connection does not. Off unless `tickets.enabled` is set. See
+- **Tickets (optional):** say what a ticket opens and how often: one evening, a day of a festival or all of it, ten swims, a season, two drinks, or a time somebody chose. People choose
+  them in a form or buy them in the shop, or you sell them at the door, and everybody gets a code. Any phone at the entrance scans it: green is come in, red says why not. Several doors
+  know the same, and a queue goes on when the connection does not. Off unless `tickets.enabled` is set. See
   [Tickets](https://github.com/Predjee/hive-bundle/blob/main/docs/user/tickets.md).
 - **By the rules, per country (optional):** a setup check for what the law asks where you sell (the EU built in, others with one class), texts and
   files per country and language, prices per kilo or litre and withdrawing online. No legal advice. See

@@ -1,0 +1,47 @@
+{
+    "about": "What the door answers. The server (JudgementTest) and the door in the browser (tickets.test.mjs) both have to give these answers.",
+    "day": "2027-05-21",
+    "nextDay": "2027-05-22T05:00:00+02:00",
+    "parts": [
+        { "id": "friday", "name": "Friday", "from": "2027-05-21T17:00:00+02:00", "until": "2027-05-22T02:00:00+02:00", "atChosenTime": false, "minutesEarly": 0, "goal": null },
+        { "id": "saturday", "name": "Saturday", "from": "2027-05-22T17:00:00+02:00", "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null },
+        { "id": "pool", "name": "Pool", "from": null, "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null },
+        { "id": "slide", "name": "Slide", "from": null, "until": null, "atChosenTime": true, "minutesEarly": 15, "goal": null },
+        { "id": "bar", "name": "Bar", "from": null, "until": null, "atChosenTime": false, "minutesEarly": 0, "goal": null }
+    ],
+    "kinds": [
+        { "id": "friday", "daysValid": null, "access": [{ "part": "friday", "times": 1, "per": "total" }] },
+        { "id": "weekend", "daysValid": null, "access": [{ "part": "friday", "times": 1, "per": "total" }, { "part": "saturday", "times": 1, "per": "total" }, { "part": "bar", "times": 1, "per": "day" }] },
+        { "id": "ten", "daysValid": 365, "access": [{ "part": "pool", "times": 3, "per": "total" }] },
+        { "id": "season", "daysValid": 30, "access": [{ "part": "pool", "times": null, "per": "total" }] },
+        { "id": "time", "daysValid": null, "access": [{ "part": "slide", "times": 1, "per": "total" }] },
+        { "id": "drinks", "daysValid": null, "access": [{ "part": "bar", "times": 2, "per": "total" }] }
+    ],
+    "cases": [
+        { "name": "once", "part": "friday", "kinds": ["friday"], "answer": "welcome", "turn": "#1" },
+        { "name": "once is once", "part": "friday", "kinds": ["friday"], "used": ["#1"], "answer": "already_in" },
+        { "name": "a Friday ticket on Saturday", "part": "saturday", "kinds": ["friday"], "at": "2027-05-22T20:00:00+02:00", "answer": "not_included" },
+        { "name": "the weekend on Saturday", "part": "saturday", "kinds": ["weekend"], "at": "2027-05-22T20:00:00+02:00", "answer": "welcome", "turn": "#1" },
+        { "name": "Saturday on Friday", "part": "saturday", "kinds": ["weekend"], "answer": "too_early" },
+        { "name": "Friday is over", "part": "friday", "kinds": ["weekend"], "at": "2027-05-22T03:00:00+02:00", "answer": "too_late" },
+        { "name": "blocked goes before anything else", "part": "saturday", "kinds": ["friday"], "state": "blocked", "answer": "blocked" },
+        { "name": "cancelled", "part": "friday", "kinds": ["friday"], "state": "cancelled", "answer": "cancelled" },
+        { "name": "the third of a card of three", "part": "pool", "kinds": ["ten"], "used": ["#1", "#2"], "answer": "welcome", "turn": "#3" },
+        { "name": "a card that is used up", "part": "pool", "kinds": ["ten"], "used": ["#1", "#2", "#3"], "answer": "used_up" },
+        { "name": "a turn that was taken back is free again", "part": "pool", "kinds": ["ten"], "used": ["#2", "#3"], "answer": "welcome", "turn": "#1" },
+        { "name": "a card that is older than it may be", "part": "pool", "kinds": ["ten"], "madeAt": "2026-05-20T12:00:00+02:00", "answer": "too_late" },
+        { "name": "as often as they like", "part": "pool", "kinds": ["season"], "used": ["free a", "free b"], "answer": "welcome" },
+        { "name": "a season that ended, with a card that did not", "part": "pool", "kinds": ["season", "ten"], "madeAt": "2027-04-01T12:00:00+02:00", "answer": "welcome", "turn": "#1" },
+        { "name": "at the time they chose", "part": "slide", "kinds": ["time"], "slot": ["2027-05-21T20:00:00+02:00", "2027-05-21T21:00:00+02:00"], "answer": "welcome", "turn": "#1" },
+        { "name": "a little early", "part": "slide", "kinds": ["time"], "slot": ["2027-05-21T20:14:00+02:00", "2027-05-21T21:00:00+02:00"], "answer": "welcome", "turn": "#1" },
+        { "name": "much too early", "part": "slide", "kinds": ["time"], "slot": ["2027-05-21T20:16:00+02:00", "2027-05-21T21:00:00+02:00"], "answer": "too_early" },
+        { "name": "after their time", "part": "slide", "kinds": ["time"], "slot": ["2027-05-21T18:00:00+02:00", "2027-05-21T19:00:00+02:00"], "answer": "too_late" },
+        { "name": "a time that does not matter at the bar", "part": "bar", "kinds": ["drinks"], "slot": ["2027-05-21T18:00:00+02:00", "2027-05-21T19:00:00+02:00"], "answer": "welcome", "turn": "#1" },
+        { "name": "today's drink goes first", "part": "bar", "kinds": ["weekend", "drinks"], "answer": "welcome", "turn": "2027-05-21#1" },
+        { "name": "then those on top", "part": "bar", "kinds": ["weekend", "drinks"], "used": ["2027-05-21#1", "#1"], "answer": "welcome", "turn": "#2" },
+        { "name": "and then no more", "part": "bar", "kinds": ["weekend", "drinks"], "used": ["2027-05-21#1", "#1", "#2"], "answer": "used_up" },
+        { "name": "tomorrow there is a new one", "part": "bar", "kinds": ["weekend", "drinks"], "used": ["2027-05-21#1", "#1", "#2"], "at": "2027-05-22T12:00:00+02:00", "answer": "welcome", "turn": "2027-05-22#1" },
+        { "name": "an evening goes on after midnight", "part": "bar", "kinds": ["weekend"], "used": ["2027-05-21#1"], "at": "2027-05-22T01:30:00+02:00", "answer": "already_in" },
+        { "name": "no matter what the ticket says, once somebody let them in anyway", "part": "friday", "kinds": ["friday"], "used": ["#1", "anyway a"], "answer": "already_in" }
+    ]
+}
