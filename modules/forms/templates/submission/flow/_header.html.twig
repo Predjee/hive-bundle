@@ -2,7 +2,7 @@
 {% set current = stepIndex + 1 %}
 {% set stepperSteps = stepperSteps|default(stepsView) %}
 {% set stepConditions = stepConditions|default({}) %}
-<header class="{{ hive_class('header') }}"{% if stepConditions is not empty %} data-hive-stepper data-hive-progress-text="{{ 'yiggle_hive.submission.flow.progress'|trans({ '%current%': current, '%count%': '__count__' }) }}"{% endif %}{% if stepCount < 2 %} hidden{% endif %}>
+<div class="{{ hive_class('header') }}"{% if stepConditions is not empty %} data-hive-stepper data-hive-progress-text="{{ 'yiggle_hive.submission.flow.progress'|trans({ '%current%': current, '%count%': '__count__' }) }}"{% endif %}{% if stepCount < 2 %} hidden{% endif %}>
 {% block header_progress %}    <div class="{{ hive_class('progress') }}">
         <div class="{{ hive_class('progress_bar') }}" role="progressbar" aria-label="{{ 'yiggle_hive.submission.flow.progress_label'|trans }}" aria-valuemin="1" aria-valuemax="{{ stepCount }}" aria-valuenow="{{ current }}" aria-valuetext="{{ 'yiggle_hive.submission.flow.progress'|trans({ '%current%': current, '%count%': stepCount }) }}">
             {%- for name, s in stepperSteps -%}
@@ -32,4 +32,4 @@
             </li>
         {% endfor %}
     </ol>{% endblock %}
-</header>
+</div>

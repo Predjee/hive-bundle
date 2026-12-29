@@ -21,11 +21,11 @@
             {% block ticket %}
                 <article class="{{ hive_class('ticket') }}" data-state="{{ ticket.state }}">
                     {% block ticket_head %}
-                        <header class="{{ hive_class('ticket_head') }}">
+                        <div class="{{ hive_class('ticket_head') }}">
                             <p class="{{ hive_class('ticket_event') }}">{{ ticket.event }}</p>
                             {% if ticket.dayText %}<p class="{{ hive_class('ticket_when') }}">{{ ticket.dayText }}{% if ticket.hours %}<br>{{ ticket.hours }}{% endif %}</p>{% endif %}
                             {% if ticket.place %}<p class="{{ hive_class('ticket_place') }}">{{ ticket.place }}</p>{% endif %}
-                        </header>
+                        </div>
                     {% endblock %}
                     <div class="{{ hive_class('ticket_body') }}">
                     {% if ticket.state == 'valid' %}<div class="{{ hive_class('ticket_picture') }}">{{ ticket.picture|raw }}</div>{% endif %}

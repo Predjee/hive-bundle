@@ -5,7 +5,7 @@
 {% block actions_captcha %}{% if captcha %}
     {% include captcha.template with { site_key: captcha.site_key } only %}
 {% endif %}{% endblock %}
-<footer class="{{ hive_class('actions') }}">
+<div class="{{ hive_class('actions') }}">
     <div class="{{ hive_class('actions_start') }}">
         {% block actions_back %}{% if nav.back is defined %}
             {{ form_widget(nav.back, { attr: nav.back.vars.attr|merge({ class: hive_class('button_secondary') }) }) }}
@@ -27,7 +27,7 @@
             {{ form_widget(nav.finish, { label: forSomebody ? 'yiggle_hive.submission.assisted.finish' : nav.finish.vars.label, attr: nav.finish.vars.attr|merge({ class: hive_class('button_primary') }) }) }}
         {% endif %}{% endblock %}
     </div>
-</footer>
+</div>
 
 {% block actions_later %}{% if hiveForm.submissionSettings.continuesLater|default(false) %}
     {% include '@YiggleHive/submission/flow/_later.html.twig' with { formId: hiveForm.uuid } only %}

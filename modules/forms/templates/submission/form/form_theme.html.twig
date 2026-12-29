@@ -240,10 +240,10 @@
 
 {%- block hive_repeatable_row -%}
     <div class="{{ hive_class('repeatable_row') }}" data-hive-repeatable-target="row">
-        <header class="{{ hive_class('repeatable_row_head') }}">
+        <div class="{{ hive_class('repeatable_row_head') }}">
             <div class="{{ hive_class('repeatable_row_title') }}" data-hive-repeatable-target="title">{{ rowLabel }} {{ prototype|default(false) ? '__name__' : loop.index }}</div>
             <button type="submit" name="{{ rowsButton }}" value="{{ groupName }}:{{ child.vars.name }}" formnovalidate class="{{ hive_class('button_remove') }}" data-hive-repeatable-target="button" data-action="click->hive-repeatable#removeRow">{{ removeLabel }}</button>
-        </header>
+        </div>
         <div class="{{ hive_class('fields') }}" role="group">
             {%- for field in child -%}
                 {{- form_row(field) -}}

@@ -7,8 +7,8 @@
 {% block title %}{{ 'yiggle_hive.catalog.finder.choose'|trans({ '{asks}': finder.asks }, 'yiggle_hive') }}{% endblock %}
 
 {% block catalog_content %}
-    <header class="{{ hive_class('catalog_header') }}">
+    <div class="{{ hive_class('catalog_header') }}">
         {% block catalog_finder_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.catalog.finder.choose'|trans({ '{asks}': finder.asks }, 'yiggle_hive') }}</h1>{% endblock %}
-    </header>
+    </div>
     {% block catalog_finder %}{% include '@YiggleHive/catalog/_finder.html.twig' %}{% endblock %}
 {% endblock %}

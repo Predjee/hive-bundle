@@ -6,10 +6,10 @@
 
 {% block page_content %}
 <div class="{{ hive_class('account') }}">
-    <header class="{{ hive_class('account_head') }}">
+    <div class="{{ hive_class('account_head') }}">
         {% block account_title %}<h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.account.hello'|trans({ '%name%': customer.name }, 'yiggle_hive') }}</h1>{% endblock %}
         {% block account_leave %}{% include '@YiggleHive/account/_leave.html.twig' only %}{% endblock %}
-    </header>
+    </div>
     {% block account_menu %}{% set pages = sections|filter(section => section.slug) %}{% if pages|length > 1 %}<nav class="{{ hive_class('account_menu') }}" aria-label="{{ 'yiggle_hive.account.title'|trans({}, 'yiggle_hive') }}">
         <a class="{{ hive_class('account_menu_link') }}" href="{{ hive_account_url() }}"{% if slug is not defined %} aria-current="page"{% endif %}>{{ 'yiggle_hive.account.overview'|trans({}, 'yiggle_hive') }}</a>
         {% for section in pages %}<a class="{{ hive_class('account_menu_link') }}" href="{{ hive_account_url(section.slug) }}"{% if slug is defined and slug == section.slug %} aria-current="page"{% endif %}>{{ section.title }}</a>{% endfor %}

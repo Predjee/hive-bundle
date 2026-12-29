@@ -57,7 +57,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
 
         $crawler = $this->client->request('GET', '/_hive/form/skipping');
 
-        self::assertCount(1, $crawler->filter('header[data-hive-stepper]'));
+        self::assertCount(1, $crawler->filter('[data-hive-stepper]'));
         self::assertStringContainsString('1 / 2', $crawler->filter('.hive-progress-meta')->text());
 
         $second = $crawler->filter('li[data-hive-step="second"]');

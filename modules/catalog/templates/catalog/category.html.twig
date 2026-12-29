@@ -30,7 +30,7 @@
             <nav class="{{ hive_class('catalog_back') }}" aria-label="{{ 'yiggle_hive.catalog.back'|trans({}, 'yiggle_hive') }}"><a href="{{ back }}">{{ parent.name }}</a></nav>
         {% endif %}
     {% endblock %}
-    <header class="{{ hive_class('catalog_header') }}">
+    <div class="{{ hive_class('catalog_header') }}">
         {% block catalog_category_name %}<h1 class="{{ hive_class('catalog_title') }}">{{ category.name }}</h1>{% endblock %}
         {% block children %}
             {% if category.place.children is not empty %}
@@ -45,7 +45,7 @@
                 </nav>
             {% endif %}
         {% endblock %}
-    </header>
+    </div>
     {% block catalog_listing %}{% include '@YiggleHive/catalog/_listing.html.twig' with {
         products: category.products,
         total: category.total,

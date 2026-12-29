@@ -321,6 +321,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- **The CSS of your site for its own top and bottom stays there.** A site with `footer { background: … }` coloured the row of buttons of a form too. The bundle has no `<header>` or `<footer>` of its
+  own on your pages any more; a template or selector of yours that looks for one uses the class instead.
 - **A page at an address of your own takes what its own form sends.** With `/en/tickets` in place of `/_hive/en/tickets`, choosing another time on a ticket gave an error page.
 - **Several choices of one participant read as they were chosen.** In mails, the inbox and exports the tickets somebody ticked for a participant showed as their internal ids.
 - **A refund for one of three participants no longer gives away the places of the other two.** With *Release the places* on, a part of the money released everything the registration held on the form.
