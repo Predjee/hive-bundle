@@ -164,6 +164,12 @@
         margin: 0 auto;
     }
 }
+
+/* Somebody who comes back from paying lands on the form, below a header that stays in place. */
+turbo-frame[id^="hive-frame-"] {
+    display: block;
+    scroll-margin-top: 96px;
+}
 }
 
 @layer yiggle.components {
@@ -867,6 +873,7 @@ a.hive-btn-secondary {
     border: none;
     padding: 0;
     color: var(--hive-muted);
+    font-family: inherit;
     font-size: 13px;
     text-decoration: underline;
     cursor: pointer;
@@ -923,6 +930,7 @@ a.hive-btn-secondary {
     border: 1px solid transparent;
     background: transparent;
     color: var(--hive-danger);
+    font-family: inherit;
     font-weight: 700;
     font-size: 14px;
     padding: 8px 10px;
@@ -960,6 +968,7 @@ a.hive-btn-secondary {
     border: 1px solid var(--hive-border);
     background: var(--hive-card);
     color: var(--hive-text);
+    font-family: inherit;
     font-weight: 800;
     border-radius: var(--hive-radius-md);
     padding: 12px 14px;

@@ -78,9 +78,7 @@ final readonly class CompletionService
             return $result;
         }
 
-        if ($form->getSubmissionSettings()->showsSummary()) {
-            $this->completionState->storeSummary($id, $this->summaryOf($result->submissionId, $summary));
-        }
+        $this->completionState->storeSummary($id, $form->getSubmissionSettings()->showsSummary() ? $this->summaryOf($result->submissionId, $summary) : CompletionSummary::hidden($result->submissionId));
 
         if ($result->requiresRedirect()) {
             return CompletionOutcome::redirect($result);

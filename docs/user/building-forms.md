@@ -159,7 +159,7 @@ says so before saving.
 ### Repeatable groups
 
 A repeatable group repeats its fields per row, for example once per participant. Set the minimum and maximum number of
-rows; the server enforces both, and never allows more than the site limit (50 by default). Visitors add and remove rows
+rows; the server enforces both, and never allows more than the site limit (50 by default). Say what one of them is, such as *Walker*, and the rows are called *Walker 1*, *Walker 2*. Visitors add and remove rows
 themselves. Prices inside a group count per row. File uploads cannot be used inside a group.
 
 ### Calculations

@@ -157,6 +157,7 @@ deleting it. Implement `RemovalGuardInterface` when an editor may not delete it 
 
 | Function | Returns |
 |----------|---------|
+| `hive_tickets(submissionUuid)` | With tickets: `count` and `url` of the page with those of a submission, or null when it has none. |
 | `hive_form(id)` | The rendered form with that form UUID, inside its Turbo frame. |
 | `hive_costs_money(form)` | Whether the form has prices. |
 | `hive_shows_receipt(hiveForm)` | Whether the form shows a receipt. |

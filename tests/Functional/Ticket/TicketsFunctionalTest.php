@@ -44,6 +44,8 @@ final class TicketsFunctionalTest extends FunctionalTestCase
         $this->register(['Jan', 'Mia'], ['5km', '10km']);
 
         self::assertSame([['Jan de Vries', '5 km'], ['Mia de Vries', '10 km']], array_map(static fn (Ticket $ticket): array => [$ticket->getHolder(), $ticket->getKind()], $this->tickets()));
+        $this->client->followRedirect();
+        self::assertSelectorTextSame('.hive-success-card a.hive-btn-primary', 'Open your 2 tickets', 'Without waiting for the mail.');
         $mail = self::getMailerMessages()[0] ?? null;
         self::assertInstanceOf(Email::class, $mail);
         self::assertSame(['image/png', 'image/png'], array_map(static fn (DataPart $file): string => $file->getContentType(), $mail->getAttachments()));

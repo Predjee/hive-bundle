@@ -62,6 +62,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractFieldTypeHandler imp
         return FieldSetting::list(
             FieldSetting::number('minRows', 'yiggle_hive.form.field.repeatable_group.min_rows')->colspan(6)->min('0')->step('1'),
             FieldSetting::number('maxRows', 'yiggle_hive.form.field.repeatable_group.max_rows')->colspan(6)->min('0')->step('1'),
+            FieldSetting::textLine('rowLabel', 'yiggle_hive.form.field.repeatable_group.row_label'),
             FieldSetting::textLine('addLabel', 'yiggle_hive.form.field.repeatable_group.add_label')->colspan(6),
             FieldSetting::textLine('removeLabel', 'yiggle_hive.form.field.repeatable_group.remove_label')->colspan(6),
             FieldSetting::block('rowFields', 'yiggle_hive.form.field.repeatable_group.row_fields', $kinds),

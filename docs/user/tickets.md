@@ -33,7 +33,7 @@ Who registered before you switched it on gets a ticket too, within a minute. The
 
 ## What people get
 
-The confirmation mail has a button to their tickets, and up to eight of them as pictures. The page shows a code per person, with the name, to hold up on a phone or to print. The link works
+The page after sending or paying has a button to their tickets, and so does the confirmation mail, with up to eight of them as pictures. The page shows a code per person, with the name, to hold up on a phone or to print. The link works
 for as long as the registration is kept, so let the [time you keep submissions](submissions.md#retention-and-purging) be longer than a season pass.
 
 Somebody lost the mail? Send the confirmation again, or find the name at the door.

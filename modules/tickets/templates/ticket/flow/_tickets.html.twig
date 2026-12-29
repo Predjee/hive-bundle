@@ -1,0 +1,6 @@
+{% set tickets = hive_tickets(submissionUuid) %}
+{% if tickets %}
+    <div class="{{ hive_class('status_actions') }}">
+        <a class="{{ hive_class('button_primary') }}" href="{{ tickets.url }}" data-turbo-frame="_top">{{ 'yiggle_hive.tickets.mail.button'|trans({ '%count%': tickets.count }, 'yiggle_hive') }}</a>
+    </div>
+{% endif %}

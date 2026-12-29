@@ -28,6 +28,11 @@ enum FlowPart: string
     case Review = 'review';
 
     /**
+     * What somebody gets now that it is sent, and paid if it cost money: a ticket, a file. Gets `submissionUuid`, never null.
+     */
+    case Completed = 'completed';
+
+    /**
      * What was ordered, on the page after sending. Gets `receipt`, `locale` and `showTitle`.
      */
     case Ordered = 'ordered';

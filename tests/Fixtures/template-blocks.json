@@ -578,6 +578,7 @@
     "submission/flow/_success.html.twig": [
         "success_title",
         "success_text",
+        "success_completed",
         "success_reference",
         "success_receipt",
         "success_answers",

@@ -53,7 +53,7 @@ final readonly class PaymentReturnListener
         }
         $this->completionState->markHeldResult($submission->getForm()->getUuid(), $submission->getUuid(), $status);
 
-        $event->setResponse(new RedirectResponse($this->withoutReturnParameters($request)));
+        $event->setResponse(new RedirectResponse($this->withoutReturnParameters($request) . '#hive-frame-' . rawurlencode($submission->getForm()->getUuid())));
     }
 
     private function returningSubmission(Request $request): ?SubmissionInterface
@@ -68,6 +68,9 @@ final readonly class PaymentReturnListener
         return $submission !== null && $submission->getForm()->getUuid() === $formId ? $submission : null;
     }
 
+    /**
+     * The result stands where the form was, which on a long page is not at the top.
+     */
     private function withoutReturnParameters(Request $request): string
     {
         $params = array_diff_key($request->query->all(), array_flip([SubmissionFlowQuery::SUBMISSION, SubmissionFlowQuery::FORM_ID, SubmissionFlowQuery::SIGNATURE, SubmissionFlowQuery::EXPIRATION]));

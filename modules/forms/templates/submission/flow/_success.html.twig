@@ -6,6 +6,8 @@
             {{ hiveForm.completionMessages.successText ? hiveForm.completionMessages.successText|sanitize_html('yiggle_hive.admin_html') : (hive_form_defaults(hiveForm).successText ?? 'yiggle_hive.submission.flow.success_text')|trans }}
         </div>{% endblock %}
 
+        {% block success_completed %}{% if submissionUuid|default(null) %}{{ hive_flow_part('completed', { submissionUuid: submissionUuid }) }}{% endif %}{% endblock %}
+
         {% block success_reference %}{% if reference|default(null) and receipt|default(null) is not null and not receipt.isEmpty() %}<p class="{{ hive_class('status_reference') }}">{{ 'yiggle_hive.submission.flow.summary.reference'|trans }} <strong>{{ reference }}</strong></p>{% endif %}{% endblock %}
 
         {% set answers = answers|default(null) %}

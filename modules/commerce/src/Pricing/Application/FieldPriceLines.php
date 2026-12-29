@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\Application;
 
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineContext;
@@ -66,7 +67,7 @@ final readonly class FieldPriceLines
         }
 
         foreach (self::rows($groupValue) as $index => $row) {
-            $itemTitle = (string) ($groupConfig['rowLabel'] ?? ('# ' . ($index + 1)));
+            $itemTitle = (FieldConfig::of($groupConfig)->nullableString('rowLabel') ?? '#') . ' ' . ($index + 1);
             foreach (array_filter($rowFields, \is_array(...)) as $rowField) {
                 $this->addRowField($group, $rowField, $row, $itemTitle, $receipt, $currency, new PricePlace($sourceField));
             }

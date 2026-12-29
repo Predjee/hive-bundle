@@ -95,6 +95,7 @@ a.hive-btn-secondary {
     border: none;
     padding: 0;
     color: var(--hive-muted);
+    font-family: inherit;
     font-size: 13px;
     text-decoration: underline;
     cursor: pointer;

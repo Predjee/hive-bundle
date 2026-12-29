@@ -95,3 +95,9 @@
         margin: 0 auto;
     }
 }
+
+/* Somebody who comes back from paying lands on the form, below a header that stays in place. */
+turbo-frame[id^="hive-frame-"] {
+    display: block;
+    scroll-margin-top: 96px;
+}

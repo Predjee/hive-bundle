@@ -15,5 +15,8 @@ export const dateText = (iso, locale) => written(iso, locale, { dateStyle: 'medi
 /** "2 jan 2026, 14:05" */
 export const dateTimeText = (iso, locale) => written(iso, locale, { dateStyle: 'medium', timeStyle: 'short' });
 
+/** "14:05" when it is today, else "2 jan, 14:05" */
+export const momentOfToday = (iso, locale, now = new Date()) => (iso && momentOf(iso).toDateString() === now.toDateString() ? written(iso, locale, { hour: '2-digit', minute: '2-digit' }) : shortMoment(iso, locale));
+
 /** "2 jan, 14:05", for a list */
 export const shortMoment = (iso, locale) => written(iso, locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

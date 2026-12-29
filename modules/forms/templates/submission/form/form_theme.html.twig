@@ -172,7 +172,7 @@
 
 {%- block hive_repeatable_group_row -%}
     {%- set config = form.vars.fields_config ?? {} -%}
-    {%- set rowLabel = 'yiggle_hive.submission.flow.row_label'|trans -%}
+    {%- set rowLabel = config.rowLabel|default('yiggle_hive.submission.flow.row_label'|trans) -%}
     {%- set addLabel = config.addLabel|default('yiggle_hive.submission.flow.row_add'|trans) -%}
     {%- set removeLabel = config.removeLabel|default('yiggle_hive.submission.flow.remove_row'|trans) -%}
     {#- Without JavaScript the buttons send the step, which comes back with a row more or less. -#}

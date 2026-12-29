@@ -15,6 +15,9 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   scanner: green is come in, red says why not. A ticket works once for a concert, once a day for a walk of four evenings with a list of who did them all, or as often as they like
   until a date for a season pass. More phones work together, it goes on when the connection is gone, and somebody without a phone is found by name. Off unless `tickets.enabled` is set; see
   [Tickets](docs/user/tickets.md) ([ADR 095](docs/adr/095-a-ticket-is-one-person-of-a-registration.md)).
+- **A repeated group calls its rows what they are.** *Walker 1*, *Walker 2* instead of *Row 1*, with one word in the settings of the group.
+- **Whoever comes back from paying sees the result.** With a form halfway down a page they landed at the top, and had to look for *Thank you* themselves.
+- **Starting a form over empties the overview of what it costs too.** It kept the old total beside an empty form.
 - For developers: `SubmissionAnswersCorrectedEvent`, `SubmissionAnonymizedEvent` and `CountedEntriesInterface`, which gives everybody in a submission.
 - **A wrong address can be put right.** Until an order is sent, *Correct the address…* changes where it goes, on the packing slip, the label and in a connected system. The invoice stays.
 - **So can what somebody typed.** *More actions > Correct the details…* is for a misspelled name, another runner in the team or a mistyped email address, which gets the confirmation at once. Lists and

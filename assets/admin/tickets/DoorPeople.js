@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { interfaceLocale } from '../shared/interfaceLocale';
-import { shortMoment } from '../shared/moments';
+import { momentOfToday } from '../shared/moments';
 import { Badge, Button, Card, PillChoices, SearchField } from '../shared/ui';
 import { counts, found, isComplete, judged, lastVisit } from './doorModel';
 import styles from './Tickets.scss';
@@ -19,7 +19,7 @@ function Person({ list, ticket, now, busy, onLetIn, onTakeBack, onBlock }) {
   return h('li', { className: styles.person },
     h('span', { className: styles.what },
       h('strong', null, ticket.name ?? t('nameless')),
-      h('span', { className: styles.sub }, [ticket.kind, ticket.reference, visit && t('last', { moment: shortMoment(visit.at, interfaceLocale()) })].filter(Boolean).join(' · ')),
+      h('span', { className: styles.sub }, [ticket.kind, ticket.reference, visit && t('last', { moment: momentOfToday(visit.at, interfaceLocale()) })].filter(Boolean).join(' · ')),
       h('span', { className: styles.badges },
         ticket.state === 'cancelled' && h(Badge, { tone: 'danger' }, t('cancelled')),
         ticket.state === 'blocked' && h(Badge, { tone: 'danger' }, t('blocked')),

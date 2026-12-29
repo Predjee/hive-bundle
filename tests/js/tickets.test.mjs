@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { counts, dayAt, found, isComplete, judged, merged, ticketOf, visitNow, withTicket, withVisit, written } from '../../assets/admin/tickets/doorModel.js';
+import { momentOfToday } from '../../assets/admin/shared/moments.js';
 import { doorQueue } from '../../assets/admin/tickets/doorQueue.js';
 
 const jan = { id: '1', code: 'K7M4-Q2XP-9HTR-3WBA', name: 'Jan de Vries', kind: '5 km', reference: 'AAAA-BBBB', state: 'valid', notes: [], entries: [] };
@@ -84,4 +85,11 @@ test('the queue outlives a reload, holds no names and survives a browser that ke
   const refusing = doorQueue(null, 'walk');
   refusing.add(first);
   assert.deepEqual(refusing.waiting(), [first]);
+});
+
+test('a visit of today is told by the clock, an older one with its day', () => {
+  const now = new Date(2027, 4, 18, 21, 0);
+  assert.equal(momentOfToday(new Date(2027, 4, 18, 19, 42).toISOString(), 'en-GB', now), '19:42');
+  assert.match(momentOfToday(new Date(2027, 4, 17, 19, 42).toISOString(), 'en-GB', now), /17 May,? 19:42/);
+  assert.equal(momentOfToday(null, 'en-GB', now), '');
 });

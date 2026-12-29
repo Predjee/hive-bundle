@@ -21,4 +21,12 @@ final readonly class CompletionSummary
         public ?string $submissionUuid = null,
     ) {
     }
+
+    /**
+     * The form does not repeat the answers after sending; what others show there still needs to know what was sent.
+     */
+    public static function hidden(?string $submissionUuid): self
+    {
+        return new self(new AnswerSummary([]), null, submissionUuid: $submissionUuid);
+    }
 }

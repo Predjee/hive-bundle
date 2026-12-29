@@ -600,6 +600,7 @@ yiggle_hive:
       repeatable_group:
         min_rows: 'Minimum number of rows'
         max_rows: 'Maximum number of rows'
+        row_label: 'What one of them is, such as Walker'
         add_label: "Label 'Add' button"
         remove_label: "Label 'Remove' button"
         row_fields: 'Fields per row'

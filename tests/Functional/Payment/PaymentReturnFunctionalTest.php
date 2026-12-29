@@ -34,7 +34,7 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
         $provider->status = $status;
 
         $this->client->request('GET', $this->returnUrl($submission));
-        self::assertResponseRedirects('http://localhost/test-wizard/payment-wizard');
+        self::assertResponseRedirects('http://localhost/test-wizard/payment-wizard#hive-frame-payment-wizard');
         $this->client->followRedirect();
 
         self::assertResponseIsSuccessful();

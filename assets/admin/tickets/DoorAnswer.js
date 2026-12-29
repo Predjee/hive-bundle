@@ -1,7 +1,7 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { interfaceLocale } from '../shared/interfaceLocale';
-import { shortMoment } from '../shared/moments';
+import { momentOfToday } from '../shared/moments';
 import { Button, Icon, classNames } from '../shared/ui';
 import styles from './Tickets.scss';
 
@@ -25,7 +25,7 @@ export default function DoorAnswer({ answer, onUndo }) {
   }
   const { admission, ticket, visit } = answer;
   const isGood = admission === 'welcome';
-  const text = translate(TEXTS[admission], { moment: shortMoment(visit?.at, interfaceLocale()) });
+  const text = translate(TEXTS[admission], { moment: momentOfToday(visit?.at, interfaceLocale()) });
 
   return h('div', { key: answer.key, className: classNames(styles.answer, isGood ? styles.good : styles.bad), role: 'status' },
     h(Icon, { name: isGood ? 'check' : 'x', size: 56 }),

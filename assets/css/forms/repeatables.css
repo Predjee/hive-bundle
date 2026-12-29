@@ -41,6 +41,7 @@
     border: 1px solid transparent;
     background: transparent;
     color: var(--hive-danger);
+    font-family: inherit;
     font-weight: 700;
     font-size: 14px;
     padding: 8px 10px;
@@ -78,6 +79,7 @@
     border: 1px solid var(--hive-border);
     background: var(--hive-card);
     color: var(--hive-text);
+    font-family: inherit;
     font-weight: 800;
     border-radius: var(--hive-radius-md);
     padding: 12px 14px;

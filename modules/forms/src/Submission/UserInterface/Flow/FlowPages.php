@@ -74,7 +74,10 @@ final readonly class FlowPages
         $step = $flow->getStepForm();
         $status = $step->isSubmitted() && ! $step->isValid() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK;
 
-        return $this->steps($hiveForm, $step->createView(), $receipt, $status);
+        $button = $flow->getClickedButton();
+
+        // Whoever starts over has filled in nothing, so it costs nothing yet either.
+        return $this->steps($hiveForm, $step->createView(), $button instanceof ButtonFlowInterface && $button->getName() === 'reset' ? $this->receiptOf($step, $hiveForm) : $receipt, $status);
     }
 
     /**
