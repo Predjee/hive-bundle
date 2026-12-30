@@ -107,15 +107,20 @@ final readonly class OrdersOfCustomer
         $lines = array_filter($order->getLines(), static fn (OrderLineInterface $line): bool => $line->getKind() === OrderLineKind::Item);
         $goods = array_filter($lines, static fn (OrderLineInterface $line): bool => $line->getItemReference() !== null);
 
-        return array_values(array_map(self::nameOf(...), $goods === [] ? $lines : self::oncePerProduct($goods)));
+        return array_values($goods === [] ? array_unique(array_map(self::nameOf(...), $lines)) : array_map(self::nameOf(...), self::oncePerProduct($goods)));
     }
 
     /**
      * A field of a form has its question as label and says what was chosen in the description; from the cart the label is the product.
+     * The title of a row, such as `# 1`, says nothing about what it is.
      */
     private static function nameOf(OrderLineInterface $line): string
     {
-        return $line->getSourceField() === null ? $line->getLabel() : $line->getItemTitle() ?? ($line->getSourceOption() === null ? null : $line->getDescription()) ?? $line->getLabel();
+        if ($line->getSourceField() === null) {
+            return $line->getLabel();
+        }
+
+        return ($line->getRow() === null ? $line->getItemTitle() : null) ?? ($line->getSourceOption() === null ? null : $line->getDescription()) ?? $line->getLabel();
     }
 
     /**
