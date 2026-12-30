@@ -64,10 +64,12 @@ final readonly class TimeOptions implements OptionListsInterface, FollowsAnswers
         $costsMore = $request->form !== null && ! ChosenAnswer::isAskedOnce($request, self::KEY . ':' . $list);
         $slots = $this->times->of($occasion, $day, $part);
         $left = $this->places->ofTimes($occasion, $slots);
+        $elsewhere = $this->elsewhere($part, $request);
 
-        return array_map(function (TimeSlot $slot) use ($request, $day, $left, $costsMore): SourceOption {
+        return array_map(function (TimeSlot $slot) use ($request, $day, $left, $costsMore, $elsewhere): SourceOption {
             $label = $day === null ? $this->texts->full($slot, $request->locale) : $this->texts->time($slot, $request->locale);
             $option = $this->option($slot, $label, $costsMore, $request->locale)->withLeft($left[$slot->getId()]);
+            $option = $this->warned($option, $slot, $elsewhere, $request->locale);
 
             return $left[$slot->getId()] === 0 ? $option->soldOut() : $option;
         }, $slots);
@@ -81,6 +83,32 @@ final readonly class TimeOptions implements OptionListsInterface, FollowsAnswers
         $slot = $part === null ? null : $this->occasions->slot(ChosenAnswer::in($request, self::KEY . ':' . $occasion->getId()) ?? '');
 
         return $slot?->getOccasion() === $occasion ? $this->texts->dayOf($slot) : ChosenAnswer::in($request, DayOptions::KEY . ':' . $occasion->getId());
+    }
+
+    /**
+     * @return list<TimeSlot> of other parts with times of their own, chosen in earlier steps
+     */
+    private function elsewhere(?Part $part, OptionRequest $request): array
+    {
+        // The event itself is around all of them.
+        $others = array_filter($part?->getOccasion()->plannedFor() ?? [], static fn (?Part $other): bool => $other !== null && $other !== $part);
+
+        return array_values(array_filter(array_map(fn (Part $other): ?TimeSlot => $this->occasions->slot(ChosenAnswer::in($request, self::KEY . ':' . $other->getId()) ?? ''), $others)));
+    }
+
+    /**
+     * Nobody is in two places at once. It only says so: in a family one can swim while the other climbs.
+     *
+     * @param list<TimeSlot> $elsewhere
+     */
+    private function warned(SourceOption $option, TimeSlot $slot, array $elsewhere, string $locale): SourceOption
+    {
+        $other = array_find($elsewhere, $slot->overlaps(...));
+
+        return $other === null ? $option : $option->withHint($this->translator->trans('yiggle_hive.tickets.same_time', [
+            '%part%' => (string) $other->getPart()?->getName(),
+            '%time%' => $this->texts->time($other, $locale),
+        ], 'yiggle_hive', $locale));
     }
 
     /**

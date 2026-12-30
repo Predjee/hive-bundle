@@ -120,6 +120,16 @@ export const ALL_DAY = { starts: '00:00', ends: '23:59', minutes: null };
 
 export const isAllDay = ({ starts, ends }) => starts === ALL_DAY.starts && ends === ALL_DAY.ends;
 
+/** Whether on some day one begins before another is over. */
+export const runThrough = (lines) => [1, 2, 3, 4, 5, 6, 7].some((weekday) => {
+  const spans = lines.filter((line) => line.weekdays.includes(weekday)).map(({ starts, ends }) => [minutesOf(starts), minutesOf(ends) + (ends > starts ? 0 : 24 * 60)]).sort(([one], [other]) => one - other);
+
+  return spans.some(([starts], index) => index > 0 && starts < Math.max(...spans.slice(0, index).map(([, ends]) => ends)));
+});
+
+/** No more people fit in, while the time itself has places. */
+export const isCrowded = ({ left, places, taken }) => left === 0 && (places === null || taken < places);
+
 /** The time the server has for what the planning shows, with who comes. */
 export const savedTime = (times, day, { starts, ends }) => times.find((time) => time.from.startsWith(`${day}T${starts}`) && time.until.slice(11, 16) === ends) ?? null;
 

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { minutesOff } from '../../assets/admin/tickets/event/timesModel.js';
 import {
-  hoursOfLines, hoursOn, linesOf, mondayOf, newLine, newPeriod, onlyThisWeek, otherTimes, ruleOn, savedTime, timesOf, weekNumber, weekOf, withRule,
+  hoursOfLines, hoursOn, isCrowded, linesOf, mondayOf, newLine, newPeriod, onlyThisWeek, otherTimes, ruleOn, runThrough, savedTime, timesOf, weekNumber, weekOf, withRule,
 } from '../../assets/admin/tickets/planning/planModel.js';
 
 const { rules, cases } = JSON.parse(readFileSync(new URL('../Fixtures/plan-cases.json', import.meta.url)));
@@ -59,4 +59,17 @@ test('an editor hears it when the clock of the site is another one', () => {
 
   assert.equal(minutesOff('2027-06-01T17:12:38', now), 0);
   assert.equal(minutesOff('2027-06-01T16:12:38', now), -60);
+});
+
+test('hours that run through each other are seen, also into the night', () => {
+  const line = (starts, ends, weekdays = [1]) => ({ weekdays, starts, ends });
+  assert.equal(runThrough([line('10:00', '12:00'), line('11:00', '13:00')]), true);
+  assert.equal(runThrough([line('10:00', '18:00'), line('11:00', '12:00'), line('17:00', '19:00')]), true);
+  assert.equal(runThrough([line('10:00', '12:00'), line('12:00', '13:00')]), false);
+  assert.equal(runThrough([line('10:00', '12:00'), line('11:00', '13:00', [2])]), false);
+  assert.equal(runThrough([line('20:00', '02:00'), line('23:00', '01:00')]), true);
+});
+
+test('a time is crowded when it has places and nobody fits in', () => {
+  assert.deepEqual([{ left: 0, places: 10, taken: 4 }, { left: 0, places: null, taken: 4 }, { left: 0, places: 4, taken: 4 }, { left: 2, places: 10, taken: 4 }].map(isCrowded), [true, true, false, false]);
 });

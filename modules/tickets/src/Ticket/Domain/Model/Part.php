@@ -19,6 +19,8 @@ use Yiggle\Hive\Ticket\Domain\Leaving;
 #[ORM\Table(name: 'hive_ticket_parts')]
 class Part
 {
+    use HasCrowd;
+
     #[ORM\Id]
     #[ORM\Column(name: 'id', length: 36)]
     private string $id;

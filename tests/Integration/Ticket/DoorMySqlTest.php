@@ -75,6 +75,29 @@ final class DoorMySqlTest extends MySqlConcurrencyTestCase
         self::assertSame(1, (int) $this->connection->fetchOne("SELECT SUM(quantity) FROM hive_reservations WHERE state = 'confirmed' AND item_reference = ?", ['ticket:' . $to->getId()]));
     }
 
+    /**
+     * Each at a time of its own with room enough, by itself. One at the door and one on the site.
+     */
+    public function testTheLastWhoFitsInIsOneOfTwoTimes(): void
+    {
+        $this->occasion->getParts()[0]->expectAtChosenTime(true);
+        $this->occasion->limitCrowd(1, 180);
+        $this->kind->sell(2450, 5);
+        [$before, $after] = $this->slots(5, 5);
+        $elsewhere = new TimeSlot($this->occasion, new \DateTimeImmutable('+5 days 10:00'), new \DateTimeImmutable('+5 days 11:00'), 5);
+        $this->em->persist($elsewhere);
+        $moves = $this->registration($elsewhere);
+        $this->em->flush();
+
+        $said = ParallelProcesses::run(self::REQUEST, [
+            ['sell', $this->occasion->getId(), $this->kind->getId(), $before->getId()],
+            ['move', $this->occasion->getId(), $moves->getId(), $after->getId()],
+        ], ['sold', 'moved', 'gone']);
+
+        self::assertContains('gone', $said);
+        self::assertCount(2, array_unique($said));
+    }
+
     public function testTwoWhoSwapDoNotWaitForEachOther(): void
     {
         [$first, $second] = $this->slots(5, 5);
@@ -195,7 +218,7 @@ final class DoorMySqlTest extends MySqlConcurrencyTestCase
      */
     private function together(string $action, string $id, array $expected): array
     {
-        $request = [$action, $this->occasion->getId(), $id, $this->occasion->getParts()[0]->getId()];
+        $request = [$action, $this->occasion->getId(), $id, $action === 'sell' ? '-' : $this->occasion->getParts()[0]->getId()];
 
         return ParallelProcesses::run(self::REQUEST, [$request, $request], $expected);
     }

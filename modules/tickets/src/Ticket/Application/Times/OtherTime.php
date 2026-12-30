@@ -75,7 +75,9 @@ final readonly class OtherTime
     {
         $now = self::slotOf($ticket, $part);
         $slots = $this->times->of($ticket->getOccasion(), $part === null || $ticket->getSlot() === null ? $day : $this->texts->dayOf($ticket->getSlot()), $part);
-        $left = $this->left->ofTimes($ticket->getOccasion(), $slots);
+        $left = $this->left->ofTimes($ticket->getOccasion(), $slots, $now === null ? [] : [
+            $now->getId() => $people,
+        ]);
 
         return array_values(array_filter($slots, static fn (TimeSlot $slot): bool => $slot !== $now
             && ($left[$slot->getId()] === null || $left[$slot->getId()] >= $people)
@@ -152,7 +154,7 @@ final readonly class OtherTime
         $submission = $tickets[0]->getSubmission();
         try {
             // Those of the door take their place by themselves.
-            $left = $submission === null ? $this->left->now($to) : null;
+            $left = $submission === null ? $this->places->leftFor($from, $to, \count($tickets)) : null;
             $submission === null ? null : $this->places->move($submission, $from, $to, \count($tickets));
         } catch (ItemUnavailable $full) {
             $left = $full->left;

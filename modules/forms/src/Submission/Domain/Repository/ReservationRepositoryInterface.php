@@ -47,6 +47,15 @@ interface ReservationRepositoryInterface
     public function takenOf(ItemReference $item, string $exceptSubmissionUuid, \DateTimeImmutable $now): int;
 
     /**
+     * As {@see takenOf()}, for more items together and with what everybody holds.
+     *
+     * @param list<ItemReference> $items
+     *
+     * @return array<string, int> by reference, only of those that have any
+     */
+    public function takenOfAll(array $items, \DateTimeImmutable $now): array;
+
+    /**
      * What is held or taken now, per item reference that starts with the prefix.
      *
      * @return array<string, int>

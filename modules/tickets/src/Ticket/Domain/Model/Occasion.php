@@ -19,6 +19,8 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Table(name: 'hive_ticket_occasions')]
 class Occasion
 {
+    use HasCrowd;
+
     public const int MAX_LENGTH = 190;
 
     #[ORM\Id]
@@ -209,5 +211,13 @@ class Occasion
     public function isOverAt(\DateTimeImmutable $now): bool
     {
         return $this->getParts() !== [] && array_all($this->getParts(), static fn (Part $part): bool => $part->getUntil() !== null && $part->getUntil() < $now);
+    }
+
+    /**
+     * Whether times count together, here or in a part with times of its own.
+     */
+    public function limitsCrowds(): bool
+    {
+        return array_any($this->plannedFor(), fn (?Part $part): bool => ($part ?? $this)->getMostInside() !== null);
     }
 }

@@ -39,6 +39,7 @@ final readonly class PlanCopy
         foreach ($copy->plannedFor() as $part) {
             $original = $part === null ? null : $sourceOf[$part->getId()];
             if ($part === null || $original !== null) {
+                ($part ?? $copy)->limitCrowd(($original ?? $source)->getMostInside(), ($original ?? $source)->getStayMinutes());
                 $this->copy($copy, $part, $this->occasions->rules($source, $original));
             }
         }

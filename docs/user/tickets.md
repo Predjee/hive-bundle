@@ -81,6 +81,31 @@ ticket with one code: the gate looks at the day, the water park at the time. Whe
 **A busy day costs more?** Give those days an *Extra per ticket*, such as 7.50 in the holidays. Everybody of a family pays it; what is free stays free, and an extra costs the same on any day. A
 part with times of its own has none: what it costs is the price of the ticket that opens it.
 
+### When times run through each other
+
+Times may overlap, such as 10:00 to 12:00 and 11:00 to 13:00. Each has its own places, so between 11:00 and 12:00 both groups are inside. The planning says so while you enter such hours, in case it
+is a mistake.
+
+**Only so many fit in?** At *How many at the same time*, below the planning, set the most people that can be inside at once, such as what the fire brigade allows. Hive then counts all times that
+meet, on the site, at the door and when somebody changes their time, and sells no more than fit in at the busiest moment. The week shows *Full* at a time that has places of its own left and where
+nobody fits in any more.
+
+**A new time every quarter of an hour, and people stay two hours?** Put 120 at *Minutes somebody stays*. It counts from the start of their time. Leave it empty and they leave at the end of it. Nobody
+is sent away at the door for staying longer.
+
+| Example | Places at each time | At most inside | Minutes somebody stays |
+| --- | --- | --- | --- |
+| Museum, new visitors every 15 minutes | 20 | 120 | 90 |
+| Pool, sessions of two hours that overlap | 60 | 100 | empty |
+| Concert, one time | 800 | empty | empty |
+
+A part with times of its own has a maximum of its own: the water park can be full while the park is not.
+
+**Two parts at the same hour?** Ask the time of each part in a step of its own. Somebody who chose the pool at 14:00 then reads *At the same time as Pool, 14:00 – 15:00* at the times of the
+climbing wall that clash. They can still choose it: in a family one swims while the other climbs. In one step together, or in a group where everybody chooses their own, it does not say so.
+
+### More about the planning
+
 *Minutes early* is how long before their time the door lets people in.
 
 **Moving a time** moves everybody who has a ticket for it, and every door hears it. They do not know yet, so press *Tell them*.

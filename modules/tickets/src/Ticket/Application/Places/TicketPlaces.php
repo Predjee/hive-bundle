@@ -31,6 +31,7 @@ final readonly class TicketPlaces implements KeepsPlacesInterface, ReleasesUnits
     public function __construct(
         private OccasionRepositoryInterface $occasions,
         private PlacesLeft $left,
+        private PlacesLock $lock,
         private ReservationRepositoryInterface $reservations,
         private SubmissionRepositoryInterface $submissions,
         private SiteClock $clock,
@@ -63,7 +64,7 @@ final readonly class TicketPlaces implements KeepsPlacesInterface, ReleasesUnits
     public function reserve(ItemReference $item, int $quantity, string $submissionUuid, \DateTimeImmutable $until): void
     {
         $record = $this->record($item) ?? throw new ItemUnavailable($item, $quantity, 0);
-        $this->occasions->exclusively($record, function () use ($record, $item, $quantity, $submissionUuid, $until): void {
+        $this->lock->during([$record], function () use ($record, $item, $quantity, $submissionUuid, $until): void {
             $reservation = $this->reservations->find($submissionUuid, $item);
             if ($reservation?->getState() === ReservationState::Confirmed) {
                 return;
@@ -84,21 +85,28 @@ final readonly class TicketPlaces implements KeepsPlacesInterface, ReleasesUnits
     }
 
     /**
-     * To another time. Both are locked, in the same order whoever does it, so nobody waits for somebody who waits for them.
+     * To another time.
      *
      * @throws ItemUnavailable
      */
     public function move(SubmissionInterface $submission, TimeSlot $from, TimeSlot $to, int $quantity): void
     {
-        [$first, $second] = $from->getId() < $to->getId() ? [$from, $to] : [$to, $from];
-        $this->occasions->exclusively($first, fn (): mixed => $this->occasions->exclusively($second, function () use ($submission, $from, $to, $quantity): bool {
-            $this->takeMore($submission, $to, $quantity);
+        $this->lock->during([$from, $to], function () use ($submission, $from, $to, $quantity): void {
+            $this->takeMore($submission, $from, $to, $quantity);
             $old = $this->reservations->find($submission->getUuid(), self::reference($from->getId()));
             $old?->releaseUnits($quantity, $this->clock->now());
             $this->reservations->save(...array_filter([$old]));
+        });
+    }
 
-            return true;
-        }));
+    /**
+     * For a ticket that takes its place by itself, as those of the door do.
+     */
+    public function leftFor(TimeSlot $from, TimeSlot $to, int $quantity): ?int
+    {
+        return $this->lock->during([$from, $to], fn (): ?int => $this->left->now($to, without: [
+            $from->getId() => $quantity,
+        ]));
     }
 
     /**
@@ -106,11 +114,13 @@ final readonly class TicketPlaces implements KeepsPlacesInterface, ReleasesUnits
      *
      * @throws ItemUnavailable
      */
-    private function takeMore(SubmissionInterface $submission, TimeSlot $slot, int $quantity): void
+    private function takeMore(SubmissionInterface $submission, TimeSlot $from, TimeSlot $slot, int $quantity): void
     {
         $now = $this->clock->now();
         $item = self::reference($slot->getId());
-        $left = $this->left->now($slot) ?? $quantity;
+        $left = $this->left->now($slot, without: [
+            $from->getId() => $quantity,
+        ]) ?? $quantity;
         if ($left < $quantity) {
             throw new ItemUnavailable($item, $quantity, $left);
         }
@@ -173,7 +183,7 @@ final readonly class TicketPlaces implements KeepsPlacesInterface, ReleasesUnits
                 $change($reservation, $record);
                 $this->reservations->save($reservation);
             };
-            $record === null ? $keep() : $this->occasions->exclusively($record, $keep);
+            $record === null ? $keep() : $this->lock->during([$record], $keep);
         }
     }
 

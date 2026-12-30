@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Ticket;
 
+use Yiggle\Hive\Form\Application\OptionSource\OptionRequest;
+use Yiggle\Hive\Form\Application\OptionSource\SourceOption;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Ticket\Application\Offer\TimeOptions;
 use Yiggle\Hive\Ticket\Application\TicketLinkInterface;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
 use Yiggle\Hive\Ticket\Domain\Model\TimeSlot;
@@ -232,6 +236,113 @@ final class PlanningFunctionalTest extends TicketFunctionalTestCase
             'times' => [$first],
         ]);
         self::assertResponseStatusCodeSame(422, 'It does not open the water park.');
+    }
+
+    public function testTimesThatRunThroughEachOtherCountTogether(): void
+    {
+        $rules = [$this->usual([
+            'starts' => '10:00',
+            'ends' => '12:00',
+            'minutes' => 30,
+            'places' => 4,
+        ])];
+        $plan = $this->json('PUT', self::EVENTS . '/' . $this->park['id'] . '/plan', [
+            'rules' => $rules,
+            'crowd' => [
+                'most' => 5,
+                'stay' => 60,
+            ],
+        ]);
+        self::assertSame([
+            'most' => 5,
+            'stay' => 60,
+        ], $plan['crowd']);
+        self::assertSame(5, $this->save($plan['rules'])['crowd']['most'], 'It stays when nothing is said about it.');
+
+        $door = $this->atTheDoorOf($this->park['id']);
+        $times = array_column($this->times($this->day), 'id');
+        $sale = fn (int $time, int $quantity): array => [
+            'kind' => self::kindOf($this->park, 'Adult'),
+            'times' => [$times[$time]],
+            'quantity' => $quantity,
+        ];
+        $this->json('POST', $door . '/sales', $sale(0, 3));
+        self::assertSame([1, 2, 4, 4], array_column($this->times($this->day), 'left'), 'Who came at 10:00 is there until 11:00.');
+
+        $this->json('POST', $door . '/sales', $sale(1, 2));
+        self::assertSame([0, 0, 3, 4], array_column($this->times($this->day), 'left'));
+        $this->client->jsonRequest('POST', $door . '/sales', $sale(1, 1));
+        self::assertResponseStatusCodeSame(422, 'That time has two places, and nobody fits in.');
+        $this->json('POST', $door . '/sales', $sale(2, 3));
+        self::assertSame([0, 0, 0, 2], array_column($this->times($this->day), 'left'));
+    }
+
+    public function testAPartHasAMaximumOfItsOwnThatTheSiteKeeps(): void
+    {
+        $this->json('PUT', self::EVENTS . '/' . $this->park['id'] . '/plan?part=' . $this->water, [
+            'rules' => [],
+            'crowd' => [
+                'most' => 1,
+                'stay' => 180,
+            ],
+        ]);
+        $this->familyWithSwim();
+
+        self::assertSame([1, 0], $this->takenAt($this->day));
+        self::assertSame([0, 0], array_column($this->times($this->day, $this->water), 'left'), 'Jan is still in the water at the second time.');
+        self::assertSame([48], array_column($this->times($this->day), 'left'), 'The park has no maximum.');
+        $page = $this->client->request('GET', $this->page());
+        $page = $this->client->submit($page->filter('.hive-ticket__change form')->eq(1)->form());
+        $this->client->submit(($page->filter('select[name="time"]')->closest('form') ?? self::fail('No other time.'))->form(), [
+            'time' => $this->times($this->day, $this->water)[1]['id'],
+        ]);
+        self::assertSame([0, 1], $this->takenAt($this->day), 'Whoever moves does not stand in their own way.');
+    }
+
+    public function testATimeSaysWhatItIsAtTheSameTimeAs(): void
+    {
+        $event = $this->event([[
+            'id' => 'swim',
+            'name' => 'Pool',
+            'atChosenTime' => true,
+            'ownTimes' => true,
+        ], [
+            'id' => 'climb',
+            'name' => 'Climbing wall',
+            'atChosenTime' => true,
+            'ownTimes' => true,
+        ]], [[
+            'name' => 'Both',
+            'opens' => ['swim', 'climb'],
+        ]]);
+        [$pool, $wall] = array_column($event['parts'], 'id');
+        foreach ([$pool, $wall] as $part) {
+            $this->plan($event, $this->day, [
+                'starts' => '10:00',
+                'ends' => '12:00',
+                'minutes' => 60,
+            ], part: $part);
+        }
+        $this->form([
+            'first' => [
+                'pool' => self::choiceOf('ticket_times:' . $pool),
+            ],
+            'second' => [
+                'wall' => self::choiceOf('ticket_times:' . $wall),
+            ],
+        ]);
+        $form = $this->em->find(Form::class, 'park') ?? self::fail();
+        $options = self::getContainer()->get(TimeOptions::class);
+        self::assertInstanceOf(TimeOptions::class, $options);
+        $all = $options->options($pool, new OptionRequest('en', $form));
+        $hints = array_map(static fn (SourceOption $option): ?string => $option->hint, $options->options($wall, new OptionRequest('en', $form, [
+            'first' => [
+                'pool' => $all[1]->value,
+            ],
+        ])));
+
+        self::assertNull($hints[0], 'One after the other.');
+        self::assertStringStartsWith('At the same time as Pool, 11:00', (string) $hints[1]);
     }
 
     public function testATimeOfOnePartIsNotCalledOffByItself(): void

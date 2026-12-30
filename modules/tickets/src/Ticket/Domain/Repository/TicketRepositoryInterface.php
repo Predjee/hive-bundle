@@ -50,6 +50,16 @@ interface TicketRepositoryInterface
     public function soldAtTheDoor(Occasion $occasion): array;
 
     /**
+     * As stored at this moment, also when this transaction read before it waited for a lock. Call it while something is locked that every sale at these
+     * times locks too.
+     *
+     * @param list<string> $slotIds
+     *
+     * @return array<string, int> tickets by time
+     */
+    public function soldAtTheDoorNow(array $slotIds): array;
+
+    /**
      * @return array<string, true> the ids of kinds, parts and times that a ticket or an entry holds on to
      */
     public function inUse(Occasion $occasion): array;

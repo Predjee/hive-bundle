@@ -11,6 +11,7 @@ import EventTabs from '../EventTabs';
 import tickets from '../Tickets.scss';
 import styles from './Planning.scss';
 import { addDays, daysOf, mondayOf, newPeriod, onlyThisWeek, ruleOn, usualWeek, weekOf, withoutRule, withRule } from './planModel';
+import CrowdCard from './CrowdCard';
 import RuleForm from './RuleForm';
 import RulesList from './RulesList';
 import TimeDialog from './TimeDialog';
@@ -62,7 +63,7 @@ class PlanningView extends React.Component {
     return getJson(`${this.url}/times?from=${monday}&until=${addDays(monday, 6)}`).then(({ times }) => !this.gone && this.state.monday === monday && this.setState(({ part }) => ({ times: times.filter((time) => time.part === part) })), this.fail);
   };
 
-  save = (rules) => sendForJson('PUT', `${this.url}/plan${this.state.part === null ? '' : `?part=${this.state.part}`}`, { rules }).then((plan) => {
+  save = (rules, crowd = this.state.plan.crowd) => sendForJson('PUT', `${this.url}/plan${this.state.part === null ? '' : `?part=${this.state.part}`}`, { rules, crowd }).then((plan) => {
     snackbarStore.add({ type: 'success', text: t('saved') }, 3000);
     if (!this.gone) {
       this.setState({ plan: { ...this.state.plan, ...plan }, editing: null, removing: null, error: null });
@@ -134,7 +135,8 @@ class PlanningView extends React.Component {
           h(Card, null, h(YearStrip, { rules: plan.rules, first, chosen: monday, onChoose: this.choose, onMove: (to) => this.setState({ first: to }) })),
           h('div', { className: styles.columns },
             this.renderWeek(),
-            h(RulesList, { rules: plan.rules, currency: plan.currency, onChange: (editing) => this.setState({ editing }), onRemove: (removing) => this.setState({ removing }), onAdd: () => this.setState({ editing: newPeriod(plan.rules, monday, addDays(monday, 6)) }) }))));
+            h(RulesList, { rules: plan.rules, currency: plan.currency, onChange: (editing) => this.setState({ editing }), onRemove: (removing) => this.setState({ removing }), onAdd: () => this.setState({ editing: newPeriod(plan.rules, monday, addDays(monday, 6)) }) })),
+          h(CrowdCard, { key: part, crowd: plan.crowd, onSave: (crowd) => this.save(plan.rules, crowd) })));
   }
 
   render() {

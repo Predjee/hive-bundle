@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ticket\Application\Admin\Message;
 
+use Yiggle\Hive\Ticket\Application\Admin\CrowdInput;
 use Yiggle\Hive\Ticket\Application\Admin\RuleInput;
 
 /**
@@ -21,6 +22,7 @@ final readonly class SavePlan
         public string $occasionId,
         public ?string $partId,
         public array $rules,
+        public ?CrowdInput $crowd = null,
     ) {
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// For DoorMySqlTest: sells one ticket of a kind, moves one to another time, or shows it. Prints "sold", "moved" or "gone", or what the door says.
+// For DoorMySqlTest: sells one ticket of a kind, at a time or "-", moves one to another time, or shows it. Prints "sold", "moved" or "gone", or what the door says.
 
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -36,7 +36,7 @@ time_sleep_until((float) $startAt);
 
 if ($action === 'sell') {
     try {
-        $till->sell(new SellAtDoor($occasionId, $id, [], 1, PaidWith::Cash, null));
+        $till->sell(new SellAtDoor($occasionId, $id, $partId === '-' ? [] : [$partId], 1, PaidWith::Cash, null));
         echo 'sold';
     } catch (OccasionNotChanged) {
         echo 'gone';

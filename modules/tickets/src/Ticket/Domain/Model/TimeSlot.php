@@ -86,6 +86,29 @@ class TimeSlot
         return $this->endsAt;
     }
 
+    public function overlaps(self $other): bool
+    {
+        return $this->startsAt < $other->endsAt && $other->startsAt < $this->endsAt;
+    }
+
+    /**
+     * When the last of them have left.
+     */
+    public function leavesAt(): \DateTimeImmutable
+    {
+        $stay = $this->getRoom()->getStayMinutes();
+
+        return $stay === null ? $this->endsAt : max($this->endsAt, $this->startsAt->modify(\sprintf('+%d minutes', $stay)));
+    }
+
+    /**
+     * Where they are together with people of other times.
+     */
+    public function getRoom(): Occasion|Part
+    {
+        return $this->part ?? $this->occasion;
+    }
+
     public function getPart(): ?Part
     {
         return $this->part;

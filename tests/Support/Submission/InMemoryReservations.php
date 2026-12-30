@@ -79,6 +79,12 @@ final class InMemoryReservations implements ReservationRepositoryInterface
     }
 
     #[\Override]
+    public function takenOfAll(array $items, \DateTimeImmutable $now): array
+    {
+        return array_intersect_key($this->takenByItem('', $now), array_flip(array_map(static fn (ItemReference $item): string => $item->value, $items)));
+    }
+
+    #[\Override]
     public function takenByItem(string $itemPrefix, \DateTimeImmutable $now): array
     {
         $taken = [];

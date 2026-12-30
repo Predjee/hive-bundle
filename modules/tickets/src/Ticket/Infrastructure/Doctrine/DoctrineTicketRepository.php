@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ticket\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\RowLock;
@@ -130,6 +131,26 @@ final readonly class DoctrineTicketRepository implements TicketRepositoryInterfa
                 ->setParameter('cancelled', TicketState::Cancelled)
                 ->getResult();
             $sold += array_map(intval(...), array_column($rows, 'sold', 'id'));
+        }
+
+        return $sold;
+    }
+
+    #[\Override]
+    public function soldAtTheDoorNow(array $slotIds): array
+    {
+        $sold = [];
+        foreach ($slotIds === [] ? [] : [
+            'SELECT IDENTITY(ticket.slot) AS id FROM ' . Ticket::class . ' ticket WHERE ticket.slot IN (:slots) AND ticket.sale IS NOT NULL AND ticket.state <> :cancelled',
+            'SELECT slot.id AS id FROM ' . Ticket::class . ' ticket JOIN ticket.partSlots slot WHERE slot.id IN (:slots) AND ticket.sale IS NOT NULL AND ticket.state <> :cancelled',
+        ] as $query) {
+            /** @var list<string> $slots */
+            $slots = $this->em->createQuery($query)
+                ->setParameter('slots', $slotIds)
+                ->setParameter('cancelled', TicketState::Cancelled)
+                ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+                ->getSingleColumnResult();
+            $sold += array_count_values($slots);
         }
 
         return $sold;

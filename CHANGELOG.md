@@ -11,6 +11,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- Say how many people can be inside at once, for an event or a part with times of its own, and how long somebody stays. Times that run through each other then count together: on the site, at the door and when somebody changes their time.
+- Somebody who chooses the time of a second part reads which times are at the same time as what they chose before. The planning says when hours you enter run through each other.
 - **Addresses of your site from the start.** The installer proposes `/cart`, `/my-account` or `/winkelwagen` in place of `/_hive/en/cart`, also with `--addresses`. The link to pay, an invoice, going
   on with a form later and the page to stop mails can have one too; links in mails that were sent before keep working.
 - **Tickets and money say the same.** A ticket whose money you gave back opens nothing any more, also when the rest of the order stays, and its place is free when you say so. Who pays after an event

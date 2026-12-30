@@ -74,6 +74,7 @@ final readonly class OccasionView
     public function times(Occasion $occasion, array $slots): array
     {
         $taken = $slots === [] ? [] : $this->places->taken($occasion);
+        $left = $slots === [] ? [] : $this->places->ofTimes($occasion, $slots);
 
         return array_map(fn (TimeSlot $slot): array => [
             'id' => $slot->getId(),
@@ -87,6 +88,7 @@ final readonly class OccasionView
             'calledOff' => $slot->isCalledOff(),
             'surcharge' => (float) $this->currency->toDecimal($slot->getSurchargeMinor()),
             'taken' => $taken[$slot->getId()] ?? 0,
+            'left' => $left[$slot->getId()],
         ], $slots);
     }
 

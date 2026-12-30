@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Ticket\Application\Door;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Ticket\Application\Admin\Message\SellAtDoor;
 use Yiggle\Hive\Ticket\Application\Places\PlacesLeft;
+use Yiggle\Hive\Ticket\Application\Places\PlacesLock;
 use Yiggle\Hive\Ticket\Application\TicketNotFound;
 use Yiggle\Hive\Ticket\Domain\Model\DoorSale;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
@@ -33,6 +34,7 @@ final readonly class DoorTill
         private DoorSaleRepositoryInterface $sales,
         private TicketRepositoryInterface $tickets,
         private PlacesLeft $places,
+        private PlacesLock $lock,
         private SiteClock $clock,
     ) {
     }
@@ -52,11 +54,7 @@ final readonly class DoorTill
             throw OccasionNotChanged::because('quantity');
         }
 
-        // In the order the site takes them, so neither waits for the other.
-        $limited = [$kind, ...$slots];
-        usort($limited, static fn (Kind|TimeSlot $one, Kind|TimeSlot $other): int => $one->getId() <=> $other->getId());
-
-        return $this->whilePlacesLast($limited, $wanted->quantity, function () use ($kind, $slot, $slots, $wanted): array {
+        return $this->whilePlacesLast([$kind, ...$slots], $wanted->quantity, function () use ($kind, $slot, $slots, $wanted): array {
             $sale = new DoorSale($kind, $wanted->quantity, $wanted->paidWith, $this->clock->now(), $wanted->by, $slot);
             $this->sales->add($sale);
             $sold = array_map(static fn (int $place): Ticket => new PlannedTicket($kind->getOccasion(), [$kind], null, $kind->getName(), $slots)->soldAtTheDoor($sale, $place), range(1, $wanted->quantity));
@@ -97,25 +95,20 @@ final readonly class DoorTill
     /**
      * @template T
      *
-     * @param list<Kind|TimeSlot> $records
-     * @param \Closure(): T       $sell
+     * @param non-empty-list<Kind|TimeSlot> $records
+     * @param \Closure(): T                 $sell
      *
      * @return T
      */
     private function whilePlacesLast(array $records, int $quantity, \Closure $sell): mixed
     {
-        $record = array_shift($records);
-        if ($record === null) {
-            return $sell();
-        }
-
-        return $this->occasions->exclusively($record, function () use ($record, $records, $quantity, $sell): mixed {
-            $left = $this->places->now($record) ?? $quantity;
+        return $this->lock->during($records, function () use ($records, $quantity, $sell): mixed {
+            $left = min(array_map(fn (Kind|TimeSlot $record): int => $this->places->now($record) ?? $quantity, $records));
             if ($left < $quantity) {
                 throw OccasionNotChanged::because($left === 0 ? 'sold_out' : 'too_few_left', (string) $left);
             }
 
-            return $this->whilePlacesLast($records, $quantity, $sell);
+            return $sell();
         });
     }
 }

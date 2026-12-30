@@ -6,7 +6,7 @@ import { numberOf } from '../event/eventModel';
 import { weekdays } from '../event/timesModel';
 import tickets from '../Tickets.scss';
 import styles from './Planning.scss';
-import { ALL_DAY, hoursOfLines, isAllDay, linesOf, newLine } from './planModel';
+import { ALL_DAY, hoursOfLines, isAllDay, linesOf, newLine, runThrough } from './planModel';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.plan.${key}`, parameters);
@@ -54,5 +54,6 @@ export default function RuleForm({ rule, title, currency, costsMore, onSave, onC
     h('div', { className: tickets.fields }, text('from', t('from'), 'date', rule.usual ? t('season_text') : null), text('until', t('until'), 'date')),
     lines.length === 0 && h('p', { className: styles.shut }, rule.usual ? t('usual_closed') : t('rule_closed')),
     h('ul', { className: tickets.records }, lines.map((line, index) => h(Line, { key: index, number: index, line, currency, costsMore, onChange: (changed) => setLines(lines.map((one, at) => (at === index ? changed : one))), onRemove: () => setLines(lines.filter((one, at) => at !== index)) }))),
+    runThrough(lines) && h(Note, { tone: 'info' }, t('overlap')),
     h('p', { className: tickets.presses }, h(Button, { icon: 'plus', onClick: () => setLines([...lines, newLine(lines)]) }, lines.length === 0 ? t('line_open') : t('line_add')))));
 }

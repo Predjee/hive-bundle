@@ -36,7 +36,13 @@ final readonly class PlanHandlers
         $occasion = $this->occasions->find($message->occasionId) ?? throw new TicketNotFound();
         $part = $message->partId === null ? null : $occasion->part($message->partId) ?? throw new TicketNotFound();
 
-        return $this->occasions->exclusively($occasion, fn (): int => $this->times->follow($occasion, $part, $this->editor->change($occasion, $part, $message->rules)));
+        return $this->occasions->exclusively($occasion, function () use ($occasion, $part, $message): int {
+            if ($message->crowd !== null) {
+                ($part ?? $occasion)->limitCrowd($message->crowd->most, $message->crowd->stay);
+            }
+
+            return $this->times->follow($occasion, $part, $this->editor->change($occasion, $part, $message->rules));
+        });
     }
 
     #[AsMessageHandler(bus: 'sulu_message_bus')]

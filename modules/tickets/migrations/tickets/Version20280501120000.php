@@ -401,6 +401,14 @@ final class Version20280501120000 extends TablesOfASlice
                         Types::STRING, [
                             'length' => 190,
                         ]],
+                    'most_inside' => [
+                        Types::INTEGER, [
+                            'notnull' => false,
+                        ]],
+                    'stay_minutes' => [
+                        Types::SMALLINT, [
+                            'notnull' => false,
+                        ]],
                 ],
                 'primary' => ['id'],
             ],
@@ -437,6 +445,14 @@ final class Version20280501120000 extends TablesOfASlice
                     'occasion_id' => [
                         Types::STRING, [
                             'length' => 36,
+                        ]],
+                    'most_inside' => [
+                        Types::INTEGER, [
+                            'notnull' => false,
+                        ]],
+                    'stay_minutes' => [
+                        Types::SMALLINT, [
+                            'notnull' => false,
                         ]],
                 ],
                 'primary' => ['id'],

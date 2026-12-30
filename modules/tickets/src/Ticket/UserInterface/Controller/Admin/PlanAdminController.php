@@ -11,6 +11,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Ticket\Application\Admin\CrowdInput;
 use Yiggle\Hive\Ticket\Application\Admin\Message\SavePlan;
 use Yiggle\Hive\Ticket\Application\Admin\PlanView;
 use Yiggle\Hive\Ticket\Application\Admin\RuleInput;
@@ -43,12 +44,13 @@ final readonly class PlanAdminController
     }
 
     /**
-     * `{rules}`, each `{id, name, usual, from, until, hours}`; an hour is `{weekday, starts, ends, minutes, places, surcharge}`
+     * `{rules, crowd}`; `crowd` is `{most, stay}` and can be left out. A rule is `{id, name, usual, from, until, hours}`; an hour is `{weekday, starts, ends, minutes, places, surcharge}`
      */
     #[Route(self::PATH, name: 'hive_ticket_plan_save', methods: ['PUT'])]
     public function save(string $id, Request $request): JsonResponse
     {
-        $added = $this->commands->send(new SavePlan($id, $request->query->getString('part') ?: null, RuleInput::all($request->toArray())));
+        $data = $request->toArray();
+        $added = $this->commands->send(new SavePlan($id, $request->query->getString('part') ?: null, RuleInput::all($data), CrowdInput::of($data)));
 
         return new JsonResponse([
             'added' => $added,

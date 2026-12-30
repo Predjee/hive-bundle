@@ -118,6 +118,7 @@ reopen settled questions without new arguments.
 | [105](105-an-event-can-look-different-from-the-site.md) | An event can look different from the site, by a name in the configuration | Accepted | `Shared`, `Form`, `Notification`, `Ticket` |
 | [106](106-a-decision-is-checked-like-code.md) | A decision is checked like code | Accepted | none |
 | [107](107-the-quality-of-code-is-a-gate.md) | The quality of code is a gate, not an opinion | Accepted | all |
+| [108](108-times-that-meet-count-together.md) | Times that meet count together | Accepted | `Ticket`, `Submission` |
 
 ## Status legend
 

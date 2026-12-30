@@ -3,7 +3,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { interfaceLocale } from '../../shared/interfaceLocale';
 import { classNames, formatDecimalMoney } from '../../shared/ui';
 import styles from './Planning.scss';
-import { daysOf, hoursOn, isAllDay, otherTimes, savedTime, timesOf } from './planModel';
+import { daysOf, hoursOn, isAllDay, isCrowded, otherTimes, savedTime, timesOf } from './planModel';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.tickets.plan.${key}`, parameters);
@@ -19,6 +19,7 @@ function Block({ time, saved, currency, onOpen }) {
   const lines = [
     saved?.calledOff ? translate('yiggle_hive.tickets.called_off') : saved?.closed ? t('not_offered') : null,
     saved !== null && saved.taken > 0 ? (places === null ? t('taken', { taken: saved.taken }) : t('taken_of', { taken: saved.taken, places })) : places !== null && t('places', { places }),
+    saved !== null && !saved.calledOff && isCrowded(saved) && t('crowd_full'),
     surcharge > 0 && `+ ${formatDecimalMoney(surcharge, currency, interfaceLocale())}`,
   ].filter(Boolean);
   const content = [h('strong', { key: 'hours' }, hoursText(time)), ...lines.map((line) => h('span', { key: line }, line))];

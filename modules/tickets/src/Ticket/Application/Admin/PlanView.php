@@ -48,6 +48,10 @@ final readonly class PlanView
             ], $occasion->plannedFor()),
             'today' => $this->clock->today()->format('Y-m-d'),
             'rules' => array_map($this->rule(...), $this->occasions->rules($occasion, $part)),
+            'crowd' => [
+                'most' => ($part ?? $occasion)->getMostInside(),
+                'stay' => ($part ?? $occasion)->getStayMinutes(),
+            ],
             'outside' => $this->outside($occasion, $part),
         ];
     }

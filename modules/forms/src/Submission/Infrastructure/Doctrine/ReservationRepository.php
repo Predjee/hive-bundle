@@ -122,6 +122,25 @@ final readonly class ReservationRepository implements ReservationRepositoryInter
     }
 
     #[\Override]
+    public function takenOfAll(array $items, \DateTimeImmutable $now): array
+    {
+        /** @var list<array{item: string, quantity: int}> $rows */
+        $rows = $items === [] ? [] : $this->taken($now)
+            ->select('r.itemReference AS item', 'r.quantity AS quantity')
+            ->andWhere('r.itemReference IN (:items)')
+            ->setParameter('items', array_map(static fn (ItemReference $item): string => $item->value, $items))
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getArrayResult();
+        $taken = [];
+        foreach ($rows as $row) {
+            $taken[$row['item']] = ($taken[$row['item']] ?? 0) + $row['quantity'];
+        }
+
+        return $taken;
+    }
+
+    #[\Override]
     public function takenByItem(string $itemPrefix, \DateTimeImmutable $now): array
     {
         $rows = $this->withPrefix($this->taken($now)->select('r.itemReference AS item', 'SUM(r.quantity) AS quantity')->groupBy('r.itemReference'), $itemPrefix)

@@ -21,6 +21,7 @@ final readonly class PlacesLeft
     public function __construct(
         private ReservationRepositoryInterface $reservations,
         private TicketRepositoryInterface $tickets,
+        private CrowdLimit $crowd,
         private SiteClock $clock,
     ) {
     }
@@ -34,13 +35,22 @@ final readonly class PlacesLeft
     }
 
     /**
-     * @param list<TimeSlot> $slots
+     * @param list<TimeSlot>     $slots
+     * @param array<string, int> $without who leaves which time when they get another
      *
      * @return array<string, int|null>
      */
-    public function ofTimes(Occasion $occasion, array $slots): array
+    public function ofTimes(Occasion $occasion, array $slots, array $without = []): array
     {
-        return $this->left($occasion, array_map(static fn (TimeSlot $slot): array => [$slot->getId(), $slot->getPlaces()], $slots));
+        $left = $this->left($occasion, array_map(static fn (TimeSlot $slot): array => [$slot->getId(), $slot->getPlaces()], $slots));
+        if (! $occasion->limitsCrowds()) {
+            return $left;
+        }
+        foreach ($this->crowd->left($slots, self::less($this->taken($occasion), $without)) as $id => $inside) {
+            $left[$id] = min($left[$id] ?? $inside, $inside);
+        }
+
+        return $left;
     }
 
     /**
@@ -62,19 +72,58 @@ final readonly class PlacesLeft
     /**
      * While it is locked, so what others did a moment ago counts.
      *
-     * @param string $exceptSubmissionUuid what it holds is theirs, empty for a sale at the door
+     * @param string             $exceptSubmissionUuid what it holds is theirs, empty for a sale at the door
+     * @param array<string, int> $without              who leaves which time when they get this one
      */
-    public function now(Kind|TimeSlot $record, string $exceptSubmissionUuid = ''): ?int
+    public function now(Kind|TimeSlot $record, string $exceptSubmissionUuid = '', array $without = []): ?int
     {
         if (self::isOff($record)) {
             return 0;
         }
-        if ($record->getPlaces() === null) {
-            return null;
-        }
-        $held = $this->reservations->takenOf(TicketPlaces::reference($record->getId()), $exceptSubmissionUuid, $this->clock->now());
+        $id = $record->getId();
+        $own = fn (): int => $this->reservations->takenOf(TicketPlaces::reference($id), $exceptSubmissionUuid, $this->clock->now());
+        if ($record instanceof TimeSlot && $record->getRoom()->getMostInside() !== null) {
+            $taken = $this->nowNear($record);
+            $taken[$id] = ($taken[$id] ?? 0) + $own();
+            $fits = $this->crowd->left([$record], self::less($taken, $without))[$id];
 
-        return max(0, $record->getPlaces() - $held - ($this->tickets->soldAtTheDoor($record->getOccasion())[$record->getId()] ?? 0));
+            return $record->getPlaces() === null ? $fits : min($fits, max(0, $record->getPlaces() - $taken[$id]));
+        }
+
+        return $record->getPlaces() === null ? null : max(0, $record->getPlaces() - $own() - ($this->tickets->soldAtTheDoor($record->getOccasion())[$id] ?? 0));
+    }
+
+    /**
+     * Who comes at the times that run through this one, and who bought a ticket for this one at the door.
+     *
+     * @return array<string, int> by time
+     */
+    private function nowNear(TimeSlot $record): array
+    {
+        $ids = array_map(static fn (TimeSlot $slot): string => $slot->getId(), $this->crowd->near([$record]));
+        $taken = $this->tickets->soldAtTheDoorNow($ids);
+        $others = array_values(array_diff($ids, [$record->getId()]));
+        foreach ($this->reservations->takenOfAll(array_map(TicketPlaces::reference(...), $others), $this->clock->now()) as $reference => $units) {
+            $id = substr($reference, \strlen(TicketPlaces::PREFIX));
+            $taken[$id] = ($taken[$id] ?? 0) + $units;
+        }
+
+        return $taken;
+    }
+
+    /**
+     * @param array<string, int> $taken
+     * @param array<string, int> $without
+     *
+     * @return array<string, int>
+     */
+    private static function less(array $taken, array $without): array
+    {
+        foreach ($without as $id => $people) {
+            $taken[$id] = max(0, ($taken[$id] ?? 0) - $people);
+        }
+
+        return $taken;
     }
 
     private static function isOff(Kind|TimeSlot $record): bool

@@ -2,6 +2,7 @@ yiggle_hive:
   tickets:
     all_day: 'All day'
     surcharge: '%amount% more per ticket'
+    same_time: 'At the same time as %part%, %time%'
     needs_ticket: '%ticket% only goes with a ticket. Choose a ticket too.'
     called_off: '%event% does not go on, so you cannot register any more.'
     not_for_sale: 'You cannot register for %event% at this moment.'
