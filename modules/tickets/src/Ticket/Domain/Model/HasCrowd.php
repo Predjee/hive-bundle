@@ -21,7 +21,7 @@ trait HasCrowd
     private ?int $mostInside = null;
 
     /**
-     * Counted from the start of their time. Null when they leave at the end of it.
+     * Counted from the start of their time. Null when they leave at the end of it, or nobody counts them.
      */
     #[ORM\Column(name: 'stay_minutes', type: Types::SMALLINT, nullable: true)]
     private ?int $stayMinutes = null;
@@ -39,6 +39,6 @@ trait HasCrowd
     public function limitCrowd(?int $mostInside, ?int $stayMinutes): void
     {
         $this->mostInside = $mostInside === null || $mostInside < 1 ? null : $mostInside;
-        $this->stayMinutes = $stayMinutes === null || $stayMinutes < 1 ? null : min(24 * 60, $stayMinutes);
+        $this->stayMinutes = $this->mostInside === null || $stayMinutes === null || $stayMinutes < 1 ? null : min(24 * 60, $stayMinutes);
     }
 }
