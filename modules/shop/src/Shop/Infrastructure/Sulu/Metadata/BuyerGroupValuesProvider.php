@@ -27,11 +27,15 @@ final readonly class BuyerGroupValuesProvider
     public function getValues(): array
     {
         return [[
+
+
             'name' => ShopAdminKeys::AGREEMENT_WITH_EVERYBODY,
             'title' => $this->translator->trans('yiggle_hive.shop.agreement.everybody', [], 'admin'),
-        ], ...array_map(static fn (string $id, string $name): array => [
-            'name' => $id,
-            'title' => $name,
-        ], array_keys($this->groups->names()), $this->groups->names())];
+        ],
+            ...array_map(static fn (string $id, string $name): array => [
+                'name' => $id,
+                'title' => $name,
+            ], array_keys($this->groups->names()), $this->groups->names()),
+        ];
     }
 }

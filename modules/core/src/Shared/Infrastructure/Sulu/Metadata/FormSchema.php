@@ -65,11 +65,14 @@ final readonly class FormSchema
     {
         $fields = [];
         foreach ($items as $item) {
-            $fields = [...$fields, ...match (true) {
-                $item instanceof SectionMetadata => self::fields($item->getItems()),
-                $item instanceof FieldMetadata => [$item],
-                default => [],
-            }];
+            $fields = [
+                ...$fields,
+                ...match (true) {
+                    $item instanceof SectionMetadata => self::fields($item->getItems()),
+                    $item instanceof FieldMetadata => [$item],
+                    default => [],
+                },
+            ];
         }
 
         return $fields;

@@ -17,7 +17,9 @@ cannot read all of it, and a rule that depends on who looks is no rule.
 3. **`composer qa` is all of it**, and is what CI runs: style, unused dependencies, Rector, the borders between contexts, PHPStan, the PHP tests and the JavaScript tests. A commit goes in when it passes.
 4. **What was found once gets a test for the kind, not for the case.** A price shown without its currency, a page without a language, a post without a guard: the test goes through all the code, so the next
    one fails too.
-5. **What a number cannot say stays with people:** whether a name is the right one, whether a screen is clear, whether a feature belongs here at all.
+5. **A tool that judges the code changes when we say so.** The style checker, PHPStan and Rector are held to one minor version in `composer.json`; Dependabot proposes the next one, with its new rules in the
+   same pull request. Otherwise a release of theirs turns `main` red on a day nobody changed anything.
+6. **What a number cannot say stays with people:** whether a name is the right one, whether a screen is clear, whether a feature belongs here at all.
 
 ## Consequences
 

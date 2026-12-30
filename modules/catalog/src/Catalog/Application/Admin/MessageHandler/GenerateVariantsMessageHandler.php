@@ -36,7 +36,10 @@ final readonly class GenerateVariantsMessageHandler
     {
         $product = $this->products->get($message->productId) ?? throw CatalogItemNotFound::of('product', $message->productId);
         $made = $this->generator->generate($product, $message->axisValues, $message->skuPattern);
-        $ownIds = [$product->getId(), ...array_map(static fn (Variant $variant): string => $variant->getId(), $product->getVariants())];
+        $ownIds = [
+            $product->getId(),
+            ...array_map(static fn (Variant $variant): string => $variant->getId(), $product->getVariants()),
+        ];
         foreach ($made as $variant) {
             $this->skus->free(Sku::optional($variant->getSku()), $ownIds);
         }

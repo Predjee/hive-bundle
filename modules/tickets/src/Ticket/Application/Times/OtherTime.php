@@ -46,7 +46,10 @@ final readonly class OtherTime
     {
         $all = $ticket->getSubmission() !== null ? $this->tickets->ofSubmission($ticket->getSubmission()->getUuid()) : $this->tickets->ofSale($ticket->getSale()?->getId() ?? '');
 
-        return [$ticket, ...array_values(array_filter($all, static fn (Ticket $other): bool => $other !== $ticket && self::slotOf($other, $part) === self::slotOf($ticket, $part) && self::isUnused($other, $part)))];
+        return [
+            $ticket,
+            ...array_values(array_filter($all, static fn (Ticket $other): bool => $other !== $ticket && self::slotOf($other, $part) === self::slotOf($ticket, $part) && self::isUnused($other, $part))),
+        ];
     }
 
     /**

@@ -64,7 +64,10 @@ final readonly class ShownTicket
      */
     private function changes(Ticket $ticket, string $locale, ?AskedTimes $asked): array
     {
-        $parts = [null, ...array_map(static fn (TimeSlot $slot): ?Part => $slot->getPart(), $ticket->getPartSlots())];
+        $parts = [
+            null,
+            ...array_map(static fn (TimeSlot $slot): ?Part => $slot->getPart(), $ticket->getPartSlots()),
+        ];
 
         return array_values(array_filter(array_map(fn (?Part $part): ?array => $this->other->isOpen($ticket, $part) ? $this->change($ticket, $part, $locale, $asked) : null, $parts)));
     }

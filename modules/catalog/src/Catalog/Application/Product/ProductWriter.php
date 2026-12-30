@@ -50,7 +50,10 @@ final readonly class ProductWriter
     public function apply(Product $product, ProductChange $change): void
     {
         $change = $change->beside($product->getOrigin());
-        $ownIds = [$product->getId(), ...array_map(static fn (Variant $variant): string => $variant->getId(), $product->getVariants())];
+        $ownIds = [
+            $product->getId(),
+            ...array_map(static fn (Variant $variant): string => $variant->getId(), $product->getVariants()),
+        ];
         $sku = Sku::optional($change->has('sku') ? $change->sku() : $product->getSku());
         $product->identify($this->skus->free($sku, $ownIds), $change->has('externalId') ? $change->externalId() : $product->getExternalId());
         $product->enable($change->enabled() ?? $product->isEnabled());

@@ -37,11 +37,15 @@ final readonly class ReturnLabelValuesProvider
         }
 
         return [[
+
+
             'name' => ReturnsAdminKeys::LABEL_BY_CUSTOMER,
             'title' => $this->translator->trans('yiggle_hive.returns.settings.label_by_customer', [], 'admin'),
-        ], ...array_map(static fn (string $key, string $title): array => [
-            'name' => $key,
-            'title' => explode('/', $key)[0] . ': ' . $title,
-        ], array_keys($titles), $titles)];
+        ],
+            ...array_map(static fn (string $key, string $title): array => [
+                'name' => $key,
+                'title' => explode('/', $key)[0] . ': ' . $title,
+            ], array_keys($titles), $titles),
+        ];
     }
 }

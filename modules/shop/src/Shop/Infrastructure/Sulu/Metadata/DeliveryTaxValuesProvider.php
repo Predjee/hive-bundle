@@ -26,8 +26,12 @@ final readonly class DeliveryTaxValuesProvider
     public function getValues(): array
     {
         return [[
+
+
             'name' => ShopAdminKeys::DELIVERY_TAX_AS_GOODS,
             'title' => $this->translator->trans('yiggle_hive.shop.delivery.tax_as_goods', [], 'admin'),
-        ], ...array_values(array_filter($this->rates->getValues(), static fn (array $choice): bool => $choice['name'] !== ''))];
+        ],
+            ...array_values(array_filter($this->rates->getValues(), static fn (array $choice): bool => $choice['name'] !== '')),
+        ];
     }
 }
