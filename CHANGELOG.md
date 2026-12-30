@@ -326,6 +326,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- *Available* on a product and in the wish list has enough contrast on its green background to be read by everybody.
 - What somebody types is readable in a dark look: a text box takes the colour of the text of the house style.
 - **A picture of a file you sell is closed too.** The file itself was, but Sulu also makes pictures of a photo or the first page of a PDF, and gave those to whoever knew the address. Do you use the
   file you sell as the picture of the product? Upload a small copy for that, and run `sulu:media:format:cache:clear` once to remove pictures that were made before.

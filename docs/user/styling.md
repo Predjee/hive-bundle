@@ -39,7 +39,7 @@ editor chooses for a form. Its tickets and mails follow.
 | `--hive-danger` | `#be123c` | Error text and the remove buttons |
 | `--hive-danger-bg` | `rgba(190, 18, 60, 0.08)` | Background of error messages |
 | `--hive-danger-border` | `rgba(190, 18, 60, 0.25)` | Border of error messages |
-| `--hive-success` | `#15803d` | Good news: a product is available, a part fits. Stays green when your own colour is red |
+| `--hive-success` | `#166534` | Good news: a product is available, a part fits. Stays green when your own colour is red |
 | `--hive-success-bg` | `rgba(21, 128, 61, 0.1)` | Background of good news |
 | `--hive-font-body` | `"Inter", system-ui, …, sans-serif` | Font of the form |
 | `--hive-font-heading` | `var(--hive-font-body)` | Font of the step title |
