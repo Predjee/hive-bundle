@@ -253,7 +253,6 @@ yiggle_hive:
       filter_yes: 'Yes'
       filter_no: 'No'
       incomplete_in: 'Not complete in'
-      missing: 'Required, and missing in this language.'
       products: 'Products'
       product_type: 'Product type'
       name: 'Name'

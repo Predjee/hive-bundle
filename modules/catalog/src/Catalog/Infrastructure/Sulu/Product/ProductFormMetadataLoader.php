@@ -15,7 +15,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
-use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
 use Yiggle\Hive\Catalog\Application\Set\SetFields;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
@@ -41,7 +40,6 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         private TranslatorInterface $translator,
         #[Autowire(service: 'sulu_admin.schema_metadata_provider')]
         private SchemaMetadataProvider $schema,
-        private CompletenessCalculator $completeness,
         private ProductExtensionSections $extensions,
     ) {
     }
@@ -60,7 +58,7 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         $form = new FormMetadata();
         $form->setKey($key);
         $items = [
-            ...$this->productItems($product->getProductType(), $locale, $this->completeness->missing($product, null, $locale)),
+            ...$this->productItems($product->getProductType(), $locale),
             ...($product->getProductType()->hasVariants() ? [$this->variantsSection($product->getProductType(), $locale)] : []),
             ...$this->extensions->sections($locale),
             new SearchEngineSection($this->translator)->in($locale),
@@ -75,20 +73,22 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
     }
 
     /**
-     * What it is called first, then what identifies it, then one section per tab.
-     *
-     * @param list<string> $missing codes of required properties without a value in the locale, marked as such
+     * What it is called first, then what identifies it, then one section per tab. What is required has a star; which of
+     * those are still empty in a language is said by the list of products.
      *
      * @return list<FieldMetadata|SectionMetadata>
      */
-    private function productItems(ProductType $type, string $locale, array $missing): array
+    private function productItems(ProductType $type, string $locale): array
     {
         $name = [];
         $sections = [];
         foreach ($this->links($type, $type->productLevel()) as $link) {
             $attribute = $link->getAttribute();
             $code = $attribute->getCode()->value;
-            $fields = $this->properties->fields($attribute, $locale, \in_array($code, $missing, true) ? $this->trans('missing', $locale) : null);
+            $fields = $this->properties->fields($attribute, $locale);
+            if ($link->isRequired()) {
+                array_walk($fields, static fn (FieldMetadata $field) => $field->setLabel($field->getLabel($locale) . ' *', $locale));
+            }
             if ($code === Attribute::NAME) {
                 $name = $fields;
 

@@ -253,7 +253,6 @@ yiggle_hive:
       filter_yes: 'Ja'
       filter_no: 'Nee'
       incomplete_in: 'Niet compleet in'
-      missing: 'Verplicht, en ontbreekt in deze taal.'
       products: 'Producten'
       product_type: 'Producttype'
       name: 'Naam'

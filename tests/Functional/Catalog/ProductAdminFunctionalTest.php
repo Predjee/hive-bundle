@@ -215,9 +215,13 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         $product = $loader->getMetadata(CatalogAdminKeys::FORM_PRODUCT, 'en', [
             'id' => $created['id'],
         ]);
-        self::assertSame('value_name', array_key_first($product instanceof FormMetadata ? $product->getItems() : []), 'What it is called comes first.');
-        self::assertSame(['value_description', 'value_age__from', 'value_age__to', 'value_pictures'], $this->propertyFields($product));
         self::assertInstanceOf(FormMetadata::class, $product);
+        self::assertSame('value_name', array_key_first($product->getItems()), 'What it is called comes first.');
+        $name = $product->getItems()['value_name'];
+        self::assertInstanceOf(FieldMetadata::class, $name);
+        self::assertStringEndsWith(' *', (string) $name->getLabel('en'), 'Required, whatever language the content is in.');
+        self::assertSame('', (string) $name->getDescription('en'));
+        self::assertSame(['value_description', 'value_age__from', 'value_age__to', 'value_pictures'], $this->propertyFields($product));
         $variants = $product->getItems()['variants'];
         self::assertInstanceOf(SectionMetadata::class, $variants, 'Its variants are a section of the same page.');
         self::assertSame(['variantMaker', 'variants'], array_keys($variants->getItems()));
