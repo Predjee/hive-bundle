@@ -8,6 +8,7 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\NeedsPartPass;
 
 /**
  * Shipping labels and pick-up points of MyParcel for the shop of Yiggle Hive.
@@ -17,6 +18,13 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 final class HiveMyParcelBundle extends AbstractBundle
 {
     protected string $extensionAlias = 'hive_myparcel';
+
+    #[\Override]
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+        $container->addCompilerPass(new NeedsPartPass('HiveMyParcelBundle', 'shop'));
+    }
 
     #[\Override]
     public function configure(DefinitionConfigurator $definition): void

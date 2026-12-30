@@ -105,6 +105,42 @@ final class PlanningFunctionalTest extends TicketFunctionalTestCase
         self::assertEquals([['11:00', 5, 0]], $this->on($this->day));
     }
 
+    public function testACopyHasThePlanningOfTheEvent(): void
+    {
+        $hours = [
+            'starts' => '10:00',
+            'ends' => '18:00',
+            'places' => 100,
+            'surcharge' => 7.5,
+        ];
+        $this->save([$this->usual($hours), self::period($this->day, $this->day, null)]);
+        $this->plan($this->park, $this->next, [
+            'starts' => '11:00',
+            'ends' => '12:00',
+            'places' => 20,
+        ], part: $this->water);
+
+        $copy = $this->json('POST', self::EVENTS, [
+            ...$this->park,
+            'id' => null,
+            'copyOf' => $this->park['id'],
+            'title' => 'Next year',
+            'parts' => array_map(static fn (array $part): array => [
+                ...$part,
+                'copyOf' => $part['id'],
+            ], $this->park['parts']),
+        ]);
+        $original = $this->park;
+        $this->park = $copy;
+
+        self::assertNotSame($original['parts'][1]['id'], $copy['parts'][1]['id']);
+        self::assertSame([], $this->on($this->day), 'Closed there too.');
+        self::assertEquals([['10:00', 100, 7.5]], $this->on($this->next));
+        $water = $this->json('GET', self::EVENTS . '/' . $copy['id'] . '/plan?part=' . $copy['parts'][1]['id'])['rules'];
+        self::assertSame(['11:00', 20], [$water[0]['hours'][0]['starts'], $water[0]['hours'][0]['places']]);
+        self::assertSame($this->next, $water[0]['from']);
+    }
+
     public function testWhatTheScreenSendsWrongIsRefused(): void
     {
         foreach ([

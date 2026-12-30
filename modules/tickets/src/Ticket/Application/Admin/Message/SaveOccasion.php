@@ -13,9 +13,13 @@ use Yiggle\Hive\Ticket\Application\Admin\OccasionInput;
  */
 final readonly class SaveOccasion
 {
+    /**
+     * @param string $copyOf the event a new one is a copy of, empty when it is not
+     */
     public function __construct(
         public ?string $id,
         public OccasionInput $input,
+        public string $copyOf = '',
     ) {
     }
 }

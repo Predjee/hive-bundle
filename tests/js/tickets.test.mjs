@@ -246,6 +246,7 @@ test('a copy is for next year: nobody has a ticket yet', () => {
   assert.deepEqual([next.title, next.parts[0].from, next.kinds[0].taken, next.kinds[0].inUse, next.kinds[0].skus], ['Next', null, 0, false, []]);
   assert.deepEqual(next.kinds.map((kind) => next.parts.map((part) => openingOf(kind, part))), event.kinds.map((kind) => event.parts.map((part) => openingOf(kind, part))));
   assert.equal(next.parts.some((part) => event.parts.some((other) => other.id === part.id)), false);
+  assert.deepEqual([next.copyOf, ...next.parts.map((part) => part.copyOf)], [event.id, ...event.parts.map((part) => part.id)], 'The server finds the planning with them.');
 });
 
 test('a busy time costs more, except for what is free or comes on top', () => {

@@ -14,6 +14,11 @@ final readonly class PartInput
 {
     public string $id;
 
+    /**
+     * The part of the event this one is a copy of, empty when it is new.
+     */
+    public string $copyOf;
+
     public string $name;
 
     public ?string $from;
@@ -36,6 +41,7 @@ final readonly class PartInput
     private function __construct(array $data)
     {
         $this->id = OccasionInput::text($data, 'id');
+        $this->copyOf = OccasionInput::text($data, 'copyOf');
         $this->name = OccasionInput::text($data, 'name');
         $this->from = OccasionInput::text($data, 'from') ?: null;
         $this->until = OccasionInput::text($data, 'until') ?: null;

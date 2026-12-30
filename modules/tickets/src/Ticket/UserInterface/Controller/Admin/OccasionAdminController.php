@@ -95,6 +95,8 @@ final readonly class OccasionAdminController
      */
     private function save(?string $id, Request $request): array
     {
-        return $this->view->of($this->commands->write(new SaveOccasion($id, OccasionInput::of($request->toArray())), Occasion::class));
+        $data = $request->toArray();
+
+        return $this->view->of($this->commands->write(new SaveOccasion($id, OccasionInput::of($data), OccasionInput::text($data, 'copyOf')), Occasion::class));
     }
 }

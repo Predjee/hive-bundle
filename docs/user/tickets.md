@@ -214,7 +214,8 @@ from the start. Whoever shows up on another day than they chose is looked up, wh
 ## Afterwards
 
 *Download the list* gives everybody with the number of days they came, how often, and the first and the last time. With *Days to complete it*, such as 4 for a walk of four evenings, the filter
-*Did them all* shows who earned the medal. *Copy* makes the same event for next year.
+*Did them all* shows who earned the medal. *Copy* makes the same event for next year, with its
+planning. The usual week goes on at once; give the periods and single days their new dates under *Planning*.
 
 ## Tell everybody
 

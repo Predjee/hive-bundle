@@ -145,6 +145,18 @@ class TimeRule
         $this->hours->clear();
     }
 
+    public function copyFor(Occasion $occasion, ?Part $part): self
+    {
+        $copy = new self($occasion, $part, $this->usual, $this->name);
+        $copy->last($this->firstDay, $this->lastDay);
+        foreach ($this->getHours() as $hours) {
+            $copy->openOn($hours->getWeekday(), $hours->getStarts(), $hours->getEnds(), $hours->getMinutes())
+                ->offer($hours->getPlaces(), $hours->getSurchargeMinor());
+        }
+
+        return $copy;
+    }
+
     /**
      * @param string $day such as `2027-07-24`
      */

@@ -114,12 +114,12 @@ export const withTimes = (kind, part, times) => kind.access.map((access) => (acc
 
 export const usesTimes = (event) => event.parts.some((part) => part.atChosenTime);
 
-/** The same event again, such as for next year: with everything but who has a ticket, its days and what the shop sells as it. */
+/** The same event again, such as for next year: with everything but who has a ticket, its days and what the shop sells as it. The server brings the planning. */
 export function copyOf(event, title) {
-  const parts = event.parts.map((part) => newPart({ ...part, id: newId(), from: null, until: null, inUse: false }));
+  const parts = event.parts.map((part) => newPart({ ...part, id: newId(), copyOf: part.id, from: null, until: null, inUse: false }));
   const idOf = Object.fromEntries(event.parts.map((part, index) => [part.id, parts[index].id]));
 
-  return { title, place: event.place, daysAhead: event.daysAhead, changeHours: event.changeHours, parts, kinds: event.kinds.map((kind) => newKind({ ...kind, id: newId(), inUse: false, taken: 0, skus: [], saleFrom: null, saleUntil: null, access: kind.access.map((access) => ({ ...access, part: idOf[access.part] })) })) };
+  return { copyOf: event.id, title, place: event.place, daysAhead: event.daysAhead, changeHours: event.changeHours, parts, kinds: event.kinds.map((kind) => newKind({ ...kind, id: newId(), inUse: false, taken: 0, skus: [], saleFrom: null, saleUntil: null, access: kind.access.map((access) => ({ ...access, part: idOf[access.part] })) })) };
 }
 
 /** `2027-05-18T17:00:00+02:00` for a field that takes no seconds. */
