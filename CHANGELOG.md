@@ -302,6 +302,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Changed
 
+- The planning says *Full* in one word when no more people fit in, and the switch to call an event off says that it is only for when it does not happen.
 - A new form that costs money shows visitors the receipt, line by line; switch it off under *Payment*. A form that costs nothing never shows one.
 - **One clock for the whole site.** Every date and time you enter or read follows the *Time zone* of the business settings, now under *Business details*:
   when a discount code or a form ends, which VAT rate applies, the day money came in, filters, mails and exports. On most servers they followed UTC and were
