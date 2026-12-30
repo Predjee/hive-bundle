@@ -55,7 +55,7 @@ final class MakeFieldType extends AbstractMaker
     #[\Override]
     public function configureCommand(Command $command, InputConfiguration $inputConfig): void
     {
-        $command->addArgument('name', InputArgument::OPTIONAL, 'Name of the field type (e.g. <fg=yellow>Colour</>)');
+        $command->addArgument('name', InputArgument::OPTIONAL, 'Name of the field type (e.g. <fg=yellow>MemberCard</>)');
         $command->addOption(self::LOCALE_OPTION, null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Admin language to write the label for; repeat it for more. Default: the languages of the Sulu admin.');
     }
 

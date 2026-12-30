@@ -46,45 +46,59 @@ Sulu admin; `--locale` names other languages. Or write it by hand as below.
 
 ## 2. Write the handler
 
-A colour visitors pick, with a text the editor writes below it:
+The number of a member card, with a check digit, and a text the editor writes below it:
 
 ```php
-// src/HiveForm/FieldType/ColourFieldTypeHandler.php
+// src/HiveForm/FieldType/MemberCardFieldTypeHandler.php
 <?php
 
 declare(strict_types=1);
 
 namespace App\HiveForm\FieldType;
 
-use Symfony\Component\Form\Extension\Core\Type\ColorType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 #[AsFieldType(self::KEY)]
-final class ColourFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
+final class MemberCardFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
 {
-    public const string KEY = 'colour';
+    public const string KEY = 'member_card';
 
     public function getSuluProperties(): array
     {
         return FieldSetting::list(
-            FieldSetting::textLine('help', 'app.hive.colour.help'),
+            FieldSetting::textLine('help', 'app.hive.member_card.help'),
         );
     }
 
     public function getSymfonyType(): string
     {
-        return ColorType::class;
+        return TextType::class;
+    }
+
+    public function getConstraints(array $config): array
+    {
+        return [
+            ...parent::getConstraints($config),
+            new Assert\Luhn(message: 'This is not the number of a card. Did you type it right?'),
+        ];
     }
 
     public function buildSymfonyOptions(array $config): array
     {
         return [
-            'html5' => true, // refuses what is no #rrggbb
+            'attr' => ['inputmode' => 'numeric'],
             'help' => $config['help'] ?? null,
         ];
+    }
+
+    protected function maxLength(): int
+    {
+        return 20;
     }
 }
 ```
@@ -114,10 +128,10 @@ yiggle_hive:
     form:
         field:
             type:
-                colour: 'Colour'
+                member_card: 'Member card'
 app:
     hive:
-        colour:
+        member_card:
             help: 'What visitors read below it'
 ```
 
@@ -162,16 +176,16 @@ The visual form builder lists field types by their translated
 name in groups. By default a field type appears under *Advanced* with a pen icon. To place it elsewhere:
 
 ```php
-final class ColourFieldTypeHandler extends AbstractFieldTypeHandler
+final class MemberCardFieldTypeHandler extends AbstractFieldTypeHandler
 {
     public function getAdminIcon(): string
     {
-        return 'su-paint'; // any Sulu admin icon
+        return 'su-user'; // any Sulu admin icon
     }
 
     public function getAdminCategory(): string
     {
-        return self::CATEGORY_CHOICE; // basic, choice, price, content or advanced
+        return self::CATEGORY_BASIC; // basic, choice, price, content or advanced
     }
 }
 ```
@@ -201,18 +215,18 @@ field is an ordinary input that costs nothing.
   shows it with the form's currency and stores the decimal the editor typed, which `Currency::toMinor()` reads.
 
 ```php
-// src/HiveForm/ColourPrice.php
-#[AsFieldType(ColourFieldTypeHandler::KEY)]
-final readonly class ColourPrice implements FieldPriceInterface
+// src/HiveForm/EngravingPrice.php
+#[AsFieldType(EngravingFieldTypeHandler::KEY)]
+final readonly class EngravingPrice implements FieldPriceInterface
 {
     public function priceItems(array $config, mixed $value, Currency $currency): array
     {
-        return \is_string($value) && $value !== '#ffffff' ? [new PriceItem(1, $currency->toMinor('2.50'))] : [];
+        return \is_string($value) && $value !== '' ? [new PriceItem(1, $currency->toMinor('2.50'))] : [];
     }
 
     public function receiptDescription(array $config, mixed $value, Currency $currency): ?string
     {
-        return \is_string($value) ? 'Mixed for you: ' . $value : null;
+        return \is_string($value) && $value !== '' ? 'Engraved: ' . $value : null;
     }
 
     public function triggersReceiptUpdate(array $config): bool

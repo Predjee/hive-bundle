@@ -13,7 +13,7 @@ rules:
 3. **Name everything in both languages.** Editors see English or Dutch, so every label goes into
    `translations/admin.en.yaml` and `admin.nl.yaml`.
 
-This page builds one extension end to end: a colour that visitors pick, such as for a glaze or a team shirt. The other extension points work
+This page builds one extension end to end: the number of a member card, which knows when somebody mistypes it. The other extension points work
 the same way; [Where next](#where-next) points to them.
 
 ## 1. Generate it
@@ -21,70 +21,84 @@ the same way; [Where next](#where-next) points to them.
 With `symfony/maker-bundle` installed (as a dev dependency):
 
 ```bash
-bin/console make:hive-field-type Colour
+bin/console make:hive-field-type MemberCard
 ```
 
-This writes `src/HiveForm/FieldType/ColourFieldTypeHandler.php` (a text field to start from) and a unit test in
+This writes `src/HiveForm/FieldType/MemberCardFieldTypeHandler.php` (a text field to start from) and a unit test in
 `tests/HiveForm/FieldType/`, and adds the type's name to `translations/admin.<language>.yaml` for every language the
 Sulu admin is translated into (`sulu_core.translations`; without Sulu, `framework.enabled_locales`), or prints the lines to add when the file exists. Name other
 languages with `--locale`, once per language: `--locale=de --locale=fr`. The attribute `#[AsFieldType]` registers it;
 there is nothing else to wire.
 
-## 2. Make it a colour
+## 2. Make it a member card
 
 The class extends `AbstractFieldTypeHandler`, which has sensible defaults, so you only write what differs. Change what
 the maker wrote into:
 
 ```php
-// src/HiveForm/FieldType/ColourFieldTypeHandler.php
+// src/HiveForm/FieldType/MemberCardFieldTypeHandler.php
 namespace App\HiveForm\FieldType;
 
-use Symfony\Component\Form\Extension\Core\Type\ColorType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 #[AsFieldType(self::KEY)]
-final class ColourFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
+final class MemberCardFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
 {
-    public const string KEY = 'colour';
+    public const string KEY = 'member_card';
 
     // The builder: one setting, and a place in the palette.
     public function getSuluProperties(): array
     {
         return FieldSetting::list(
-            FieldSetting::textLine('help', 'app.hive.colour.help'),
+            FieldSetting::textLine('help', 'app.hive.member_card.help'),
         );
     }
 
     public function getAdminIcon(): string
     {
-        return 'su-paint';
+        return 'su-user';
     }
 
     public function getAdminCategory(): string
     {
-        return self::CATEGORY_CHOICE;
+        return self::CATEGORY_BASIC;
     }
 
-    // The website: any form type of Symfony, with its options.
+    // The website: any form type of Symfony, with its options, and any constraint. The last digit proves the others.
     public function getSymfonyType(): string
     {
-        return ColorType::class;
+        return TextType::class;
+    }
+
+    public function getConstraints(array $config): array
+    {
+        return [
+            ...parent::getConstraints($config),
+            new Assert\Luhn(message: 'This is not the number of a card. Did you type it right?'),
+        ];
     }
 
     public function buildSymfonyOptions(array $config): array
     {
         return [
-            'html5' => true, // refuses what is no #rrggbb
+            'attr' => ['inputmode' => 'numeric'],
             'help' => $config['help'] ?? null,
         ];
+    }
+
+    protected function maxLength(): int
+    {
+        return 20;
     }
 }
 ```
 
-That a required colour is filled in is checked on the server by the base class; you never rely on the browser alone.
+The base class checks on the server that a required answer is there and how long it is; you never rely on the browser alone.
 
 ## 3. Name it
 
@@ -96,10 +110,10 @@ yiggle_hive:
     form:
         field:
             type:
-                colour: 'Colour'
+                member_card: 'Member card'
 app:
     hive:
-        colour:
+        member_card:
             help: 'What visitors read below it'
 ```
 
@@ -109,10 +123,10 @@ yiggle_hive:
     form:
         field:
             type:
-                colour: 'Kleur'
+                member_card: 'Ledenkaart'
 app:
     hive:
-        colour:
+        member_card:
             help: 'Wat bezoekers eronder lezen'
 ```
 
@@ -120,12 +134,12 @@ app:
 
 ```bash
 bin/adminconsole cache:clear
-bin/console debug:hive          # lists "colour" among the field types
+bin/console debug:hive          # lists "member_card" among the field types
 ```
 
-Open a form's *Steps & fields* tab: *Add field* shows *Colour* under *Choices*. Add it, set the form *Online* and
+Open a form's *Steps & fields* tab: *Add field* shows *Member card* under *Basic*. Add it, set the form *Online* and
 fill it in on the website. The answer shows in the inbox, the export and the mails like any other, and a later field
-can be shown only when a colour is filled in.
+can be shown only when a card is filled in.
 
 ## 5. Test it
 
@@ -135,9 +149,9 @@ your own instead of the placeholder:
 ```php
 public function testWhatTheEditorWritesIsBelowIt(): void
 {
-    $options = (new ColourFieldTypeHandler())->buildSymfonyOptions(['help' => 'We mix it for you.']);
+    $options = (new MemberCardFieldTypeHandler())->buildSymfonyOptions(['help' => 'It is on the back of your card.']);
 
-    self::assertSame('We mix it for you.', $options['help']);
+    self::assertSame('It is on the back of your card.', $options['help']);
 }
 ```
 

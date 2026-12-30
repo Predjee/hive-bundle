@@ -13,29 +13,34 @@ A handler has no dependencies on a request or the database; test it directly. `m
 test like this next to the handler:
 
 ```php
-// tests/HiveForm/FieldType/ColourFieldTypeHandlerTest.php
+// tests/HiveForm/FieldType/MemberCardFieldTypeHandlerTest.php
 <?php
 
 declare(strict_types=1);
 
 namespace App\Tests\HiveForm\FieldType;
 
-use App\HiveForm\FieldType\ColourFieldTypeHandler;
+use App\HiveForm\FieldType\MemberCardFieldTypeHandler;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Validation;
 
-final class ColourFieldTypeHandlerTest extends TestCase
+final class MemberCardFieldTypeHandlerTest extends TestCase
 {
     public function testRequiredFieldIsNotBlank(): void
     {
-        $constraints = (new ColourFieldTypeHandler())->getConstraints(['required' => true]);
+        $constraints = (new MemberCardFieldTypeHandler())->getConstraints(['required' => true]);
 
         self::assertNotEmpty(array_filter($constraints, static fn (object $c): bool => $c instanceof NotBlank));
     }
 
-    public function testWithoutATextOfTheEditorThereIsNone(): void
+    public function testAWrongDigitIsNoticed(): void
     {
-        self::assertNull((new ColourFieldTypeHandler())->buildSymfonyOptions([])['help']);
+        $validator = Validation::createValidator();
+        $constraints = (new MemberCardFieldTypeHandler())->getConstraints([]);
+
+        self::assertCount(0, $validator->validate('20401709', $constraints));
+        self::assertCount(1, $validator->validate('20401708', $constraints));
     }
 }
 ```
