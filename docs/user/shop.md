@@ -204,7 +204,9 @@ An e-book, a pattern or a course: the customer pays and downloads it at once.
 The mails about a paid order have a button to the files, and so has the order in the customer's account. The link in a mail works for a year; the account always has a
 new one. Without payment there is nothing to download, and once you refund it not any more. A new version of the file is there for who bought it before too.
 
-The file never shows on the website, and its address in the media library stops working for visitors. Do not use the same file as a free download somewhere else.
+The file never shows on the website: its address in the media library stops working for visitors, and so does every picture Sulu makes of it. So do not use the same file as a
+free download somewhere else, or as the picture of the product. Do you sell photos? Upload a small copy to
+show.
 
 ## Sell products as a set
 

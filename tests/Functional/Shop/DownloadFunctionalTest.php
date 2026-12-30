@@ -118,6 +118,23 @@ final class DownloadFunctionalTest extends ShopFunctionalTestCase
         $listener->close($asked(11, 'sulu_media.website.media.download'));
     }
 
+    public function testAPictureOfItIsClosedToo(): void
+    {
+        $this->book();
+        $listener = new SoldFilesStayClosed(new DoctrineProductFiles($this->em));
+        $asked = static function (string $path): ControllerEvent {
+            $request = Request::create($path);
+            $request->attributes->set('_route', 'sulu_media.website.image.proxy');
+
+            return new ControllerEvent(self::createStub(HttpKernelInterface::class), static fn (): null => null, $request, HttpKernelInterface::MAIN_REQUEST);
+        };
+        $listener->close($asked('/uploads/media/1920x/10/10-free.jpg?v=1-0'));
+        $listener->close($asked('/uploads/media/sulu-400x400/11/11-sold.jpg?v=1-0'));
+
+        $this->expectException(NotFoundHttpException::class);
+        $listener->close($asked('/uploads/media/1920x/11/11-sold.jpg?v=1-0'));
+    }
+
     private ?string $bookId = null;
 
     private function book(): string

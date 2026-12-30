@@ -322,6 +322,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- **A picture of a file you sell is closed too.** The file itself was, but Sulu also makes pictures of a photo or the first page of a PDF, and gave those to whoever knew the address. Do you use the
+  file you sell as the picture of the product? Upload a small copy for that, and run `sulu:media:format:cache:clear` once to remove pictures that were made before.
 - The preview of the house style shows the letters on a button and the colour of a link as the site makes them: a light main colour gets dark letters there too.
 - The times of a usual week in the planning of an event no longer have the colour that the legend keeps for *Only this week or day*.
 - A filled in name of a product no longer says *Required, and missing in this language* when the admin runs in another language than the product. What is required has a star.
