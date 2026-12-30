@@ -23,7 +23,7 @@ clear place. The screens are still hard to use:
 - **Text replaces clarity.** Help text is everywhere: *Registering* has six help lines for five fields. Most of it
   explains what the layout and the values could show by themselves.
 - **Two switches, one question.** *Published* and *Enabled* sit next to each other. Only `published` has an effect
-  (`WizardRuntime` shows unpublished forms only as preview); `enabled` is stored and shown in the forms list, but
+  (`SubmissionFlow` shows unpublished forms only as preview); `enabled` is stored and shown in the forms list, but
   nothing reads it.
 - **No place to see how a form stands.** To find out whether a form is open, how many people registered and whether
   mails go out, an editor opens three tabs.
@@ -70,7 +70,7 @@ Constraints:
    units and empty states go into the field ("places", "days", "never closes") instead. Technical words stay out of
    everything an ordinary editor sees, including summaries ("2 connections active", not "2 webhooks").
 6. **One status.** *Published* and *Enabled* become one choice *Status* (*Draft* / *Online*), written to `published`.
-   `enabled` leaves the editor's screens and the forms list; `WizardFormInterface::isEnabled()` and `setEnabled()`
+   `enabled` leaves the editor's screens and the forms list; `FormInterface::isEnabled()` and `setEnabled()`
    are deprecated, and the column is dropped in a migration after 1.0, because a host may still read it.
 
 ```mermaid

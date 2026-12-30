@@ -1,7 +1,8 @@
 # ADR 080: A promotion splits the order line
 
-- Status: accepted
-- Date: 2026-12-26
+## Status
+
+Accepted (2026-12-26).
 
 ## Context
 
@@ -16,6 +17,12 @@ partial refunds and discount codes.
   know nothing of promotions. The parcel adds the lines of one product up again.
 - `PromotedCart` decides which units, over all lines of the cart together. A unit counts for one promotion; the one that saves most goes first.
 - For whom and on what is shared with price agreements in `CoveringInterface`, in the same fields of the admin.
+
+## Consequences
+
+*Positive.* Refunds, invoices, stock and tax work without knowing that a promotion exists, and a customer sees what was free.
+
+*Negative.* One product can be on two lines of an order. A promotion that is more than *of every n, the cheapest for less* cannot be made.
 
 ## Alternatives considered
 

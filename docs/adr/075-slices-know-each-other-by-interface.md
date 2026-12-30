@@ -1,7 +1,8 @@
 # ADR 075: Slices know each other by interface, in the database too
 
-- Status: accepted
-- Date: 2026-12-26
+## Status
+
+Accepted (2026-12-26).
 
 ## Context
 

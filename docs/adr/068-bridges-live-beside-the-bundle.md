@@ -24,3 +24,8 @@ after a release. Inside the bundle every site would get it, and nothing would st
 - Real systems show what documentation leaves out. WooCommerce adds VAT to amounts without VAT and ended a cent above what was paid; sending
   the unrounded amount solved it.
 - Splitting needs a step in the release.
+
+## Enforcement
+
+- `tests/Unit/Shared/BridgesUseThePublicApiTest.php` reads `packages/` and refuses an `@internal` type.
+- The CI job *WooCommerce bridge* runs its tests against a real WooCommerce.

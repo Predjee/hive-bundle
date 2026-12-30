@@ -2,7 +2,9 @@
 
 ## Status
 
-Proposed (2026-12-25), for the CRM of 0.13. [ADR 066](066-the-crm-uses-sulus-contacts.md) keeps the people in Sulu. Uses [ADR 060](060-replace-whole-blocks-not-parts.md) and
+Accepted (2026-12-25), amended by [ADR 066](066-the-crm-uses-sulus-contacts.md): people are Sulu's contacts, or those of one other CRM behind
+`PeopleInterface`. Telling several CRMs at once (points 1 to 4) was not built; a webhook does that. Merging, facts that stay where they are and
+consent (points 5 to 8) hold. Uses [ADR 060](060-replace-whole-blocks-not-parts.md) and
 [ADR 062](062-move-between-blocks-in-steps.md). The words are in the [CRM glossary](../developer/crm/glossary.md), the data in
 the [CRM model](../developer/crm/model.md).
 

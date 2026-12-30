@@ -37,3 +37,9 @@ country, and services such as Sendcloud know many at once.
 ## Affected contexts
 
 Shop, Picking.
+
+## Enforcement
+
+- `tests/Functional/Shop/ShippingFunctionalTest.php`: the label before the order, calling it off, and news in any order.
+- `tests/Unit/Bridge/DhlTest.php` and `tests/Unit/Bridge/MyParcelTest.php`: what the services are asked.
+- `tests/Unit/Shared/BridgesUseThePublicApiTest.php`: a service uses the public API only.

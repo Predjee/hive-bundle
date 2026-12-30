@@ -78,6 +78,5 @@ and contribute).
 ## Enforcement
 
 - deptrac: no core context depends on a money context (`deptrac.php`).
-- `tests/Unit/Shared/CommerceSwitchTest.php`: only the money contexts' service files and `ModuleRoutes` read
-  `yiggle_hive.commerce.enabled`.
+- `tests/Unit/Shared/SlicesTest.php`: every combination of slices boots without the ones that are left out.
 - `tests/Functional/Payment/CommerceDisabledFunctionalTest.php` runs the core without the money contexts.

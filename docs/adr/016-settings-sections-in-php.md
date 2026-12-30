@@ -34,7 +34,7 @@ Constraints:
 
 1. **One extension point: a settings section.** Every section on a form settings tab is a service implementing the
    `@api` interface `Form\Application\Admin\Settings\FormSettingsSectionInterface` (tag
-   `yiggle_form_wizard.admin.settings_section`, added to every autoconfigured implementation). One class holds
+   `yiggle_hive.admin.settings_section`, added to every autoconfigured implementation). One class holds
    everything about one section:
    - static `key()`: unique id, prefixed by its owner (`form.general`, `commerce.payment`, `app.cost_center`); the
      part after the first dot names the section on its tab;
@@ -43,7 +43,7 @@ Constraints:
    - `position()`: order within the tab, in steps of 100 so others can slot in between;
    - `isAvailable()`: whether the section exists in this installation (for example `Commerce` enabled);
    - `build(SettingsSectionBuilder $section)`: title, help line and fields;
-   - `read(WizardFormInterface $form): array` and `write(WizardFormInterface $form, array $payload): void`: the
+   - `read(FormInterface $form): array` and `write(FormInterface $form, array $payload): void`: the
      values, including derived switches (ADR 015, point 5, unchanged in substance).
 2. **The bundle uses the same extension point.** All bundle sections are implementations of that interface in the
    context that owns them, under `<Context>/Infrastructure/Sulu/Settings/` because some choices come from Sulu-side
@@ -121,8 +121,8 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
         $section->text('costCenter', 'app.cost_center.code')->colspan(6);
     }
 
-    public function read(WizardFormInterface $form): array { /* ... */ }
-    public function write(WizardFormInterface $form, array $payload): void { /* ... */ }
+    public function read(FormInterface $form): array { /* ... */ }
+    public function write(FormInterface $form, array $payload): void { /* ... */ }
 }
 ```
 

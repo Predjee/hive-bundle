@@ -20,15 +20,15 @@ be trusted either, since a visitor can post anything.
 1. **One contract, one implementation.** `Form\Domain\Condition\ConditionEvaluatorInterface` (implemented by
    `Form\Application\Condition\ConditionEvaluator`) is the only code that evaluates a `ConditionSet` of
    `ConditionRule`s. `visibleFields()` returns a `VisibilityMap` for a whole form; `visibleRowFields()` and
-   `hiddenOptionValues()` cover rows and options. Every consumer uses it: `DynamicWizardStepType`,
-   `WizardRepeatableRowType`, `ConditionalFieldOptions`, `WizardRuntime`, `WizardSubmissionCreator`,
+   `hiddenOptionValues()` cover rows and options. Every consumer uses it: `DynamicStepType`,
+   `RepeatableRowType`, `ConditionalFieldOptions`, `SubmissionFlow`, `SubmissionCreator`,
    `PriceCalculator`, `MailConditions`, `WebhookPayloadBuilder`, `SubmissionCsvExporter`,
    `SubmissionExportFilter` and `SubmissionDetailBuilder`.
 
-2. **The server enforces, it never trusts the browser.** `DynamicWizardStepType` evaluates in `PRE_SUBMIT` with
+2. **The server enforces, it never trusts the browser.** `DynamicStepType` evaluates in `PRE_SUBMIT` with
    the saved answers plus the posted step: hidden fields stay rendered but are unmapped, unvalidated and their
-   posted values dropped. `WizardSubmissionCreator` filters every step again with `VisibilityMap::filter()`
-   before prices are calculated, the submission is stored and `WizardSubmissionCreatedEvent` is dispatched.
+   posted values dropped. `SubmissionCreator` filters every step again with `VisibilityMap::filter()`
+   before prices are calculated, the submission is stored and `SubmissionCreatedEvent` is dispatched.
    Hidden fields add no price; mails, webhooks and export leave hidden answers out.
 
 3. **The browser renders with a port of the evaluator.** Rows carry `data-yw-condition-step`,
@@ -39,9 +39,9 @@ be trusted either, since a visitor can post anything.
 
 4. **The admin builds rules from the same model.** `assets/admin/form/ConditionBuilder.js` offers only earlier
    fields (`conditionSources.js`) and the operators the field type supports
-   (`WizardFieldTypeHandlerInterface::getSupportedConditionOperators()`, read through `ConditionFieldTypes`). It
+   (`FieldTypeHandlerInterface::getSupportedConditionOperators()`, read through `ConditionFieldTypes`). It
    previews with `assets/admin/shared/condition_rules.js`, a byte-identical copy of the website port, because
-   Sulu installs `assets/admin` on its own. `WizardDefinitionValidator` rejects incomplete rules on save (HTTP
+   Sulu installs `assets/admin` on its own. `FormDefinitionValidator` rejects incomplete rules on save (HTTP
    422). A stored rule that can no longer be read never matches.
 
 5. **One fixture keeps PHP and JavaScript equal.** `tests/Fixtures/condition-cases.json` is run by PHPUnit
@@ -50,14 +50,14 @@ be trusted either, since a visitor can post anything.
 ```mermaid
 flowchart LR
     Builder[ConditionBuilder.js] -->|stores| Set[ConditionSet]
-    Validator[WizardDefinitionValidator] -->|422 on incomplete| Set
+    Validator[FormDefinitionValidator] -->|422 on incomplete| Set
     Set --> Evaluator[ConditionEvaluator]
     Set --> Port[condition_rules.js]
     Cases[(condition-cases.json)] -.tests.-> Evaluator
     Cases -.tests.-> Port
     Port -->|hide and disable| Browser[condition controller]
-    Evaluator -->|VisibilityMap| Step[DynamicWizardStepType]
-    Evaluator -->|VisibilityMap| Creator[WizardSubmissionCreator]
+    Evaluator -->|VisibilityMap| Step[DynamicStepType]
+    Evaluator -->|VisibilityMap| Creator[SubmissionCreator]
     Evaluator --> Consumers[pricing, mails, webhooks, export, admin]
 ```
 

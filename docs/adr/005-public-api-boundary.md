@@ -9,7 +9,7 @@ Accepted (2026-11-27), amended (2026-12-04: implement and use-only interfaces, f
 Hosts extend the bundle through interfaces, attributes, events and configuration, and they name a few classes in
 their own configuration: the bundle class in `config/bundles.php`, async messages in `framework.messenger.routing`
 and the Sulu page controller in page templates. Before 0.5.0 the boundary existed only as tags: 58 types carried
-`@api`, 320 carried `@internal`, and nothing checked that the two agreed. `WizardSubmissionRepository`, an `@api` base
+`@api`, 320 carried `@internal`, and nothing checked that the two agreed. `SubmissionRepository`, an `@api` base
 class, implemented two `@internal` admin ports; `FormPaymentSettingsRepositoryInterface`, which UPGRADE.md tells hosts
 to use, was `@internal` and returned an `@internal` value object; the docs told hosts to type-hint internal classes.
 Without a check, every refactoring of an internal class could silently break a host.
@@ -28,16 +28,16 @@ Without a check, every refactoring of an internal class could silently break a h
      `FormPaymentSettingsRepositoryInterface`. The parts of a form that only the admin edits (steps, fields, step
      fields, mail, availability and completion settings) are `@internal`, and so are the model methods that return or
      take them;
-   - exceptions a host throws or catches, such as `InvalidWizardDefinition`;
-   - `YiggleFormWizardBundle`.
+   - exceptions a host throws or catches, such as `InvalidFormDefinition`;
+   - `YiggleHiveBundle`.
 3. **Name-only API.** Some classes are public only by name: the async messages `ProcessSubmission`, `SendStatusMail`
-   and `SendWebhook` (routing), `CompleteWizard` (routing must exclude it) and `WizardContentController`
+   and `SendWebhook` (routing), `CompleteSubmission` (routing must exclude it) and `FormContentController`
    (`<controller>` in page templates). Their class docblock says so after `@api`, and their constructor is
    `@internal`, so hosts route them but never build them.
 4. **`@api` signatures are closed.** An `@api` type never exposes an `@internal` bundle type: not as parent, interface
    or trait, not in a parameter, return or property type, PHPDoc included (`list<T>`, `iterable<T>`, shapes). A member
    that must stay internal carries its own `@internal` tag. An `@api` class may implement an `@internal` port only
-   when it tags every method of that port `@internal`, as `WizardSubmissionRepository` does for the admin list and
+   when it tags every method of that port `@internal`, as `SubmissionRepository` does for the admin list and
    CSV export ports.
 5. **Docs name only `@api` types.** `docs/developer/extending/` and UPGRADE.md up to its class reference name only
    `@api` types. The class reference maps every v0.4.2 name, internal ones included, because host configuration may
@@ -73,8 +73,8 @@ and an `@internal` tag makes IDEs flag every migration. The test lists it as the
   runtime; a unit test over reflection gives the same guarantee with less code.
 - **`final` instead of `@internal`.** `final` stops extension, not use: hosts could still type-hint and call any
   class.
-- **Public message constructors.** Letting hosts dispatch `CompleteWizard` or the admin messages would freeze
-  `WizardFlowData` and the admin input objects, which still change with the admin UI.
+- **Public message constructors.** Letting hosts dispatch `CompleteSubmission` or the admin messages would freeze
+  `SubmissionFlowData` and the admin input objects, which still change with the admin UI.
 
 ## Affected contexts
 

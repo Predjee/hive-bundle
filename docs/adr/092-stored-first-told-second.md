@@ -47,3 +47,10 @@ what comes after it, until it is repaired; the failed message shows under *Proce
 - **An outbox table for every event.** Rejected for now: the few places where money moves have one change at a time, which one column holds. Events of the admin are dispatched while an editor is there to
   see an error.
 - **A lock around the call to the provider.** Rejected: a provider that is slow would hold up everybody on the same form.
+
+## Enforcement
+
+- `tests/Functional/Payment/PaymentInterruptionFunctionalTest.php`: what broke halfway is done later, once.
+- `tests/Integration/Payment/Infrastructure/Doctrine/PaymentClaimMySqlTest.php`: a webhook, a return and a double click at the same moment.
+- `tests/Integration/Ordering/Infrastructure/Doctrine/RefundReservationMySqlTest.php`: two refunds at once.
+- `tests/Integration/Warehouse/WarehouseGoodsMySqlTest.php`: shelf, stock and log together.

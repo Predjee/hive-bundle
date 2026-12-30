@@ -22,3 +22,9 @@ that stops halfway leaves nobody sure who has their money.
 
 - It cannot be undone. A new date is a copy of the event.
 - Who bought at the door hears nothing, and gets the money back at the door.
+
+## Enforcement
+
+- `tests/Functional/Ticket/TicketNewsFunctionalTest.php`: everybody hears it once, and what a cancelled ticket cost goes back.
+- `tests/Functional/Ticket/TicketMoneyFunctionalTest.php`: who pays after the event was called off.
+- `tests/Integration/Ticket/DoorMySqlTest.php`: who pays at that very moment.

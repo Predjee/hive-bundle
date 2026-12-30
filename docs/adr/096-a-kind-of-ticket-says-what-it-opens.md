@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-12-29). Replaces the part of [ADR 095](095-a-ticket-is-one-person-of-a-registration.md) that puts the rule on the form.
+Accepted (2026-12-29). Amended by [ADR 097](097-a-visit-ends-when-somebody-looks.md): a door can also scan who leaves.
+Replaces the part of [ADR 095](095-a-ticket-is-one-person-of-a-registration.md) that puts the rule on the form.
 
 ## Context
 
@@ -29,3 +30,8 @@ somebody chose and a ticket from the shop did not fit at all. Each could be a fe
 - One evening takes a setup with one part and one kind. The form still makes that by itself.
 - The names of kinds are in one language.
 - Seats with numbers, turnstiles and knowing who left again stay out of reach.
+
+## Enforcement
+
+- `tests/Unit/Ticket/JudgementTest.php` and `tests/js/tickets.test.mjs` run the same `tests/Fixtures/door-cases.json`, so the phone and the server agree.
+- `tests/Functional/Ticket/TicketKindsFunctionalTest.php`: kinds, places and what cannot be removed.

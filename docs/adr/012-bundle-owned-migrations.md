@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-27). Amended (2026-12-02): one exception for Sulu's `se_permissions`, see point 5.
+Accepted (2026-11-27). Amended by [ADR 084](084-a-site-has-the-tables-it-uses.md): every slice has migrations of its own. Amended (2026-12-02): one exception for Sulu's `se_permissions`, see point 5.
 Amended (2026-12-04): why the mapping uses attributes and not XML, see [Amendment](#amendment-attribute-mapping).
 Amended (2026-12-11) by [ADR 038](038-release-based-contracts.md): the release migration starts at the previous tag; no
 steps for databases of untagged builds.
@@ -38,7 +38,7 @@ MariaDB on shared hosting, and must be able to install fresh or upgrade from v0.
    configured models.
 
 4. **Doctrine stays in Infrastructure.** Aggregates are loaded and stored through repository interfaces in each
-   context's `Domain\Repository` (`WizardFormRepositoryInterface`, `WizardSubmissionRepositoryInterface`,
+   context's `Domain\Repository` (`FormRepositoryInterface`, `SubmissionRepositoryInterface`,
    `WebhookAttemptRepositoryInterface`, the Commerce repositories); read models and logs the application needs
    are ports in `Application` (`SentMailLogInterface`, `SubmissionAdminQueryInterface`,
    `ProcessingQueryInterface`). Implementations live in `<Context>\Infrastructure\Doctrine`. Domain models may

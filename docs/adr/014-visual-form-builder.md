@@ -9,7 +9,7 @@ Amended (2026-12-11): the block editor and `admin.form_editor` are removed in 0.
 ## Context
 
 Editors build a form on the *Steps* tab: the `hive_form_steps` form, whose `steps` property
-`WizardFieldMetadataVisitor` turns into nested Sulu `block` fields (steps → fields → row fields and choice
+`FieldMetadataVisitor` turns into nested Sulu `block` fields (steps → fields → row fields and choice
 options). It works, but long forms become a tall stack of collapsed blocks: no overview, no drag between steps,
 no field palette, and every setting of every type in one block form. 1.0 replaces that editor with a visual builder.
 
@@ -19,9 +19,9 @@ The constraints come from the 1.0 requirements and earlier ADRs:
   including configuration the admin does not know (custom field types, extension keys).
 - No schema change, no new required configuration, no separate frontend application, no extra host build step.
 - The admin save path already exists and is secured: `PUT /admin/api/hive/forms/{id}` (`hive_forms_update`) maps the
-  body to `WizardFormAggregateInput`, sends `ModifyWizardFormMessage` over `sulu_message_bus`
+  body to `FormAggregateInput`, sends `ModifyFormMessage` over `sulu_message_bus`
   ([ADR 003](003-admin-writes-via-sulu-message-bus.md)), and `FormStructureSynchronizer` and
-  `WizardDefinitionValidator` keep the definition valid, answering 422 when it is not.
+  `FormDefinitionValidator` keep the definition valid, answering 422 when it is not.
 - Field types declare their admin settings in `getSuluProperties()`; `FieldMetadataFactory` turns them, plus the
   common fields (width, name, label, required, mail flags), VAT and prefill fields, into Sulu form metadata. Custom
   field types get an admin form this way without JavaScript ([ADR 008](008-extension-model.md)).
@@ -33,7 +33,7 @@ The constraints come from the 1.0 requirements and earlier ADRs:
 1. **A field type, not a view.** The builder is a Sulu form field type `fw_steps_builder`, a React component in
    `assets/admin/form/builder/` registered by `registerForm()` like `fw_condition`. It edits the same `steps`
    value of the same `hive_form_steps` form. The form view, toolbar (*Save*), dirty state, permission checks, PUT
-   endpoint, `WizardFormAggregateInput`, message, synchronizer and validator stay as they are. There is no new
+   endpoint, `FormAggregateInput`, message, synchronizer and validator stay as they are. There is no new
    endpoint for saving and no schema change.
 
 2. **The value is the block editor's value.** The builder reads and writes the exact `steps` structure the block
@@ -41,7 +41,7 @@ The constraints come from the 1.0 requirements and earlier ADRs:
    `id`, `type`, `name`, `label`, `width`, `required`, `includeInAdminMail`, `includeInCustomerMail`,
    `conditions` and its type-specific config keys at the same level. Both editors can open what the other saved.
 
-3. **Settings come from the existing metadata.** With the builder on, `WizardFieldMetadataVisitor` declares
+3. **Settings come from the existing metadata.** With the builder on, `FieldMetadataVisitor` declares
    `steps` as `fw_steps_builder` and passes, as its Sulu `types` (the step type with the nested `fields` types,
    which Sulu hands to every field component), the per-type form metadata that
    `FieldMetadataFactory::createFromHandler()` already builds (including the condition fields from
@@ -53,8 +53,8 @@ The constraints come from the 1.0 requirements and earlier ADRs:
 4. **Unknown keys pass through.** The builder changes only the keys the editor edits. Every other key on a step,
    field, row field or option, known to the metadata or not, is carried through unchanged, in its original order.
    The builder never regenerates uuids, never renames a field and never normalises values it did not edit. On the
-   server this already holds: `WizardFieldDenormalizer` collects non-base keys into `rawConfig`, which becomes the
-   field `config`, and `WizardStepFieldResource` spreads `config` back onto the field on read.
+   server this already holds: `FieldDenormalizer` collects non-base keys into `rawConfig`, which becomes the
+   field `config`, and `StepFieldResource` spreads `config` back onto the field on read.
 
 5. **State logic outside React.** Loading, editing and saving the value, moving steps and fields, and computing
    condition sources live in plain ES modules under `assets/admin/form/builder/` with node tests in `tests/js`.
@@ -62,7 +62,7 @@ The constraints come from the 1.0 requirements and earlier ADRs:
    `conditionSources.js` and `ConditionBlockPreviewTransformer`; there is no new condition format
    ([ADR 011](011-one-condition-evaluator.md)).
 
-6. **The block editor stays available.** Optional configuration `yiggle_form_wizard.admin.form_editor` with the
+6. **The block editor stays available.** Optional configuration `yiggle_hive.admin.form_editor` with the
    values `blocks` and `builder` picks the editor. The default is `blocks` until every row of the
    [builder parity matrix](../developer/builder-parity.md) is done; then the default becomes `builder` and `blocks`
    is deprecated, with removal not before 2.0. A host never has to set the option.
@@ -76,14 +76,14 @@ The constraints come from the 1.0 requirements and earlier ADRs:
 
 ```mermaid
 flowchart LR
-    Visitor[WizardFieldMetadataVisitor] -->|form_editor: builder| Builder[fw_steps_builder]
+    Visitor[FieldMetadataVisitor] -->|form_editor: builder| Builder[fw_steps_builder]
     Visitor -->|form_editor: blocks| Blocks[Sulu block editor]
     Factory[FieldMetadataFactory] -->|per-type metadata| Builder
     Factory --> Blocks
     Builder -->|same steps value| Save[Sulu form view: Save]
     Blocks -->|same steps value| Save
-    Save -->|PUT hive_forms_update| Input[WizardFormAggregateInput]
-    Input --> Message[ModifyWizardFormMessage]
+    Save -->|PUT hive_forms_update| Input[FormAggregateInput]
+    Input --> Message[ModifyFormMessage]
     Message --> Sync[FormStructureSynchronizer]
 ```
 

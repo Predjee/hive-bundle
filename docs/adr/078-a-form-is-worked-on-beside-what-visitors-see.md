@@ -1,7 +1,8 @@
 # ADR 078: A form is worked on beside what visitors see
 
-- Status: accepted
-- Date: 2026-12-26
+## Status
+
+Accepted (2026-12-26).
 
 ## Context
 
@@ -21,6 +22,12 @@ The rows stay the one place a form is edited. What goes live is kept as a `FormV
 - Putting a version back loads its steps in the builder. Saving it is a save like any other.
 - What an option source offers is of today, also in an older version, and does not count as a change.
 - The last fifty versions are kept. Submissions do not need them, as they have a definition of their own.
+
+## Consequences
+
+*Positive.* An online form can be changed at rest, and a mistake is put back in one step.
+
+*Negative.* An editor has to know that settings and mails go live at once while questions wait. A version older than the last fifty is gone.
 
 ## Alternatives considered
 

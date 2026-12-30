@@ -37,3 +37,9 @@ needed.
 ## Affected contexts
 
 Picking, Shop.
+
+## Enforcement
+
+- `tests/Functional/Picking/PickingFunctionalTest.php`: rounds, shortages, sets and the permission.
+- `tests/Functional/Picking/PickingForAnotherShopFunctionalTest.php`: the same without the shop.
+- `deptrac.php`: nothing uses `Picking`.

@@ -44,17 +44,17 @@ against, so the next feature does not reopen it.
    ```
 
 2. **Visitor input is validated per field on the server.** Every step is a Symfony form built by
-   `DynamicWizardStepType`, with CSRF protection from `framework.csrf_protection`. Field type handlers validate the
-   value; client-side checks are a convenience only. Values from a page link (`WizardPrefill`) pass the same field
+   `DynamicStepType`, with CSRF protection from `framework.csrf_protection`. Field type handlers validate the
+   value; client-side checks are a convenience only. Values from a page link (`FlowPrefill`) pass the same field
    validation. Fixed-value and locked fields are *enforced*: the server writes the configured or linked value and
    ignores what the browser posts.
 3. **Spam and abuse limits run per session and per IP address.** `SpamGuard` combines a honeypot field
    (`_fw_hp`), a minimum time between opening and finishing a wizard, and fixed-window limits in the application
    cache (`AttemptLimiter`) for finished wizards, receipt previews and live validation. `DiscountCodeCheck` limits
    wrong discount codes per IP address and is the only place that decides whether a code applies, for both the step
-   and the receipt preview. A captcha (`yiggle_form_wizard.spam_protection.captcha`) is opt-in per form.
+   and the receipt preview. A captcha (`yiggle_hive.spam_protection.captcha`) is opt-in per form.
 4. **Uploads are private files.** Files are checked against the field's `FileKind` MIME types and its size limit
-   (capped by `yiggle_form_wizard.uploads.max_file_size_mb`), stored through `WizardFileStorageInterface` outside the
+   (capped by `yiggle_hive.uploads.max_file_size_mb`), stored through `FileStorageInterface` outside the
    web root, and never served by a public URL. During the wizard, `SessionUploadOwnership` ties each file to the
    visitor's session; afterwards only `SubmissionFileDownloadController` serves it, behind the Sulu security context
    `SubmissionAdminKeys::SECURITY_CONTEXT`, with a `Content-Disposition` attachment header built by `HeaderUtils`.
@@ -77,18 +77,18 @@ against, so the next feature does not reopen it.
    answer stays literal text. Mail headers are built through Symfony Mime, which rejects line breaks in addresses and
    subjects. CSV and spreadsheet exports prefix values that start with a formula character, full-width forms included.
 8. **Outgoing webhooks are signed, and receivers verify.** `SendWebhookHandler` sends
-   `X-Form-Wizard-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<body>">` with the webhook's secret, plus
-   `X-Form-Wizard-Event` and an `X-Form-Wizard-Delivery` id derived from submission, webhook and event, so retries
+   `X-Hive-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<body>">` with the webhook's secret, plus
+   `X-Hive-Event` and an `X-Hive-Delivery` id derived from submission, webhook and event, so retries
    repeat it. Replay protection is the receiver's job: it checks
    the signature, rejects old timestamps and ignores a delivery id it has already seen. Deliveries go through
    `NoPrivateNetworkHttpClient`, so a webhook URL cannot reach private or loopback addresses (no SSRF into the host's
    network); such a delivery fails once and is not retried.
 
 9. **Editors preview through a signed link.** `FormPreviewLinkController` (view permission on forms) returns a link
-   to the website route `/_wizard/form-preview/{id}`, signed with `yiggle_form_wizard.uri_signer` and valid for five
+   to the website route `/_hive/form-preview/{id}`, signed with `yiggle_hive.uri_signer` and valid for five
    minutes. Opening it stores a grant for that one form in the session (`FormPreviewAccess`, one hour) and redirects
    to the address without the signature. The preview runs on the website, because only there the host's layout and
-   assets load. `WizardRuntime` in preview mode never calls `WizardCompletionService::complete()`, so no submission,
+   assets load. `SubmissionFlow` in preview mode never calls `CompletionService::complete()`, so no submission,
    mail, payment or webhook exists; finishing only marks the session as completed. Responses carry `no-store` and
    `X-Robots-Tag: noindex`. The receipt preview accepts an unpublished form only with the same grant.
 
@@ -106,7 +106,7 @@ against, so the next feature does not reopen it.
   unless `framework.trusted_proxies` and `trusted_headers` are set. The limits then hit all visitors at once, or none
   when the proxy rotates addresses.
 - **The fake payment provider can be forced on.** It is enabled in debug mode only, unless a host sets
-  `yiggle_hive.commerce.payment.fake.enabled: true`. Its `fw_fake_payment` route lets anyone mark a payment as
+  `yiggle_hive.commerce.payment.fake.enabled: true`. Its `hive_fake_payment` route lets anyone mark a payment as
   paid, so that setting must never reach production. The bundle still boots with it, because staging environments
   without a provider account need it, but `yiggle:hive:check` reports an error for it outside debug mode.
 - **Webhook secrets are stored in plain text.** HMAC needs the secret itself, so it lives in the form's webhook
@@ -366,25 +366,25 @@ processing, discount codes, orders, VAT and VIES, invoices, refunds, shop settin
 
 - `tests/Unit/Submission/UserInterface/Security/SpamGuardTest.php` and
   `tests/Functional/Submission/SpamProtectionFunctionalTest.php`: honeypot, timing and per-IP limits.
-- `tests/Unit/Submission/UserInterface/Flow/WizardPrefillTest.php` and
-  `tests/Functional/Submission/WizardPrefillFunctionalTest.php`: link values are validated and locked fields
+- `tests/Unit/Submission/UserInterface/Flow/FlowPrefillTest.php` and
+  `tests/Functional/Submission/FlowPrefillFunctionalTest.php`: link values are validated and locked fields
   enforced.
-- `tests/Unit/Commerce/UserInterface/Discount/DiscountCodeCheckTest.php`: one decision and limit for discount codes.
-- `tests/Unit/Mail/Application/Template/MailTemplateRendererTest.php`: placeholders inside answers stay literal.
+- `tests/Unit/Discount/UserInterface/DiscountCodeCheckTest.php`: one decision and limit for discount codes.
+- `tests/Unit/Notification/Application/Mail/Template/MailTemplateRendererTest.php`: placeholders inside answers stay literal.
 - `tests/Unit/Submission/Infrastructure/Export/XlsxWriterTest.php` and
   `tests/Functional/Submission/ExportControllerFunctionalTest.php`: formula prefixes and export access.
-- `tests/Functional/Webhook/WebhookDeliveryFunctionalTest.php`: signature header format and private addresses
+- `tests/Functional/Notification/WebhookDeliveryFunctionalTest.php`: signature header format and private addresses
   refused.
 - `tests/Functional/Shared/FormObjectPermissionFunctionalTest.php`: a role without access to a form reaches none of
   its admin endpoints, and other forms stay reachable.
-- `tests/Functional/Commerce/StoredOrderLinesFunctionalTest.php`: order lines from the server only.
-- `tests/Functional/Commerce/RefundAdminFunctionalTest.php` and
-  `tests/Integration/Commerce/Infrastructure/Doctrine/RefundReservationMySqlTest.php`: refund permissions, server
+- `tests/Functional/Ordering/StoredOrderLinesFunctionalTest.php`: order lines from the server only.
+- `tests/Functional/Ordering/RefundAdminFunctionalTest.php` and
+  `tests/Integration/Ordering/Infrastructure/Doctrine/RefundReservationMySqlTest.php`: refund permissions, server
   amounts, replayed and parallel refunds.
-- `tests/Functional/Commerce/InvoiceDownloadFunctionalTest.php` and
-  `tests/Unit/Commerce/UserInterface/Http/InvoiceResponseTest.php`: signed, expiring, order-bound invoice links,
+- `tests/Functional/Invoicing/InvoiceDownloadFunctionalTest.php` and
+  `tests/Unit/Invoicing/UserInterface/Http/InvoiceResponseTest.php`: signed, expiring, order-bound invoice links,
   escaped invoice HTML and the invoice response headers.
-- `tests/Functional/Commerce/PaymentRetryFunctionalTest.php`: signed retry links and same-host POST.
+- `tests/Functional/Payment/PaymentRetryFunctionalTest.php`: signed retry links and same-host POST.
 - `tests/Functional/Invoicing/InvoiceLayoutAdminFunctionalTest.php`: the layout preview shows only an invoice the
   editor may read.
 - `tests/Unit/Invoicing/Application/EInvoice/Ubl/UblDocumentTest.php`: any customer text keeps the UBL well-formed.
@@ -392,7 +392,7 @@ processing, discount codes, orders, VAT and VIES, invoices, refunds, shop settin
   never over plain HTTP.
 - `tests/Unit/Payment/Application/PaymentMethodProcessorTest.php`: transfer only for an identified business on a
   form that offers it.
-- `tests/Functional/Commerce/ShopSettingsAdminFunctionalTest.php` and
+- `tests/Functional/Ordering/ShopSettingsAdminFunctionalTest.php` and
   `tests/Functional/Shared/AdminPermissionFunctionalTest.php`: the shop settings permission.
 - Guardrails a build fails on:
   - SQL: `tests/Support/PHPStan/SqlLiteralStringRule.php` (registered in `phpstan.neon`) requires literal query text

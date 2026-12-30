@@ -1,7 +1,8 @@
 # ADR 077: One clock between people and the database
 
-- Status: accepted
-- Date: 2026-12-26
+## Status
+
+Accepted (2026-12-26).
 
 ## Context
 
@@ -20,6 +21,12 @@ business, most followed the server, and two could disagree about one invoice.
 - The domain takes days and moments as arguments and never asks what time it is.
 - Scheduled tasks run on the same clock, so a summary at 7:00 is there at breakfast.
 - Lists and overviews in the admin send moments with their offset; the browser shows them on the clock of the editor.
+
+## Consequences
+
+*Positive.* What an editor fills in means the same on a screen, in a mail, in an export and on an invoice, whatever the server runs in.
+
+*Negative.* A server that moves to another PHP time zone reads the moments it stored differently. A business in two time zones has to choose one.
 
 ## Alternatives considered
 

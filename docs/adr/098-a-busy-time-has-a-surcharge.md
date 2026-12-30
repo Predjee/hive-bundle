@@ -20,3 +20,7 @@ A park asks more on a Saturday in the holidays. Prices per kind and per day make
 
 - A discount on a quiet day is the lowest price, with a surcharge on the others.
 - An amount per kind and time, such as a child that pays less extra, is not possible. Two kinds with times of their own are.
+
+## Enforcement
+
+`tests/Functional/Ticket/TicketPricesFunctionalTest.php`.

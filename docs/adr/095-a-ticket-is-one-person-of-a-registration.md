@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-12-29). The rule per form is replaced by [ADR 096](096-a-kind-of-ticket-says-what-it-opens.md).
+Accepted (2026-12-29). The rule per form is replaced by [ADR 096](096-a-kind-of-ticket-says-what-it-opens.md), the
+screen in the admin by [ADR 101](101-a-door-is-a-page-of-its-own.md).
 
 ## Context
 
@@ -32,3 +33,9 @@ Ticket shops solve this with events, sessions, seats and barcodes as products. T
   dependency, as npm does not install what a `file:` package needs once a site has a lock file.
 - `bacon/bacon-qr-code` is a requirement of the package now instead of a suggestion.
 - Turnstiles and numbered seats are out of reach. Somebody who needs those has a ticket system.
+
+## Enforcement
+
+- `tests/Functional/Ticket/TicketsFunctionalTest.php`: a ticket for everybody, in once a day, and visits that arrive later.
+- `tests/Integration/Ticket/DoorMySqlTest.php`: two doors and one ticket at the same moment.
+- `deptrac.php`: nothing uses `Ticket`.

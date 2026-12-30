@@ -19,11 +19,11 @@ Doctrine transport and `messenger:consume` from cron, not on a persistent worker
 
 ## Decision
 
-1. **The request stores, a worker processes.** `WizardCompletionService::complete()` dispatches
-   `CompleteWizard`, which `CompleteWizardHandler` handles synchronously (the caller needs its
+1. **The request stores, a worker processes.** `CompletionService::complete()` dispatches
+   `CompleteSubmission`, which `CompleteSubmissionHandler` handles synchronously (the caller needs its
    `CompleteWizardResult`, see `HandlesSynchronously`). The handler stores the submission through
-   `WizardSubmissionCreatorInterface`, which dispatches `WizardSubmissionCreatedEvent`. Then either:
-   - the submission is not held: dispatch `WizardSubmissionCompletedEvent` and the message `ProcessSubmission`;
+   `SubmissionCreatorInterface`, which dispatches `SubmissionCreatedEvent`. Then either:
+   - the submission is not held: dispatch `SubmissionCompletedEvent` and the message `ProcessSubmission`;
    - it is held by `CompletionGateInterface` (Commerce, [ADR 009](009-forms-core-commerce-optional.md)):
      return the gate's redirect. `PaymentStatusProcessor` dispatches the same event and message once the
      payment completes.
@@ -31,7 +31,7 @@ Doctrine transport and `messenger:consume` from cron, not on a persistent worker
 2. **Three messages leave the request.** `ProcessSubmission` (handled by `SendConfirmationMailsHandler`),
    `SendStatusMail` (`SendStatusMailHandler`, delayed for reminders) and `SendWebhook` (`SendWebhookHandler`,
    one per webhook and event, dispatched by `WebhookTrigger` on the created and completed events). Hosts route
-   exactly these three to `yiggle_form_wizard.processing.queue_transport` (default `async`); every other bundle
+   exactly these three to `yiggle_hive.processing.queue_transport` (default `async`); every other bundle
    message, including the admin commands of [ADR 003](003-admin-writes-via-sulu-message-bus.md), stays
    synchronous. The class names are `@api` for that routing.
 
@@ -44,8 +44,8 @@ Doctrine transport and `messenger:consume` from cron, not on a persistent worker
    status when it runs, so a payment made or a mail switched off in the meantime wins.
 
 4. **Failures go to Messenger's retry and failure transport.** A handler that fails throws; the transport's retry
-   strategy retries it and then moves it to `yiggle_form_wizard.processing.failure_transport`. A webhook answer
-   outside 2xx throws so it is retried with the same `X-Form-Wizard-Delivery` id; a URL that the policy refuses
+   strategy retries it and then moves it to `yiggle_hive.processing.failure_transport`. A webhook answer
+   outside 2xx throws so it is retried with the same `X-Hive-Delivery` id; a URL that the policy refuses
    throws `UnrecoverableMessageHandlingException` and is not retried. Every webhook attempt is recorded through
    `WebhookAttemptRepositoryInterface`. The `Processing` context shows queue, failed messages and worker
    heartbeat in the admin, where an editor can retry a failed message.
@@ -57,20 +57,20 @@ Doctrine transport and `messenger:consume` from cron, not on a persistent worker
 ```mermaid
 sequenceDiagram
     participant Visitor
-    participant WizardCompletionService
-    participant CompleteWizardHandler
+    participant CompletionService
+    participant CompleteSubmissionHandler
     participant Queue as queue transport
     participant Worker as messenger:consume
-    Visitor->>WizardCompletionService: finish last step
-    WizardCompletionService->>CompleteWizardHandler: CompleteWizard (sync)
-    CompleteWizardHandler->>CompleteWizardHandler: store, WizardSubmissionCreatedEvent
+    Visitor->>CompletionService: finish last step
+    CompletionService->>CompleteSubmissionHandler: CompleteSubmission (sync)
+    CompleteSubmissionHandler->>CompleteSubmissionHandler: store, SubmissionCreatedEvent
     alt not held
-        CompleteWizardHandler->>Queue: ProcessSubmission, SendWebhook
+        CompleteSubmissionHandler->>Queue: ProcessSubmission, SendWebhook
     else held by CompletionGateInterface
-        CompleteWizardHandler-->>Visitor: redirect to payment
+        CompleteSubmissionHandler-->>Visitor: redirect to payment
         Note over Queue: PaymentStatusProcessor dispatches ProcessSubmission on payment
     end
-    CompleteWizardHandler-->>Visitor: success page
+    CompleteSubmissionHandler-->>Visitor: success page
     Worker->>Queue: fetch
     Worker->>Worker: SendConfirmationMailsHandler / SendWebhookHandler
     Worker-->>Queue: throw = retry, then failure transport
@@ -91,7 +91,7 @@ content in messages.
 
 - **Send synchronously in the request.** Rejected: slow requests, and an SMTP or webhook failure becomes a
   visitor-facing error or a lost mail with no retry.
-- **Route every bundle message async (`Yiggle\FormWizardBundle\*`).** Rejected: `CompleteWizard` and the admin
+- **Route every bundle message async (`Yiggle\Hive\*`).** Rejected: `CompleteSubmission` and the admin
   commands return results the caller needs; `HandlesSynchronously` turns that mistake into a clear
   `Misconfiguration` error.
 - **Kernel terminate listener (`kernel.terminate`).** Rejected: no retry, no failure transport, no visibility,
@@ -104,10 +104,10 @@ content in messages.
 
 ## Enforcement
 
-- `tests/Unit/Submission/Application/MessageHandler/CompleteWizardHandlerTest.php`: held and not-held paths.
-- `tests/Unit/Mail/Application/MessageHandler/SendConfirmationMailsHandlerTest.php`: once-only sending and
+- `tests/Unit/Submission/Application/MessageHandler/CompleteSubmissionHandlerTest.php`: held and not-held paths.
+- `tests/Unit/Notification/Application/Mail/MessageHandler/SendConfirmationMailsHandlerTest.php`: once-only sending and
   release on failure.
-- `tests/Functional/Webhook/WebhookDeliveryFunctionalTest.php`: signed delivery, failure throws for retry.
+- `tests/Functional/Notification/WebhookDeliveryFunctionalTest.php`: signed delivery, failure throws for retry.
 - `tests/Functional/Processing/ProcessingAdminFunctionalTest.php`: processing signals and
   throughput in the admin.
 - In a host, `bin/console yiggle:hive:check` (`MessengerRoutingCheck`) fails on wrong routing; that is the only

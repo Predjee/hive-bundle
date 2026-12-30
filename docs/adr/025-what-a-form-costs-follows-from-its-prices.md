@@ -35,7 +35,7 @@ against a released version.
 1. **A form costs money when it has a price.** That means a price field (a handler implementing
    `PriceAwareFieldTypeHandlerInterface`, also inside a repeating group), a base price on a question, order lines
    from its kind, or a fixed amount above zero. `Form\Application\Pricing\FormPrices::onFields()` answers for the
-   questions; `WizardDefinitionValidator` uses it instead of its own scan. `Commerce\Application\Payment\FormCharges`
+   questions; `FormDefinitionValidator` uses it instead of its own scan. `Commerce\Application\Payment\FormCharges`
    adds the fixed amount and order lines and answers both questions of §4. The core reads them through
    `CommerceFeature::costsMoney()` and `collectsPayment()`, which answer false without commerce. Nothing is stored
    and there is no switch.

@@ -13,8 +13,8 @@ middlewares: `UnpackExceptionMiddleware` rethrows the handler's own exception in
 `LockMiddleware` and `DoctrineFlushMiddleware`, which flushes the unit of work once after the root message was
 handled, and only when the envelope carries `EnableFlushStamp`.
 
-Until 0.5.0 the bundle's admin controllers wrote themselves: `WizardFormAdminController` called
-`WizardFormAggregateUpdater` and `WizardFormRepositoryInterface::save()`, `DiscountCodeAdminController` validated the
+Until 0.5.0 the bundle's admin controllers wrote themselves: `FormAdminController` called
+`FormAggregateUpdater` and `FormRepositoryInterface::save()`, `DiscountCodeAdminController` validated the
 request and called `DiscountCodeRepositoryInterface::save()`. Every repository write flushed on its own. That has
 three costs:
 
@@ -23,7 +23,7 @@ three costs:
 - a write that touches several repositories (a form plus the payment settings other contexts attach to it) could be
   flushed halfway.
 
-The website side already dispatches `Submission\Application\Message\CompleteWizard` on the bus.
+The website side already dispatches `Submission\Application\Message\CompleteSubmission` on the bus.
 
 ## Decision
 
@@ -31,30 +31,30 @@ The website side already dispatches `Submission\Application\Message\CompleteWiza
 
    | Message | Handler returns |
    |---------|-----------------|
-   | `Form\Application\Admin\Message\CreateWizardFormMessage` | the new `WizardFormInterface` |
-   | `Form\Application\Admin\Message\ModifyWizardFormMessage` | the changed `WizardFormInterface` |
-   | `Form\Application\Admin\Message\RemoveWizardFormMessage` | nothing; an unknown form is a no-op |
+   | `Form\Application\Admin\Message\CreateFormMessage` | the new `FormInterface` |
+   | `Form\Application\Admin\Message\ModifyFormMessage` | the changed `FormInterface` |
+   | `Form\Application\Admin\Message\RemoveFormMessage` | nothing; an unknown form is a no-op |
    | `Commerce\Application\Admin\Message\CreateDiscountCodeMessage` | the new `DiscountCode` |
    | `Commerce\Application\Admin\Message\ModifyDiscountCodeMessage` | the changed `DiscountCode` |
    | `Commerce\Application\Admin\Message\RemoveDiscountCodeMessage` | nothing |
-   | `Submission\Application\Admin\Message\ModifySubmissionMessage` | the changed `WizardSubmissionInterface` |
+   | `Submission\Application\Admin\Message\ModifySubmissionMessage` | the changed `SubmissionInterface` |
    | `Submission\Application\Admin\Message\RemoveSubmissionMessage` | nothing; the uploaded files are deleted after the flush |
 
    Messages carry identifiers and the admin input, never entities. Form messages carry no locale: a form has one
    language ([ADR 001](001-one-language-per-form.md)).
 2. **Handlers** live in `<Context>/Application/Admin/MessageHandler`, are bound with
    `#[AsMessageHandler(bus: 'sulu_message_bus')]` and are only registered when `enable_sulu` is on, because the bus
-   only exists with Sulu. They never flush. Missing targets throw `WizardFormNotFound` / `DiscountCodeNotFound` /
+   only exists with Sulu. They never flush. Missing targets throw `FormNotFound` / `DiscountCodeNotFound` /
    `SubmissionNotFound`;
-   invalid input throws `InvalidWizardDefinition` / `InvalidDiscountCode` (the message is an `admin` translation key).
+   invalid input throws `InvalidFormDefinition` / `InvalidDiscountCode` (the message is an `admin` translation key).
 3. **Controllers** only build the message, dispatch it through `HandleTrait` in an `Envelope` with `EnableFlushStamp`,
    and map the exceptions to 404, 400 or 422. They inject the bus explicitly
    (`#[Autowire(service: 'sulu_message_bus')]`), so a host that changes `framework.messenger.default_bus` does not
    lose the flush middleware.
-4. **Repositories** do not flush in the write paths the handlers use: `WizardFormRepositoryInterface::add()` and
-   `remove()`, `DiscountCodeRepositoryInterface::add()` and `remove()` and `WizardSubmissionRepositoryInterface::remove()`
+4. **Repositories** do not flush in the write paths the handlers use: `FormRepositoryInterface::add()` and
+   `remove()`, `DiscountCodeRepositoryInterface::add()` and `remove()` and `SubmissionRepositoryInterface::remove()`
    only register the change.
-   `WizardFormRepositoryInterface::save()` keeps flushing for host scripts and console commands, as in 0.4.2.
+   `FormRepositoryInterface::save()` keeps flushing for host scripts and console commands, as in 0.4.2.
 
 ```mermaid
 sequenceDiagram
@@ -82,14 +82,14 @@ sequenceDiagram
 *Negative*
 
 - Admin writes need `sulu/messenger`. That is already a dependency of `sulu/sulu`, and the admin only exists with Sulu.
-- Code calling `WizardFormRepositoryInterface::remove()` outside the bus must flush itself. The method is new in
+- Code calling `FormRepositoryInterface::remove()` outside the bus must flush itself. The method is new in
   0.5.0, so no released caller relies on the old behaviour.
 - The messages are `@internal`; hosts change forms through the repositories and models
   ([ADR 005](005-public-api-boundary.md)).
 
 ## Alternatives considered
 
-- **Keep the application services (`WizardFormAggregateUpdater`) called from the controllers.** That leaves no hook
+- **Keep the application services (`FormAggregateUpdater`) called from the controllers.** That leaves no hook
   for Sulu's trash and activity integration and keeps flushes scattered over the repositories.
 - **Dispatch on the default bus and flush in the handlers.** That diverges from Sulu and nests flushes when one
   handler dispatches another message. A host with a different default bus would also skip Sulu's middleware.

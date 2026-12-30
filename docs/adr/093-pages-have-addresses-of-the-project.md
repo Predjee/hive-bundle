@@ -57,3 +57,9 @@ a site links to at one address.
 - **Sulu's `portal` route type.** Rejected: it puts `{prefix}` before every route, webhooks too, and a worker has no prefix to fill in.
 - **Redirecting the old addresses.** Rejected: a signature covers the address, so a redirect breaks it or signs again what somebody else sent.
 - **Slugs in the database.** Rejected for now: routes are compiled, and an address changes once in the life of a site.
+
+## Enforcement
+
+- `tests/Functional/Shop/PageAddressesFunctionalTest.php` and `tests/Unit/Shared/Infrastructure/Symfony/PageRoutesTest.php`: both addresses, per language and webspace.
+- `tests/Unit/Shared/AddressesVisitorsSeeTest.php`: a page a visitor sees can have an address of the site.
+- `tests/Unit/Shared/Infrastructure/Sulu/PageAddressCheckTest.php`: a page of an editor at the same address is named.

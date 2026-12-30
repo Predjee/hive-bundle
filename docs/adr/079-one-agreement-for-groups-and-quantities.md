@@ -1,7 +1,8 @@
 # ADR 079: One agreement for groups and quantities, and pages that stay the same for everybody
 
-- Status: accepted
-- Date: 2026-12-26
+## Status
+
+Accepted (2026-12-26).
 
 ## Context
 
@@ -19,6 +20,12 @@ and the checkout are personal. Who somebody is may be known by the account, or b
 - **Pages show what everybody pays.** While there are agreements with groups, each price carries a question, and the browser asks for all prices of a page at
   once at an address that is never cached. Without an answer the usual price stays; the cart is always right.
 - **`BuyerGroupsInterface` says who is in which group.** The account implements it; the shop works without one.
+
+## Consequences
+
+*Positive.* Pages stay in the cache for everybody, and a new kind of group only has to say who is in it.
+
+*Negative.* Who has a price of their own sees the usual one for a moment, until the browser has asked, and keeps seeing it without JavaScript; the cart is right.
 
 ## Alternatives considered
 

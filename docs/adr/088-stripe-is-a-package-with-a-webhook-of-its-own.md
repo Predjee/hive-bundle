@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-27). Builds on [ADR 087](087-a-package-for-every-slice.md).
+Accepted (2026-12-27). Builds on [ADR 068](068-bridges-live-beside-the-bundle.md).
 
 ## Context
 
@@ -31,3 +31,8 @@ when somebody goes back.
 ## Affected contexts
 
 Payment.
+
+## Enforcement
+
+- `tests/Functional/Shop/StripeFunctionalTest.php`, `tests/Unit/Bridge/StripeAnswersTest.php` and `tests/Unit/Bridge/StripeAmountTest.php`.
+- The CI job *Stripe bridge* asks `stripe-mock`, which checks every request against the description of the API.

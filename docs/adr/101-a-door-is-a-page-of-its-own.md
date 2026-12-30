@@ -48,3 +48,8 @@ sequenceDiagram
 - **An account with few rights.** Rejected: somebody has to make and remove twenty of them for one evening.
 - **An app from a store, on an API.** Rejected: an extra thing to install at the entrance, and to maintain. The requests of the app are not a public interface.
 - **A pin per event.** Rejected: short enough to guess or to shout, and it does not say who is who.
+
+## Enforcement
+
+- `tests/Functional/Ticket/GateFunctionalTest.php`: a phone without the link, a lost phone, another event, another site and the last day.
+- `tests/Unit/Shared/WebsitePostsAreGuardedTest.php`: what a phone sends goes through `PhoneAtDoor`.

@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-11-25)
+Accepted (2026-11-25). The part *without draft/live stages* is replaced by [ADR 078](078-a-form-is-worked-on-beside-what-visitors-see.md):
+an editor can work on a form while visitors keep the version that is live. One language per form stays.
 
 ## Context
 
@@ -17,7 +18,7 @@ wizard form does not. Everything an editor enters is stored once:
 - `hive_step_fields`: the JSON `overrides`.
 
 The texts the bundle ships (buttons, validation messages, receipt headings, defaults for empty settings) come from
-the `yiggle_form_wizard` translation domain (English and Dutch) and follow the current translator locale. In a web
+the `yiggle_hive` translation domain (English and Dutch) and follow the current translator locale. In a web
 request that is the request locale. In a Messenger worker it is the application's default locale, so
 `SubmissionMailComposer` renders the shipped mail texts of a German form in English (or Dutch) when the mail is
 sent asynchronously. The form itself does not know its language.
@@ -33,12 +34,12 @@ bundle are single-language.
 ## Decision
 
 A form has exactly one language. Multilingual sites create one form per language and select the matching form on
-the page of each locale through the `single_wizard_selection` (or `wizard_selection`) content type. The bundle does not translate editor-entered
+the page of each locale through the `single_hive_form_selection` (or `hive_form_selection`) content type. The bundle does not translate editor-entered
 text and has no draft/live stages for forms.
 
 The form records its language, so that work outside the request renders in the form's language:
 
-- `hive_forms.locale` (nullable string, `WizardFormInterface::getLocale(): ?string`). `null` means "the application's
+- `hive_forms.locale` (nullable string, `FormInterface::getLocale(): ?string`). `null` means "the application's
   default locale", which is also what every form upgraded from 0.4.2 gets.
 - The Sulu admin shows it as a select of the webspace locales on the form's *Details* tab.
 - Code that renders texts for a form outside the frontend request (mails, receipts, PDFs, webhook labels, the test
@@ -98,7 +99,7 @@ flowchart LR
 
 ## Affected contexts
 
-- `Form`: `WizardFormInterface::getLocale()`, the `hive_forms.locale` column, the admin form metadata.
+- `Form`: `FormInterface::getLocale()`, the `hive_forms.locale` column, the admin form metadata.
 - `Mail`: composition and branding switch to the form's locale; the test mail and confirmation resend do the same.
 - `Submission`, `Commerce`, `Webhook`: receipts, PDFs and webhook payload labels rendered outside the request use the
   form's locale.

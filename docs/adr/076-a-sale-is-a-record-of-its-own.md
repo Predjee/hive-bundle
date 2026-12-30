@@ -1,7 +1,8 @@
 # ADR 076: A sale is a record of its own
 
-- Status: accepted
-- Date: 2026-12-26
+## Status
+
+Accepted (2026-12-26).
 
 ## Context
 
@@ -17,6 +18,12 @@ regular prices at the moment asked, so the cart, the checkout, lists and the ear
 - A product has one sale at a time, running or still to come. One that has begun is ended, never rewritten or deleted.
 - Lists, the search index and cached pages hold a price from when they were made. A task every five minutes tells them when a sale began or
   ended. Until then they show the old price, while the cart and the checkout already charge the right one.
+
+## Consequences
+
+*Positive.* Nothing is switched at the start or the end of a sale, so nothing is wrong when a server stands still. What something cost before a sale stays known.
+
+*Negative.* Lists and cached pages can show the old price for up to five minutes.
 
 ## Alternatives considered
 

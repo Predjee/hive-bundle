@@ -1,7 +1,8 @@
 # ADR 072: What fits is a property, and what it fits is a product
 
-- Status: accepted
-- Date: 2026-12-26
+## Status
+
+Accepted (2026-12-26).
 
 ## Context
 

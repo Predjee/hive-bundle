@@ -12,7 +12,7 @@ folder behind a bundle-specific `EventBusInterface`. After the move to bounded c
 `Submission\Application\Event` and `Commerce\Domain\Event`. One of them, `WizardCompletedEvent`, was never dispatched,
 neither in v0.4.2 nor now.
 
-An event is a fact about the domain, carried by domain objects (`WizardFormInterface`, `WizardSubmissionInterface`,
+An event is a fact about the domain, carried by domain objects (`FormInterface`, `SubmissionInterface`,
 `SubmissionPayment`). Sulu keeps its domain events in `<Context>/Domain/Event` as well. Listeners in other contexts
 and in host code need one predictable place and one stable contract.
 
@@ -22,11 +22,11 @@ must not blur: an event says what happened; a message asks for work.
 ## Decision
 
 1. **Location.** Every event lives in `<Context>/Domain/Event` of the context that owns the fact. Today:
-   - `Submission\Domain\Event\WizardSubmissionCreatedEvent`
-   - `Submission\Domain\Event\WizardSubmissionCompletedEvent`
-   - `Commerce\Domain\Event\WizardPaymentInitiatedEvent`
-   - `Commerce\Domain\Event\WizardPaymentFailedEvent`
-2. **Shape.** An event is a `final readonly` class named `Wizard<Subject><PastTense>Event`, with public promoted
+   - `Submission\Domain\Event\SubmissionCreatedEvent`
+   - `Submission\Domain\Event\SubmissionCompletedEvent`
+   - `Payment\Domain\Event\PaymentInitiatedEvent`
+   - `Payment\Domain\Event\PaymentFailedEvent`
+2. **Shape.** An event is a `final readonly` class named `<Subject><PastTense>Event`, with public promoted
    properties and no parent class. It carries the domain objects involved, not ids, so listeners do not reload them.
    It has no behaviour and no dependency on Symfony.
 3. **Dispatch.** Application services dispatch events through Symfony's `EventDispatcherInterface`, synchronously, after
@@ -45,7 +45,7 @@ sequenceDiagram
     participant L as Listener (bundle or host)
     participant B as Messenger bus
     S->>DB: save submission / payment
-    S->>D: dispatch(WizardSubmissionCompletedEvent)
+    S->>D: dispatch(SubmissionCompletedEvent)
     D->>L: __invoke(event)
     L-->>B: dispatch(SendWebhook) for slow work
     S->>B: dispatch(ProcessSubmission)

@@ -1,7 +1,8 @@
 # ADR 073: What the site knows is an answer
 
-- Status: accepted
-- Date: 2026-12-26
+## Status
+
+Accepted (2026-12-26).
 
 ## Context
 

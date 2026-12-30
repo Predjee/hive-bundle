@@ -54,3 +54,7 @@ of the templates has to accept until a major release can change them together wi
   only where the name leaves PHP (Twig functions and the component), where it avoids clashes with other bundles.
 - **Rename block prefixes and posted field names too.** Would break every host template override and the website
   scripts for no gain in the PHP model.
+
+## Enforcement
+
+`tests/Unit/Shared/OldNamesTest.php`: no shipped file, test or tool uses a name from before Yiggle Hive.

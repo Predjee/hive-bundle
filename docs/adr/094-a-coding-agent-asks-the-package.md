@@ -31,3 +31,7 @@ Symfony AI Mate gives agents tools and skills from Composer packages. The Sulu t
 - The package is about 1 MB larger unpacked.
 - Mate is a beta of 1.0 at this moment. Only its attribute and its `composer.json` keys are used.
 - An assistant for visitors or editors is another subject: that is a module or a bridge, not this extension.
+
+## Enforcement
+
+`tests/Unit/Mate/MateExtensionTest.php`: every tool, page and type a skill names exists.

@@ -36,12 +36,12 @@ Payments exist to hold or confirm a submission, not as a product of their own.
    webhook fields, export columns, form admin sections, submission details, personal data, setup checks and
    processing signals.
 
-3. **One switch.** `yiggle_form_wizard.commerce.enabled` (default `true` during 0.x, so 0.4 hosts keep paying
+3. **One switch.** `yiggle_hive.commerce.enabled` (default `true` during 0.x, so 0.4 hosts keep paying
    forms) controls the whole context. `config/services/commerce.php` is loaded last and returns before
    registering any service when it is `false`, so the core aliases above stay in place; the Commerce
-   controllers are left out of `yiggle_form_wizard.routing.module_directories`, so no payment route exists; and
+   controllers are left out of `yiggle_hive.routing.module_directories`, so no payment route exists; and
    `CommerceAdmin` is not registered, so the admin shows no payment or discount views. `CommerceFeature` is the single runtime answer to "does commerce play a
-   part here" for admin, export, mails, webhooks and templates; templates ask `form_wizard_commerce_enabled()`.
+   part here" for admin, export, mails, webhooks and templates; templates ask `hive_costs_money(form)`.
 
 4. **Two lifecycles.** A submission's `SubmissionStatus` (`submitted`, `awaiting_payment`, `completed`,
    `cancelled`) is independent of its payment attempts' `PaymentStatus` in `Commerce`. The only coupling is the
@@ -99,7 +99,7 @@ off themselves until the default changes in a major release.
 
 - `composer deptrac` (`deptrac.php`): no core context lists `Commerce` in `$contextRules`, so any core use of a
   `Commerce` class fails the build.
-- `tests/Functional/Commerce/CommerceDisabledFunctionalTest.php` (kernel
+- `tests/Functional/Payment/CommerceDisabledFunctionalTest.php` (kernel
   `tests/Kernel/CommerceDisabledTestKernel.php`) asserts the container has no commerce services, the payment
   routes do not exist, and a form with an earlier price field completes without payment.
-- `tests/Functional/Commerce/CommercePaidFlowFunctionalTest.php` keeps the enabled path working end to end.
+- `tests/Functional/Payment/CommercePaidFlowFunctionalTest.php` keeps the enabled path working end to end.

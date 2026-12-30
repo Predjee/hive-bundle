@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-27). Builds on [ADR 087](087-a-package-for-every-slice.md).
+Accepted (2026-12-27). Holds for the modules of [ADR 090](090-one-package-with-modules.md) as well. Builds on [ADR 087](087-a-package-for-every-slice.md).
 
 ## Context
 
@@ -35,3 +35,7 @@ text of the shop could only change with a release of the core.
 ## Affected contexts
 
 All.
+
+## Enforcement
+
+`tests/Unit/Shared/TranslationKeysTest.php`: a package brings the texts it uses, both languages have them, and none is left over.

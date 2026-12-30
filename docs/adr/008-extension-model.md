@@ -24,17 +24,17 @@ there is a short, documented list of places a host may hook into.
 A host extends the bundle in exactly five ways. Every type named below is `@api` ([ADR 005](005-public-api-boundary.md))
 and documented in `docs/developer/extending/`.
 
-1. **Attributes for plug-ins with a key.** A class with `#[AsWizardFieldType('key')]` implementing
-   `WizardFieldTypeHandlerInterface` is a field type; a class with `#[AsPaymentProvider('alias')]` implementing
+1. **Attributes for plug-ins with a key.** A class with `#[AsFieldType('key')]` implementing
+   `FieldTypeHandlerInterface` is a field type; a class with `#[AsPaymentProvider('alias')]` implementing
    `PaymentProviderInterface` is a payment provider (Commerce only). The bundle turns the attribute into a tag
-   (`AsWizardFieldType::TAG`, `AsPaymentProvider::TAG`) and collects the tagged services in an `@internal`
-   registry (`WizardFieldTypeRegistry`, `PaymentProviderRegistry`). `UniqueTaggedKeysPass` fails the container
-   build when two services claim the same key. `make:wizard-field-type` and `make:wizard-payment-provider`
+   (`AsFieldType::TAG`, `AsPaymentProvider::TAG`) and collects the tagged services in an `@internal`
+   registry (`FieldTypeRegistry`, `PaymentProviderRegistry`). `UniqueTaggedKeysPass` fails the container
+   build when two services claim the same key. `make:hive-field-type` and `make:hive-payment-provider`
    generate both.
 
 2. **Autoconfigured interfaces for contributions without a key.** Implementing the interface is enough; its
    `#[AutoconfigureTag]` adds the service to the place that reads them:
-   `FormSettingsSectionInterface` ([ADR 016](016-settings-sections-in-php.md)), `WizardFormListColumnInterface`,
+   `FormSettingsSectionInterface` ([ADR 016](016-settings-sections-in-php.md)), `FormListColumnInterface`,
    `SubmissionListColumnInterface`,
    `LifecycleMailTypeProviderInterface` and `PersonalDataSectionInterface`. Interfaces with the same mechanism
    that are `@internal` (for example `SubmittedDataProcessorInterface`, `MailContextProviderInterface`,
@@ -57,15 +57,15 @@ and documented in `docs/developer/extending/`.
    ([ADR 012, amendment "attribute mapping"](012-bundle-owned-migrations.md#amendment-attribute-mapping)).
 
 5. **Template overrides and a class map for markup.** Templates under `templates/<context>/` render semantic
-   HTML with stable `yw-*` hook classes. A host styles them through `yiggle_form_wizard.theme.classes`,
-   `theme.heading_level` and `theme.page_template`, adds mail designs through `yiggle_form_wizard.mail.templates`,
-   and overrides any template through Symfony's `templates/bundles/YiggleFormWizardBundle/` mechanism. The
+   HTML with stable `hive-*` hook classes. A host styles them through `yiggle_hive.theme.classes`,
+   `theme.heading_level` and `theme.page_template`, adds mail designs through `yiggle_hive.mail.templates`,
+   and overrides any template through Symfony's `templates/bundles/YiggleHiveBundle/` mechanism. The
    template list, blocks, Twig functions and the JavaScript contract an override must keep are documented in
    `docs/developer/extending/`.
 
 ```mermaid
 flowchart LR
-    Host[Host code] -->|"#[AsWizardFieldType] / #[AsPaymentProvider]"| Registry[Registries]
+    Host[Host code] -->|"#[AsFieldType] / #[AsPaymentProvider]"| Registry[Registries]
     Host -->|implements autoconfigured interface| Tagged[Tagged collections]
     Host -->|aliases or decorates| Port[Single-answer ports]
     Host -->|objects.*.model| Models[Aggregate roots]
@@ -111,8 +111,5 @@ providers), `Shared` (object configuration, `UniqueTaggedKeysPass`); `templates/
   `@internal` types, and fails when `docs/developer/extending/` names an `@internal` type.
 - `tests/Unit/Shared/Infrastructure/Symfony/DependencyInjection/Compiler/UniqueTaggedKeysPassTest.php` keeps
   duplicate keys a build error.
-- `tests/Functional/Shared/ExtendedModelFunctionalTest.php` (kernel `tests/Kernel/ExtendedModelTestKernel.php`,
-  fixtures in `tests/Fixtures/Extension/`) boots a host with replaced models and an own admin section.
-- `config/definition.php` rejects a `model` that does not extend the `Base*` class when the container is built.
 - "Only these five ways" itself is checked in code review: no tool can tell an intended extension point from an
   accidental one, which is why ADR 005 makes the accidental ones `@internal`.

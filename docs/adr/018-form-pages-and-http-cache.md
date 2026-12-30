@@ -6,7 +6,7 @@ Accepted (2026-12-03)
 
 ## Context
 
-A page that embeds a form block is rendered by `WizardContentController`, which extends Sulu's `ContentController`.
+A page that embeds a form block is rendered by `FormContentController`, which extends Sulu's `ContentController`.
 Sulu sets the page's shared cache headers from the template's cache lifetime (`CacheLifetimeEnhancer`), and its
 content resolver tags the page with the uuid of every resource it references, so also the form's uuid under the
 resource key `hive_forms`.
@@ -23,8 +23,8 @@ time and cannot be announced by an event: the closing date (*open until*) and pl
    already sends every response that used the session `private`, and Symfony HttpCache and Varnish (Sulu's VCL) do
    not store private responses or responses that set a cookie. The bundle adds no header rules of its own. Instead a
    visitor's first view of a form, a GET without a session cookie, reads and writes no session:
-   `VisitorSession::exists()` guards the reads in `WizardPrefill`, `MergingSessionDataStorage`,
-   `DynamicWizardStepType`, `WizardRuntime` (return URL) and `SessionWizardCompletionState`. Everything that carries
+   `VisitorSession::exists()` guards the reads in `FlowPrefill`, `MergingSessionDataStorage`,
+   `DynamicStepType`, `SubmissionFlow` (return URL) and `SessionCompletionState`. Everything that carries
    visitor state (posted steps, prefill and `return_to` links, finished, held and payment views) uses the session and
    is therefore private.
 2. **The spam guard's opening time travels in the form.** `SpamGuard::observe()` no longer writes on a GET. The form
@@ -33,12 +33,12 @@ time and cannot be announced by an event: the closing date (*open until*) and pl
 3. **A session CSRF token keeps the page private.** The form's CSRF token is then stored in the session, so even the
    first view is private. A host that wants form pages in a shared cache uses Symfony's stateless `submit` token
    (default in the Symfony 7.2+ recipe).
-4. **Time-based availability caps the shared lifetime.** For each mounted form `WizardPageCacheLifetime` lowers
+4. **Time-based availability caps the shared lifetime.** For each mounted form `FormPageCacheLifetime` lowers
    Sulu's request cache lifetime (`CacheLifetimeRequestStore::setCacheLifetime`, which only lowers) to the seconds
    left until *open until*, and to `capacity.reservation_minutes` when the form limits places
    (`CapacityService::limitsPlaces`).
-5. **Changes clear the page.** `ModifyWizardFormMessageHandler` (every save, including status and settings),
-   `RemoveWizardFormMessageHandler` (trash) and `WizardFormTrashItemHandler::restore` call
+5. **Changes clear the page.** `ModifyFormMessageHandler` (every save, including status and settings),
+   `RemoveFormMessageHandler` (trash) and `FormTrashItemHandler::restore` call
    `FormPageCacheInvalidatorInterface::invalidate()`. The Sulu implementation `SuluFormPageCacheInvalidator` calls
    `CacheManagerInterface::invalidateReference('hive_forms', $uuid)` on `sulu_http_cache.cache_manager`, as Sulu's own
    bundles do for their resources. Sulu defines that service only when a proxy client is configured; without one the
@@ -75,6 +75,6 @@ cache lifetime, session guards, spam guard; Application: `CapacityService`; Infr
 
 `tests/Functional/Submission/FormPageHttpCacheFunctionalTest.php` (stateless CSRF) and
 `FormPageHttpCacheSessionCsrfFunctionalTest.php` (session CSRF) cover the headers;
-`tests/Unit/Submission/UserInterface/HttpCache/WizardPageCacheLifetimeTest.php` the lifetimes;
+`tests/Unit/Submission/UserInterface/HttpCache/FormPageCacheLifetimeTest.php` the lifetimes;
 `tests/Functional/Form/FormPageCacheInvalidationFunctionalTest.php` invalidation on save, trash and restore. A new
 session read on the first view makes the stateless test fail.

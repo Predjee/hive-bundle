@@ -19,3 +19,7 @@ behind it, and one answer can be for a whole family of which one person moves.
 ## Consequences
 
 - An export of the answers still has the first time. The list of tickets has the right one.
+
+## Enforcement
+
+`tests/Functional/Ticket/OtherTimeFunctionalTest.php`; `tests/Integration/Ticket/DoorMySqlTest.php` for the last place and for two who swap.

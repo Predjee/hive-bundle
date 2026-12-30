@@ -30,13 +30,13 @@ the handlers are the single place where every admin change to a form passes.
    (created, modified, removed; the trash item handler records restored) through the
    `Form\Application\Admin\FormActivityLogInterface` port. Its Sulu adapter,
    `Form\Infrastructure\Sulu\Activity\SuluFormActivityLog`, turns each entry into a
-   `Form\Infrastructure\Sulu\Activity\WizardForm*ActivityEvent` and hands it to Sulu's `DomainEventCollectorInterface`.
-   The events extend `WizardFormActivityEvent`, which carries the form uuid and title (not the entity, so a removed
+   `Form\Infrastructure\Sulu\Activity\Form*ActivityEvent` and hands it to Sulu's `DomainEventCollectorInterface`.
+   The events extend `FormActivityEvent`, which carries the form uuid and title (not the entity, so a removed
    form can still be described) and the raw admin payload. Resource key is `FormAdminKeys::RESOURCE_KEY` (`hive_forms`),
    security context `FormAdminPermissions::SECURITY_CONTEXT`. Sulu dispatches them after the flush; the handlers never
    dispatch themselves. The activity texts are the `sulu_activity.resource.hive_forms` and
    `sulu_activity.description.hive_forms.*` keys in `translations/admin.*.yaml`. Trash and references follow the same
-   shape: `FormTrashInterface` (adapter `SuluFormTrash`) and `FormReferencesInterface` (adapter `WizardFormReferences`),
+   shape: `FormTrashInterface` (adapter `SuluFormTrash`) and `FormReferencesInterface` (adapter `FormReferences`),
    so the admin use case and controller depend on no Sulu class (ADR 007). Submissions follow the same pattern: `Submission\Application\Admin\SubmissionActivityLogInterface` records modified and removed as
    `Submission*ActivityEvent` under resource key `hive_submissions`, titled with the form title; they have no trash.
    Every other admin delete is logged the same way: `Commerce\Application\Admin\CommerceActivityLogInterface`
@@ -55,15 +55,15 @@ the handlers are the single place where every admin change to a form passes.
    selection; there is no global Doctrine filter.
 
    - `BaseWizardForm::$trashedAt` (`hive_forms.trashed_at`) with `moveToTrash()` / `restoreFromTrash()`.
-   - `RemoveWizardFormMessageHandler` trashes the form and calls `TrashManagerInterface::store()`.
-   - `Form\Infrastructure\Sulu\Trash\WizardFormTrashItemHandler` stores, restores (collecting
-     `WizardFormRestoredActivityEvent`) and removes for good; its restore configuration opens the form's edit view.
-   - `WizardFormRepositoryInterface`'s finders skip trashed forms; `findTrashedByUuid()` and
+   - `RemoveFormMessageHandler` trashes the form and calls `TrashManagerInterface::store()`.
+   - `Form\Infrastructure\Sulu\Trash\FormTrashItemHandler` stores, restores (collecting
+     `FormRestoredActivityEvent`) and removes for good; its restore configuration opens the form's edit view.
+   - `FormRepositoryInterface`'s finders skip trashed forms; `findTrashedByUuid()` and
      `findAllIncludingTrashed()` (retention) reach them. The admin list filters on the hidden `trashedAt` list
      property.
 
 4. **References come from the content property, not a refresher of our own.** Forms do not embed other resources, so
-   the bundle has nothing to refresh. `Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver` returns
+   the bundle has nothing to refresh. `Form\Infrastructure\Sulu\Content\FormSelectionPropertyResolver` returns
    `ContentView::createResolvableWithReferences()` with resource key `hive_forms`; Sulu's existing refreshers then store
    a reference per page, snippet or article, locale and stage whenever that content is saved, or on
    `sulu:reference:refresh`.
@@ -71,7 +71,7 @@ the handlers are the single place where every admin change to a form passes.
    - `FormAdmin` adds Sulu's *Insights* resource tab to the form edit view, as on media: the activity list
      (`ActivityViewBuilderFactoryInterface`) and the reference list (`ReferenceViewBuilderFactoryInterface`), each only
      with its bundle installed and its permission granted. Tab order 6144 keeps it after the tabs other contexts add.
-   - `Form\Infrastructure\Sulu\Reference\WizardFormReferences` lists the referencing resources, one per resource
+   - `Form\Infrastructure\Sulu\Reference\FormReferences` lists the referencing resources, one per resource
      across locales and stages; without SuluReferenceBundle it returns none.
    - `DELETE /admin/api/hive/forms/{id}` answers 409 with Sulu's referencing-resources payload (code 1106) while the form
      is referenced, unless `force=true`. Sulu's delete toolbar action and list show their "delete anyway?" dialog and
@@ -80,7 +80,7 @@ the handlers are the single place where every admin change to a form passes.
 5. **Admin search follows the activity.** Forms are a resource of Sulu's admin search (`sulu_search.admin.resources`,
    prepended only when SuluSearchBundle is installed), opening the edit view and limited to the forms security
    context. `Form\Infrastructure\Sulu\Search\AdminFormReindexProvider` feeds the `admin` index with the title of every
-   form that is not trashed; `AdminFormIndexListener` listens to the four `WizardForm*ActivityEvent`s and asks Sulu to
+   form that is not trashed; `AdminFormIndexListener` listens to the four `Form*ActivityEvent`s and asks Sulu to
    reindex that one form, so a trashed form's document is deleted and a restored one comes back. Forms are not
    localised in the admin, so the documents carry no locale.
 
@@ -91,9 +91,9 @@ sequenceDiagram
     participant A as DomainEventCollector
     participant F as Sulu flush middleware
     participant L as Activity log
-    C->>H: Create / Modify / Remove WizardForm message
+    C->>H: Create / Modify / Remove Form message
     H->>H: change the form
-    H->>A: collect(WizardForm*ActivityEvent)
+    H->>A: collect(Form*ActivityEvent)
     F->>F: flush
     F-->>A: postFlush
     A->>L: store activity
@@ -116,7 +116,7 @@ sequenceDiagram
   forms; a new query that forgets it shows a trashed form. The finders exclude them by default, so only new queries
   outside them carry this risk.
 - References are only as fresh as the last save of the embedding content: a host upgrading from v0.4.2 must run
-  `sulu:reference:refresh` once, and a form embedded through a property type other than `single_wizard_selection`
+  `sulu:reference:refresh` once, and a form embedded through a property type other than `single_hive_form_selection`
   is not tracked.
 - The test kernel does not load Sulu's ActivityBundle; it replaces `DomainEventCollectorInterface` with
   `Tests\Support\Shared\RecordingDomainEventCollector`.
@@ -149,5 +149,5 @@ the admin controller), `Submission` (hard delete on purge).
 matching activity event for `hive_forms`. `tests/Functional/Form/FormTrashFunctionalTest` runs the trash
 round trip through Sulu's `TrashManager`: remove hides the form from every finder, the admin detail and the website
 while its submissions and files stay; restore brings it back; removing the trash item deletes it with its submissions
-and files. `tests/Unit/Form/Infrastructure/Sulu/Reference/WizardFormReferencesTest` asserts that the selection
+and files. `tests/Unit/Form/Infrastructure/Sulu/Reference/FormReferencesTest` asserts that the selection
 property declares the `hive_forms` reference and that referencing resources are listed once each.

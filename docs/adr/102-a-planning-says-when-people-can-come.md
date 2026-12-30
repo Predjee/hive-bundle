@@ -1,10 +1,10 @@
-# 102. A planning says when people can come
+# ADR 102: A planning says when people can come
 
 Date: 2026-12-29
 
 ## Status
 
-Accepted
+Accepted (2026-12-29). Builds on [ADR 096](096-a-kind-of-ticket-says-what-it-opens.md).
 
 ## Context
 
@@ -25,3 +25,8 @@ a usual week was, so nobody could see what was different. A park with a water pa
 - Closing one day is a period of one day without hours, not a list of exceptions of another kind.
 - A part with its own times has no surcharge: what it costs is the ticket that opens it.
 - Calling off one time of one part is not possible, as the ticket also opens the rest. Tell those people, and they choose another time.
+
+## Enforcement
+
+- `tests/Unit/Ticket/WeekPlanTest.php` and `tests/js/ticket_planning.test.mjs` run the same `tests/Fixtures/plan-cases.json`.
+- `tests/Functional/Ticket/PlanningFunctionalTest.php`: times follow the rules, and nobody loses theirs.

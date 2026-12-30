@@ -1,7 +1,8 @@
 # ADR 074: The law of a market is content and a check
 
-- Status: accepted
-- Date: 2026-12-26
+## Status
+
+Accepted (2026-12-26).
 
 ## Context
 

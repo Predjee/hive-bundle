@@ -20,13 +20,13 @@ trash, activity and references, so following it keeps the two codebases readable
 ## Decision
 
 1. **Contexts.** `src/` holds eight bounded contexts, each a top-level namespace under
-   `Yiggle\FormWizardBundle\`:
+   `Yiggle\Hive\`:
 
    | Context | Owns |
    |---------|------|
    | `Shared` | Building blocks every context may use: Doctrine model replacement, compiler passes, setup checks. |
-   | `Form` | The form definition: `WizardFormInterface`, steps, fields, field types, conditions, mail settings. |
-   | `Submission` | The website wizard and what a visitor sends: `WizardSubmissionInterface`, flow, completion, export, privacy. |
+   | `Form` | The form definition: `FormInterface`, steps, fields, field types, conditions, mail settings. |
+   | `Submission` | The website wizard and what a visitor sends: `SubmissionInterface`, flow, completion, export, privacy. |
    | `Upload` | Files uploaded through file fields and their storage. |
    | `Mail` | Confirmation, notification and lifecycle mails. |
    | `Webhook` | Outgoing webhooks and their attempts. |
@@ -69,7 +69,7 @@ trash, activity and references, so following it keeps the two codebases readable
    No core context depends on `Commerce`; core code that needs a price or a payment asks an `Application`
    port that Commerce implements ([ADR 009](009-forms-core-commerce-optional.md)).
 
-4. **One composition root.** `YiggleFormWizardBundle` only wires: it imports `config/definition.php` for the
+4. **One composition root.** `YiggleHiveBundle` only wires: it imports `config/definition.php` for the
    configuration tree, `config/services/<context>.php` per context in `CONTEXTS` order (Commerce last, so it
    can replace core aliases) and every file in `config/prepend/` for configuration of other bundles. It is the
    only class allowed to reference every context. Templates follow the same split (`templates/<context>/`).

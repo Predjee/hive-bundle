@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-12-25). The bridges themselves are still to be built. Extends
+Accepted (2026-12-25). WooCommerce is built
+([ADR 068](068-bridges-live-beside-the-bundle.md)); the others are open. Extends
 [ADR 064](064-ask-hive-first-then-what-is-connected.md).
 
 ## Context

@@ -23,3 +23,8 @@ looks. And a door loaded every ticket there is: 50,000 of them took 472 MB of me
 - 50,000 tickets take 30 MB and the first page is there in half a second. A test keeps a page under 40 MB.
 - Without a connection a door does not know who chose another day.
 - Who leaves without being scanned stays inside until five in the morning. That is what the number on the screen then says.
+
+## Enforcement
+
+- `tests/Functional/Ticket/TicketsFunctionalTest.php`: who is inside, and what a door keeps today.
+- `tests/Integration/Ticket/DoorMySqlTest.php`: a page of tickets stays under 40 MB.
