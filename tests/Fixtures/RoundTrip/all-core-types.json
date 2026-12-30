@@ -66,6 +66,37 @@
                         "max": "2020-12-31"
                     },
                     {
+                        "type": "date",
+                        "name": "startDay",
+                        "label": "First day",
+                        "minDays": 0,
+                        "maxDays": 60
+                    },
+                    {
+                        "type": "time",
+                        "name": "callAt",
+                        "label": "When may we call?",
+                        "min": "09:00",
+                        "max": "17:30",
+                        "help": "On working days"
+                    },
+                    {
+                        "type": "url",
+                        "name": "website",
+                        "label": "Website"
+                    },
+                    {
+                        "type": "color",
+                        "name": "favourite",
+                        "label": "Favourite colour"
+                    },
+                    {
+                        "type": "iban",
+                        "name": "account",
+                        "label": "Bank account",
+                        "required": true
+                    },
+                    {
                         "type": "number",
                         "name": "height",
                         "label": "Height in metres",
@@ -165,7 +196,10 @@
                                 "type": "option",
                                 "label": "Child",
                                 "value": "child",
-                                "price": 12.5
+                                "price": 12.5,
+                                "image": {
+                                    "id": 4
+                                }
                             }
                         ]
                     },
@@ -184,7 +218,10 @@
                         "type": "file_upload",
                         "name": "photo",
                         "label": "Photo",
-                        "kinds": ["images", "pdf"],
+                        "kinds": [
+                            "images",
+                            "pdf"
+                        ],
                         "maxFiles": 2,
                         "maxSizeMb": 5,
                         "help": "A recent photo"
@@ -239,7 +276,11 @@
                 "source": "web",
                 "terms": true,
                 "country": "BE",
-                "vatNumber": "BE0123456789"
+                "vatNumber": "BE0123456789",
+                "callAt": "10:15",
+                "website": "https://example.test",
+                "favourite": "#c77700",
+                "account": "NL91ABNA0417164300"
             },
             "0192e7a0-0000-7000-8000-00000000a002": {
                 "newsletter": true,

@@ -31,9 +31,16 @@ yiggle_hive:
         max_rows: 'Voeg maximaal {{ limit }} rijen toe.'
       tel_format: 'Ongeldige telefoonnummerformaat'
       email_format: 'Ongeldige e-mailadresformaat'
+      url_format: 'Vul een webadres in, zoals www.voorbeeld.nl.'
+      color_format: 'Vul een kleur in, zoals #c77700.'
+      iban_format: 'Dit is geen geldig rekeningnummer (IBAN).'
       date:
-        min: 'Datum moet na'
-        max: 'Datum moet voor'
+        min: 'Kies %date% of later.'
+        max: 'Kies %date% of eerder.'
+      time:
+        min: 'Kies %first% of later.'
+        max: 'Kies %last% of eerder.'
+        between: 'Kies een tijd van %first% tot en met %last%.'
       range:
         between: 'Vul een waarde in van {{ min }} tot en met {{ max }}'
         min: 'Minimum moet groter zijn dan'
@@ -77,6 +84,8 @@ yiggle_hive:
       'no': Nee
   submission:
     rating: '{value} van de {most}'
+    color:
+      pick: 'Kies een kleur'
     signature:
       draw: 'Teken hier je handtekening'
       type: 'Of typ je naam'

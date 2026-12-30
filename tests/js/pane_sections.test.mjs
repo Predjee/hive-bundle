@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { answerRows, renderableSections, sectionTypes } from '../../assets/admin/submission/sections/sectionRules.js';
+import { answerRows, isAddress, isColor, renderableSections, sectionTypes } from '../../assets/admin/submission/sections/sectionRules.js';
 
 test('the pane knows the section types of the detail response', () => {
   assert.deepEqual(sectionTypes().sort(), ['answers', 'documents', 'goods', 'history', 'money', 'notice']);
@@ -72,4 +72,12 @@ test('goods without a whole number of them are left out rather than guessed', ()
   const goods = { type: 'goods', items: [{ quantity: 2, label: 'Classic tee', number: 'TS-1' }] };
   assert.equal(renderableSections([goods]).length, 1);
   assert.equal(renderableSections([{ type: 'goods', items: [{ label: 'Classic tee' }] }]).length, 0);
+});
+
+test('a colour and a web address are recognised only when they are the whole answer', () => {
+  assert.equal(isColor('#c77700'), true);
+  assert.equal(isColor('#c77700;x'), false);
+  assert.equal(isAddress('https://www.example.com/a'), true);
+  assert.equal(isAddress('see https://www.example.com'), false);
+  assert.equal(isAddress('javascript:alert(1)'), false);
 });

@@ -129,6 +129,9 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
         $unavailable = [CapacityService::CLOSED, CapacityService::FULL, 'sold_out'];
 
         return [
+            'yiggle_hive.form.validation.time.' => ['yiggle_hive', ['min', 'max', 'between']],
+            'yiggle_hive.form.validation.date.' => ['yiggle_hive', ['min', 'max']],
+            'yiggle_hive.form.validation.age.' => ['yiggle_hive', ['min', 'max']],
             // The admin JavaScript names the general mail variables the server lists; a paid online form gets them all.
             'yiggle_hive.form.mail_variables.' => ['admin', self::service(MailVariableBuilder::class)->generalVariableNames($this->formPaidOnline())],
             'yiggle_hive.tickets.state.' => ['admin', array_column(TicketState::cases(), 'value')],

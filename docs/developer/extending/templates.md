@@ -309,6 +309,8 @@ stay auto-escaped.
 | `scale_step` | `hive-scale__step` |
 | `scale_input` | `hive-scale__input` |
 | `scale_end` | `hive-scale__end` |
+| `color` | `hive-color` |
+| `color_picker` | `hive-color__picker` |
 | `signature` | `hive-signature` |
 | `signature_pad` | `hive-signature__pad` |
 | `signature_tools` | `hive-signature__tools` |

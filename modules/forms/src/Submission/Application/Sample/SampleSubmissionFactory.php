@@ -73,6 +73,10 @@ final readonly class SampleSubmissionFactory
             'date' => $this->clock->today()->format('Y-m-d'),
             'tel' => '0612345678',
             'country' => 'NL',
+            'time' => '10:00',
+            'url' => 'https://www.example.com',
+            'color' => '#c77700',
+            'iban' => 'NL91ABNA0417164300',
             'repeatable_group' => [$this->row(FieldConfig::of($config)->namedRowFields(), $email)],
             default => $this->translator->trans('yiggle_hive.mail.test_mail.sample', [
                 '%field%' => $label ?: $type,

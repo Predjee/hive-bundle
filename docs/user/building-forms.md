@@ -116,11 +116,16 @@ readers announce every change, for example "Field "Email" moved to position 2 of
 | Text field, Text field (multiple lines) | Names, remarks. Limited to 255 and 5000 characters. |
 | Email address, Phone number | Contact details. The e-mail field can receive the customer mail. |
 | Country | A list of all countries in the visitor's language, EU countries first. Mails and exports show the country's name. |
-| Date, Number (integer), Number (decimal) | Birth dates, ages, amounts; numbers can have a minimum and maximum. |
+| Date | A day of birth or a day to come. Limit it to fixed days, an age, or days from today: *Not before* 0 keeps out the past, *Not after* 60 is at most two months ahead. |
+| Time | When to call or deliver, if you like between two times. From 22:00 to 02:00 is past midnight. |
+| Number (integer), Number (decimal) | Ages, amounts, sizes, with a minimum and maximum. |
+| Web address | A website or an online profile. `www.example.com` becomes `https://www.example.com`; the inbox links to it. |
+| Colour | For a print, a car or a house style: the visitor picks one or types its code. The inbox shows the colour beside the code. |
+| Bank account (IBAN) | Where to send money back, such as for an expense claim. A typing mistake is noticed at once. Not every country uses IBAN; ask for the number in a text field there. |
 | Checkbox | Yes or no without a price. |
 | Consent (privacy/terms) | Agreeing to your terms or privacy statement, with a link to read them. It can also keep a yes to [mailings](contacts.md#ask-whether-you-may-send-mailings). |
 | Checkbox (with price), Yes or no (with price) | Optional extras, for example a medal for € 3. |
-| Choice field (with price) | One or more options as a list, radio buttons or checkboxes; every option can have a price and *Places*. |
+| Choice field (with price) | One or more options as a list, radio buttons or checkboxes; every option can have a price, a picture and *Places*. |
 | Rating | Five stars or a number on a scale, with a text beside the lowest and highest. *0 to 10* suits "Would you recommend us?". Rules can ask why only when it is lower than 4. |
 | Quantity (with price) | Unit price × quantity, with minimum, maximum, step and default; the receipt shows "3 × € 15,00". |
 | Repeatable group | The same fields for every participant, see [Repeatable groups](#repeatable-groups). |

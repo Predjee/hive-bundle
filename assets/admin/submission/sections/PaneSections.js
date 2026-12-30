@@ -5,7 +5,7 @@ import { Block, Button, StatusBadge } from '../../shared/ui';
 import { actionDialog, hasActionDialog } from './actionDialogs';
 import styles from './PaneSections.scss';
 import { allowedActions, createActionRunner, isAllowedEndpoint } from './sectionActions';
-import { answerRows, linkAttributes, renderableSections } from './sectionRules';
+import { answerRows, isAddress, isColor, linkAttributes, renderableSections } from './sectionRules';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.detail.${key}`, parameters);
@@ -34,10 +34,20 @@ function Notice({ section, actions }) {
   );
 }
 
+// A colour shows beside its code, and a web address can be opened.
+function renderValue(value) {
+  if (isColor(value)) {
+    return h('span', { className: styles.color }, h('span', { className: styles.swatch, style: { '--hive-sample': value }, 'aria-hidden': true }), value);
+  }
+  const link = isAddress(value) ? linkAttributes({ label: value, url: value }) : null;
+
+  return link ? h('a', { ...link, className: styles.answerLink }, value) : value;
+}
+
 function renderAnswer(answer) {
   const rows = answerRows(answer);
   if (rows === null) {
-    return answer.value;
+    return renderValue(answer.value);
   }
   if (rows.length === 0) {
     return '–';
@@ -51,7 +61,7 @@ function renderAnswer(answer) {
           ...fields.map((field, index) =>
             h('div', { key: index, className: styles.entryField },
               h('dt', null, field.label),
-              h('dd', null, field.value),
+              h('dd', null, renderValue(field.value)),
             ),
           ),
         ),

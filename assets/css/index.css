@@ -17,6 +17,7 @@
 @import "./forms/calendar.css" layer(yiggle.components);
 @import "./forms/scale.css" layer(yiggle.components);
 @import "./forms/uploads.css" layer(yiggle.components);
+@import "./forms/color.css" layer(yiggle.components);
 @import "./forms/signature.css" layer(yiggle.components);
 @import "./forms/content-blocks.css" layer(yiggle.components);
 @import "./forms/errors.css" layer(yiggle.components);

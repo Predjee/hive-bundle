@@ -28,6 +28,17 @@ final class HiveStyleTest extends TestCase
         self::assertDoesNotMatchRegularExpression('/[▀▄█◌\e]/u', $said);
     }
 
+    public function testTheMarkStandsBesideWhatItIsAbout(): void
+    {
+        $output = new BufferedOutput(decorated: true);
+        new HiveStyle(new ArrayInput([]), $output)->banner('Let us set up your site.');
+
+        $lines = explode("\n", (string) preg_replace('/\e\[[\d;]*m/', '', $output->fetch()));
+        self::assertSame('  ███▄▝▜▛▘▄███   Yiggle Hive', $lines[3]);
+        self::assertSame('  █████▖▗█████   Let us set up your site.', $lines[4]);
+        self::assertSame([12, 12], [mb_strwidth(trim($lines[2])), mb_strwidth(trim($lines[5]))]);
+    }
+
     public function testAnAnswerBreaksBetweenWords(): void
     {
         putenv('COLUMNS=60');

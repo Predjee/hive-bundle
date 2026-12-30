@@ -19,6 +19,8 @@ final class CoreFieldType
 
     public const string CHOICE_WITH_PRICE = 'choice_with_price';
 
+    public const string COLOR = 'color';
+
     public const string CONSENT = 'consent';
 
     public const string CONTENT_BLOCK = 'content_block';
@@ -32,6 +34,8 @@ final class CoreFieldType
     public const string FILE_UPLOAD = 'file_upload';
 
     public const string HIDDEN = 'hidden';
+
+    public const string IBAN = 'iban';
 
     public const string INTEGER = 'integer';
 
@@ -54,6 +58,10 @@ final class CoreFieldType
     public const string TEXT = 'text';
 
     public const string TEXTAREA = 'textarea';
+
+    public const string TIME = 'time';
+
+    public const string URL = 'url';
 
     /**
      * The bundled price field types mark their price settings with it, so the settings screen shows them only where the

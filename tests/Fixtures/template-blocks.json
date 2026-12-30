@@ -624,6 +624,7 @@
         "choice_widget_expanded",
         "hive_choices",
         "hive_rating_widget",
+        "hive_color_widget",
         "checkbox_row",
         "form_help",
         "form_errors",

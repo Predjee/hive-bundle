@@ -485,6 +485,10 @@ yiggle_hive:
         tel: Telefoonnummer
         country: Land
         date: Datum
+        time: Tijd
+        url: Webadres
+        color: Kleur
+        iban: 'Bankrekening (IBAN)'
         integer: 'Getal (heel)'
         number: 'Getal (decimaal)'
         checkbox: Checkbox
@@ -562,10 +566,16 @@ yiggle_hive:
         placeholder: Placeholder
         help: Helptekst
       date:
-        min: 'Min. datum (YYYY-MM-DD)'
-        max: 'Max. datum (YYYY-MM-DD)'
+        min: 'Eerste dag'
+        max: 'Laatste dag'
         min_age: 'Minimale leeftijd in jaren (bij geboortedatum)'
         max_age: 'Maximale leeftijd in jaren (bij geboortedatum)'
+        min_days: 'Niet eerder dan: dagen vanaf vandaag'
+        max_days: 'Niet later dan: dagen vanaf vandaag'
+        days_info: '0 is vandaag, 1 is morgen en -1 is gisteren. Laat leeg voor geen grens.'
+      time:
+        min: 'Vroegste tijd (09:00)'
+        max: 'Laatste tijd (17:30)'
       integer:
         min: Minimum
         max: Maximum
@@ -598,6 +608,8 @@ yiggle_hive:
         options_with_price: 'Opties met prijs'
         option: Optie
         price: Prijs
+        image: Afbeelding
+        image_info: 'Is te zien bij elke weergave behalve de lijst.'
         capacity: 'Plekken (leeg = onbeperkt)'
         places: '{taken} van {capacity} bezet{waiting, plural, =0 {} one {, # wacht op betaling} other {, # wachten op betaling}}'
       radio_with_price:

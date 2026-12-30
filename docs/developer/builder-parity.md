@@ -77,7 +77,11 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Text area (`textarea`) | `rows` | Done |
 | Number (`number`) | `min`, `max`, `step` | Done |
 | Whole number (`integer`) | `min`, `max` | Done |
-| Date (`date`) | `min`, `max`, `minAge`, `maxAge` | Done |
+| Date (`date`) | `min`, `max`, `minDays`, `maxDays`, `minAge`, `maxAge` | Done |
+| Time (`time`) | `min`, `max`, `help` | Done |
+| Web address (`url`) | `placeholder`, `help` | Done |
+| Colour (`color`) | `placeholder`, `help` | Done |
+| Bank account (`iban`) | `placeholder`, `help`; not prefillable | Done |
 | Checkbox (`checkbox`) | `defaultChecked` | Done |
 | Consent (`consent`) | `linkUrl`, `linkText` | Done |
 | Calculation (`calculation`) | `formula`, `unit`, `decimals`, `price`; no required flag | Done |
@@ -86,7 +90,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | File upload (`file_upload`) | `kinds`, `maxSizeMb`, `maxFiles`, `adminMail`, `help` | Done |
 | Rating (`rating`) | `scale`, `lowLabel`, `highLabel`, `help` | Done |
 | Signature (`signature`) | `help`, `adminMail` | Done |
-| Choice with price (`choice_with_price`) | `presentation`, `multiple`, `receiptLabel`, `options` (`label`, `value`, `price`, `capacity`) | Done |
+| Choice with price (`choice_with_price`) | `presentation`, `multiple`, `receiptLabel`, `options` (`label`, `value`, `price`, `capacity`, `image`) | Done |
 | Choice with price from an option source | `optionSource`; options read-only, never stored | Done |
 | Checkbox with price (`checkbox_with_price`) | `price`, `defaultChecked`, `receiptLabel` | Done |
 | Yes/no with price (`radio_with_price`) | `yesLabel`, `noLabel`, `receiptLabelYes`, `receiptLabelNo`, `price` | Done |

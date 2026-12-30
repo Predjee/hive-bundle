@@ -36,6 +36,12 @@ export function renderableSections(sections) {
 
 const isPair = (item) => item !== null && typeof item === 'object' && isText(item.label) && isText(item.value);
 
+/** Exactly as the colour field stores it. */
+export const isColor = (value) => isText(value) && /^#[0-9a-f]{6}$/.test(value);
+
+/** Nothing but one web address, so a text that has one in it stays a text. */
+export const isAddress = (value) => isText(value) && /^https?:\/\/\S+$/i.test(value);
+
 /** Both an id and a label, with only string values. */
 export function answerRows(answer) {
   const rows = answer?.rows;

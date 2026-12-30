@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
@@ -34,6 +35,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
 
     public function __construct(
         private readonly TranslatorInterface $translator,
+        private readonly ?MediaUrlResolverInterface $media = null,
     ) {
     }
 
@@ -88,15 +90,17 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
             FieldSetting::textLine('value')->mandatory()->colspan(4),
             FieldSetting::money('price', 'yiggle_hive.form.field.choice.price')->partOf(CoreFieldType::PRICE_PART)->mandatory(false)->colspan(4),
             FieldSetting::of('hive_option_capacity', 'capacity', 'yiggle_hive.form.field.choice.capacity')->mandatory(false)->colspan(4)->min('0')->step('1'),
+            FieldSetting::of('single_media_selection', 'image', 'yiggle_hive.form.field.choice.image')->mandatory(false)->colspan(8)->param('types', 'image')->infoText('yiggle_hive.form.field.choice.image_info'),
         ];
     }
 
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
-        $settings = FieldConfig::of($config);
-        $isOffer = \in_array($settings->string('presentation'), OfferedChoiceTypeExtension::LOOKS, true);
-        $showsAll = $isOffer || $settings->string('presentation') === 'radio';
+        $presentation = FieldConfig::of($config)->string('presentation');
+        $isOffer = \in_array($presentation, OfferedChoiceTypeExtension::LOOKS, true);
+        $showsAll = $isOffer || $presentation === 'radio';
+        $settings = $showsAll ? $this->pictured($config) : FieldConfig::of($config);
         $choices = [];
         $attributes = [];
         foreach ($settings->options() as $option) {
@@ -120,6 +124,29 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
             'empty_data' => null,
             ...($isOffer ? OfferedChoiceTypeExtension::show($settings) : []),
         ];
+    }
+
+    /**
+     * The picture an editor chose for an option, by its address, as the options of a source have it.
+     *
+     * @param array<string, mixed> $config
+     */
+    private function pictured(array $config): FieldConfig
+    {
+        $config['options'] = array_map(fn (mixed $option): mixed => \is_array($option) && \is_array($option['image'] ?? null) ? [
+            ...$option,
+            'image' => $this->pictureAddress($option['image']),
+        ] : $option, \is_array($config['options'] ?? null) ? $config['options'] : []);
+
+        return FieldConfig::of($config);
+    }
+
+    /**
+     * @param array<mixed> $chosen as the media selection of Sulu stores it
+     */
+    private function pictureAddress(array $chosen): ?string
+    {
+        return \is_int($chosen['id'] ?? null) ? $this->media?->resolve($chosen['id'], $this->translator->getLocale()) : null;
     }
 
     /**

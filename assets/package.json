@@ -36,6 +36,12 @@
         "fetch": "lazy",
         "enabled": true
       },
+      "color": {
+        "main": "controllers/submission/color_controller.js",
+        "name": "yiggle/hive-bundle/color",
+        "fetch": "lazy",
+        "enabled": true
+      },
       "signature": {
         "main": "controllers/submission/signature_controller.js",
         "name": "yiggle/hive-bundle/signature",

@@ -485,6 +485,10 @@ yiggle_hive:
         tel: 'Phone number'
         country: Country
         date: Date
+        time: Time
+        url: 'Web address'
+        color: Colour
+        iban: 'Bank account (IBAN)'
         integer: 'Number (integer)'
         number: 'Number (decimal)'
         checkbox: Checkbox
@@ -562,10 +566,16 @@ yiggle_hive:
         placeholder: Placeholder
         help: 'Help text'
       date:
-        min: 'Min. date (YYYY-MM-DD)'
-        max: 'Max. date (YYYY-MM-DD)'
+        min: 'First day'
+        max: 'Last day'
         min_age: 'Minimum age in years (for a date of birth)'
         max_age: 'Maximum age in years (for a date of birth)'
+        min_days: 'Not before: days from today'
+        max_days: 'Not after: days from today'
+        days_info: '0 is today, 1 is tomorrow and -1 is yesterday. Leave it empty for no limit.'
+      time:
+        min: 'Earliest time (09:00)'
+        max: 'Latest time (17:30)'
       integer:
         min: Minimum
         max: Maximum
@@ -598,6 +608,8 @@ yiggle_hive:
         options_with_price: 'Options with price'
         option: Option
         price: Price
+        image: Picture
+        image_info: 'Shows with every presentation but the list.'
         capacity: 'Places (empty = unlimited)'
         places: '{taken} of {capacity} taken{waiting, plural, =0 {} other {, # waiting for payment}}'
       radio_with_price:

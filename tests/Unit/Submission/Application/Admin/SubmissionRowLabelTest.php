@@ -26,6 +26,7 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHand
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\HiddenFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\IbanFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\NumberFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TextareaFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler;
@@ -87,10 +88,11 @@ final class SubmissionRowLabelTest extends TestCase
         ], hideDistance: true), []));
     }
 
-    public function testWithoutAnyShortAnswerTheReferenceIsTheTitle(): void
+    public function testWithoutAnAnswerThatNamesSomebodyTheReferenceIsTheTitle(): void
     {
         $submission = $this->registration([
             'story' => 'Only a long text',
+            'account' => 'NL91ABNA0417164300',
         ]);
 
         self::assertSame([
@@ -112,6 +114,7 @@ final class SubmissionRowLabelTest extends TestCase
             CoreFieldType::HIDDEN => static fn (): HiddenFieldTypeHandler => new HiddenFieldTypeHandler(),
             CoreFieldType::CHECKBOX => static fn (): CheckboxFieldTypeHandler => new CheckboxFieldTypeHandler(),
             CoreFieldType::EMAIL => static fn (): EmailFieldTypeHandler => new EmailFieldTypeHandler($translator),
+            CoreFieldType::IBAN => static fn (): IbanFieldTypeHandler => new IbanFieldTypeHandler($translator),
             CoreFieldType::NUMBER => static fn (): NumberFieldTypeHandler => new NumberFieldTypeHandler($translator),
             CoreFieldType::CHOICE_WITH_PRICE => static fn (): ChoiceWithPriceFieldTypeHandler => new ChoiceWithPriceFieldTypeHandler($translator),
         ]));
@@ -130,6 +133,7 @@ final class SubmissionRowLabelTest extends TestCase
         self::field($step, 'story', CoreFieldType::TEXTAREA);
         self::field($step, 'source', CoreFieldType::HIDDEN);
         self::field($step, 'agree', CoreFieldType::CHECKBOX);
+        self::field($step, 'account', CoreFieldType::IBAN);
         self::field($step, 'mail', CoreFieldType::EMAIL);
         self::field($step, 'nickname', CoreFieldType::TEXT);
         $distance = self::field($step, 'distance', CoreFieldType::CHOICE_WITH_PRICE, [

@@ -31,9 +31,16 @@ yiggle_hive:
         max_rows: 'Add no more than {{ limit }} rows.'
       tel_format: 'Invalid phone number format'
       email_format: 'Invalid email address format'
+      url_format: 'Enter a web address, such as www.example.com.'
+      color_format: 'Enter a colour, such as #c77700.'
+      iban_format: 'This is not a valid account number (IBAN).'
       date:
-        min: 'Date must be after'
-        max: 'Date must be before'
+        min: 'Choose %date% or later.'
+        max: 'Choose %date% or earlier.'
+      time:
+        min: 'Choose %first% or later.'
+        max: 'Choose %last% or earlier.'
+        between: 'Choose a time from %first% to %last%.'
       range:
         between: 'Enter a value from {{ min }} to {{ max }}'
         min: 'Minimum must be greater than'
@@ -77,6 +84,8 @@ yiggle_hive:
       'no': 'No'
   submission:
     rating: '{value} out of {most}'
+    color:
+      pick: 'Pick a colour'
     signature:
       draw: 'Draw your signature here'
       type: 'Or type your name'

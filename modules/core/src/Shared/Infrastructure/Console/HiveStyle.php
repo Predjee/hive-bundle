@@ -23,22 +23,10 @@ final class HiveStyle extends SymfonyStyle
 {
     private const string AMBER = '#f5a524';
 
-    private const string SLATE = '#7c8ba1';
-
     /**
      * Amber that can be read on a white terminal as well as on a black one.
      */
     private const string ACCENT = '#c77700';
-
-    /**
-     * The mark of Hive, two rows of it on a line: amber, slate or nothing.
-     */
-    private const array MARK = [
-        '  AAAAAA  ', '  AAAAAA  ',
-        'SS AAAA SS', 'SSS AA SSS',
-        'SSSS  SSSS', 'SSSS  SSSS',
-        ' SSS  SSS ', '  SS  SS  ',
-    ];
 
     /**
      * What somebody types or copies: it stays on one line, and stands out.
@@ -68,12 +56,8 @@ final class HiveStyle extends SymfonyStyle
 
             return;
         }
-        $beside = ['', '<fg=gray>Yiggle</> <options=bold>Hive</>', \sprintf('<fg=gray>%s</>', $about), ''];
-        $this->writeln('');
-        foreach (array_chunk(self::MARK, 2) as $line => [$upper, $lower]) {
-            $this->writeln('  ' . implode('', array_map(self::pixel(...), str_split($upper), str_split($lower))) . '   ' . $beside[$line]);
-        }
-        $this->writeln('');
+        $beside = ['', '', '<options=bold>Yiggle Hive</>', \sprintf('<fg=gray>%s</>', $about), '', ''];
+        $this->writeln(['', ...array_map(static fn (string $mark, string $text): string => rtrim('  ' . $mark . '   ' . $text), HiveMark::lines(self::AMBER), $beside), '']);
     }
 
     #[\Override]
@@ -153,22 +137,6 @@ final class HiveStyle extends SymfonyStyle
     private static function marked(string $line): string
     {
         return (string) preg_replace(self::TYPED, '<comment>$0</comment>', OutputFormatter::escape($line));
-    }
-
-    private static function pixel(string $upper, string $lower): string
-    {
-        $colors = [
-            'A' => self::AMBER,
-            'S' => self::SLATE,
-        ];
-
-        return match (true) {
-            $upper === ' ' && $lower === ' ' => ' ',
-            $upper === ' ' => \sprintf('<fg=%s>▄</>', $colors[$lower]),
-            $lower === ' ' => \sprintf('<fg=%s>▀</>', $colors[$upper]),
-            $upper === $lower => \sprintf('<fg=%s>█</>', $colors[$upper]),
-            default => \sprintf('<fg=%s;bg=%s>▀</>', $colors[$upper], $colors[$lower]),
-        };
     }
 
     private static function sign(CheckStatus $status): string

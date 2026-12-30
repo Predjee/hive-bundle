@@ -42,9 +42,10 @@ final readonly class SubmissionRowLabel
     private const array SHORT_KINDS = [FieldValueKind::Text, FieldValueKind::Number, FieldValueKind::Date, FieldValueKind::Options];
 
     /**
-     * They say nothing about who somebody is: a long text, a mark, or a value the site filled in.
+     * They say nothing about who somebody is: a long text, a mark, a colour, a time, or a value the site filled in. An account number does,
+     * and is not for everybody who looks at the list.
      */
-    private const array ANONYMOUS_TYPES = [CoreFieldType::RATING, CoreFieldType::TEXTAREA, CoreFieldType::HIDDEN, CoreFieldType::KNOWN_ANSWER];
+    private const array ANONYMOUS_TYPES = [CoreFieldType::RATING, CoreFieldType::TEXTAREA, CoreFieldType::HIDDEN, CoreFieldType::KNOWN_ANSWER, CoreFieldType::COLOR, CoreFieldType::TIME, CoreFieldType::IBAN];
 
     public function __construct(
         private ConditionEvaluatorInterface $conditions,

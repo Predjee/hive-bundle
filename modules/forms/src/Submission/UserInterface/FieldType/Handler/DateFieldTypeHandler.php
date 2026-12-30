@@ -16,8 +16,8 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
-use Yiggle\Hive\Shared\Domain\WholeNumber;
 use Yiggle\Hive\Submission\Application\FieldValue\DateAnswer;
+use Yiggle\Hive\Submission\UserInterface\FieldType\DateLimits;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
@@ -55,32 +55,29 @@ final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements Web
     #[\Override]
     public function getConstraints(array $config): array
     {
-        $settings = FieldConfig::of($config);
+        $limits = DateLimits::of(FieldConfig::of($config), $this->clock->today());
 
         return [
             ...parent::getConstraints($config),
             new Assert\Type(\DateTimeInterface::class),
-            ...$this->rangeConstraints($settings),
-            ...$this->ageConstraints($settings),
+            ...$this->rangeConstraints($limits),
+            ...$this->ageConstraints($limits),
         ];
     }
 
     /**
      * @return list<Constraint>
      */
-    private function rangeConstraints(FieldConfig $settings): array
+    private function rangeConstraints(DateLimits $limits): array
     {
-        $constraints = [];
-        $min = $settings->has('min') ? \DateTimeImmutable::createFromFormat('!Y-m-d', $settings->string('min')) : false;
-        if ($min) {
-            $constraints[] = new Assert\GreaterThanOrEqual(value: $min, message: $this->translator->trans('yiggle_hive.form.validation.date.min', [], 'yiggle_hive'));
-        }
-        $max = $settings->has('max') ? \DateTimeImmutable::createFromFormat('!Y-m-d', $settings->string('max')) : false;
-        if ($max) {
-            $constraints[] = new Assert\LessThanOrEqual(value: $max, message: $this->translator->trans('yiggle_hive.form.validation.date.max', [], 'yiggle_hive'));
-        }
+        $message = fn (string $key, \DateTimeImmutable $day): string => $this->translator->trans('yiggle_hive.form.validation.date.' . $key, [
+            '%date%' => SiteClock::dayText($day, $this->translator->getLocale()),
+        ], 'yiggle_hive');
 
-        return $constraints;
+        return array_values(array_filter([
+            $limits->first === null ? null : new Assert\GreaterThanOrEqual(value: $limits->first, message: $message('min', $limits->first)),
+            $limits->last === null ? null : new Assert\LessThanOrEqual(value: $limits->last, message: $message('max', $limits->last)),
+        ]));
     }
 
     /**
@@ -88,32 +85,26 @@ final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements Web
      *
      * @return list<Constraint>
      */
-    private function ageConstraints(FieldConfig $settings): array
+    private function ageConstraints(DateLimits $limits): array
     {
-        $constraints = [];
-        $today = $this->clock->today();
-        $minAge = $this->years($settings->get('minAge'));
-        if ($minAge !== null) {
-            $constraints[] = new Assert\LessThanOrEqual(value: $today->modify(\sprintf('-%d years', $minAge)), message: $this->translator->trans('yiggle_hive.form.validation.age.min', [
-                '%age%' => $minAge,
-            ], 'yiggle_hive'));
-        }
-        $maxAge = $this->years($settings->get('maxAge'));
-        if ($maxAge !== null) {
-            $constraints[] = new Assert\GreaterThan(value: $today->modify(\sprintf('-%d years', $maxAge + 1)), message: $this->translator->trans('yiggle_hive.form.validation.age.max', [
-                '%age%' => $maxAge,
-            ], 'yiggle_hive'));
-        }
+        $message = fn (string $key, ?int $age): string => $this->translator->trans('yiggle_hive.form.validation.age.' . $key, [
+            '%age%' => $age,
+        ], 'yiggle_hive');
 
-        return $constraints;
+        return array_values(array_filter([
+            $limits->minAge === null ? null : new Assert\LessThanOrEqual(value: $limits->lastBirthday(), message: $message('min', $limits->minAge)),
+            $limits->maxAge === null ? null : new Assert\GreaterThanOrEqual(value: $limits->firstBirthday(), message: $message('max', $limits->maxAge)),
+        ]));
     }
 
     #[\Override]
     public function getSuluProperties(): array
     {
         return FieldSetting::list(
-            FieldSetting::textLine('min', 'yiggle_hive.form.field.date.min')->colspan(6),
-            FieldSetting::textLine('max', 'yiggle_hive.form.field.date.max')->colspan(6),
+            FieldSetting::of('date', 'min', 'yiggle_hive.form.field.date.min')->colspan(6),
+            FieldSetting::of('date', 'max', 'yiggle_hive.form.field.date.max')->colspan(6),
+            FieldSetting::number('minDays', 'yiggle_hive.form.field.date.min_days')->colspan(6)->step('1')->infoText('yiggle_hive.form.field.date.days_info'),
+            FieldSetting::number('maxDays', 'yiggle_hive.form.field.date.max_days')->colspan(6)->step('1')->infoText('yiggle_hive.form.field.date.days_info'),
             FieldSetting::number('minAge', 'yiggle_hive.form.field.date.min_age')->colspan(6)->min('0')->step('1'),
             FieldSetting::number('maxAge', 'yiggle_hive.form.field.date.max_age')->colspan(6)->min('0')->step('1'),
         );
@@ -122,20 +113,11 @@ final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements Web
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
-        $attr = [];
-
-        if (FieldConfig::of($config)->has('min')) {
-            $attr['min'] = FieldConfig::of($config)->string('min');
-        }
-        if (FieldConfig::of($config)->has('max')) {
-            $attr['max'] = FieldConfig::of($config)->string('max');
-        }
-
         return [
             'required' => FieldConfig::of($config)->bool('required'),
             'widget' => 'single_text',
             'html5' => true,
-            'attr' => $attr,
+            'attr' => DateLimits::of(FieldConfig::of($config), $this->clock->today())->attributes(),
         ];
     }
 
@@ -149,12 +131,5 @@ final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements Web
     public function getAdminCategory(): string
     {
         return self::CATEGORY_BASIC;
-    }
-
-    private function years(mixed $value): ?int
-    {
-        $years = WholeNumber::of($value);
-
-        return $years !== null && $years >= 0 && $years <= 150 ? $years : null;
     }
 }

@@ -140,6 +140,16 @@
     </div>
 {%- endblock -%}
 
+{#- The picker is no answer of its own, so it has no name; without a script only the code shows. -#}
+{%- block hive_color_widget -%}
+    {%- set stimulus = 'yiggle--hive-bundle--color' -%}
+    {%- set attr = attr|merge({ ('data-' ~ stimulus ~ '-target'): 'code', 'data-action': (attr['data-action']|default('') ~ ' input->' ~ stimulus ~ '#show')|trim }) -%}
+    <div class="{{ hive_class('color') }}" data-controller="{{ stimulus }}">
+        <input class="{{ hive_class('color_picker') }}" type="color" value="{{ value|default('#ffffff') }}" aria-label="{{ 'yiggle_hive.submission.color.pick'|trans }}" data-{{ stimulus }}-target="picker" data-action="input->{{ stimulus }}#pick change->{{ stimulus }}#pick" hidden>
+        {{- block('form_widget_simple') -}}
+    </div>
+{%- endblock -%}
+
 {%- block checkbox_row -%}
     {%- set describedby = block('hive_describedby')|trim -%}
     <div class="{{ hive_class('field', block('hive_width')) }}"{{ block('hive_condition_row_attributes') }}>

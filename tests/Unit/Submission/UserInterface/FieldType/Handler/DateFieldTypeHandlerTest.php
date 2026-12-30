@@ -29,6 +29,19 @@ final class DateFieldTypeHandlerTest extends TestCase
         yield 'the last day' => [$period, '2027-03-20', true];
         yield 'the day before' => [$period, '2027-03-09', false];
         yield 'the day after' => [$period, '2027-03-21', false];
+        // Today is 1 March, where the site is.
+        $ahead = [
+            'minDays' => 0,
+            'maxDays' => '14',
+        ];
+        yield 'today' => [$ahead, '2027-03-01', true];
+        yield 'yesterday' => [$ahead, '2027-02-28', false];
+        yield 'two weeks ahead' => [$ahead, '2027-03-15', true];
+        yield 'a day more' => [$ahead, '2027-03-16', false];
+        yield 'the strictest counts' => [[
+            ...$ahead,
+            'min' => '2027-03-05',
+        ], '2027-03-04', false];
         // It is 1 March in Amsterdam, and still 28 February on the server.
         yield 'eighteen today, where the site is' => [[
             'minAge' => 18,

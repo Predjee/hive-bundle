@@ -1,0 +1,55 @@
+/* A colour: the picker, and its code. */
+
+.hive-color {
+    display: flex;
+    gap: 8px;
+}
+
+.hive-shell .hive-color__picker {
+    flex: none;
+    box-sizing: border-box;
+    width: 64px;
+    height: 52px;
+    padding: 6px;
+    border: 1px solid var(--hive-border);
+    border-radius: var(--hive-radius-md);
+    background: var(--hive-card);
+    cursor: pointer;
+}
+
+.hive-shell .hive-color__picker[hidden] {
+    display: none;
+}
+
+/* Nothing chosen yet does not look like a colour. */
+.hive-shell .hive-color__picker.is-empty {
+    background: repeating-linear-gradient(135deg, var(--hive-card) 0 6px, var(--hive-border) 6px 8px);
+}
+
+.hive-shell .hive-color__picker.is-empty::-webkit-color-swatch {
+    visibility: hidden;
+}
+
+.hive-shell .hive-color__picker.is-empty::-moz-color-swatch {
+    visibility: hidden;
+}
+
+.hive-shell .hive-color__picker::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.hive-shell .hive-color__picker::-webkit-color-swatch {
+    border: 0;
+    border-radius: var(--hive-radius-sm);
+}
+
+.hive-shell .hive-color__picker::-moz-color-swatch {
+    border: 0;
+    border-radius: var(--hive-radius-sm);
+}
+
+.hive-shell .hive-color__picker:focus-visible {
+    border-color: var(--hive-primary);
+    outline: 3px solid var(--hive-primary);
+    outline-offset: 2px;
+}

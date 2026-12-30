@@ -19,6 +19,7 @@ build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). `bin/conso
 | `row-list` | `yiggle--hive-bundle--row-list` | lazy | Fills the rows of a repeatable group with a list somebody pastes from a spreadsheet, or a CSV file. The file stays in the browser. |
 | `step-focus` | `yiggle--hive-bundle--step-focus` | eager | After a step change moves focus to the step heading, or to the error summary after a failed validation, and announces "Step x of y: title". |
 | `calculation` | `yiggle--hive-bundle--calculation` | lazy | Works a *Calculation* out while the visitor types; the server does it again. |
+| `color` | `yiggle--hive-bundle--color` | lazy | The colour picker of the browser beside the code of a colour. |
 | `signature` | `yiggle--hive-bundle--signature` | lazy | A pad to draw or type a signature on, instead of the file input. |
 | `captcha` | `yiggle--hive-bundle--captcha` | lazy | Loads and renders the Turnstile widget. |
 | `catalog-search` | `yiggle--hive-bundle--catalog-search` | lazy | Submits the catalogue's search field and filters into the list's Turbo frame as the visitor types or ticks, keeps focus on the control used and reads out the new count. Catalogue only. |
