@@ -355,7 +355,8 @@ before anything is stored.
 
 Dates and times that administrators enter and people read follow the time zone in the
 [business settings](shop-settings.md#business-details). A site without payments has no business settings and follows PHP:
-set `date.timezone` in `php.ini`. To take it from elsewhere, implement `Shared\Application\Time\SiteTimeZoneInterface` and
+set `date.timezone` in `php.ini`. The website and the command line often have one each: give both the same, or the queue
+notes its mails at another hour than the site its orders. `yiggle:hive:check` says when the command line has none. To take it from elsewhere, implement `Shared\Application\Time\SiteTimeZoneInterface` and
 make it an alias of your service.
 
 ## Developer options
