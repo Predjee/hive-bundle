@@ -24,6 +24,15 @@ interface SubmissionRepositoryInterface
     public function findByUuid(string $uuid): ?SubmissionInterface;
 
     /**
+     * In one query, for whoever is asked about many at once.
+     *
+     * @param list<string> $uuids
+     *
+     * @return array<string, SubmissionInterface> by uuid
+     */
+    public function findByUuids(array $uuids): array;
+
+    /**
      * @return iterable<int, SubmissionInterface>
      */
     public function iterateByFormUuid(string $formUuid): iterable;

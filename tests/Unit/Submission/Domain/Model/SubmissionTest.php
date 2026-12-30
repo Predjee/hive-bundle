@@ -30,6 +30,8 @@ final class SubmissionTest extends TestCase
         self::assertSame(1250, $submission->getTotalAmountMinor());
         self::assertSame('EUR', $submission->getCurrency());
         self::assertNull($submission->getReturnUrl());
+        self::assertSame('Ann', $submission->getAnswer('name'));
+        self::assertNull($submission->getAnswer('wheelchair'));
     }
 
     public function testACompletedSubmissionKeepsItsAnswers(): void

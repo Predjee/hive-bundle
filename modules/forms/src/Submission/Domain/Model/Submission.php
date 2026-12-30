@@ -19,6 +19,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 final class Submission implements SubmissionInterface
 {
     use EnteredForSomebody;
+    use GivesItsAnswers;
 
     #[ORM\Id]
     #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
@@ -85,14 +86,6 @@ final class Submission implements SubmissionInterface
     public function getForm(): FormInterface
     {
         return $this->form;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function getData(): array
-    {
-        return $this->answers->data();
     }
 
     /**

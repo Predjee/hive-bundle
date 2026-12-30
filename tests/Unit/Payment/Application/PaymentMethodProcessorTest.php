@@ -37,6 +37,7 @@ use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Pricing\PriceCalculators;
+use Yiggle\Hive\Tests\Support\Shared\OneLanguage;
 use Yiggle\Hive\Tests\Support\Tax\FixedSellerTaxProfile;
 
 #[CoversClass(PaymentMethodProcessor::class)]
@@ -173,7 +174,7 @@ final class PaymentMethodProcessorTest extends TestCase
             $this->choice(),
             new FormSales($this->settings, new InMemoryShopSettings(), new OptionSourceRegistry(), new OrderLineSourceRegistry()),
             PriceCalculators::build(new FieldPriceRegistry(new ServiceLocator([])), new ConditionEvaluator(), paymentSettings: $this->settings),
-            new FormLocale(new LocaleSwitcher('en', []), 'en'),
+            new FormLocale(new LocaleSwitcher('en', []), new OneLanguage()),
             new CustomerTaxProfileReader(new TaxQuoter(new TaxRegimeRegistry([new EuVatRegime()]), new FixedSellerTaxProfile('NL'))),
         );
     }

@@ -35,7 +35,7 @@ final class HelpProviders
 
         return new HelpFacts([
             new FormHelpFacts($forms, $brands, TestBrands::resolver()),
-            new MailHelpFacts($forms, new MailBrandingResolver(new MailTemplateRegistry(), TestBrands::resolver(), $brands), new FormLocale(new LocaleSwitcher('en', []), 'en')),
+            new MailHelpFacts($forms, new MailBrandingResolver(new MailTemplateRegistry(), TestBrands::resolver(), $brands), new FormLocale(new LocaleSwitcher('en', []), new OneLanguage())),
             $shopFacts,
             new InvoicingHelpFacts(InvoiceFixtures::houseStyle(), $layouts ?? new InMemoryInvoiceLayouts(), $shopFacts),
         ]);

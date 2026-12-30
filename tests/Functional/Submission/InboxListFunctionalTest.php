@@ -20,6 +20,7 @@ use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class InboxListFunctionalTest extends FunctionalTestCase
@@ -85,6 +86,17 @@ final class InboxListFunctionalTest extends FunctionalTestCase
             self::assertSame(['new'], $this->ids());
             self::assertSame($reference, $this->json()['_embedded']['hive_submissions'][0]['reference']);
         }
+    }
+
+    public function testManyAreFoundInOneQuery(): void
+    {
+        $this->createSubmissions();
+        $submissions = self::getContainer()->get(SubmissionRepositoryInterface::class);
+        self::assertInstanceOf(SubmissionRepositoryInterface::class, $submissions);
+        $found = $submissions->findByUuids(['new', 'open', 'gone']);
+
+        self::assertEqualsCanonicalizing(['new', 'open'], array_keys($found));
+        self::assertSame('new', $found['new']->getUuid());
     }
 
     public function testAnUnknownChipShowsEverything(): void

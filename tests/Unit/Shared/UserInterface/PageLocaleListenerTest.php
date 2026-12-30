@@ -63,6 +63,12 @@ final class PageLocaleListenerTest extends TestCase
         self::assertSame('en_gb', $locales->getLocale(), 'What Sulu looks the address of a page up with.');
     }
 
+    public function testTheLanguageOfTheSiteIsOneItHas(): void
+    {
+        self::assertSame('nl', self::places('nl')->default(), 'Not the `en` a new project starts with.');
+        self::assertSame('en', self::places('en')->default());
+    }
+
     private static function places(string $locale): PlaceLocales
     {
         return new PlaceLocales(new readonly class($locale) implements SitePlacesInterface {

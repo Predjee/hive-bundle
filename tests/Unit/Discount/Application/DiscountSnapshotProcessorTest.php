@@ -24,6 +24,7 @@ use Yiggle\Hive\Tests\Support\Discount\FixedDiscountHolder;
 use Yiggle\Hive\Tests\Support\Discount\InMemoryDiscountCodes;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Pricing\PriceCalculators;
+use Yiggle\Hive\Tests\Support\Shared\OneLanguage;
 
 final class DiscountSnapshotProcessorTest extends TestCase
 {
@@ -56,7 +57,7 @@ final class DiscountSnapshotProcessorTest extends TestCase
             $resolver,
             new DiscountCodeHolds($this->codes, $this->holder, 30, $clock),
             PriceCalculators::build(new FieldPriceRegistry(new ServiceLocator([])), new ConditionEvaluator(), $resolver, paymentSettings: $this->paymentSettings),
-            new FormLocale(new LocaleSwitcher('en', []), 'en'),
+            new FormLocale(new LocaleSwitcher('en', []), new OneLanguage()),
         );
     }
 

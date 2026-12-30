@@ -49,6 +49,13 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
         return $this->find($uuid);
     }
 
+    public function findByUuids(array $uuids): array
+    {
+        return array_column(array_map(static fn (SubmissionInterface $one): array => [$one->getUuid(), $one], $this->findBy([
+            'uuid' => $uuids,
+        ])), 1, 0);
+    }
+
     public function iterateByFormUuid(string $formUuid): iterable
     {
         return $this->createQueryBuilder('s')

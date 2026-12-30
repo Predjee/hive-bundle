@@ -30,6 +30,11 @@ interface SubmissionInterface
      */
     public function getData(): array;
 
+    /**
+     * What was answered to the question with this name, as it is stored; null without an answer.
+     */
+    public function getAnswer(string $question): mixed;
+
     public function getCreatedAt(): \DateTimeImmutable;
 
     public function getStatus(): SubmissionStatus;

@@ -28,6 +28,7 @@ use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Shared\OneLanguage;
 
 final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
 {
@@ -192,7 +193,7 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
         /** @var WebhookAttemptRepository $attempts */
         $attempts = $container->get(WebhookAttemptRepository::class);
 
-        return new SendWebhookHandler(new WebhookSender($client), $submissions, $payloads, $attempts, new FormLocale(new LocaleSwitcher('en', []), 'en'));
+        return new SendWebhookHandler(new WebhookSender($client), $submissions, $payloads, $attempts, new FormLocale(new LocaleSwitcher('en', []), new OneLanguage()));
     }
 
     /**

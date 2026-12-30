@@ -29,6 +29,7 @@ use Yiggle\Hive\Tests\Support\Invoicing\InMemoryFormInvoiceSettings;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryOrders;
+use Yiggle\Hive\Tests\Support\Shared\OneLanguage;
 
 final class InvoiceMailContextProviderTest extends TestCase
 {
@@ -146,7 +147,7 @@ final class InvoiceMailContextProviderTest extends TestCase
                 }
             },
             InMemoryFormInvoiceSettings::with($this->form, $mode),
-            new InvoicePaymentInstructions(new InvoiceDocument(new MoneyFormatter(), new IdentityTranslator(), 'en'), new FormLocale(new LocaleSwitcher('en', []), 'en'), new MoneyFormatter()),
+            new InvoicePaymentInstructions(new InvoiceDocument(new MoneyFormatter(), new IdentityTranslator(), 'en'), new FormLocale(new LocaleSwitcher('en', []), new OneLanguage()), new MoneyFormatter()),
         );
     }
 }

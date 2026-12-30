@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Infrastructure\Sulu\Admin;
 
 use Sulu\Component\Webspace\Manager\WebspaceManagerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Shared\Application\Locale\SiteLocalesInterface;
 
 /**
  * "Site default" plus the locale of every webspace.
@@ -20,8 +20,7 @@ final readonly class FormLocaleValuesProvider
     public function __construct(
         private WebspaceManagerInterface $webspaces,
         private TranslatorInterface $translator,
-        #[Autowire(param: 'kernel.default_locale')]
-        private string $defaultLocale,
+        private SiteLocalesInterface $site,
     ) {
     }
 
@@ -33,7 +32,7 @@ final readonly class FormLocaleValuesProvider
         $values = [[
             'name' => self::DEFAULT,
             'title' => $this->translator->trans('yiggle_hive.form.locale_default', [
-                '%locale%' => $this->title($this->defaultLocale),
+                '%locale%' => $this->title($this->site->default()),
             ], 'admin'),
         ]];
 

@@ -6,7 +6,10 @@ const data = JSON.parse(document.getElementById('door-data').textContent);
 
 export const { page, api, worker } = data;
 
-export const locale = document.documentElement.lang;
+const language = document.documentElement.lang;
+
+/** With the region of the phone, so times are 14:00 or 2:00 PM as its owner is used to. */
+export const locale = navigator.languages?.find((one) => one.split('-')[0] === language) ?? language;
 
 export const t = (key, parameters) => filled(data.texts[key] ?? key, parameters, locale);
 

@@ -324,7 +324,12 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - **Editors can set up an event right after installing.** The right *Ticket events* had no *View*, so a role that got its rights from the installer or `yiggle:hive:grant-rights` saw *New event*
   and then a refusal. Did you use the version before? Tick *View* at *Ticket events* under *Settings > User roles*.
+- `yiggle:hive:check` no longer warns about a page of yours at `/tickets`, which works beside the tickets below it, or about the stock of a shop that sells tickets too.
+- `SubmissionInterface::getAnswer('wheelchair')` gives one answer by the name of its question, and `SubmissionRepositoryInterface::findByUuids()` many submissions in one query.
+- The phones at the door write times as their owner is used to: 14:00 or 2:00 PM.
 - **The font of the house style is on every page.** The shop, tickets and paying had the font of the computer for everything but the headings.
+- **A form in the language of the site is in a language the site has.** Without a language of its own it took that of the project, so a site in `en_gb` showed *2:00 PM* and one in Dutch
+  wrote its dates and mails in English until somebody changed `default_locale`.
 - **The catalogue is kept in the languages of the webspaces only.** A project that still had Symfony's `en` beside a webspace in `nl` or `en_gb` asked for every product in both.
 - **`make:hive-field-type` works again.** It looked for its templates in the wrong folder since the modules moved. What it writes extends `AbstractFieldTypeHandler` now, so it holds only what makes your field different, and it refuses a key that is taken. *Getting started* builds a colour now: its rating got the key
   of the field the bundle has itself since 0.9, and stopped the container.

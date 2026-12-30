@@ -12,6 +12,7 @@ use Yiggle\Hive\Catalog\Application\Set\SetPartsInterface;
 use Yiggle\Hive\Catalog\Application\Set\SetStock;
 use Yiggle\Hive\Catalog\Application\Stock\CatalogStock;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
+use Yiggle\Hive\Catalog\Application\Stock\StockOnTopInterface;
 use Yiggle\Hive\Catalog\Application\Stock\StockProxy;
 use Yiggle\Hive\Catalog\Application\Stock\StockUse;
 use Yiggle\Hive\Catalog\Infrastructure\Check\StockElsewhereCheck;
@@ -26,6 +27,9 @@ final class StockElsewhereCheckTest extends TestCase
 
         self::assertSame([], $this->messages($own, true));
         self::assertSame([], $this->messages($elsewhere, false));
+        $onTop = self::createStub(StockOnTopInterface::class);
+        $onTop->method('below')->willReturn($own);
+        self::assertSame([], $this->messages($onTop, true), 'What a ticket adds.');
         self::assertStringContainsString('nothing ever sells out', $this->messages($own, false)[0]);
         self::assertStringContainsString('Set catalog.count_stock to false', $this->messages($elsewhere, true)[0]);
     }

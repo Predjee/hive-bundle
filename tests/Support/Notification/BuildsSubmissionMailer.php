@@ -40,6 +40,7 @@ use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\SubmissionNames;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\FileUploadFieldTypeHandler;
 use Yiggle\Hive\Tests\Support\Form\InMemoryFormBrands;
+use Yiggle\Hive\Tests\Support\Shared\OneLanguage;
 use Yiggle\Hive\Tests\Support\Shared\TestBrands;
 use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
@@ -65,7 +66,7 @@ trait BuildsSubmissionMailer
         ?MailDocumentsInterface $documents = null,
     ): SubmissionMailer {
         $conditions = new MailConditions($conditionEvaluator);
-        $locale = new FormLocale(new LocaleSwitcher('en', []), 'en');
+        $locale = new FormLocale(new LocaleSwitcher('en', []), new OneLanguage());
         $contextProviders ??= [new TotalMailContextProvider($locale)];
         $variables = new MailVariableBuilder(new MailAnswerText($fieldValueMapper, $translator), array_filter([...$contextProviders], static fn (object $provider): bool => $provider instanceof MailVariablesInterface));
 

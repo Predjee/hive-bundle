@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Check;
 use Yiggle\Hive\Catalog\Application\Connection\ConnectedStockInterface;
 use Yiggle\Hive\Catalog\Application\Set\SetStock;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
+use Yiggle\Hive\Catalog\Application\Stock\StockOnTopInterface;
 use Yiggle\Hive\Catalog\Application\Stock\StockUse;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
@@ -29,15 +30,19 @@ final readonly class StockElsewhereCheck implements SetupCheckInterface
     #[\Override]
     public function check(): array
     {
-        if (! $this->use->shown || ($this->stock instanceof SetStock && $this->stock->hasConnections())) {
+        $stock = $this->stock;
+        while ($stock instanceof StockOnTopInterface) {
+            $stock = $stock->below();
+        }
+        if (! $this->use->shown || ($stock instanceof SetStock && $stock->hasConnections())) {
             return [];
         }
-        $own = $this->stock instanceof SetStock;
+        $own = $stock instanceof SetStock;
 
         return match (true) {
             $own === $this->use->entered => [],
             $own => [CheckResult::warning(self::LABEL, 'catalog.count_stock is false, but no other system counts, so nothing ever sells out: connect one with ' . ConnectedStockInterface::class . '.')],
-            default => [CheckResult::warning(self::LABEL, \sprintf('%s reads the stock, while editors still have a field for it. Set catalog.count_stock to false, unless it adds to what they fill in.', $this->stock::class))],
+            default => [CheckResult::warning(self::LABEL, \sprintf('%s reads the stock, while editors still have a field for it. Set catalog.count_stock to false, unless it adds to what they fill in.', $stock::class))],
         };
     }
 }

@@ -50,6 +50,14 @@ final class SubmissionAnswers
         return $this->data;
     }
 
+    /**
+     * A name is unique in a form, also over its steps.
+     */
+    public function to(string $question): mixed
+    {
+        return array_find($this->data, static fn (mixed $step): bool => \is_array($step) && isset($step[$question]))[$question] ?? null;
+    }
+
     public function searchText(): string
     {
         return $this->searchText;

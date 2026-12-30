@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Ticket\Infrastructure\Shop;
 
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
+use Yiggle\Hive\Catalog\Application\Stock\StockOnTopInterface;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Ticket\Application\Places\PlacesLeft;
 use Yiggle\Hive\Ticket\Domain\Model\Kind;
@@ -17,7 +18,7 @@ use Yiggle\Hive\Ticket\Domain\Repository\ProductTicketsRepositoryInterface;
  * @internal
  */
 #[AsDecorator(StockInterface::class)]
-final readonly class TicketStock implements StockInterface
+final readonly class TicketStock implements StockOnTopInterface
 {
     public function __construct(
         private StockInterface $stock,
@@ -25,6 +26,12 @@ final readonly class TicketStock implements StockInterface
         private PlacesLeft $places,
         private SiteClock $clock,
     ) {
+    }
+
+    #[\Override]
+    public function below(): StockInterface
+    {
+        return $this->stock;
     }
 
     #[\Override]

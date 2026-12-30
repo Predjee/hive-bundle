@@ -20,6 +20,7 @@ use Yiggle\Hive\Pricing\UserInterface\OrderSummary\OrderSummaryNotices;
 use Yiggle\Hive\Pricing\UserInterface\OrderSummary\PriceChangeWatch;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Domain\Money\Money;
+use Yiggle\Hive\Tests\Support\Shared\OneLanguage;
 
 final class OrderSummaryNoticesTest extends TestCase
 {
@@ -31,7 +32,7 @@ final class OrderSummaryNoticesTest extends TestCase
                 yield OrderSummaryNotice::message($total->minor . ' ' . $total->currency);
             }
         };
-        $notices = new OrderSummaryNotices(new PriceChangeWatch(new RequestStack()), new DiscountMinimumNotice(new MoneyFormatter(), new FormLocale(new LocaleSwitcher('en', []), 'en')), [$host]);
+        $notices = new OrderSummaryNotices(new PriceChangeWatch(new RequestStack()), new DiscountMinimumNotice(new MoneyFormatter(), new FormLocale(new LocaleSwitcher('en', []), new OneLanguage())), [$host]);
 
         self::assertEquals([
             new OrderSummaryNotice(OrderSummaryNoticeKind::DiscountMinimum, 'SPRING', [

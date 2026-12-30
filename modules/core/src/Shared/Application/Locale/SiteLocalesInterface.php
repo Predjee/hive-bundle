@@ -16,4 +16,10 @@ interface SiteLocalesInterface
      * layout of the site.
      */
     public function asWritten(string $locale): string;
+
+    /**
+     * The language of the site when nobody chose one: that of the project, unless the site has other languages. A new
+     * project starts with `en`, also when its site is in `nl` or `en_gb`.
+     */
+    public function default(): string;
 }
