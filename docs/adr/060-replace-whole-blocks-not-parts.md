@@ -73,7 +73,7 @@ flowchart LR
 
 ## Affected contexts
 
-`Catalog`, `Shop` and the coming CRM. `Shared` for the installer.
+`Catalog`, `Shop` and `Crm`. `Shared` for the installer.
 
 ## Enforcement
 

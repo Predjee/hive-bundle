@@ -2,11 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-02). Point 3 (collapsed sections with a toggle field) superseded by [ADR 024](024-own-settings-screens.md) (2026-12-07).
-Amended (2026-12-11): point 6 no longer keeps `enabled` until after 1.0; 0.6 drops the column and the methods
-([ADR 030](030-target-architecture-before-1-0.md)).
-
-Replaces point 1 of [ADR 015](015-settings-screens-for-editors.md) (the tab list); its other points stay.
+Accepted (2026-12-02). How the sections are drawn is in [ADR 024](024-own-settings-screens.md): nothing collapses.
 
 ## Context
 
@@ -46,32 +42,19 @@ Constraints:
    maximum, closing date, the latest submissions, warnings an editor can act on (for example "nobody receives the
    mail to your organisation") and one summary line per settings section, each with *Change* linking to its tab.
    The overview only reads; it shows a block only when the user may see that task.
-2. **Tabs follow tasks.** The tabs are, in this order: *Overview*, *Steps & fields*, *Settings*, *Emails*, *Payment*
-   (only with `Commerce`), *Submissions*, *Insights*. A context adds sections to the tab of the task they serve; a
-   context gets its own tab only for a task an editor does on its own, which today is only payment. So webhooks
-   become a section *Connections* on *Settings*, and payment mails move to *Payment*. Old tab URLs forward to the new
-   place.
-3. **Sections are collapsed with a summary of their state.** A section is open by default only when an ordinary
-   form needs it (`SettingsSectionBuilder::collapsed()` marks the others). A collapsed section shows its title and
-   one line saying how it stands ("Max. 200 places · closes on 1 March"); *Change* opens it. Every collapsed
-   section has a summary; the same summaries feed the overview. Technical sections (*Connections*, *Advanced*,
-   mail sender and branding) are always collapsed.
-   - The summary is computed server-side by an optional `@api` interface next to the section interface
-     (`FormSettingsSummaryInterface`, returning a translation key and parameters), so it is translated, testable and
-     identical in the tab and on the overview. Adding it to `FormSettingsSectionInterface` itself would break every
-     host section.
-   - Collapsing reuses Sulu, not a renderer of our own: the loader adds a toggle field type (`fw_section_toggle`)
-     first in every collapsed section, which shows the summary and *Change*, and gives the other fields a
-     `visibleCondition` on that toggle. The toggle's value is a reserved payload key that no section reads or
-     writes. A section with a validation error opens itself.
+2. **Tabs follow tasks.** In this order: *Overview*, *Steps & fields*, *Settings*, *Emails*, *Payment* (only with `commerce`), *Submissions*, *Results*, *Insights* and *Permissions*. A context adds
+   sections to the tab of the task they serve, and gets a tab of its own only for a task an editor does on its own. So connections are a section on *Settings*, and mails about paying are
+   on *Payment*.
+
+3. **Every section says in one line how it stands** ("Max. 200 places · closes on 1 March"), in the index beside the settings and on the overview. The server makes that line with
+   `FormSettingsSummaryInterface` (`@api`, a translation key and its parameters), so it is translated, tested and the same in both places.
+
 4. **Use the width.** Two short sections may share a row (`SettingsSectionBuilder::colspan(6)`); a switch and the
    value it enables share a row; rich text, mail text and blocks stay full width.
 5. **Text budget.** One help line per section. A field gets help text only when its label and value cannot say it;
    units and empty states go into the field ("places", "days", "never closes") instead. Technical words stay out of
    everything an ordinary editor sees, including summaries ("2 connections active", not "2 webhooks").
-6. **One status.** *Published* and *Enabled* become one choice *Status* (*Draft* / *Online*), written to `published`.
-   `enabled` leaves the editor's screens and the forms list; `FormInterface::isEnabled()` and `setEnabled()`
-   are deprecated, and the column is dropped in a migration after 1.0, because a host may still read it.
+6. **One status.** A form is a *Draft* or *Online*. There is no second switch beside it.
 
 ```mermaid
 flowchart LR
@@ -88,15 +71,10 @@ flowchart LR
 
 ## Consequences
 
-*Positive.* An editor sees how a form stands without opening anything and only opens what they want to change. Small
-organisations never run into webhooks or mail templates; larger ones find them one click away. Fewer tabs, shorter
-screens, less text to translate and keep correct. Summaries make settings testable as sentences.
+*Positive.* An editor sees how a form stands without opening anything and only opens what they want to change. Small organisations never run into webhooks or mail templates; larger ones find
+them one click away. Summaries make settings testable as sentences.
 
-*Negative.* New admin code to maintain: the toggle field type, the overview view and a summary per collapsed section,
-in PHP and in both translation files. A collapsed field cannot be found by scrolling, so the summary must be good
-enough to tell where a setting lives. The metadata fixtures of ADR 016 change on purpose with every layout change.
-BC break: the *Integrations* tab URL and its form key go away (forwarded), and a host section on the *Emails* tab
-that relied on payment mails being there may need another `position()`.
+*Negative.* The overview and a summary per section are code to maintain, in PHP and in two languages. The metadata fixtures of [ADR 016](016-settings-sections-in-php.md) change with every layout.
 
 ## Alternatives considered
 
@@ -113,15 +91,13 @@ that relied on payment mails being there may need another `position()`.
 
 ## Affected contexts
 
-`Form` (overview view and endpoint, section builder, loader, toggle field type, status, general sections), `Mail`
-(email sections), `Commerce` (payment tab gains payment mails), `Webhook` (section moves to *Settings*, tab removed),
-`Submission` (latest submissions and counts on the overview), `Shared` (admin UI parts).
+Every context with settings on a form, and `Submission` for the latest submissions and counts on the overview.
 
 ## Enforcement
 
-- `SettingsSectionsRegistrationTest`: every bundle section marked collapsed implements `FormSettingsSummaryInterface`.
+- `SettingsSectionsRegistrationTest`: every section that should have a summary has one.
 - Unit tests per summary (state in, sentence out, both locales present).
 - `SettingsFormMetadataParityTest` fixtures are regenerated deliberately per layout change; a diff shows any layout change.
-- Functional tests: the overview hides blocks the user may not see; old tab URLs forward.
+- Functional tests: the overview hides blocks the user may not see.
 - Code review for the text budget and for jargon in the editor's screens; a test cannot judge whether help text is
   needed.

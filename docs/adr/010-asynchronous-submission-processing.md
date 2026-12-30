@@ -21,19 +21,18 @@ Doctrine transport and `messenger:consume` from cron, not on a persistent worker
 
 1. **The request stores, a worker processes.** `CompletionService::complete()` dispatches
    `CompleteSubmission`, which `CompleteSubmissionHandler` handles synchronously (the caller needs its
-   `CompleteWizardResult`, see `HandlesSynchronously`). The handler stores the submission through
+   `CompletionResult`, see `HandlesSynchronously`). The handler stores the submission through
    `SubmissionCreatorInterface`, which dispatches `SubmissionCreatedEvent`. Then either:
    - the submission is not held: dispatch `SubmissionCompletedEvent` and the message `ProcessSubmission`;
    - it is held by `CompletionGateInterface` (Commerce, [ADR 009](009-forms-core-commerce-optional.md)):
      return the gate's redirect. `PaymentStatusProcessor` dispatches the same event and message once the
      payment completes.
 
-2. **Three messages leave the request.** `ProcessSubmission` (handled by `SendConfirmationMailsHandler`),
+2. **What takes long leaves the request.** `ProcessSubmission` (handled by `SendConfirmationMailsHandler`),
    `SendStatusMail` (`SendStatusMailHandler`, delayed for reminders) and `SendWebhook` (`SendWebhookHandler`,
-   one per webhook and event, dispatched by `WebhookTrigger` on the created and completed events). Hosts route
-   exactly these three to `yiggle_hive.processing.queue_transport` (default `async`); every other bundle
-   message, including the admin commands of [ADR 003](003-admin-writes-via-sulu-message-bus.md), stays
-   synchronous. The class names are `@api` for that routing.
+   one per webhook and event, dispatched by `WebhookTrigger` on the created and completed events). They, and every
+   message a slice handles later, implement `QueuedMessageInterface` and are routed to `yiggle_hive.processing.queue_transport` (default `async`); the installer writes the routes.
+   The admin commands of [ADR 003](003-admin-writes-via-sulu-message-bus.md) stay synchronous. The class names are `@api` for that routing.
 
 3. **Handlers load by id and are idempotent.** Messages carry the submission UUID, never an entity, and a handler
    whose submission, webhook or mail type is gone returns without error. Mails claim a row in the sent-mail log
@@ -51,7 +50,7 @@ Doctrine transport and `messenger:consume` from cron, not on a persistent worker
    heartbeat in the admin, where an editor can retry a failed message.
 
 5. **The setup check enforces the routing.** `MessengerRoutingCheck` (run by `yiggle:hive:check`) fails when the
-   transports do not exist, when one of the three messages is not routed to the queue transport, or when the
+   transports do not exist, when a message for later is not routed to the queue transport, or when the
    consumer has been silent while messages wait.
 
 ```mermaid
@@ -99,7 +98,7 @@ content in messages.
 
 ## Affected contexts
 
-`Submission` (completion and the `ProcessSubmission` message), `Mail`, `Webhook`, `Processing`, `Commerce`
+`Submission` (completion and the `ProcessSubmission` message), `Notification`, `Processing`, `Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`
 (payment completion and status mails).
 
 ## Enforcement

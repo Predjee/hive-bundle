@@ -2,9 +2,8 @@
 
 ## Status
 
-Accepted (2026-12-10). Extends [ADR 027](027-vat-follows-the-place-of-supply.md), which told instead of taxed outside
-the EU. Reviewed by the maintainers against the public guidance of the three tax administrations named below, not by
-a tax adviser. Amended by [ADR 029](029-tax-regimes-around-a-neutral-core.md): its rules are those of the EU VAT regime, around a neutral core.
+Accepted (2026-12-10), as rules of the EU regime of [ADR 029](029-tax-regimes-around-a-neutral-core.md). Extends [ADR 027](027-vat-follows-the-place-of-supply.md). Reviewed by the maintainers against the
+public guidance of the three tax administrations named below, not by a tax adviser.
 
 ## Context
 
@@ -22,16 +21,14 @@ Sellers are established in the EU (ADR 021), so the rules of their own VAT stay 
 
 ## Decision
 
-1. **The seller names their registrations.** *Shop settings > VAT* asks "Countries outside the EU where you are
-   registered for VAT" while a form sells something digital to customers in other countries
-   (`FormPaymentSettingsRepositoryInterface::anySellsWhereRegisteredOutsideEu()`). The choices are
-   `Commerce\Domain\Shop\NonEuVatCountry`: `GB`, `NO`, `CH`. `ShopSettings::getVatRegistrationsOutsideEu()` stores
-   them; none by default. A change is a sensitive setting and mailed like the EU threshold.
-2. **The seller profile carries them.** `SellerTaxProfileInterface::registeredOutsideEu()` returns the codes, and
-   `TaxQuestion::$sellerRegisteredOutsideEu` passes them to the resolver.
-3. **Only digital services are taxed.** `SupplyKind::taxedWhereRegisteredOutsideEu()` is `[Digital]`. For a customer
-   outside the EU in a country of the list, `TaxRateResolver` charges that country's rate with the new
-   `TaxScheme::RegisteredOutsideEu` (`registered_non_eu`); any other supply kind or country stays `OutsideEu`.
+1. **The seller names their registrations.** The business settings ask for the countries outside the EU where the seller is registered for VAT, when that matters for what they sell. The choices are
+   `NonEuVatCountry` of `Tax`: `GB`, `NO`, `CH`; none by default. A change is mailed like one of the bank account.
+
+2. **The seller's profile carries them**: `SellerTaxProfileInterface::registrations()` gives where else the seller is registered, as `TaxJurisdiction`s.
+
+3. **Only digital services are taxed there.** `SupplyKind::taxedWhereRegisteredOutsideEu()` is `[Digital]`. For a customer in a country of the list `EuVatRules` charges that country's rate, with
+   `TaxScheme::Destination`. Goods sent outside the EU stay an export at 0% (`ZeroRated`); something digital to any other country carries the seller's own VAT, as a billing country is no proof of
+   where it is used.
 4. **Businesses there pay it too.** The bundle cannot check a VAT number outside the EU, so a business customer pays
    the same VAT as a consumer, as an EU business without a valid number does; it can reclaim it at home.
 5. **The billing country is read for those countries only.** `CustomerTaxProfileReader` takes a country of the list
@@ -41,18 +38,17 @@ Sellers are established in the EU (ADR 021), so the rules of their own VAT stay 
    three countries with their start dates (`TaxRates::OUTSIDE_EU_SOURCE`) and changes with bundle releases; the shop
    settings only add rates for EU countries. A registered country without a rate for the category logs an error and
    charges 0%.
-7. **A VAT line names the country.** `TaxScheme::namesCountry()` is true for `OtherEuCountry` and
-   `RegisteredOutsideEu`; the receipt, the mails, the invoice and the admin show "VAT 20% (United Kingdom)".
+7. **A VAT line names the country** when it is not the seller's own (`TaxScheme::namesJurisdiction()`): the receipt, the mails, the invoice and the admin show "VAT 20% (United Kingdom)".
 
 ```mermaid
 flowchart TD
-    C{Customer outside the EU} --> K{Something digital?}
-    K -- no --> O[OutsideEu, 0%]
+    C[Customer outside the EU] --> K{Something digital?}
+    K -- "no, goods" --> O["ZeroRated: 0%"]
     K -- yes --> R{Seller registered<br/>in that country?}
-    R -- no --> O
+    R -- no --> S["Origin: the seller's rate"]
     R -- yes --> T{Rate for the category?}
-    T -- yes --> V[RegisteredOutsideEu,<br/>that country's rate]
-    T -- no --> E[OutsideEu, 0%, error logged]
+    T -- yes --> V["Destination: that country's rate"]
+    T -- no --> E["0%, and an error in the log"]
 ```
 
 ## Consequences
@@ -77,8 +73,7 @@ weekly official rate check, which reads the EU database only.
 
 ## Affected contexts
 
-`Shared` (domain: `TaxScheme`, `SupplyKind`), `Commerce` (resolver, `TaxQuestion`, seller profile, shop settings,
-customer reader, labels, migration).
+`Shared` (`TaxScheme`, `SupplyKind`), `Tax` (the EU regime and the seller's profile), `Ordering` (business settings, order lines).
 
 ## Enforcement
 

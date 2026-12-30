@@ -19,10 +19,9 @@ MariaDB on shared hosting, and must be able to install fresh or upgrade from v0.
 
 ## Decision
 
-1. **The bundle owns its migrations.** `migrations/` holds them under the namespace
-   `Yiggle\FormWizardBundle\Migrations`; the bundle prepends that path to `doctrine_migrations.migrations_paths`
-   when DoctrineMigrationsBundle is registered, so a host mapping for the namespace still wins and no recipe is needed.
-   Hosts run `doctrine:migrations:migrate` and never diff the bundle tables.
+1. **The bundle owns its migrations.** Each slice has its own in `migrations` of its module ([ADR 084](084-a-site-has-the-tables-it-uses.md)), under `Yiggle\Hive\Tables\…`. Those released
+   before 1.0 are in `modules/core/migrations` and keep the namespaces they were released with. The bundle prepends the paths of the slices that are on to
+   `doctrine_migrations.migrations_paths`, so no recipe is needed. Hosts run `doctrine:migrations:migrate` and never diff the bundle's tables.
 
 2. **A baseline and guarded upgrades.** `Version20260401000000` is the v0.4.2 schema and is skipped when
    `fw_forms` exists. Every later migration checks what the database already has before each step, so one path
@@ -34,14 +33,12 @@ MariaDB on shared hosting, and must be able to install fresh or upgrade from v0.
 3. **Explicit names in the mapping.** Every `#[ORM\Column]` and `#[ORM\JoinColumn]` of the bundle's models
    names its column (`name: 'created_at'`), and tables, indexes and foreign keys are named, so the schema is the
    same on every naming strategy and matches the migrations. Mappings are attribute mappings prepended per
-   context (`config/prepend/*.php`); `ResolveTargetEntitiesPass` resolves the aggregate interfaces to the
-   configured models.
+   context (`config/prepend/<context>.php` of a module).
 
 4. **Doctrine stays in Infrastructure.** Aggregates are loaded and stored through repository interfaces in each
    context's `Domain\Repository` (`FormRepositoryInterface`, `SubmissionRepositoryInterface`,
-   `WebhookAttemptRepositoryInterface`, the Commerce repositories); read models and logs the application needs
-   are ports in `Application` (`SentMailLogInterface`, `SubmissionAdminQueryInterface`,
-   `ProcessingQueryInterface`). Implementations live in `<Context>\Infrastructure\Doctrine`. Domain models may
+   `WebhookAttemptRepositoryInterface`, those of the money contexts); read models and logs the application needs
+   are ports in `Application` (`SentMailLogInterface`, `SubmissionAdminQueryInterface`). Implementations live in `<Context>\Infrastructure\Doctrine`. Domain models may
    carry mapping attributes, nothing more of Doctrine.
 
 5. **Bundle migrations touch only the bundle's tables (`hive_*`, `fw_*` before 0.6), with two exceptions.** The
@@ -55,7 +52,7 @@ MariaDB on shared hosting, and must be able to install fresh or upgrade from v0.
 
 ### Amendment: attribute mapping
 
-Sulu's own packages map their entities with XML in `config/doctrine/`. The bundle maps with `#[ORM\*]` attributes
+Sulu's own packages map their entities with XML files. The bundle maps with `#[ORM\*]` attributes
 on the domain models instead, for three reasons:
 
 - **The mapping stays next to the field.** Point 3 makes every column name explicit; reviewing a model against
@@ -65,17 +62,10 @@ on the domain models instead, for three reasons:
 - **Point 4 still holds.** Attributes are metadata only: domain models depend on no Doctrine behaviour, and
   loading and storing stays behind the repository interfaces.
 
-*For hosts that extend models ([ADR 008](008-extension-model.md), point 4).* `BaseWizardForm` and
-`BaseWizardSubmission` are `#[ORM\MappedSuperclass]`. A host's model extends one and maps its own fields in
-whatever style its own mapping uses (attributes or XML); Doctrine merges the superclass mapping either way, and
-`ReplacedModelMetadataListener` keeps the bundle tables. A host never reads, copies or overrides a bundle mapping
-file, so the mapping style is not part of the `@api` promise.
+*For hosts.* A host maps entities of its own in whatever style it likes ([ADR 008](008-extension-model.md), point 4). It never reads, copies or overrides a mapping of the bundle, so the
+style is no part of the `@api` promise.
 
-*Moving to XML later.* It would take one `.orm.xml` file per entity under `config/doctrine/<Context>/`, the
-`orm.mappings` prepends in `config/prepend/*.php` switched to `type: xml` with the new directories, and the
-attributes removed from the models. The schema stays the same, so no migration is needed, and hosts are not
-affected as long as the `Base*` classes stay mapped superclasses. `MySqlMigrationTest` would prove the switch.
-It is not done now because it changes nothing for hosts or editors and splits every model over two files.
+*Moving to XML later* would take one file per entity and change nothing for hosts, editors or the schema. `MySqlMigrationTest` would prove it.
 
 ### Amendment: one migration per release
 
@@ -111,7 +101,7 @@ flowchart TD
 an upgrade are tested against the ORM mapping. Application code can be tested without a database.
 
 *Negative.* Every mapping change needs a hand-written, guarded migration and a test, and the explicit names make
-attributes longer. A host that replaces a model and adds columns writes its own migration for those columns.
+attributes longer. A host writes the migrations of its own entities.
 Guards make migrations longer than a generated diff.
 
 ## Alternatives considered
@@ -128,8 +118,7 @@ Guards make migrations longer than a generated diff.
 
 ## Affected contexts
 
-All contexts with persistence: `Form`, `Submission`, `Mail`, `Webhook`, `Processing`, `Commerce`; `Shared`
-(`MigrationSchema`, `ResolveTargetEntitiesPass`); `migrations/`.
+All contexts with tables; `Shared` has `MigrationSchema`.
 
 ## Enforcement
 
@@ -143,8 +132,7 @@ All contexts with persistence: `Form`, `Submission`, `Mail`, `Webhook`, `Process
 - CI runs both on MySQL 8.0 and MariaDB 10.11 on every leg (`HIVE_TEST_MYSQL_URL`).
 - `tests/Integration/Migration/Version20261125120000Test.php` and `Version20261215120000Test.php`: the data moves
   of each release migration, a partly migrated database, re-running is skipped.
-- Review: a pull request that adds a file to `migrations/` while the release migration is still unreleased changes
-  that one instead.
+- Review: until a release is tagged, a change to the schema changes the migration of that release instead of adding one.
 - `tests/Functional/Shared/NamingStrategyFunctionalTest.php`: the schema is the same on the default and the
   underscore naming strategy, so a missing explicit name fails.
 - `composer deptrac` (`deptrac.php`): `Domain` and `Application` may use only Doctrine's mapping, DBAL types and

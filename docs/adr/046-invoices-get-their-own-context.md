@@ -24,8 +24,7 @@ break with an UPGRADE step is allowed ([ADR 030](030-target-architecture-before-
 
 1. **A new context `Invoicing`** owns invoices and credit notes: the snapshot (`Invoice`), numbering
    (`InvoiceSequence`, `InvoiceNumberFormat`), issuing (`InvoiceIssuer`, `MissedInvoices`), layouts
-   (`InvoiceLayout`, `InvoiceLayoutVersion`, `InvoiceBlockInterface`), rendering (`InvoiceRendererInterface`) and,
-   later in 0.8, Peppol delivery. It is a money context: loaded only with `commerce.enabled`, stable from the release
+   (`InvoiceLayout`, `InvoiceLayoutVersion`, `InvoiceBlockInterface`), rendering (`InvoiceRendererInterface`) and delivery over Peppol. It is a money context: loaded only with `commerce.enabled`, stable from the release
    that ships it.
 2. **`Invoicing` depends on `Ordering`, never the other way.** It reads orders, refunds and shop settings and reacts
    to `OrderPaidEvent` and `OrderRefundedEvent`. Where `Ordering` needs to know about invoices, it declares a port in
@@ -33,12 +32,12 @@ break with an UPGRADE step is allowed ([ADR 030](030-target-architecture-before-
    offline payment. `Ordering` keeps working without `Invoicing` registered (invoices switched off).
 3. **`Payment` no longer knows invoices.** The answer to *Send an invoice?* moves from `PaymentSettings` to a per-form
    setting of `Invoicing`, stored in `hive_form_invoice_settings` and edited by the same `InvoiceSection` on the
-   *Payment* tab. The documents block in the inbox becomes an `Invoicing` detail contributor.
+   *Payment* tab. The documents block in the inbox is a section `Invoicing` adds.
 4. **The shop settings stay in `Ordering`.** They are one record and one screen; invoice numbering format, IBAN and
    payment term stay part of it. `Invoicing` reads them through `ShopSettingsRepositoryInterface`.
 5. **The PDF is laid out from zones and blocks** as defined in `docs/developer/invoices/`: a fixed A4 frame with
    named zones, blocks registered with `#[AsInvoiceBlock]`, required blocks for what the law asks, immutable layout
-   versions, and every invoice bound to the version it was issued with. One layout per installation in 0.8.
+   versions, and every invoice bound to the version it was issued with. One layout per installation.
 6. **Every moved `@api` type keeps its name and changes namespace** from `Yiggle\Hive\Ordering\…` to
    `Yiggle\Hive\Invoicing\…`. UPGRADE.md lists each one; the Rector set renames them.
 

@@ -2,9 +2,8 @@
 
 ## Status
 
-Accepted (2026-11-27). Point 1 (the context list) superseded by
-[ADR 031](031-contexts-after-the-commerce-split.md); the layer rules amended by
-[ADR 070](070-one-way-for-every-admin-controller.md).
+Accepted (2026-11-27). The contexts are those after [ADR 031](031-contexts-after-the-commerce-split.md), the slices those of [ADR 071](071-slices-that-can-be-packages.md) and the modules those of
+[ADR 090](090-one-package-with-modules.md).
 
 ## Context
 
@@ -19,23 +18,19 @@ trash, activity and references, so following it keeps the two codebases readable
 
 ## Decision
 
-1. **Contexts.** `src/` holds eight bounded contexts, each a top-level namespace under
-   `Yiggle\Hive\`:
+1. **Contexts.** Each is a namespace under `Yiggle\Hive\` and owns one subject:
 
-   | Context | Owns |
-   |---------|------|
-   | `Shared` | Building blocks every context may use: Doctrine model replacement, compiler passes, setup checks. |
-   | `Form` | The form definition: `FormInterface`, steps, fields, field types, conditions, mail settings. |
-   | `Submission` | The website wizard and what a visitor sends: `SubmissionInterface`, flow, completion, export, privacy. |
-   | `Upload` | Files uploaded through file fields and their storage. |
-   | `Mail` | Confirmation, notification and lifecycle mails. |
-   | `Webhook` | Outgoing webhooks and their attempts. |
-   | `Processing` | Asynchronous work after completion (`ProcessSubmission`) and its monitoring. |
-   | `Commerce` | Prices, discount codes, VAT and payments; optional ([ADR 009](009-forms-core-commerce-optional.md)). |
+   | Module | Contexts | Owns |
+   |--------|----------|------|
+   | `core` | `Shared`, `Processing` | What every context may use, and work in the background with its monitoring |
+   | `forms` | `Form`, `Submission`, `Upload`, `Notification` | The definition of a form, what a visitor sends, files, mails and webhooks |
+   | `commerce` | `Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`, `Invoicing` | Everything about money |
+   | `catalog` | `Catalog` | Products, categories and stock |
+   | `shop` | `Shop`, `Returns` | Selling products, and what comes back |
+   | `picking`, `warehouse`, `tickets` | `Picking`, `Warehouse`, `Ticket` | Rounds past the shelves, what lies where, who may come in |
+   | `crm`, `account` | `Crm`, `Account` | Who did what, and what a customer sees of it |
 
-   `src/Message/ProcessSubmission.php` only holds the v0.4.2 `class_alias` and declares no class of its own.
-
-2. **Layers inside a context.** Each context has up to four layers; a layer may use only the layers listed:
+2. **Layers inside a context.** A layer may use only the layers listed:
 
    | Layer | May use (same context) | Vendor code |
    |-------|------------------------|-------------|
@@ -44,47 +39,41 @@ trash, activity and references, so following it keeps the two codebases readable
    | `Infrastructure` | `Domain`, `Application` | anything |
    | `UserInterface` | `Domain`, `Application` | anything |
 
-   `Infrastructure` and `UserInterface` never use each other: a controller reaches storage through an
-   `Application` port, and an adapter never renders a page.
+   `Infrastructure` and `UserInterface` never use each other: a controller reaches storage through an `Application` port, and an adapter never renders a page.
 
-3. **Dependencies between contexts.** A context may use another context's `Domain` and `Application` layers,
-   never its `Infrastructure` or `UserInterface`, and only in the direction of the context map:
+3. **Dependencies between contexts.** A context may use the `Domain` and `Application` of another, never its `Infrastructure` or `UserInterface`, and only in the direction
+   `$contextRules` in `deptrac.php` gives:
 
-   ```mermaid
-   flowchart BT
-       subgraph optional[Optional]
-           Commerce
-       end
-       Processing --> Mail & Webhook & Submission & Upload & Form & Shared
-       Commerce --> Processing & Mail & Webhook & Submission & Upload & Form & Shared
-       Mail --> Submission & Upload & Form & Shared
-       Webhook --> Submission & Upload & Form & Shared
-       Submission --> Upload & Form & Shared
-       Upload --> Form & Shared
-       Form --> Shared
-   ```
+```mermaid
+flowchart BT
+    core["core"]
+    forms["forms"] --> core
+    commerce["commerce"] --> forms
+    catalog["catalog"] --> core
+    shop["shop"] --> commerce & catalog
+    picking["picking"] --> shop
+    warehouse["warehouse"] --> picking
+    tickets["tickets"] --> shop
+    crm["crm"] --> shop
+    account["account"] --> crm
+```
 
-   The one exception is named in `deptrac.php` (`$extraAccesses`): `Commerce\UserInterface` may use
-   `Submission\UserInterface`, because the payment step extends the website wizard's form types and flow.
-   No core context depends on `Commerce`; core code that needs a price or a payment asks an `Application`
-   port that Commerce implements ([ADR 009](009-forms-core-commerce-optional.md)).
+   An arrow says what a module *may* use; what it cannot do without is in `needs()` of its slice. The core and the forms never use money, and the catalogue does not know it is sold.
+   The few exceptions stand in `$extraAccesses` with a reason: contexts that extend the steps of a form use `Submission\UserInterface`, and every context may use the
+   `Infrastructure` and `UserInterface` of `Shared`.
 
-4. **One composition root.** `YiggleHiveBundle` only wires: it imports `config/definition.php` for the
-   configuration tree, `config/services/<context>.php` per context in `CONTEXTS` order (Commerce last, so it
-   can replace core aliases) and every file in `config/prepend/` for configuration of other bundles. It is the
-   only class allowed to reference every context. Templates follow the same split (`templates/<context>/`).
+4. **One composition root.** `YiggleHiveBundle` and the `Slice` classes only wire. A slice names its contexts, options, passes and migrations; the bundle loads
+   `config/services/<context>.php` and `config/prepend/<context>.php` of the slices that are on, in their order, so a later one can replace an alias of an earlier one.
+   Only these classes may use every context.
 
 ## Consequences
 
-*Positive.* A change to one capability stays inside one directory. The domain has no framework in it, so it is
-tested without a kernel. Commerce can be removed from the container without the core noticing. Hosts and
-contributors find a class by asking which context owns the concept, the same question Sulu's own code answers.
+*Positive.* A change to one capability stays inside one directory. The domain has no framework in it, so it is tested without a kernel. A module can be switched off without the
+others noticing. Who looks for a class asks which context owns the subject.
 
-*Negative.* Cross-context needs go through a port in the owning context's `Application` layer, which adds an
-interface where a direct call would have been shorter. A concept that two contexts share must be placed in the
-lower one (for example the payment profile port lives in `Form\Application\Commerce`), which sometimes reads
-oddly. Moving a class between contexts is a namespace change; ADR 005 keeps that cheap for `@internal` types and
-a breaking change for `@api` ones.
+*Negative.* What two contexts share goes through a port in the `Application` layer of the lower one, an interface where a direct call would have been shorter. The contexts of money use
+each other in circles; that is debt `deptrac.php` names. Moving a class to another context changes its namespace, which is cheap for an `@internal` type and a breaking change for
+an `@api` one.
 
 ## Alternatives considered
 
@@ -103,5 +92,5 @@ All contexts; all layers.
 
 `composer deptrac` (`deptrac.php`, part of `composer qa` and the CI workflow) fails when a class uses a layer or context
 the rules above do not allow, including vendor code per layer. `deptrac.baseline.yaml` must stay empty: a
-violation is fixed or the rule is changed by a new ADR, never baselined. Placement of new top-level
-directories under `src/` is checked in code review, because deptrac only sees the contexts it is told about.
+violation is fixed or the rule is changed by a new ADR, never baselined. `tests/Integration/Shared/DeptracRulesTest.php` proves that a
+class that breaks a rule is caught. A new top-level directory is checked in review, as deptrac only sees the contexts it is told about.

@@ -26,6 +26,16 @@ a usual week was, so nobody could see what was different. A park with a water pa
 - A part with its own times has no surcharge: what it costs is the ticket that opens it.
 - Calling off one time of one part is not possible, as the ticket also opens the rest. Tell those people, and they choose another time.
 
+## Alternatives considered
+
+- **A list of exceptions beside the usual week.** Rejected: two kinds of rules, and an order between them to keep.
+- **Working the times out when somebody looks.** Rejected: places and tickets need something to point to.
+- **A repeating rule as calendars have (RRULE).** Rejected: it says when something repeats, and not until when a summer lasts.
+
+## Affected contexts
+
+`Ticket`.
+
 ## Enforcement
 
 - `tests/Unit/Ticket/WeekPlanTest.php` and `tests/js/ticket_planning.test.mjs` run the same `tests/Fixtures/plan-cases.json`.

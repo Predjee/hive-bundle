@@ -29,26 +29,22 @@ contracts are `@internal` (ADR 005), so the direction can change before and afte
 1. **Workspaces per editor task, inside the Sulu shell.** A workspace is a custom Sulu view registered from
    `assets/admin/<context>/`. It uses Sulu's navigation, colours and typography, and never replaces the shell.
    Settings forms stay Sulu forms (ADR 016). Workspaces are for *handling* and *overseeing*, not for editing settings.
-2. **Inbox per form (before invoices).** The *Submissions* tab becomes a split view: people on the left, one
+2. **Inbox per form.** The *Submissions* tab becomes a split view: people on the left, one
    person on the right. The pane renders typed sections (`answers`, `money`, `documents`, `history`, `notice`) built
-   on the server by `SubmissionDetailBuilder` from `SubmissionDetailContributorInterface` implementations. Contexts
+   on the server by `SubmissionDetailBuilder` from `SubmissionSectionsInterface` implementations. Contexts
    add sections and section actions. The pane holds no business logic and does no money arithmetic.
 3. **Money actions live where the person is.** Refund, invoice download and resend happen in the section they concern. They never go in a list toolbar. Irreversible actions go through `ConsequenceDialog`, whose
    button names the action and the amount. Amounts are server previews (ADR 020).
-4. **The route is the form's home (1.1).** *Overview* becomes a horizontal route:
-   *Fills in → Pays → Gets confirmation → You get notified → In your list*. Each stop shows its state in one line,
-   opens its settings in place, and turns amber when something is missing. The summaries come from
-   `FormSettingsSummaryInterface` (ADR 017), so no new contract per stop.
-5. **Start from a goal (1.1).** *New form* asks what the editor wants to make: paid registration, free sign-up, order
-   form, quote request or empty. It asks a few plain questions and creates a complete form. Goals are code-defined
-   presets that build a normal form through the existing message bus (ADR 003). A goal leaves no hidden state on the
-   form, apart from an optional noun.
-6. **Form or shop: one line.** A form is one page, filled in at once. A shop is products on many pages, collected in a
-   cart. Goals never offer a shop. With the bridge installed, *New form* states the difference and links to the
-   bridge's one checkout form. The bridge creates that form; *New form* never does. The mini-cart is a website block
-   of the bridge and never appears in a form's settings.
-7. **The noun follows the goal (1.1).** The inbox and lists say *Registrations*, *Orders* or *Requests* according to the
-   form's goal. The checkout form always says *Orders*.
+4. **The overview is the form's home.** It says how the form stands and what is missing, one line per setting, each with a link to change it. The lines come from
+   `FormSettingsSummaryInterface` ([ADR 017](017-admin-follows-editor-tasks.md)). The horizontal route that was drawn here was not built.
+
+5. **Start from an example.** *New form* offers examples such as a contact form, a registration or a quote, with their questions in place, or an empty form. An example is a `FormTemplateInterface`, also for
+   a project, and builds an ordinary form: nothing of it stays behind.
+
+6. **Form or shop: one line.** A form is filled in at once. A shop is products on many pages, collected in a cart. Examples never offer a shop; the checkout is a form the shop makes itself.
+
+7. **Work of a shop has its own screen.** Orders are under *Sales*, submissions under *Forms*. Both open the same document of one submission.
+
 8. **No WYSIWYG builder now.** The builder (ADR 014) stays. If editors turn out to get stuck inside it,
    the next step is editing in the preview, not a rebuild.
 
@@ -60,8 +56,7 @@ that already exist. Forms and shop stay clearly apart for editors, matching the 
 
 *Negative.* The inbox is our own React view instead of Sulu's list view, so list features such as column options
 and adapters are ours to maintain. Section types become a small internal protocol between PHP and JS that needs
-tests on both sides. Goals are presets that must keep up with new field types and mails. The inbox comes before invoices,
-so they arrive later.
+tests on both sides. Goals are presets that must keep up with new field types and mails.
 
 ## Alternatives considered
 
@@ -77,7 +72,7 @@ so they arrive later.
 
 ## Affected contexts
 
-`Submission` (inbox, detail sections), `Commerce` (`money` section, section actions for invoices, refunds and availability), `Mail`
+`Submission` (inbox, detail sections), the money contexts (`money` section, section actions for invoices, refunds and availability), `Notification`
 (resend action, route stop), `Form` (route, goals), `Shared` (`ConsequenceDialog`, `StatusBadge`, `MoneyText`).
 
 ## Enforcement

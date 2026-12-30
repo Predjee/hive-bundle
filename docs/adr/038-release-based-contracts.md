@@ -21,7 +21,7 @@ PHP code) while the forms, the part projects use now, were never declared final.
 
 1. **Everything after the last tag is a draft.** No BC note, deprecation, alias or adapter is written between
    commits. A ticket renames, moves or removes freely; a break exists only between two tags.
-2. **The release documents describe *last tag → HEAD*.** CHANGELOG `[Unreleased]`, UPGRADE.md and the docs always
+2. **The release documents describe *last tag → HEAD*.** CHANGELOG (*Unreleased*), UPGRADE.md and the docs always
    describe the difference between the last released tag and the current code, in current names. A ticket rewrites
    the affected lines instead of appending; a thing that did not exist in the last tag never appears as changed or
    fixed. `DocNamesTest` fails when these documents name a class or type that does not exist.
@@ -63,6 +63,10 @@ release promises only what has been used, and each part of Hive gets a release o
 
 *Negative.* A development database cannot follow a draft migration; it is reset to the previous release instead. A
 host that tries a draft build accepts that the next draft may not migrate.
+
+## Affected contexts
+
+All.
 
 ## Enforcement
 

@@ -47,7 +47,7 @@ Accepted (2026-12-25). WooCommerce is built
 7. **Stock goes down once.** The other system lowers its own stock by the order. A count from before it knew an order would put the units
    back here, so what it did not know at that moment is taken off the count. That is why orders and stock carry the same name.
 8. **Without a bridge nothing changes:** Hive is the shop, the catalogue and the CRM.
-9. **Each bridge is a package:** `yiggle/hive-shopify`, `yiggle/hive-woocommerce` and so on. The ports are frozen after both work.
+9. **Each bridge is a package:** `yiggle/hive-woocommerce` is the first. The ports are frozen after both work.
 
 ## Consequences
 

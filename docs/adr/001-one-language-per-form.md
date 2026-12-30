@@ -100,8 +100,8 @@ flowchart LR
 ## Affected contexts
 
 - `Form`: `FormInterface::getLocale()`, the `hive_forms.locale` column, the admin form metadata.
-- `Mail`: composition and branding switch to the form's locale; the test mail and confirmation resend do the same.
-- `Submission`, `Commerce`, `Webhook`: receipts, PDFs and webhook payload labels rendered outside the request use the
+- `Notification`: composition and branding switch to the form's locale; the test mail and confirmation resend do the same.
+- `Submission`, `Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`, `Notification`: receipts, PDFs and webhook payload labels rendered outside the request use the
   form's locale.
 
 ## Enforcement
@@ -109,5 +109,5 @@ flowchart LR
 - A functional test sends a confirmation mail for a form with locale `nl` from a context whose default locale is
   `en`, and asserts the shipped texts are Dutch.
 - Code review for new renderers: a static rule cannot tell whether a call to `TranslatorInterface::getLocale()` runs
-  inside or outside a request, so reviewers reject that call in `Mail`, `Submission`, `Commerce` and `Webhook`
-  application code.
+  inside or outside a request, so reviewers reject that call in the application code of `Notification`,
+  `Submission` and the money contexts.

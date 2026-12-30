@@ -30,10 +30,10 @@ are already our own views inside the Sulu shell, so the pattern exists.
 1. **Own views inside the Sulu shell.** Sulu keeps the navigation, tabs, URLs, permissions, locale, toolbar and
    dialogs. Each settings screen is a view registered in Sulu's `viewRegistry` that renders the screen itself:
    - `yiggle_hive.settings_document` for the form tabs *Settings*, *Emails* and *Payment*;
-   - the same view for the shop settings (`CommerceAdminKeys::SHOP_SETTINGS_VIEW`) and the discount code and code
+   - the same view for the shop settings (`OrderingAdminKeys::SHOP_SETTINGS_VIEW`) and the discount code and code
      series details.
 
-   `FormAdmin` and `CommerceAdmin` register these with `createViewBuilder()` instead of `createFormViewBuilder()`.
+   `FormAdmin`, `OrderingAdmin` and `DiscountAdmin` register these with `createViewBuilder()` instead of `createFormViewBuilder()`.
    The view URLs stay the same.
 2. **The server contract stays.** Sections are still `FormSettingsSectionInterface` services built with
    `SettingsSectionBuilder`. The API resources, payload keys, `_readOnly`, `_hidden`, `_summaries`, validation (422
@@ -47,7 +47,7 @@ are already our own views inside the Sulu shell, so the pattern exists.
      formula, otherwise the server's).
    - The index marks a section *Changed*, *Error* or *Needs attention*, follows the scroll position, and jumps on
      click.
-   - Technical sections (`SettingsSectionBuilder::technical()`, replacing `collapsed()` for that purpose) are listed
+   - Technical sections (`SettingsSectionBuilder::technical()`) are listed
      apart under *For administrators* and drawn quieter.
    - Below 1100px the index becomes a scrollable row of tabs.
 4. **Dependent settings sit under what enables them.** A switch or choice that enables settings shows them directly
@@ -60,7 +60,7 @@ are already our own views inside the Sulu shell, so the pattern exists.
    - Consequences show beside the field before saving, such as who gets mailed when the IBAN changes or what
      *never delete* means.
 6. **One component set.** `assets/admin/shared/ui` grows into the components every Yiggle Hive screen uses:
-   - `SettingsDocument`, `SettingsIndex`, `Section`, `FieldRow`;
+   - `SettingsDocument`, `SettingsIndex`, `Section`, `SettingsField`;
    - `Switch` (`role="switch"`), `ChoiceCards`, `Note`;
    - the existing `MoneyText`, `StatusBadge` and `ConsequenceDialog`.
 
@@ -83,7 +83,7 @@ are already our own views inside the Sulu shell, so the pattern exists.
 - Editors get one readable page per task, with state, changes and errors visible in the index.
 - The toggle field and its reserved payload value go away.
 - The save flow and the error handling are ours to make right.
-- The catalog screens of 0.7 start on the same components instead of on Sulu's form view.
+- The screens of the catalogue use the same components instead of on Sulu's form view.
 
 *Negative.*
 - We own a renderer: field types, conditions, read-only mode and error mapping in JavaScript, with tests.
@@ -91,10 +91,7 @@ are already our own views inside the Sulu shell, so the pattern exists.
   to Sulu's field registry for types it does not know, so a host section still renders.
 - 0.6.0 waits for this work.
 
-**BC.** The `fw_section_toggle` field type, its reserved payload key and `SettingsSectionBuilder::collapsed()` are
-deprecated and do nothing from 0.6 on. `collapsed()` becomes an alias of `technical()` for technical sections and is
-ignored otherwise. A host overriding the settings form XML or metadata loses that override; settings are PHP sections
-since ADR 016.
+**No XML.** A host changes a settings screen with sections in PHP ([ADR 016](016-settings-sections-in-php.md)).
 
 ## Alternatives considered
 
@@ -107,8 +104,8 @@ since ADR 016.
 
 ## Affected contexts
 
-`Form` (settings sections, schema endpoint, admin views), `Mail` and `Commerce` (their sections and screens),
-`Webhook` (connections section), `Shared` (admin component set).
+`Form` (settings sections, schema endpoint, admin views), `Notification` and the money contexts (their sections and screens),
+`Notification` (connections section), `Shared` (admin component set).
 
 ## Enforcement
 

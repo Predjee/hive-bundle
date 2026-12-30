@@ -20,6 +20,15 @@ behind it, and one answer can be for a whole family of which one person moves.
 
 - An export of the answers still has the first time. The list of tickets has the right one.
 
+## Alternatives considered
+
+- **Correcting the answer.** Rejected: places and money hang on it, and one answer can be for a whole family.
+- **Cancelling and registering again.** Rejected: it gives money back and asks it again, and somebody else can take the place in between.
+
+## Affected contexts
+
+`Ticket`, `Submission` for the places.
+
 ## Enforcement
 
 `tests/Functional/Ticket/OtherTimeFunctionalTest.php`; `tests/Integration/Ticket/DoorMySqlTest.php` for the last place and for two who swap.

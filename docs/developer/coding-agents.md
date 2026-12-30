@@ -35,10 +35,11 @@ one knows Hive.
 | `hive-project` | Which field types, payment providers and other extensions this project has, and its configuration |
 | `hive-check` | What is missing in the setup, and the command that solves it |
 | `hive-docs-search`, `hive-docs-read` | The user and developer guides of the installed version |
+| `hive-decisions-check` | Whether the architecture decisions in `docs/adr` of your project are complete, and name only what is in the code |
 | `hive-api-search`, `hive-api-read` | The interfaces, attributes, events and base classes marked `@api`, with their code |
 
-Two skills say when to use them: `hive-dev` for building on Hive, `hive-setup` for installing, configuring and finding
-out why something does not work.
+Three skills say when to use them: `hive-dev` for building on Hive, `hive-setup` for installing, configuring and finding
+out why something does not work, and `hive-decisions` for writing down why your project is built the way it is.
 
 Try them yourself too:
 

@@ -19,16 +19,12 @@ entities.
    uuid. Doctrine loads the final entities as native lazy objects.
 2. **Intention methods, no setters.** An aggregate changes through methods named after what happens, and each guards
    its rule. `Submission` is created for its form (`new Submission($form)`) and offers `recordAnswers()`, `price()`
-   and `returnTo()` only while it is open, `awaitPayment()` and `complete()` through the transitions
+   and `returnTo()` only while it is open, `awaitPayment()`, `complete()` and `cancel()` through the transitions
    `SubmissionStatus::canTransitionTo()` allows, plus `markHandled()`, `markUnhandled()`, `writeNote()` and
    `anonymize()`. A broken rule throws a `\DomainException`. `Form` keeps its kind from creation
-   (`new Form($uuid, $kind)`) and changes through `rename()`, `publish()`, `unpublish()`, `requireCaptcha()`,
-   `keepSubmissionsFor()`, `changeLocale()`, `connectWebhooks()`, `showSummaryAfterSending()`,
-   `changeMailSettings()`, `changeAvailability()`, `changeCompletionMessages()`, `renderAs()`, `addStep()` and
-   `removeStep()`; `Step` through `retitle()`, `placeAt()`, `instruct()` and `showWhen()`, with its kind step fixed at
-   creation; `StepField` through `placeAt()`, `makeRequired()`, `resize()`, `includeInAdminMail()`,
-   `includeInCustomerMail()`, `chargeBasePrice()`, `showWhen()` and `moveTo()`; `Field` through `rename()`,
-   `relabel()`, `changeType()` and `configure()`. The no-op `setEnabled()` is gone, and with it `isEnabled()` and the column.
+   (`new Form($uuid, $kind)`) and changes through `rename()`, `publish()`, `connectWebhooks()`,
+   `renderAs()` and one method per group of settings: `changeSubmissionSettings()`, `changeMailSettings()`, `changeAvailability()` and `changeCompletionMessages()`. Those take a value object that
+   checks itself. `Step`, `StepField` and `Field` follow the same rule, with methods such as `retitle()`, `placeAt()`, `showWhen()`, `makeRequired()` and `configure()`.
 3. **Read interfaces.** `FormInterface` and `SubmissionInterface` stay `@api` for reading; the intention methods on
    them are `@internal`.
 4. **The definition check stays a service for now.** `FormDefinitionValidator` still checks conditions, receivers

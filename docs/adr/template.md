@@ -26,15 +26,14 @@ What becomes easier and what becomes harder, including the cost for hosts and fo
 
 ## Alternatives considered
 
-Each serious alternative with the reason it was not chosen, so the question is not reopened without new arguments.
+At least one serious alternative with the reason it was not chosen, so the question is not reopened without new arguments.
 
 - **Alternative A:** why not.
 - **Alternative B:** why not.
 
 ## Affected contexts
 
-`Shared`, `Form`, `Submission`, `Upload`, `Mail`, `Webhook`, `Processing`, `Commerce`: list the ones whose code this
-decision constrains, and the layers inside them where relevant.
+The contexts of [ADR 007](007-bounded-contexts-as-vertical-slices.md) whose code this decision constrains, or *All*.
 
 ## Enforcement
 

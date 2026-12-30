@@ -31,8 +31,8 @@ rate". Working out the tax decisions showed three gaps.
 
    | Level | Who | Where | Holds |
    |---|---|---|---|
-   | Installation | developer | `yiggle_form_wizard.commerce.*` | Commerce on or off, payment provider credentials, replaced services |
-   | Shop | administrator with the payment permission | *Shop settings* / *Winkelinstellingen* under *Forms* | Business details, VAT status, tax rates, invoice numbering |
+   | Installation | developer | `yiggle_hive.commerce.*` | Commerce on or off, payment provider credentials, replaced services |
+   | Business | administrator with the right on the business settings | *Shop settings* / *Winkelinstellingen* under *Forms* | Business details, VAT status, tax rates, invoice numbering |
    | Form | editor | the form's *Payment* tab | Fixed amount, payment provider, who buys and where |
    | Field | editor | the price field | Price, tax category, whether the entered price includes VAT |
 
@@ -59,16 +59,15 @@ rate". Working out the tax decisions showed three gaps.
    rate; the price field only offers it when the seller's country has one. The administrator sees
    "Standard VAT (21%)", never the category name.
 
-5. **The resolver stays the developer's extension point.** `TaxRateResolverInterface` (`@api`, implement kind) decides
-   from category, the seller's tax profile, the customer's country and type, and the date. The default reads the
-   combined table of point 2. A developer who needs other rules replaces the resolver; there is no YAML rate override.
+5. **A tax regime is the developer's extension point** ([ADR 029](029-tax-regimes-around-a-neutral-core.md)): `TaxRegimeInterface` with `#[AsTaxRegime('alias')]` answers a whole sale at once. The EU regime
+   reads the combined table of point 2. There is no YAML rate override.
 
 ## Consequences
 
 *Positive.* An organiser follows a rate change on the day it is announced, without a developer. A small business or
 association turns VAT off once instead of on every field. New commerce settings have an obvious place.
 
-*Negative.* Commerce gains a table and an admin section that must be built and secured. An administrator can enter a
+*Negative.* `Tax` gains a table and an admin section that must be built and secured. An administrator can enter a
 wrong rate; the setup check and the "set by you" marker make that visible, but the bundle cannot prevent it, and the
 user documentation says the administrator stays responsible. The resolver must merge two sources per lookup, cached per
 request.
@@ -85,7 +84,7 @@ request.
 
 ## Affected contexts
 
-`Commerce` (tax rates, seller tax profile, resolver, *Shop settings*), `Form` (tax category on the price field and its
+the money contexts (tax rates, seller tax profile, resolver, *Shop settings*), `Form` (tax category on the price field and its
 admin labels through a port with a neutral default).
 
 ## Enforcement
@@ -93,8 +92,8 @@ admin labels through a port with a neutral default).
 - `TaxDecisionMatrixTest` runs `tests/Fixtures/tax-decisions.json`, including administrator entries, same-date
   precedence and a seller without VAT.
 - A functional test refuses to edit or delete a rate entry that has taken effect.
-- `deptrac.php` keeps rates and the resolver in `Commerce`; `Form` reads labels through its port.
-- Code review keeps administrator decisions out of `config/definition.php`; no tool can tell who decides a setting.
+- `deptrac.php` keeps rates and regimes in `Tax`; `Form` reads labels through its port.
+- Code review keeps administrator decisions out of the configuration; no tool can tell who decides a setting.
 
 ## Amendment: checking the official rates
 
@@ -105,7 +104,7 @@ rate without knowing it. The European Commission publishes the rates of every me
 Database* (TEDB) and offers them as a SOAP service, `VatRetrievalService`, operation `RetrieveVatRates`
 (service specification v1.10, 2023): no authentication, member states and a date range in, per rate its member
 state, `type` (`STANDARD` or `REDUCED`), rate type (`DEFAULT`, `REDUCED_RATE`, `SUPER_REDUCED_RATE`, `PARKING_RATE`,
-`NOT_APPLICABLE`, `OUT_OF_SCOPE`, `EXEMPTED`), value, the date it applies from, and optionally a category such as
+not applicable, out of scope, `EXEMPTED`), value, the date it applies from, and optionally a category such as
 `BOOKS`, `REGION` or `TEMPORARY` out. A range reaching into the future returns announced changes.
 
 Its limits decide how the bundle may use it:

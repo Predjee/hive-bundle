@@ -25,6 +25,15 @@ after a release. Inside the bundle every site would get it, and nothing would st
   the unrounded amount solved it.
 - Splitting needs a step in the release.
 
+## Alternatives considered
+
+- **A repository per bridge.** Rejected: a change to a port would break a bridge that is found out about after a release.
+- **Every bridge inside the bundle.** Rejected: each site would get all of them, and nothing would stop them from using internals.
+
+## Affected contexts
+
+`Ordering`, `Shop`, `Picking`, `Shared`; everything in `packages/`.
+
 ## Enforcement
 
 - `tests/Unit/Shared/BridgesUseThePublicApiTest.php` reads `packages/` and refuses an `@internal` type.

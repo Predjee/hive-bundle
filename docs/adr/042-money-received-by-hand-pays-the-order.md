@@ -17,9 +17,8 @@ out for these forms because no payment was ever recorded for them.
 
 ## Decision
 
-1. **An editor marks the money as received.** `Order::receivePayment()` pays a placed order on a day from the day of
-   the order up to today (`Order::canReceivePaymentOn()`); a second call changes nothing.
-   `Order::undoReceivedPayment()` takes it back. `OfflinePayments` allows both only for an order of an offline form
+1. **An editor marks the money as received.** What came in by hand is kept in `OrderPayments` of the order: `receive()` on a day from the day of
+   the order up to today (`canReceiveOn()`), `undoLatest()` to take it back. `OfflinePayments` allows both only for an order of an offline form
    that never had an online payment (no `SubmissionPayment`), and allows undoing only while the order has no invoice.
    Both are admin messages on `sulu_message_bus` (`ReceiveOfflinePaymentMessage`, `UndoOfflinePaymentMessage`) and
    activity log entries. They need view and edit on the form's submissions.
@@ -29,7 +28,7 @@ out for these forms because no payment was ever recorded for them.
    forms too. The editor marking a payment decides nothing about the invoice; the dialog only shows that one follows.
    The invoice reaches the customer through the confirmation mail, which went out before the money came in, so the
    dialog offers to send it again (on by default).
-4. **Work still to do is not the same as the handled mark.** `StillToDoInterface` (tag `yiggle_hive.still_to_do`)
+4. **Work still to do is not the same as the handled mark.** `StillToDoInterface` (autoconfigured)
    lets a context keep a submission under *To do* until its work is done. `UnpaidOrdersStillToDo` keeps an order
    whose money has not come in there; the *Not yet paid* view (`NotYetPaidInboxFilter`) lists the same orders.
 

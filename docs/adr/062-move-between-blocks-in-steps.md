@@ -60,7 +60,7 @@ Each block moves in the way that fits what it holds.
 
 ## Affected contexts
 
-`Catalog`, `Shop`, the coming CRM.
+`Catalog`, `Shop`, `Crm`.
 
 ## Enforcement
 

@@ -16,18 +16,15 @@ Without a check, every refactoring of an internal class could silently break a h
 
 ## Decision
 
-1. **Every type is marked.** Each class, interface, enum and trait under `src/` carries exactly one of `@api` or
+1. **Every type is marked.** Each class, interface, enum and trait in the `src` of a module or a package carries exactly one of `@api` or
    `@internal` in its class docblock. `@api` means the backward compatibility promise of the bundle applies to its
    name, namespace and non-`@internal` public members (protected ones too when the type is not `final`).
 2. **The `@api` surface** is what a host implements, extends, listens to, reads or names in configuration:
    - extension-point interfaces with their registration attributes and base classes, all three in one namespace
-     (`Form\Domain\FieldType` for field types, `Commerce\Application\Payment` for payment providers);
+     (`Form\Domain\FieldType` for field types, `Payment\Application` for payment providers);
    - domain events and the value objects they carry ([ADR 002](002-domain-events.md));
-   - the extendable models and repositories (`BaseWizardForm`, `BaseWizardSubmission`, their interfaces, factories
-     and repositories) and the payment lookups `SubmissionPaymentRepositoryInterface` and
-     `FormPaymentSettingsRepositoryInterface`. The parts of a form that only the admin edits (steps, fields, step
-     fields, mail, availability and completion settings) are `@internal`, and so are the model methods that return or
-     take them;
+   - the interfaces of what a host reads, such as `FormInterface`, `SubmissionInterface` and `OrderInterface`, and their repositories. The entities themselves are `final` and
+     `@internal` ([ADR 030](030-target-architecture-before-1-0.md)): a host keeps data of its own in an entity of its own;
    - exceptions a host throws or catches, such as `InvalidFormDefinition`;
    - `YiggleHiveBundle`.
 3. **Name-only API.** Some classes are public only by name: the async messages `ProcessSubmission`, `SendStatusMail`
@@ -46,12 +43,10 @@ Without a check, every refactoring of an internal class could silently break a h
    - *Implement*: extension points a host implements, such as field types, payment providers, captcha verifiers,
      completion gates and settings sections. A new method is a major change, unless the extension point's abstract
      base class supplies it, in which case a minor release may add it to both.
-   - *Use only*: models, repositories and services a host injects and calls. They carry `@use-only` next to `@api`.
-     Hosts extend `BaseWizardForm`, `BaseWizardSubmission` and the Doctrine repositories and decorate the services;
-     they never implement these interfaces from scratch. A minor release may add methods; removing or changing one
-     stays a major change.
-7. **Moved names keep working until the next major.** When a type moves, its old name stays as a deprecated
-   `class_alias` and, for an attribute, is registered for autoconfiguration under both names.
+   - *Use only*: models, repositories and services a host injects and calls. They carry `@use-only` next to `@api`. Hosts may decorate the services and never implement these
+     interfaces from scratch. A minor release may add methods; removing or changing one stays a major change.
+7. **From 1.0 on a moved name keeps working until the next major**, as a deprecated `class_alias`, and an attribute under both names. Before 1.0 a rename ships with a step in
+   UPGRADE.md and a Rector rule, without an alias ([ADR 030](030-target-architecture-before-1-0.md)).
 8. **Admin write messages stay `@internal`.** The messages of [ADR 003](003-admin-writes-via-sulu-message-bus.md)
    are an implementation detail of the admin API; hosts change forms through the repositories and models.
 

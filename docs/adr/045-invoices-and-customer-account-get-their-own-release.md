@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-14). Supersedes point 5 of [ADR 038](038-release-based-contracts.md) (which context group becomes
+Accepted (2026-12-14). Since 0.8 the releases after it are one: everything below 0.8 in the table comes as 1.0. Supersedes point 5 of [ADR 038](038-release-based-contracts.md) (which context group becomes
 stable in which release).
 
 ## Context
@@ -64,7 +64,7 @@ customers; invoices issued from 0.7 on can later be sent as e-invoices.
 
 ## Affected contexts
 
-`Ordering` (invoices), the future invoice context, `Catalog`, `Shop`, `Crm`, `Account`.
+`Ordering` (invoices), `Invoicing`, `Catalog`, `Shop`, `Crm`, `Account`.
 
 ## Enforcement
 

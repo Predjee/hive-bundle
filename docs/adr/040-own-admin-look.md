@@ -13,7 +13,7 @@ keeps only the colours.
 - The result is square buttons packed tightly together on almost every screen. The playful, sketch-like feel of the
   first designs is gone, and editors who work in the inbox and the builder every day find the screens cramped.
 - Yiggle Hive is a large product inside Sulu with its own brand (`docs/brand`): navy `#0F172A`, amber `#F5A524`, slate
-  `#64748B`, warm paper `#FAF9F6`, and Inter as its typeface. The admin shows none of it.
+  `#5B6B82`, warm paper `#FAF9F6`, and Inter as its typeface. The admin shows none of it.
 - Sulu's own chrome (navigation, toolbar, the list views Sulu renders) is shared with the host's pages, snippets and
   media. Changing it would change screens Yiggle Hive does not own.
 - Sulu ships `Open Sans` as self-hosted files; a font loaded from a third-party CDN would send every editor's IP
@@ -25,7 +25,7 @@ keeps only the colours.
 1. **Hive screens carry the Yiggle Hive brand.** Every screen Yiggle Hive renders itself (inbox, builder, settings
    documents, overview, processing dashboard) takes its look from `assets/admin/shared/ui/tokens.js`, which follows the
    brand instead of Sulu:
-   - colours: ink navy `#0F172A`, accent amber `#F5A524`, muted slate `#64748B`, canvas warm paper `#FAF9F6`, surfaces
+   - colours: ink navy `#0F172A`, accent amber `#F5A524`, muted slate `#5B6B82`, canvas warm paper `#FAF9F6`, surfaces
      white, lines warm grey; status colours (success, waiting, danger, information) each with a pale wash;
    - shape: rounded fields and cards (about 12 px and 18 px), pill-shaped buttons, chips and segmented controls;
    - space: a larger base gap (8, 12, 20 px) and controls at least 40 px high;

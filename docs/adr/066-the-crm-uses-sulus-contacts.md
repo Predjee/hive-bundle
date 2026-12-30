@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-26). Changes points 2, 5 and 6 of [ADR 063](063-a-crm-is-told-and-asked.md) on where contacts are kept.
+Accepted (2026-12-26). Changes [ADR 063](063-a-crm-is-told-and-asked.md) on where contacts are kept.
 
 ## Context
 

@@ -31,8 +31,8 @@ be trusted either, since a visitor can post anything.
    before prices are calculated, the submission is stored and `SubmissionCreatedEvent` is dispatched.
    Hidden fields add no price; mails, webhooks and export leave hidden answers out.
 
-3. **The browser renders with a port of the evaluator.** Rows carry `data-yw-condition-step`,
-   `data-yw-condition-name` and, when conditional, `data-yw-condition` with the rule and only the answers from
+3. **The browser renders with a port of the evaluator.** Rows carry `data-hive-condition-step`,
+   `data-hive-condition-name` and, when conditional, `data-hive-condition` with the rule and only the answers from
    other steps it references (`ConditionRowAttributes`). The `condition` Stimulus controller evaluates them with
    `assets/controllers/submission/condition_rules.js` and hides and disables hidden inputs, so they are not
    posted. This is presentation only; point 2 decides.
@@ -68,9 +68,8 @@ consumer gets correct visibility by asking the evaluator. Changing an operator i
 change and one fixture case.
 
 *Negative.* The evaluator exists twice (PHP and JavaScript) plus a copy for the admin; the fixture and the copy
-test are what keep that honest. Hidden fields are still rendered, so the page carries their markup. Stored
-submissions are read with the form's current rules, so changing a rule later changes what exports and resent
-mails show.
+test are what keep that honest. Hidden fields are still rendered, so the page carries their markup. A submission is read with the rules it was answered
+with ([ADR 036](036-submissions-keep-what-they-answered.md)).
 
 ## Alternatives considered
 
@@ -85,7 +84,7 @@ mails show.
 ## Affected contexts
 
 `Form` (domain model, evaluator, validator, admin builder), `Submission` (form types, runtime, creator, export,
-admin detail), `Mail`, `Webhook`, `Commerce` (pricing).
+admin detail), `Notification`, the money contexts (pricing).
 
 ## Enforcement
 

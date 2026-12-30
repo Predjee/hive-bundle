@@ -3,8 +3,7 @@
 ## Status
 
 Accepted (2026-12-25), amended by [ADR 066](066-the-crm-uses-sulus-contacts.md): people are Sulu's contacts, or those of one other CRM behind
-`PeopleInterface`. Telling several CRMs at once (points 1 to 4) was not built; a webhook does that. Merging, facts that stay where they are and
-consent (points 5 to 8) hold. Uses [ADR 060](060-replace-whole-blocks-not-parts.md) and
+`PeopleInterface`. Uses [ADR 060](060-replace-whole-blocks-not-parts.md) and
 [ADR 062](062-move-between-blocks-in-steps.md). The words are in the [CRM glossary](../developer/crm/glossary.md), the data in
 the [CRM model](../developer/crm/model.md).
 
@@ -18,35 +17,31 @@ the [CRM model](../developer/crm/model.md).
 
 ## Decision
 
-1. **Two questions, one small interface.** The rest of the bundle *tells* a CRM what a person did, and *asks* who belongs to a
-   submission or order: a name and a link to open. Nothing else is needed, so any CRM can stand behind it.
-2. **Hive first, any number beside it** ([ADR 064](064-ask-hive-first-then-what-is-connected.md)). With the bundle's own CRM on, it
-   answers who somebody is; else the first connected one that knows. Every CRM that is on is told. None at all is fine too.
-3. **Telling goes one way, in the background, and can be repeated.** Each fact carries its own id, so telling it twice changes
-   nothing. A CRM that does not answer never holds up a visitor; the attempt is repeated like a webhook.
-4. **The link to an outside contact is kept by its id there,** not by email address, as addresses change and are shared.
-5. **People are matched by email address and organisations by their registration or VAT number.** Never by name. An editor
-   merges the rest, and a merge can be undone.
-6. **Facts stay where they are.** The CRM holds the person and points to submissions and orders; it copies no answers and no
-   amounts. So retention and erasure keep working from one place, and a new CRM can be told everything again.
-7. **Consent is a fact of its own:** what for, the words that were agreed to, when, and until when. A purchase is no consent to
-   a newsletter.
-8. **The customer account of 0.14 logs in as a contact,** and works with the bundle's own CRM first.
+1. **One small port, `PeopleInterface`.** The rest of the bundle asks it who belongs to an email address, adds somebody who is not there yet, and gets a name and a link to open. Sulu's contacts answer it;
+   an alias puts another CRM there ([ADR 066](066-the-crm-uses-sulus-contacts.md)).
+2. **One place for people.** A site has Sulu's contacts or one other CRM, not several at once. A second system that has to hear what happened gets it from a webhook, which is tried again when it is down.
+3. **The link to a contact is kept by its id there,** not by email address, as addresses change and are shared.
+4. **People are matched by email address and organisations by their registration or VAT number.** Never by name. An editor merges the rest, and a merge can be undone.
+5. **Facts stay where they are.** A contact points to submissions and orders; no answers and no amounts are copied. So retention and erasure keep working from one place, and contacts can be linked again
+   from what is there (`yiggle:hive:link-contacts`).
+6. **Consent is a fact of its own:** what for, the words that were agreed to, when, and until when. A purchase is no consent to a newsletter.
+7. **The customer account logs in as a contact** ([ADR 067](067-a-customer-proves-an-address.md)).
 
 ```mermaid
 flowchart LR
-    F[Submission, order, withdrawal] -- tells --> P((CRM port))
-    P --> O[Own CRM]
-    P --> H[Bridge, such as HubSpot]
-    I[Inbox and order screen] -- asks who --> P
+    F[A form or order is completed] --> C[Contacts of Hive]
+    C -- who is this? --> P((PeopleInterface))
+    P --> S[Sulu's contacts]
+    P -. alias .-> H[Another CRM]
+    F -. webhook .-> O[Any other system]
 ```
 
 ## Consequences
 
 ### Positive
 
-- A bridge is two methods and a list of fields to map.
-- A site can start without a CRM and tell it everything later.
+- Another CRM is one class of five methods.
+- A site can start without contacts and make them later from what was sent.
 
 ### Negative
 
@@ -67,5 +62,4 @@ flowchart LR
 
 ## Enforcement
 
-An example bridge in the tests, on `@api` types only, as for the PIM and the shop. `deptrac.php` keeps the CRM out of every other
-context.
+The tests keep people outside Sulu, through the port only (`InMemoryPeople`). `deptrac.php` keeps the CRM out of every other context.

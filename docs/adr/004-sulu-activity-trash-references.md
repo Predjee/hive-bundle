@@ -30,7 +30,7 @@ the handlers are the single place where every admin change to a form passes.
    (created, modified, removed; the trash item handler records restored) through the
    `Form\Application\Admin\FormActivityLogInterface` port. Its Sulu adapter,
    `Form\Infrastructure\Sulu\Activity\SuluFormActivityLog`, turns each entry into a
-   `Form\Infrastructure\Sulu\Activity\Form*ActivityEvent` and hands it to Sulu's `DomainEventCollectorInterface`.
+   `FormActivityEvent` and hands it to Sulu's `DomainEventCollectorInterface`.
    The events extend `FormActivityEvent`, which carries the form uuid and title (not the entity, so a removed
    form can still be described) and the raw admin payload. Resource key is `FormAdminKeys::RESOURCE_KEY` (`hive_forms`),
    security context `FormAdminPermissions::SECURITY_CONTEXT`. Sulu dispatches them after the flush; the handlers never
@@ -39,7 +39,7 @@ the handlers are the single place where every admin change to a form passes.
    shape: `FormTrashInterface` (adapter `SuluFormTrash`) and `FormReferencesInterface` (adapter `FormReferences`),
    so the admin use case and controller depend on no Sulu class (ADR 007). Submissions follow the same pattern: `Submission\Application\Admin\SubmissionActivityLogInterface` records modified and removed as
    `Submission*ActivityEvent` under resource key `hive_submissions`, titled with the form title; they have no trash.
-   Every other admin delete is logged the same way: `Commerce\Application\Admin\CommerceActivityLogInterface`
+   Every other admin delete is logged the same way: `Discount\Application\Admin\DiscountActivityLogInterface`
    records removed discount codes (`hive_discount_codes`, titled with the code) and series (`hive_discount_code_series`,
    one entry for the series and its codes), and `Processing\Application\Admin\ProcessingActivityLogInterface` records
    removed failed messages (`hive_failed_messages`, titled with the transport id). Removing a failed message flushes no
@@ -54,7 +54,7 @@ the handlers are the single place where every admin change to a form passes.
    are filtered out explicitly by the repository queries that serve the admin list, the website and the content
    selection; there is no global Doctrine filter.
 
-   - `BaseWizardForm::$trashedAt` (`hive_forms.trashed_at`) with `moveToTrash()` / `restoreFromTrash()`.
+   - `Form` has a moment it was trashed (`hive_forms.trashed_at`) with `moveToTrash()` / `restoreFromTrash()`.
    - `RemoveFormMessageHandler` trashes the form and calls `TrashManagerInterface::store()`.
    - `Form\Infrastructure\Sulu\Trash\FormTrashItemHandler` stores, restores (collecting
      `FormRestoredActivityEvent`) and removes for good; its restore configuration opens the form's edit view.

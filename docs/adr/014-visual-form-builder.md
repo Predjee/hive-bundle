@@ -2,9 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-30). Since 0.6 every parity row is done and `builder` is the default; `blocks` is deprecated.
-Amended (2026-12-11): the block editor and `admin.form_editor` are removed in 0.6, not kept until 2.0
-([ADR 030](030-target-architecture-before-1-0.md): no compatibility layers before 1.0).
+Accepted (2026-11-30). The builder is the only editor since 0.6: the block editor and the choice between them are gone ([ADR 030](030-target-architecture-before-1-0.md)).
 
 ## Context
 
@@ -30,8 +28,8 @@ The constraints come from the 1.0 requirements and earlier ADRs:
 
 ## Decision
 
-1. **A field type, not a view.** The builder is a Sulu form field type `fw_steps_builder`, a React component in
-   `assets/admin/form/builder/` registered by `registerForm()` like `fw_condition`. It edits the same `steps`
+1. **A field type, not a view.** The builder is a Sulu form field type `hive_steps_builder`, a React component in
+   `assets/admin/form/builder/` registered by `registerForm()` like `hive_condition`. It edits the same `steps`
    value of the same `hive_form_steps` form. The form view, toolbar (*Save*), dirty state, permission checks, PUT
    endpoint, `FormAggregateInput`, message, synchronizer and validator stay as they are. There is no new
    endpoint for saving and no schema change.
@@ -41,8 +39,8 @@ The constraints come from the 1.0 requirements and earlier ADRs:
    `id`, `type`, `name`, `label`, `width`, `required`, `includeInAdminMail`, `includeInCustomerMail`,
    `conditions` and its type-specific config keys at the same level. Both editors can open what the other saved.
 
-3. **Settings come from the existing metadata.** With the builder on, `FieldMetadataVisitor` declares
-   `steps` as `fw_steps_builder` and passes, as its Sulu `types` (the step type with the nested `fields` types,
+3. **Settings come from the existing metadata.** `FieldMetadataVisitor` declares
+   `steps` as `hive_steps_builder` and passes, as its Sulu `types` (the step type with the nested `fields` types,
    which Sulu hands to every field component), the per-type form metadata that
    `FieldMetadataFactory::createFromHandler()` already builds (including the condition fields from
    `ConditionFieldMetadataFactory`). The settings panel renders that metadata with Sulu's own form field
@@ -62,11 +60,6 @@ The constraints come from the 1.0 requirements and earlier ADRs:
    `conditionSources.js` and `ConditionBlockPreviewTransformer`; there is no new condition format
    ([ADR 011](011-one-condition-evaluator.md)).
 
-6. **The block editor stays available.** Optional configuration `yiggle_hive.admin.form_editor` with the
-   values `blocks` and `builder` picks the editor. The default is `blocks` until every row of the
-   [builder parity matrix](../developer/builder-parity.md) is done; then the default becomes `builder` and `blocks`
-   is deprecated, with removal not before 2.0. A host never has to set the option.
-
 7. **Upgrade support for 1.0.** 1.0 upgrades directly from every 0.5.x release. A 0.4.2 install upgrades to 1.0
    in one run: the 0.5 migrations in `migrations/` run first in the same `doctrine:migrations:migrate`. Releases
    older than 0.4.2 upgrade to 0.4.2 first. Both supported paths are tested against a real database dump.
@@ -76,7 +69,7 @@ The constraints come from the 1.0 requirements and earlier ADRs:
 
 ```mermaid
 flowchart LR
-    Visitor[FieldMetadataVisitor] -->|form_editor: builder| Builder[fw_steps_builder]
+    Visitor[FieldMetadataVisitor] --> Builder[hive_steps_builder]
     Visitor -->|form_editor: blocks| Blocks[Sulu block editor]
     Factory[FieldMetadataFactory] -->|per-type metadata| Builder
     Factory --> Blocks
@@ -91,14 +84,12 @@ flowchart LR
 
 *Positive.* Existing forms, submissions, mail variables, prefill links and webhooks keep working because nothing
 below the admin value changes. Security, validation, activity logging and trash stay in one place. Custom field
-types get the builder for free. Hosts upgrade by rebuilding the Sulu admin, as for any admin change. The block
-editor is a fallback while the builder matures.
+types get the builder for free. Hosts upgrade by rebuilding the Sulu admin, as for any admin change.
 
-*Negative.* Two editors are maintained until 2.0, and every change to the `steps` value has to work in both. The
-builder depends on Sulu's admin form components and metadata format, so a Sulu admin major can force builder
+*Negative.* The builder depends on Sulu's admin form components and metadata format, so a Sulu admin major can force builder
 changes. The metadata for every field type is sent with the form, which grows with the number of registered types.
 Without JSX the builder components are verbose. To link a rejected save (422) to a step or field, the builder wraps the
-form store's `save` and reads the rejection body; Sulu's form view keeps handling the result as before. Editors only see the builder by default once parity is reached.
+form store's `save` and reads the rejection body; Sulu's form view keeps handling the result as before.
 
 ## Alternatives considered
 
@@ -118,7 +109,7 @@ form store's `save` and reads the rejection body; Sulu's form view keeps handlin
 ## Affected contexts
 
 `Form`: `Infrastructure/Sulu/Metadata` (visitor and factory), `Domain/FieldType` (optional presentation
-interface), `config/definition.php` (`admin.form_editor`) and the admin package `assets/admin/form/`.
+interface) and the admin package `assets/admin/form/`.
 `Submission`: the core field type handlers, for the presentation interface only.
 
 ## Enforcement
@@ -126,8 +117,7 @@ interface), `config/definition.php` (`admin.form_editor`) and the admin package 
 - A round-trip test loads representative forms (every core field type, conditions, repeatable groups, dependent
   options, prices, a custom field type with unknown config keys), sends the admin GET body back unchanged with PUT
   and asserts that the stored definition and `ConditionEvaluator` and `PriceCalculator` results are identical. Its
-  JS counterpart in `tests/js` asserts that the builder's load → save returns the same JSON. Both run in
-  `composer qa` for both values of `admin.form_editor`.
+  JS counterpart in `tests/js` asserts that the builder's load → save returns the same JSON. Both run in `composer qa`.
 - Node tests in `tests/js` cover the builder state modules, including that moving or renaming never changes a uuid
   or name.
 - [`builder-parity.md`](../developer/builder-parity.md) lists every capability of the block editor; the default

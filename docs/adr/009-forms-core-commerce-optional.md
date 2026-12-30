@@ -2,8 +2,8 @@
 
 ## Status
 
-Accepted (2026-11-27). The `FormPaymentProfileInterface` row of point 2 and `CommerceFeature` in point 3 are
-superseded by [ADR 033](033-money-questions-through-a-port-and-contributors.md).
+Accepted (2026-11-27), as amended by [ADR 031](031-contexts-after-the-commerce-split.md) (money is six contexts in one slice) and
+[ADR 033](033-money-questions-through-a-port-and-contributors.md) (one port for questions about money).
 
 ## Context
 
@@ -18,39 +18,30 @@ Payments exist to hold or confirm a submission, not as a product of their own.
 
 ## Decision
 
-1. **Commerce is one context.** Prices, discount codes, VAT, payment settings, payment attempts and providers
-   live in `Commerce` ([ADR 007](007-bounded-contexts-as-vertical-slices.md)). No core context
-   (`Shared`, `Form`, `Submission`, `Upload`, `Mail`, `Webhook`, `Processing`) uses a `Commerce` class.
+1. **Money is one slice, `commerce`.** Prices, discounts, tax, payments, orders and invoices are contexts of it ([ADR 007](007-bounded-contexts-as-vertical-slices.md)). No context of
+   the core or the forms uses a class of it.
 
-2. **Core asks through ports it owns, with neutral defaults.** Where the core needs a commerce answer, the
-   port lives in the core and the core registers a default that does nothing commercial:
+2. **The forms ask through ports they own, with neutral defaults.** Where they need an answer about money, the port is theirs and the default does nothing commercial:
 
-   | Port | Core default | Commerce implementation |
-   |------|--------------|-------------------------|
-   | `Form\Application\Pricing\PriceCalculatorInterface` | `NullPriceCalculator` (everything costs zero) | `PriceCalculator` |
-   | `Submission\Application\Completion\CompletionGateInterface` | `DirectCompletionGate` (never holds) | `PaymentCompletionGate` |
-   | `Form\Application\Commerce\FormPaymentProfileInterface` | none; `CommerceFeature` treats a missing profile as "collects no payment" | `FormPaymentProfile` |
+   | Port | Default | With `commerce` |
+   |------|---------|-----------------|
+   | `Form\Application\Pricing\PriceCalculatorInterface` | `NullPriceCalculator`: everything costs nothing | `PriceCalculator` |
+   | `Form\Application\Pricing\FormPaymentProfileInterface` | `NoPaymentProfile`: collects nothing | `FormPaymentProfile` |
+   | `Submission\Application\Completion\CompletionGateInterface` | `DirectCompletionGate`: never holds | `PaymentCompletionGate` |
 
-   Commerce adds its parts to core screens through the core's autoconfigured interfaces
-   ([ADR 008](008-extension-model.md)): lifecycle mails (`payment_failed`, `payment_reminder`), mail context,
-   webhook fields, export columns, form admin sections, submission details, personal data, setup checks and
-   processing signals.
+   Commerce adds its parts to the screens of the forms with their autoconfigured interfaces ([ADR 008](008-extension-model.md)): mails, webhook fields, export columns, settings, sections beside
+   a submission, personal data and setup checks.
 
-3. **One switch.** `yiggle_hive.commerce.enabled` (default `true` during 0.x, so 0.4 hosts keep paying
-   forms) controls the whole context. `config/services/commerce.php` is loaded last and returns before
-   registering any service when it is `false`, so the core aliases above stay in place; the Commerce
-   controllers are left out of `yiggle_hive.routing.module_directories`, so no payment route exists; and
-   `CommerceAdmin` is not registered, so the admin shows no payment or discount views. `CommerceFeature` is the single runtime answer to "does commerce play a
-   part here" for admin, export, mails, webhooks and templates; templates ask `hive_costs_money(form)`.
+3. **One switch**, `yiggle_hive.commerce.enabled`, off by default. A slice that is off has no services, routes, menus, permissions or tables ([ADR 084](084-a-site-has-the-tables-it-uses.md)).
+   Templates ask about the form at hand with `hive_costs_money(form)`, never whether commerce is on.
 
 4. **Two lifecycles.** A submission's `SubmissionStatus` (`submitted`, `awaiting_payment`, `completed`,
-   `cancelled`) is independent of its payment attempts' `PaymentStatus` in `Commerce`. The only coupling is the
+   `cancelled`) is independent of its payment attempts' `PaymentStatus` in `Payment`. The only coupling is the
    completion gate: Commerce holds a submission as `awaiting_payment` and completes or cancels it when the
    payment settles. See `docs/developer/architecture.md`.
 
-5. **Data survives the switch.** Switching Commerce off does not drop tables or columns. Price fields stored
-   earlier still render and complete without a payment; a payment mode stored on a form is ignored while
-   Commerce is off.
+5. **Data survives the switch.** Switching commerce off drops no tables. Price fields stored earlier still render and complete without a payment, and a payment mode stored on a form is
+   ignored while it is off. `yiggle:hive:check` names tables nobody uses any more.
 
 ```mermaid
 flowchart LR
@@ -76,8 +67,9 @@ change without touching the submission flow. A host can hold submissions for som
 replacing the same gate.
 
 *Negative.* Every commerce touchpoint in the core needs a port and a neutral default, which costs an interface
-and a class where a direct call would do. Commerce's website UI still builds on `Submission\UserInterface`, the
-one allowed exception in `deptrac.php`. Because the default stays `true` in 0.x, forms-only hosts must switch it
+and a class where a direct call would do. What money adds to the steps of a form builds on `Submission\UserInterface`, an exception
+`deptrac.php` names.
+Because the default stays `true` in 0.x, forms-only hosts must switch it
 off themselves until the default changes in a major release.
 
 ## Alternatives considered
@@ -93,12 +85,12 @@ off themselves until the default changes in a major release.
 
 ## Affected contexts
 
-`Commerce` (all layers); the ports in `Form\Application` and `Submission\Application`; `config/services/commerce.php`.
+All contexts of the slice `commerce`; the ports in `Form\Application` and `Submission\Application`.
 
 ## Enforcement
 
-- `composer deptrac` (`deptrac.php`): no core context lists `Commerce` in `$contextRules`, so any core use of a
-  `Commerce` class fails the build.
+- `composer deptrac` (`deptrac.php`): no context of the core or the forms lists one of `$money` in `$contextRules`, so any use
+  fails the build.
 - `tests/Functional/Payment/CommerceDisabledFunctionalTest.php` (kernel
   `tests/Kernel/CommerceDisabledTestKernel.php`) asserts the container has no commerce services, the payment
   routes do not exist, and a form with an earlier price field completes without payment.

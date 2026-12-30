@@ -28,8 +28,8 @@ announce, and the bridge drifts from the bundle.
 **Website**
 
 1. **The server decides, the browser shows.** No price, tax, total, availability or validity is calculated in
-   JavaScript. Live updates are server-rendered fragments over Turbo Streams. The only logic duplicated in JavaScript
-   is the condition evaluator, kept identical by test ([ADR 011](011-one-condition-evaluator.md)).
+   JavaScript. Live updates are server-rendered fragments over Turbo Streams. What JavaScript does work out
+   itself runs the same cases as PHP in a test: conditions ([ADR 011](011-one-condition-evaluator.md)), calculations from answers, whom a door lets in, and which rule of a planning counts.
 2. **Progressive enhancement.** Every step and message works with a plain form post; JavaScript makes it live.
 3. **Money is formatted on the server** for the form's locale, never from JavaScript numbers.
 4. **Strict CSP.** No inline `<script>`, inline event handlers, inline `style`, `eval` or `new Function` in website
@@ -42,19 +42,18 @@ announce, and the bridge drifts from the bundle.
 6. **Accessible by default, WCAG 2.2 AA:** an error summary per step, live totals in a polite live region, managed
    focus on step change and on blocking messages, minimum target size, `prefers-reduced-motion` respected.
 7. **Styling API.** The stylesheet sits in cascade layers `yiggle.tokens`, `yiggle.base` and `yiggle.components`, so
-   host styles win without specificity. Custom property names listed in the user docs and `yw_class` names are
+   host styles win without specificity. Custom property names listed in the user docs and the names `hive_class()` gives are
    covered by the backward compatibility promise; other selectors are not. `!important` in a layer wins from the site instead of
    losing to it, so it is only for links that look like a button. The source has one file per component in
    `assets/css`; `composer css` puts them together, as AssetMapper does not inline `@import`.
-8. **Budget.** At most 15 kB gzip JavaScript from the bundle per form page, 2 kB more where people choose from a calendar or a number of each, and 8 kB per catalogue page, controllers lazy, no layout shift from
+8. **Budget.** At most 15 kB gzip JavaScript from the bundle per form page, 2 kB more where people choose from a calendar or a number of each, 8 kB per catalogue page and 4 kB more on the cart, controllers lazy, no layout shift from
    live fragments. The budget counts every website controller and module of the bundle, each gzipped, as if one page
    loaded them all; AssetMapper serves them unchanged apart from import paths, so the source files are the measure.
 9. **Cache-friendly.** Personal fragments (order summary, cart badge) load in lazy `turbo-frame`s, so pages keep the
    shared-cache behaviour of [ADR 018](018-form-pages-and-http-cache.md).
 10. **Template blocks are an extension point** ([ADR 008](008-extension-model.md)): the documented blocks are covered by
     the backward compatibility promise. So are the Stimulus identifiers `yiggle--hive-bundle--*` (UX package
-    `@yiggle/hive-bundle`). The identifiers from before the rename to Yiggle Hive (`yiggle--form-wizard-bundle--*`,
-    package `@yiggle/form-wizard-bundle`) are deprecated since 0.6 and no longer registered; see UPGRADE.md.
+    `@yiggle/hive-bundle`).
 
 **Admin**
 
@@ -70,7 +69,7 @@ announce, and the bridge drifts from the bundle.
 flowchart LR
     Browser[Browser: Stimulus, text and focus] -->|form post or fetch| Server[Server: validate, price, decide]
     Server -->|full page or Turbo Stream fragment| Browser
-    Server -->|formatted money, escaped text| Twig[Twig blocks, tokens, yw_class]
+    Server -->|formatted money, escaped text| Twig[Twig blocks, tokens, hive_class]
     Twig --> Browser
 ```
 
@@ -96,7 +95,7 @@ say so. The token names become a contract that only grows in a minor release.
 
 ## Affected contexts
 
-`Submission` and `Commerce` (website templates and controllers), `Form`, `Mail` and `Shared` (admin package), and the
+`Submission` and the money contexts (website templates and controllers), `Form`, `Notification` and `Shared` (admin package), and the
 stylesheet in `assets/styles`.
 
 ## Enforcement

@@ -25,7 +25,7 @@ connects as many as it has. The rule that money and stock have one owner stays, 
    | Stock | the catalogue counts the item | the first `ConnectedStockInterface` that counts it |
    | Selling | the bundle's shop has a price for the product | the first `ConnectedShopInterface` with an offer for it |
    | Products | an editor made it | the source that brought it in, for the fields it fills in ([ADR 061](061-a-field-has-one-owner.md)) |
-   | CRM (0.12) | its own CRM is on | the connected ones, in order; all of them are told ([ADR 063](063-a-crm-is-told-and-asked.md)) |
+   | Contacts | they are Sulu's | the one CRM behind `PeopleInterface` ([ADR 066](066-the-crm-uses-sulus-contacts.md)) |
 
 3. **Any number can be connected,** by implementing one small interface. The order is the service's priority.
 4. **One product has one seller and one count.** The proxy never adds up or compares, so nobody sees two prices.
@@ -66,7 +66,7 @@ flowchart LR
 
 ## Affected contexts
 
-`Catalog`, `Shop`, the coming CRM.
+`Catalog`, `Shop`, `Crm`.
 
 ## Enforcement
 

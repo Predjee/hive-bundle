@@ -34,6 +34,16 @@ Ticket shops solve this with events, sessions, seats and barcodes as products. T
 - `bacon/bacon-qr-code` is a requirement of the package now instead of a suggestion.
 - Turnstiles and numbered seats are out of reach. Somebody who needs those has a ticket system.
 
+## Alternatives considered
+
+- **Events, sessions and seats as products.** Rejected: a second catalogue, and a small organiser has to learn it.
+- **A code that is signed.** Rejected: it can be judged without a list, but not whether it was used.
+- **Asking the server at every scan.** Rejected: a queue would wait for a bad connection.
+
+## Affected contexts
+
+`Ticket`, and `Submission` for the people of a registration.
+
 ## Enforcement
 
 - `tests/Functional/Ticket/TicketsFunctionalTest.php`: a ticket for everybody, in once a day, and visits that arrive later.

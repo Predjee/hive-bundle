@@ -27,8 +27,8 @@ time and cannot be announced by an event: the closing date (*open until*) and pl
    `DynamicStepType`, `SubmissionFlow` (return URL) and `SessionCompletionState`. Everything that carries
    visitor state (posted steps, prefill and `return_to` links, finished, held and payment views) uses the session and
    is therefore private.
-2. **The spam guard's opening time travels in the form.** `SpamGuard::observe()` no longer writes on a GET. The form
-   carries a signed opening time (`_fw_opened`, HMAC with `kernel.secret` over form uuid and time), and the first POST
+2. **The spam guard's opening time travels in the form.** `SpamGuard::observe()` does not write on a GET. The form
+   carries a signed opening time (`_hive_opened`, HMAC with `kernel.secret` over form uuid and time), and the first POST
    stores the earlier of that time and any stored one in the session.
 3. **A session CSRF token keeps the page private.** The form's CSRF token is then stored in the session, so even the
    first view is private. A host that wants form pages in a shared cache uses Symfony's stateless `submit` token

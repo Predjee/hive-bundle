@@ -15,21 +15,17 @@ which cannot compile it. Up to 0.4 hosts mapped controller paths and webpack ali
 
 ## Decision
 
-1. **Website: plain ES modules, no build.** `assets/controllers/` holds Stimulus controllers grouped by context
-   (`submission/`, `commerce/`) and `assets/styles/form_wizard.css` the optional stylesheet. When AssetMapper is
-   installed, `config/prepend/shared.php` maps both paths, and `assets/package.json` declares the controllers as
-   a Symfony UX package, so a host only enables them in `assets/controllers.json`. No npm, importmap entry or
+1. **Website: plain ES modules, no build.** `assets/controllers/` holds Stimulus controllers by subject (`submission/`, `pricing/`, `catalog/`, `shop/`, `list/`) and
+   `assets/styles/hive.css` the optional stylesheet, put together from `assets/css` by `composer css`. With AssetMapper installed the bundle maps both paths, and
+   `assets/package.json` declares the controllers as a Symfony UX package, so a host only enables them in `assets/controllers.json`, which the installer does. No npm, importmap entry or
    `app.register()` is needed; production serves them with `asset-map:compile`.
 
-2. **Admin: a Sulu admin package.** `assets/admin/` is a package (`assets/admin/package.json`, entry
-   `index.js`) with one folder per context (`form/`, `mail/`, `submission/`, `processing/`, `shared/`). The host
-   adds it as a `file:` dependency in its `assets/admin/package.json`, imports it in `assets/admin/app.js`, runs
-   `sulu:admin:update-build` and commits `public/build/admin`. The code is plain JavaScript without JSX, since
-   Sulu's webpack transpiles only `sulu-*-bundle` packages.
+2. **Admin: a Sulu admin package.** `assets/admin/` is a package (entry `index.js`) with one folder per context and `shared/` for what they share. The host adds it as a `file:` dependency to the
+   `package.json` of its admin, imports it there, runs `sulu:admin:update-build` and commits `public/build/admin`; the installer does the first two. The code is plain JavaScript without JSX,
+   since Sulu's webpack transpiles only `sulu-*-bundle` packages.
 
-3. **The two never import each other.** Hosts exclude `*/assets/admin/*` from AssetMapper. Code both need is
-   copied, not imported; the only copy today is `condition_rules.js`
-   ([ADR 011](011-one-condition-evaluator.md)), kept identical by a test.
+3. **They never import each other.** The bundle excludes `*/assets/admin/*` from AssetMapper. Code both need is copied and kept identical by a test, such as `condition_rules.js`
+   ([ADR 011](011-one-condition-evaluator.md)).
 
 4. **What the host builds.** Nothing for the website. For the admin: `sulu:admin:update-build` after installing
    or upgrading the bundle, on a development machine, with the output committed, so production needs no Node.js.
@@ -66,8 +62,7 @@ admin components are more verbose.
 
 ## Affected contexts
 
-`Submission` and `Commerce` (website controllers), `Form`, `Mail`, `Submission`, `Processing`, `Shared` (admin
-package); `config/prepend/shared.php`.
+All contexts with a screen in the admin or a controller on the website; `modules/core/config/prepend/shared.php`.
 
 ## Enforcement
 

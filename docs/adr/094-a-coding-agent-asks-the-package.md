@@ -32,6 +32,16 @@ Symfony AI Mate gives agents tools and skills from Composer packages. The Sulu t
 - Mate is a beta of 1.0 at this moment. Only its attribute and its `composer.json` keys are used.
 - An assistant for visitors or editors is another subject: that is a module or a bridge, not this extension.
 
+## Alternatives considered
+
+- **An MCP server of our own.** Rejected: Symfony AI Mate already is one, and other packages add their tools to the same.
+- **A file with instructions only.** Rejected: it goes out of date, and says nothing about the project at hand.
+- **A package of its own.** Rejected: it could tell about another version than the one installed.
+
+## Affected contexts
+
+None of the site itself: `mate/` is loaded by Symfony AI Mate only.
+
 ## Enforcement
 
 `tests/Unit/Mate/MateExtensionTest.php`: every tool, page and type a skill names exists.

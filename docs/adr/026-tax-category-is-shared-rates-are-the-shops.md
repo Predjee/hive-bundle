@@ -24,12 +24,10 @@ break.
 ## Decision
 
 1. **The category is shared, the rate is the shop's.**
-   - `TaxCategory`, `TaxScheme` and `TaxDecision` move from `Form\Domain\Vat` to `Shared\Domain\Tax`, keep `@api` and
-     keep their cases and values. `Form` (price field), `Catalog` (variant, later) and `Commerce` (order lines,
-     shipping) all read them from there.
+   - `TaxCategory`, `TaxScheme` and `TaxDecision` are in `Shared\Domain\Tax` and `@api`. Forms, the shop and orders all read them from there.
    - `VatPart` and `DiscountVat` stay in `Form\Domain\Vat`: they are about how a form shows its
      prices.
-   - The percentage stays in `Commerce` (`TaxRates`, `TaxRateResolverInterface`, `hive_tax_rates`). Neither a form, a
+   - The percentage stays in `Tax` (`TaxRates`, `hive_tax_rates`). Neither a form, a
      product nor a PIM attribute ever holds a percentage: the rate follows the customer's country, type and date
      (ADR 019, point 1).
 
@@ -60,11 +58,11 @@ break.
 
 ```mermaid
 flowchart LR
-    Field[Form: price field] -->|category| Cat[Shared: TaxCategory]
-    Variant[Catalog: variant, 0.7] -->|category| Cat
-    Cat --> Resolver[Commerce: TaxRateResolver]
-    Rates[Commerce: TaxRates<br/>bundled + administrator] --> Resolver
-    Resolver -->|TaxDecision| Line[Commerce: order line]
+    Field["Form: price field"] -->|category| Cat["Shared: TaxCategory"]
+    Item["Shop: terms of an item"] -->|category| Cat
+    Cat --> Regime["Tax: the regime of the seller"]
+    Rates["Tax: TaxRates<br/>bundled and added"] --> Regime
+    Regime -->|TaxDecision| Line["Ordering: order line"]
 ```
 
 ## Consequences
@@ -88,12 +86,12 @@ import of `TaxCategory`.
 
 ## Affected contexts
 
-`Shared` (domain: `TaxCategory`, `TaxScheme`, `TaxDecision`), `Form` (price field, pricing), `Commerce` (tax rates,
+`Shared` (domain: `TaxCategory`, `TaxScheme`, `TaxDecision`), `Form` (price field, pricing), the money contexts (tax rates,
 shop settings, resolver), and `Catalog` from 0.7.
 
 ## Enforcement
 
-- `deptrac.php`: `Shared` depends on no context, so the moved types cannot reach back into `Form` or `Commerce`.
+- `deptrac.php`: `Shared` depends on no context, so the moved types cannot reach back into a form or an order.
 - The public API test keeps `@api` on the moved types.
 - A unit test on `SellerTaxRatePercentages` and a functional test on adding a rate: a category without a bundled rate
   for the seller's country can be added and is then offered on the price field.

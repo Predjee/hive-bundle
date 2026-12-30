@@ -31,8 +31,7 @@ validator reports:
    `yiggle:hive:validate`.
 2. **Rules on a value object move to it.** Whether "all" rules contradict each other is
    `ConditionSet::contradicts()`; which operators exclude each other is `ConditionOperator::isOppositeOf()`.
-3. **Each context checks its own part.** Other contexts add warnings through `FormDefinitionCheckInterface` (tag
-   `yiggle_hive.definition_check`). `Pricing\Application\Validation\FieldPriceCheck` checks the prices of fields,
+3. **Each context checks its own part.** Other contexts add warnings through `FormDefinitionCheckInterface` (autoconfigured). `Pricing\Application\Validation\FieldPriceCheck` checks the prices of fields,
    options, row fields and base prices; `Payment` checks the fixed amount and the provider. Both read amounts as typed
    in the admin with `Shared\Application\Money\PriceValueProblems`. Without the money contexts no price is checked.
 

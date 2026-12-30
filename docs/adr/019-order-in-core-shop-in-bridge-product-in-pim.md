@@ -1,11 +1,9 @@
-# ADR 019: The bundle owns the order, a shop bridge owns the shop, the PIM owns the product
+# ADR 019: The order is of the money contexts, the shop sells, the catalogue owns the product
 
 ## Status
 
-Accepted (2026-12-04). Amended by [ADR 021](021-shop-settings-and-tax-rates.md): administrators keep tax rates
-current in *Shop settings*, the seller has a VAT status, and a second reduced category exists.
-Amended by [ADR 023](023-one-package-with-catalog-and-shop.md), which replaces the PIM and bridge points with an own
-`Catalog` and `Shop` slice in this package.
+Accepted (2026-12-04). The catalogue and the shop came in this package instead of in a bridge ([ADR 023](023-one-package-with-catalog-and-shop.md)); the split of who owns what stayed.
+Tax rates and business details are in [ADR 021](021-shop-settings-and-tax-rates.md), regimes in [ADR 029](029-tax-regimes-around-a-neutral-core.md).
 
 ## Context
 
@@ -31,81 +29,29 @@ stable contract by then, or the shop waits for 2.0 or builds on `@internal` type
 
 ## Decision
 
-Split the responsibilities over three packages and put everything in the bundle that is about *an order* before 1.0.
-
-```mermaid
-flowchart LR
-    subgraph pim[sulu/product-bundle]
-        Product[Products, variants, attributes]
-    end
-    subgraph bridge[yiggle/form-wizard-shop-bridge]
-        Catalogue[Catalogue content types]
-        Cart[Cart]
-        Prices[Price list per variant]
-        TaxAttr[Tax category attribute type]
-        Kind[Checkout form kind, B2C / B2B profiles]
-    end
-    subgraph bundle[yiggle/form-wizard-bundle]
-        Forms[Forms, builder, submissions]
-        Commerce[Commerce: orders, tax, invoices, refunds, availability]
-    end
-    Product --> Catalogue
-    Product --> TaxAttr
-    Cart -->|order line source| Commerce
-    Kind -->|form kind| Forms
-    Prices -->|option source, price| Commerce
-```
-
-1. **The PIM owns the product.** Product data, including its *tax category*, lives in `sulu/product-bundle`. The
-   bridge ships the tax category as an attribute type; the PIM never holds a rate or a price.
-2. **The bundle owns the order** (in `Commerce`, so forms-only sites keep ADR 009's promise):
-   - **An order per paid submission:** a `Commerce` aggregate created in the transaction that places a submission
-     with a non-empty receipt. Its lines (description, quantity, unit price, discount share, net/tax/gross, source
-     reference) are written once and never recalculated. Receipts, mails, exports, webhooks, invoices and refunds read
-     them. `SubmissionPayment` keeps its submission reference; the order follows the payment, and
-     `PaymentCompletionGate` still decides when a submission completes.
-   - **Tax** is a category on the price field or product and a *tax decision* stored per line: rate, country applied
-     and scheme (domestic, other EU country, reverse charge, exempt, outside the EU). An `@api` resolver decides it
-     from category, the seller's tax profile, the customer's country and type, and the date. Rates are bundled data
-     per EU country, maintained by bundle releases, plus entries administrators add with a start date in *Shop
-     settings* ([ADR 021](021-shop-settings-and-tax-rates.md)). Rounding stays exactly as `VatPart::forLine` does
-     today. `VatRate`'s values become the categories `standard`, `reduced`, `zero` and `exempt`; ADR 021 adds
-     `reduced_2`.
-   - **Business details** (seller name, address, VAT number, VAT status, bank account, invoice number format) and
-     tax rates are edited in the Sulu admin under *Shop settings*, not in YAML, because an organiser changes them
-     without a deploy (ADR 021).
-   - **Invoices and credit notes** are immutable snapshots with gap-free numbering per series, allocated under a row
-     lock in the payment status transaction. A refund creates a credit note; an invoice is never edited.
-   - **Refunds** go through a separate `@api` provider interface, so `PaymentProviderInterface` keeps its signature
-     and providers without refunds keep working.
-   - **Availability** generalises today's form capacity and option capacity into a port keyed by an item reference,
-     with reservations that expire with an unpaid submission, so the bridge can plug in product stock.
-3. **The bundle offers three extension points** (`@api`, of the *implement* kind) that the bridge needs and that
-   are useful without it:
-   - **Form kinds:** a registered kind decides which field types the builder offers, which steps it requires and
-     under which admin navigation item its forms are listed. The bundle registers the default kind; existing forms
-     are of that kind.
-   - **Option sources:** a choice field takes its options, prices and tax categories from a source instead of the
-     field configuration.
-   - **Order line sources:** a checkout form takes lines from a source (the bridge's cart) next to its price fields.
-4. **The bridge owns the shop:** catalogue and cart content types, the cart (session for guests, database for
-   logged-in customers), price lists per variant in cents, the checkout form kind with B2C and B2B profiles, and a
-   *Shop* navigation item in the Sulu admin. It depends only on `@api` types of the bundle and follows the frontend
-   contract of [ADR 020](020-frontend-contract.md).
-5. **A pack installs the whole.** `yiggle/sulu-shop-pack` (Composer type `symfony-pack`) requires the three
-   packages. Each package keeps its own Flex recipe; migrations and the admin build stay documented steps,
-   because a recipe cannot run them.
+1. **The catalogue owns the product**: what it is, and its tax category as a term of sale of the shop. It never holds a rate or a price ([ADR 026](026-tax-category-is-shared-rates-are-the-shops.md)).
+2. **`Ordering` owns the order**, whatever it was for: a form with a price, tickets or a cart.
+   - **An order per submission that costs money**, made in the transaction that stores the submission. Its lines (description, quantity, unit price, share of a discount, net, tax and total, where it
+     came from) are written once and never calculated again. Receipts, mails, exports, webhooks, invoices and refunds read them. The order follows the payment; `PaymentCompletionGate`
+     decides when a submission is complete.
+   - **Tax** is a category on what is sold and a *decision* stored with each line: rate, jurisdiction and scheme.
+   - **Business details** (name, address, tax number, bank account, invoice numbers) and tax rates are edited in the admin, because they change without a deploy.
+   - **Invoices and credit notes** are of `Invoicing` ([ADR 046](046-invoices-get-their-own-context.md)): snapshots that never change, numbered without gaps under a lock. A refund makes a credit note.
+   - **Refunds** go through `RefundingPaymentProviderInterface`, so a provider that cannot refund is still a provider.
+   - **Availability** is a port with an item reference, `AvailabilityInterface`: places of a form, stock of the catalogue and times of an event are held in the same way, and come free when a
+     submission is not paid.
+3. **Three extension points of a form carry the shop**, and are useful without it:
+   - **Form kinds:** which field types and steps a form has, and where it is listed. The checkout is a kind.
+   - **Option sources:** a choice takes its options, prices and tax categories from somewhere else, such as products or tickets.
+   - **Order line sources:** a form takes lines from somewhere else, such as a cart.
+4. **`Shop` owns selling**: prices, the cart, delivery, the checkout form and what happens to an order until it is with the customer. Nothing uses it.
 
 ## Consequences
 
-*Positive.* What a customer paid stays provable after any form change. Paying forms gain invoices, refunds and EU VAT
-without a shop. The bridge proves the extension model: if it cannot be built on `@api` types, the gap shows before
-1.0. Sulu keeps a clean PIM and the shop does not compete with it.
+*Positive.* What a customer paid stays provable after any change. A form that takes money has invoices, refunds and tax without a shop. The shop proved the extension model: what it needed from forms
+became public.
 
-*Negative.* 1.0 moves later by the commerce work. Commerce grows tables (orders, order lines, invoices,
-refunds, reservations, business details) and a migration rewrites the VAT values in field configuration. Three
-packages and a pack must be released and tested together; the bridge depends on a PIM without a release yet. Invoice
-PDFs need a rendering library, which must stay optional for shared hosting.
+*Negative.* Many tables for money, also for a site that sells one thing. An order cannot be changed, only corrected with a refund or a new one.
 
 ## Alternatives considered
 
@@ -123,17 +69,13 @@ PDFs need a rendering library, which must stay optional for shared hosting.
 
 ## Affected contexts
 
-`Commerce` (orders, tax, invoices, refunds, business details), `Form` (`VatRate`, form kinds, option sources, builder
-palette), `Submission` (availability, order line sources at completion), `Mail` and `Webhook` (read stored lines),
-`Shared` (`Money`).
+`Ordering`, `Payment`, `Tax`, `Invoicing`, `Form`, `Submission`, `Notification`, `Catalog`, `Shop`; `Shared` (`Money`).
 
 ## Enforcement
 
 - `PublicApiTest` and the BC check keep the new extension points `@api` and stable after 1.0.
-- `deptrac.php` keeps orders, tax and invoices inside `Commerce`; core reaches them through ports with neutral
-  defaults (ADR 009).
-- A proof-of-concept bridge is built against `@api` types only; a needed `@internal` type is a failing
-  acceptance criterion, not a workaround.
+- `deptrac.php`: no context of the core or the forms uses one about money, and nothing uses `Shop`.
+- `tests/Unit/Shared/BridgesUseThePublicApiTest.php`: a bridge to another shop uses `@api` types only.
 - Order line immutability and gap-free numbering are covered by tests, including the MySQL
   concurrency suite.
 - The security guardrails and a security review cover the security of every new surface.

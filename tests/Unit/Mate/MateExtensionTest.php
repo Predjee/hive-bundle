@@ -11,6 +11,7 @@ use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Yiggle\Hive\Mate\ApiTools;
+use Yiggle\Hive\Mate\DecisionsTools;
 use Yiggle\Hive\Mate\DocsTools;
 use Yiggle\Hive\Mate\ProjectTools;
 
@@ -21,7 +22,7 @@ final class MateExtensionTest extends TestCase
 {
     private const string ROOT = __DIR__ . '/../../..';
 
-    private const array TOOLS = [ProjectTools::class, DocsTools::class, ApiTools::class];
+    private const array TOOLS = [ProjectTools::class, DocsTools::class, ApiTools::class, DecisionsTools::class];
 
     /**
      * @return iterable<string, array{string}>
@@ -36,7 +37,7 @@ final class MateExtensionTest extends TestCase
     #[DataProvider('skills')]
     public function testASkillNamesOnlyWhatIsThere(string $skill): void
     {
-        preg_match_all('/\bhive-(?:check|project|docs|api)[\w-]*/', $skill, $tools);
+        preg_match_all('/\bhive-(?:check|project|docs|api|decisions-)[\w-]*/', $skill, $tools);
         self::assertSame([], array_values(array_diff($tools[0], self::toolNames())), 'Tools');
 
         preg_match_all('~\b(?:user|developer)/[\w/-]+\.md~', $skill, $pages);
@@ -132,7 +133,6 @@ final class MateExtensionTest extends TestCase
         $container = new ContainerBuilder();
         $container->setParameter('mate.root_dir', self::ROOT);
         new PhpFileLoader($container, new FileLocator(self::ROOT . '/mate'))->load('config.php');
-        $container->getDefinition($class)->setPublic(true);
         $container->compile();
 
         $tools = $container->get($class);

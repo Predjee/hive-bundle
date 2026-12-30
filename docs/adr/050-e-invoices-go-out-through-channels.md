@@ -66,10 +66,10 @@ Facts that bind the decision:
    status in Sales; the Processing dashboard shows the technical detail.
 8. **Validation in CI.** Scenario documents validate against the UBL 2.1 XSD in PHPUnit, and against the official
    Peppol schematron in CI through the `phelger/phorm` validator container, at a pinned BIS version.
-9. **Europe first.** 0.8 writes Peppol BIS Billing 3.0 only. A buyer outside Europe who receives only a PINT
+9. **Europe first.** Hive writes Peppol BIS Billing 3.0 only. A buyer outside Europe who receives only a PINT
    specialisation is not reached and gets the mail with PDF and UBL. A PINT format is written later from the same
    document, in the Peppol channel or a host channel.
-10. **No hybrid PDF in 0.8.** Factur-X/ZUGFeRD needs PDF/A-3 and a CII writer; it can later be written from the same
+10. **No hybrid PDF.** Factur-X/ZUGFeRD needs PDF/A-3 and a CII writer; it can later be written from the same
    document, by the bundle or a host.
 
 ```mermaid

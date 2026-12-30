@@ -1,11 +1,9 @@
-# ADR 008: Extend the bundle through attributes, autoconfigured interfaces, replaceable models and template overrides only
+# ADR 008: Extend the bundle through attributes, autoconfigured interfaces, aliases, own data and template overrides only
 
 ## Status
 
-Accepted (2026-11-27). Points 1 (the field type contract) and 3 (replaceable models) are amended by
-[ADR 030](030-target-architecture-before-1-0.md): field types are built from parts, and a host keeps own data in
-an entity of its own instead of replacing the form or submission model. Tags and the shape of interfaces are
-amended by [ADR 069](069-an-extension-point-answers-one-question.md).
+Accepted (2026-11-27), as amended by [ADR 030](030-target-architecture-before-1-0.md) (a field type is built from parts; models cannot be replaced) and
+[ADR 069](069-an-extension-point-answers-one-question.md) (one question per interface, tagged with its own name).
 
 ## Context
 
@@ -24,39 +22,23 @@ there is a short, documented list of places a host may hook into.
 A host extends the bundle in exactly five ways. Every type named below is `@api` ([ADR 005](005-public-api-boundary.md))
 and documented in `docs/developer/extending/`.
 
-1. **Attributes for plug-ins with a key.** A class with `#[AsFieldType('key')]` implementing
-   `FieldTypeHandlerInterface` is a field type; a class with `#[AsPaymentProvider('alias')]` implementing
-   `PaymentProviderInterface` is a payment provider (Commerce only). The bundle turns the attribute into a tag
-   (`AsFieldType::TAG`, `AsPaymentProvider::TAG`) and collects the tagged services in an `@internal`
-   registry (`FieldTypeRegistry`, `PaymentProviderRegistry`). `UniqueTaggedKeysPass` fails the container
-   build when two services claim the same key. `make:hive-field-type` and `make:hive-payment-provider`
-   generate both.
+1. **Attributes for plug-ins with a key.** A class with `#[AsFieldType('key')]` implementing `FieldTypeHandlerInterface` is a field type, one with `#[AsPaymentProvider('alias')]`
+   implementing `PaymentProviderInterface` a payment provider, and one with `#[AsTaxRegime('alias')]` a tax regime. The bundle turns the attribute into a tag and collects the services
+   in an `@internal` registry. `UniqueTaggedKeysPass` fails the container build when two services claim the same key. `make:hive-field-type` and `make:hive-payment-provider`
+   write the first class.
 
-2. **Autoconfigured interfaces for contributions without a key.** Implementing the interface is enough; its
-   `#[AutoconfigureTag]` adds the service to the place that reads them:
-   `FormSettingsSectionInterface` ([ADR 016](016-settings-sections-in-php.md)), `FormListColumnInterface`,
-   `SubmissionListColumnInterface`,
-   `LifecycleMailTypeProviderInterface` and `PersonalDataSectionInterface`. Interfaces with the same mechanism
-   that are `@internal` (for example `SubmittedDataProcessorInterface`, `MailContextProviderInterface`,
-   `ProcessingSignalProviderInterface`) are seams between contexts, used by Commerce ([ADR 009](009-forms-core-commerce-optional.md)),
-   not host extension points.
+2. **Autoconfigured interfaces for contributions without a key.** Implementing the interface is enough: `#[AutoconfigureTag]` on it adds the service to the place that reads them, such as
+   `FormSettingsSectionInterface` ([ADR 016](016-settings-sections-in-php.md)), `FormListColumnInterface`, `SubmissionSectionsInterface` or `ConnectedStockInterface`. All of them are on the
+   [pages about extending](../developer/extending/README.md). An interface with the same mechanism that is `@internal` is a seam between contexts and no extension point.
 
-3. **Service aliases for single decisions.** Where the bundle needs exactly one answer, an `@api` interface is
-   aliased to a default the host may replace or decorate: `CompletionGateInterface` (hold a finished submission;
-   core `DirectCompletionGate`, Commerce `PaymentCompletionGate`) and `CaptchaVerifierInterface`. Domain events
-   ([ADR 002](002-domain-events.md)) cover reacting to what happened; aliases cover changing what happens.
+3. **Service aliases for single decisions.** Where the bundle needs exactly one answer, an `@api` interface is aliased to a default a host may replace or decorate:
+   `CompletionGateInterface` (hold a finished submission) and `CaptchaVerifierInterface`. Domain events ([ADR 002](002-domain-events.md)) are for reacting to what happened;
+   aliases for changing what happens.
 
-4. **Object configuration for own data on aggregate roots.** The two aggregate roots, form and submission, are
-   replaceable the way Sulu 3 entities are. `yiggle_form_wizard.objects.<form|submission>.model` names an entity
-   that extends `BaseWizardForm` / `BaseWizardSubmission` (validated in `config/definition.php`), and
-   `.repository` an optional repository service. `YiggleFormWizardBundle::OBJECTS` lists both roots;
-   `ResolveTargetEntitiesPass` maps `WizardFormInterface` / `WizardSubmissionInterface` to the configured class,
-   and `ReplacedModelMetadataListener` turns the bundle's default entity into a mapped superclass so the host's
-   entity keeps the bundle tables (`hive_forms`, `hive_submission`). Other entities are not replaceable. The bundle
-   maps with attributes; a host maps its own fields in its own style
-   ([ADR 012, amendment "attribute mapping"](012-bundle-owned-migrations.md#amendment-attribute-mapping)).
+4. **Data of your own in an entity of your own.** The entities of the bundle are `final`. A host that wants to keep more about a form or a submission maps an entity with the uuid of it, fills it
+   from an event, and shows it with the interfaces of point 2 ([Data of your own](../developer/extending/own-data.md)).
 
-5. **Template overrides and a class map for markup.** Templates under `templates/<context>/` render semantic
+5. **Template overrides and a class map for markup.** Templates in `templates` of each module render semantic
    HTML with stable `hive-*` hook classes. A host styles them through `yiggle_hive.theme.classes`,
    `theme.heading_level` and `theme.page_template`, adds mail designs through `yiggle_hive.mail.templates`,
    and overrides any template through Symfony's `templates/bundles/YiggleHiveBundle/` mechanism. The
@@ -65,27 +47,24 @@ and documented in `docs/developer/extending/`.
 
 ```mermaid
 flowchart LR
-    Host[Host code] -->|"#[AsFieldType] / #[AsPaymentProvider]"| Registry[Registries]
-    Host -->|implements autoconfigured interface| Tagged[Tagged collections]
-    Host -->|aliases or decorates| Port[Single-answer ports]
-    Host -->|objects.*.model| Models[Aggregate roots]
-    Host -->|class map / override| Templates
+    Host[Host code] -->|"#[AsFieldType], #[AsPaymentProvider], #[AsTaxRegime]"| Registry[Registries]
+    Host -->|implements an autoconfigured interface| Tagged[Contributions]
+    Host -->|aliases or decorates| Port[Single decisions]
+    Host -->|entity of its own, by uuid| Data[Own data]
+    Host -->|class map, looks, overrides| Templates
     Host -.->|listens| Events[Domain events]
 ```
 
-Anything else (decorating an `@internal` service, extending a non-`Base*` class, relying on a service id) is
+Anything else (decorating an `@internal` service, relying on a service id) is
 unsupported and may break in any release.
 
 ## Consequences
 
-*Positive.* Hosts have one page to read, and each extension point has a test-backed BC promise. Duplicate keys
-fail at container build instead of at runtime. The bundle can refactor everything behind the registries and
-ports. Model replacement follows the convention Sulu 3 users already know.
+*Positive.* Hosts have one page to read, and each extension point has a promise that a test guards. Duplicate keys fail when the container is built. The bundle can change everything
+behind the registries and ports.
 
-*Negative.* A host that needs a hook not on the list must ask for one; adding it is a minor release with a new
-`@api` type. Only form and submission are replaceable; adding a root later means a new `OBJECTS` entry,
-configuration node and migration notes. Template overrides are copied files and drift from the bundle's
-templates over releases; the markup contract limits, but does not remove, that cost.
+*Negative.* A host that needs a hook that is not there has to ask for one; adding it is a minor release with a new `@api` type. Data of a host is one join away from the form. A template that is
+copied drifts from the original; `yiggle:hive:check` says when that happened.
 
 ## Alternatives considered
 
@@ -101,9 +80,7 @@ templates over releases; the markup contract limits, but does not remove, that c
 
 ## Affected contexts
 
-`Form` (field types, admin sections and columns, form model), `Submission` (completion gate, captcha, list
-columns, personal data, submission model), `Mail` (lifecycle mail types, mail templates), `Commerce` (payment
-providers), `Shared` (object configuration, `UniqueTaggedKeysPass`); `templates/` of every context.
+All: each context offers its own extension points.
 
 ## Enforcement
 

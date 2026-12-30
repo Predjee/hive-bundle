@@ -293,6 +293,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   under *Settings > After sending*.
 - *Online, now* is chosen already when a customer can also pay afterwards.
 - A bridge can add its own checks and scheduled tasks: `SetupCheckInterface` and `ScheduledTasksInterface` are public API.
+- **For developers and their agents: is a decision still true?** With Symfony AI Mate, `hive-decisions-check` looks at the architecture decisions in `docs/adr` of your project: every part filled in, a
+  test that guards it, and no class, option or file that is gone. The skill `hive-decisions` says when to write one. The decisions of Hive itself were read beside the code and put right.
 
 ### Changed
 

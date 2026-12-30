@@ -19,18 +19,12 @@ for hosts, so renaming the types now costs hosts one Rector run instead of two.
 1. **Types.** The `Wizard` prefix is dropped from every type: `Form`, `Step`, `Field`, `StepField`, `Submission`,
    `FormInterface`, `SubmissionInterface`, `#[AsFieldType]`, `FieldTypeHandlerInterface`, `AbstractFieldTypeHandler`,
    `SubmissionCreatedEvent`, `SubmissionCompletedEvent`, `PaymentInitiatedEvent`, `PaymentFailedEvent`,
-   `CompleteSubmission`. Where the prefix stood for the website flow, the name says so: `WizardRuntime` is
-   `SubmissionFlow`, `WizardFlowType` is `SubmissionFlowType`, `WizardController` is `SubmissionFlowController`,
-   `WizardQuery` is `SubmissionFlowQuery`. The `Submission\UserInterface\WizardMount` namespace is `FormMount`.
-2. **Twig.** Functions start with `hive_`: `hive_form()`, `hive_form_locale()`, `hive_shows_receipt()`,
-   `hive_commerce_enabled()`, `hive_order_notices()`, `hive_class()`, `hive_width_class()`, `hive_heading()`,
+   `CompleteSubmission`. Where the prefix stood for the website flow, the name says so: `SubmissionFlow`, `SubmissionFlowType`, `SubmissionFlowController`, `SubmissionFlowQuery`.
+2. **Twig.** Functions start with `hive_`: `hive_form()`, `hive_form_locale()`, `hive_shows_receipt()`, `hive_costs_money()`, `hive_order_notices()`, `hive_class()`, `hive_width_class()`, `hive_heading()`,
    `hive_page_template()`, `hive_form_attributes()`, `hive_captcha()`. The component is `<twig:HiveForm>`.
 3. **Makers** are `make:hive-field-type`, `make:hive-form-kind`, `make:hive-option-source`,
    `make:hive-order-line-source` and `make:hive-payment-provider`.
-4. **What keeps its name** (superseded by ADR 039). Tables, routes and their names, URL and session parameters, translation keys, CSS
-   classes, Stimulus identifiers, template paths, form theme blocks and the posted field names (`wizard_flow[…]`):
-   stored data, links in mails already sent, host template overrides and the website scripts depend on them. The
-   renamed form types pin their block prefix for that reason.
+4. **Everything outside PHP follows** ([ADR 039](039-no-old-names-in-0-6.md)): routes, translation keys, CSS classes, Stimulus identifiers, templates and posted names.
 5. **No aliases.** Old names stop working in 0.6 ([ADR 030](030-target-architecture-before-1-0.md)). The Rector set
    `rector/hive-rename.php` maps every renamed type a 0.5 host could use (`@api` in 0.5, plus the two entities named
    in host configuration) to its new name; UPGRADE.md lists the Twig functions, the component and the makers.
@@ -43,8 +37,7 @@ for hosts, so renaming the types now costs hosts one Rector run instead of two.
 name. Hosts migrate once, with Rector for PHP and the UPGRADE.md tables for the rest.
 
 *Negative.* `FormInterface`, `FormFactoryInterface` and `Form` share short names with Symfony Form types; a class that
-needs both imports one under an alias. Form theme blocks and posted field names still say `wizard`, which a reader
-of the templates has to accept until a major release can change them together with the scripts.
+needs both imports one under an alias. 
 
 ## Alternatives considered
 
@@ -54,6 +47,10 @@ of the templates has to accept until a major release can change them together wi
   only where the name leaves PHP (Twig functions and the component), where it avoids clashes with other bundles.
 - **Rename block prefixes and posted field names too.** Would break every host template override and the website
   scripts for no gain in the PHP model.
+
+## Affected contexts
+
+All.
 
 ## Enforcement
 

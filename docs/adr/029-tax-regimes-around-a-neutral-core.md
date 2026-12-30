@@ -8,18 +8,6 @@ Accepted (2026-12-10). Amends [ADR 021](021-shop-settings-and-tax-rates.md),
 [ADR 028](028-vat-where-the-seller-is-registered-outside-the-eu.md): their rules stay, as the rules of the EU VAT
 regime.
 
-Amended (2026-12-10) while building it:
-
-- The regimes live in the `Tax` context (`Tax\Application\Regime`), which the Commerce split created; the EU regime
-  and its VIES adapter sit in `EuVat` namespaces that deptrac closes to everything else.
-- Point 2: `TaxRegimeInterface` also reads a customer's tax id (`checkTaxId()`) and says whether one can change the tax
-  (`taxIdChangesTax()`). Recording a paid quote and quoting only at payment are left to optional interfaces that
-  arrive with the first regime backed by an external service; until then a regime records in a listener on
-  `OrderPaidEvent`. Settings per regime stored as JSON wait for a second regime with settings: the EU questions stay
-  typed shop settings, shown only for a seller under `eu_vat`.
-- Point 8: the price field keys `vatRate` and `pricesExcludeVat` are renamed and the old keys no longer read
-  ([ADR 030](030-target-architecture-before-1-0.md)): the migration converts stored forms.
-
 ## Context
 
 Yiggle Hive is an open-source Sulu bundle. Sulu sites run in every country, so a seller can be anywhere. The tax
@@ -49,23 +37,18 @@ after the release it is a BC break and a second migration of stored orders.
    - `TaxScheme` gives the reason for the tax in neutral cases: `Origin` (the seller's jurisdiction), `Destination`
      (the customer's, where the seller is liable), `ReverseCharge` (the customer accounts for it), `ZeroRated`
      (taxable, at 0%, such as an export) and `Exempt` (an exempt price, or a seller who charges no tax).
-     `other_eu_country` and `registered_non_eu` become `destination`, `domestic` `origin`, `outside_eu` `zero_rated`.
    - `TaxDecision` holds the category, the scheme, the jurisdiction, the rate in parts per million (`ratePpm`:
-     21% is 210000, 8.875% is 88750), the tax name key of the regime (*VAT*, *GST*, *Sales tax*) and, when a regime
-     combines taxes, its components (each a name key, jurisdiction and rate) for the breakdown.
-   - `TaxCategory` and `SupplyKind` stay; their documentation stops assuming the EU.
-2. **A regime decides.** `Commerce\Application\Tax\TaxRegimeInterface` (`@api`), registered with
+     21% is 210000, 8.875% is 88750) and the name of the tax (*VAT*, *GST*, *Sales tax*).
+   - `TaxCategory` and `SupplyKind` say nothing about the EU.
+2. **A regime decides.** `Tax\Application\Regime\TaxRegimeInterface` (`@api`), registered with
    `#[AsTaxRegime(alias: '...')]` as payment providers are:
-   - `supports(TaxJurisdiction $seller): bool` and a label;
+   - `supports(TaxJurisdiction $seller)`;
    - `quote(TaxTransaction $transaction): TaxQuote`: all lines of one sale at once, each line answered with a
      `TaxDecision`. Built-in regimes decide per line inside it; an external service quotes the whole transaction;
-   - `record(TaxQuote $quote, Order $order)`: called once the order is paid, a no-op for built-in regimes;
-   - whether the form shows tax while the visitor fills it in or as *calculated at payment* until the last step: the
-     regime decides, so an external service is not called on every change;
-   - its own settings, built with `SettingsSectionBuilder` inside the shop settings' *Tax* section, stored as JSON
-     per regime;
-   - its customer questions: which address parts decide the tax and how a tax id is checked.
-   `TaxRateResolverInterface` and `TaxQuestion` are removed; the EU regime keeps them as `@internal` classes.
+   - `checkTaxId()`, what a tax id of a customer is worth, and `taxIdChangesTax()`, whether it can change the tax at all;
+   - `taxesPerRegion()`, whether the business settings ask for a region.
+
+   A regime that has to know an order was paid listens to `OrderPaidEvent`. The EU questions in the business settings are typed settings, shown to a seller under `eu_vat` only.
 3. **The seller is anywhere.** The shop settings take any ISO 3166-1 country and, where a regime needs it, a
    subdivision. `SellerTaxProfileInterface` keeps the home jurisdiction and whether the seller charges tax, and gains
    `registrations(): list<TaxJurisdiction>`: where else the seller is registered (ADR 028's countries, a US state
@@ -80,9 +63,8 @@ after the release it is a BC break and a second migration of stored orders.
    service) are extensions, by a host or contributed to the bundle.
 5. **The customer is described neutrally.** `CustomerTaxProfile` holds a `TaxAddress` (country, subdivision, postal
    code), whether they buy as a business, a tax id and a `TaxIdCheck` (`not_given`, `format_only`, `verified`,
-   `not_registered`, `unavailable`). `FieldRole::VatNumber` becomes `TaxId`; the roles `BillingRegion` and
-   `BillingPostalCode` join `BillingCountry`. `SalesRegion::EuropeanUnion` becomes `Abroad`: which countries count
-   is the regime's decision, not the form's.
+   `not_registered`, `unavailable`). What they fill in is found by the roles of the questions: `TaxId`, `BillingCountry`, `BillingRegion` and `BillingPostalCode`. A seller sells at home or
+   `Abroad`; which countries count is for the regime to say.
 6. **Words come from the regime.** The admin, receipt, mails and invoice say *Tax* where no regime is involved and
    the regime's tax name where it is: *VAT 21%*, *GST 10%*, *Sales tax 8.875% (New York)*. EU-only questions and notes
    (reverse charge, threshold, VIES) only appear under `eu_vat`.
@@ -92,11 +74,8 @@ after the release it is a BC break and a second migration of stored orders.
    (ADR 028): a form only has the billing country, while EU law asks two non-contradictory proofs of a consumer's
    location for electronic services (Implementing Regulation 282/2011, art. 24b). Admission, goods collected and
    services follow ADR 027 unchanged.
-8. **Price field settings say tax.** A price field stores `taxCategory` and `pricesExcludeTax`; `vatRate` and
-   `pricesExcludeVat` are read until 2.0, like the 0.5 values of `vatRate`.
-9. **Stored data.** The unreleased 0.6 migration stores the new scheme values, `tax_rate_ppm` instead of
-   `tax_rate_basis_points`, a jurisdiction instead of a country, the regime and its settings on the shop settings,
-   and `abroad` as sales region, with a guarded step for databases of an earlier 0.6 build (ADR 012).
+8. **Price field settings say tax.** A price field stores `taxCategory` and `pricesExcludeTax`.
+9. **Stored data** speaks the same words: the scheme, a jurisdiction and the rate in parts per million (`tax_rate_ppm`) with every line.
 
 ```mermaid
 flowchart LR
@@ -135,12 +114,12 @@ and its failure must not lose an order.
 
 ## Affected contexts
 
-`Shared` (domain: tax types), `Commerce` (regimes, shop settings, customer profile, orders, invoices, admin),
-`Form` (field roles, receipt), `Mail` (labels), `Webhook` (payload values).
+`Shared` (domain: tax types), the money contexts (regimes, shop settings, customer profile, orders, invoices, admin),
+`Form` (field roles, receipt), `Notification` (labels), `Notification` (payload values).
 
 ## Enforcement
 
-- deptrac: nothing outside `Commerce\...\Tax\Regime\EuVat` uses VIES, the EU threshold or `EuMemberStates`.
+- deptrac: nothing outside `EuVat` in `Tax` uses VIES, the EU threshold or `EuMemberStates`.
 - `PublicApiTest`: no `@api` type or method name contains `Eu` or `Vat`.
 - `TaxDecisionMatrixTest` runs per regime; its EU cases stay the cases of ADR 027 and 028.
 - A functional test per built-in regime: a seller outside the EU under `own_rates`, and an EU seller under `eu_vat`.

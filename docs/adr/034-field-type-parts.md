@@ -29,8 +29,7 @@ form costs money.
    | `AdminFieldTypeInterface` | `getSuluProperties()`, `getAdminIcon()`, `getAdminCategory()` and the `CATEGORY_*` constants |
 
    `AbstractFieldTypeHandler` gives the defaults (answers taken, icon `su-pen`, category *Advanced*, allowed in a
-   repeating group). `DisplayOnlyFieldTypeInterface` becomes `takesAnswers(): false`;
-   `FieldTypePresentationInterface` and `AdminComplexityAwareInterface` are folded into the parts. Prefill
+   repeating group). A type that only shows something says `takesAnswers(): false`. Prefill
    (`PrefillableFieldTypeInterface`, `FixedValueFieldTypeInterface`) stays an optional capability of the class.
 
 2. **Optional collaborators register under the same key.** `#[AsFieldType('key')]` tags a class once for every
@@ -44,9 +43,7 @@ form costs money.
    costs nothing. The quantity bounds both sides need are the value object `Form\Domain\FieldType\QuantityRange`.
 
 4. **The core asks the calculator.** `PriceCalculatorInterface::pricesFieldType()` (core default: `false`) answers
-   whether a field type carries a price, for the admin's price settings, the palette and `FormPrices`, which stays in
-   the core for the money contexts that ask whether a form costs money. `FormDefinitionCheckInterface::problems()`
-   loses its unused `$hasPrices` argument.
+   whether a field type carries a price, for the admin's price settings, the palette and `FormPrices`, with which `Payment` says whether a form costs money.
 5. **Settings belong to a part by its tag.** A setting in `getSuluProperties()` that only a part needs carries
    `AdminFieldTypeInterface::PART` with the part's tag; the bundled price inputs use `CoreFieldType::PRICE_PART`,
    which `FieldPriceInterface::FIELD_PRICE_TAG` reuses. Every part is also tagged `AsFieldType::PART_TAG`, and

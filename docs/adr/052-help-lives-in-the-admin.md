@@ -73,8 +73,8 @@ link to a view the user may not open. A fact is a sentence with values, so a uni
 
 ### 3. Why: one written topic
 
-Where the reason is not a fact, a short text explains it. For 0.8 there is one topic, *How style works together*,
-in the `admin` translations (EN and NL) under `yiggle_hive.help.style.*`: four numbered steps, configuration →
+Where the reason is not a fact, a short text explains it. There is one topic, *How style works together*,
+in the `admin` translations (EN and NL) under `yiggle_hive.help.topics.style.*`: four numbered steps, configuration →
 house style → form → mail and invoice, shown on the screens that take part in it. Plain text, a blank line starts a
 paragraph; no markup, no field names, no configuration keys.
 
@@ -99,8 +99,7 @@ Sulu's router. Text is rendered as text; no DOM sink.
 
 ### 6. First screens, for 0.8
 
-*House style*, *Invoice layout*, *Shop settings*, *Invoices*, a form's *Settings* and *Emails* tabs. Other screens
-get help in later tickets, by a provider in their context.
+*House style*, *Invoice layout*, *Shop settings*, *Invoices*, a form's *Settings* and *Emails* tabs. Other screens get help by a provider in their context.
 
 ## Consequences
 

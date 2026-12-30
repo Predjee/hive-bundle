@@ -27,9 +27,7 @@ them) and the catalogue screens of [ADR 053](053-catalog-model-after-sulu-produc
    screen never asks the editor to create something first on another screen when it can be created where it is
    needed.
 2. **A pane beside a list only where records are handled.** A *workspace* (ADR 055) is for lists whose records the
-   editor works through one by one and where the pane shows what the row cannot: the inbox, invoices, discount codes,
-   later orders. A list whose records the editor *manages* (products, categories, the catalogue setup, later
-   customers) is a *list*: search, the *Show* menu, filters, badges and actions on what the list shows; choosing a row
+   editor works through one by one and where the pane shows what the row cannot: the inbox, orders, invoices and discount codes. A list whose records the editor *manages* (products, categories, the catalogue setup, contacts) is a *list*: search, the *Show* menu, filters, badges and actions on what the list shows; choosing a row
    opens the record. Both are built on `assets/admin/shared/workspace` (`WorkspaceList`, `WorkspaceListStore`); a list
    simply has no `WorkspacePane`.
 3. **Create where you choose.** A choice field over records the editor may add (a category, a choice of a property, a

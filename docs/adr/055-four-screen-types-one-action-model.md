@@ -44,11 +44,12 @@ view).
    has them, and the written topic. A field with money, tax, privacy or legal consequences carries one short line of
    help (`SettingsSectionBuilder::help()`) that says why it matters.
 4. **Navigation by task.** Each slice places its own items ([ADR 071](071-slices-that-can-be-packages.md)):
-   - *Forms*: the forms.
-   - *Sales*: orders, invoices and discount codes, then what is set up once: the checkout, delivery and withdrawal.
-   - *Catalogue*: products, categories, and product types and properties (moved from *Hive settings*).
-   - *Hive settings*: shop settings, house style and invoice layout, in that order.
-   - *Processing*: under Sulu's *Settings*, for the technical roles that hold its security context.
+   - *Forms*: the forms and what came in.
+   - *Sales*: orders, returns, invoices and discount codes, then what is set up once.
+   - *Shop*: prices, promotions, delivery, gift cards and reviews; *Catalogue*: products, categories, product types and properties.
+   - *Order picking*, *Warehouse*, *Tickets* and *Contacts*, each with the slice that is on.
+   - *Hive settings*: business settings, house style and invoice layout.
+   - *Processing*: under Sulu's *Settings*, for the technical roles.
 5. **Width.** A document uses the width it gets: index left, content up to a readable measure, a preview or facts
    column right on wide screens. Nothing below 1024 px loses a function.
 
@@ -84,6 +85,5 @@ view).
 ## Enforcement
 
 - `tests/js/code_size.test.mjs` and `CodeSizeTest` keep frames and views within their limits.
-- A test lists every Hive view from the admin classes and asserts Help is among its toolbar actions and Save is
-  not (to be added with the frames).
+- `tests/Unit/Shared/Infrastructure/Sulu/Admin/HiveScreensTest.php`: help is on every Hive view.
 - The rest (screen type per view, toolbar order) by review against this ADR.

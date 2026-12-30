@@ -55,7 +55,7 @@ Checking the code against the shop's needs shows these gaps:
    follows the country they are sent to. Without one, the billing country counts as before.
 7. **Fulfilment is a state of its own beside payment:** to send, sent, or ready for pick-up and picked up; nothing to
    send for services. The rules live in an enum, by [ADR 043](043-use-a-symfony-component-where-it-solves-a-generic-problem.md):
-   nobody configures these states. One parcel per order in the first version.
+   nobody configures these states. An order can go in several parcels.
    Goods go out once the order is paid or costs nothing; a delivery method may start before the money of a transfer or
    cash is in, never before an online payment.
 8. **Every price change is kept from the first day.** An announced reduction is compared with the lowest price of the
@@ -67,8 +67,8 @@ Checking the code against the shop's needs shows these gaps:
    language, so there is no setting that can point to a form that is gone. Nothing is ordered that differs from what the
    visitor saw: a changed price, fewer units or a missing line sends them back to the cart.
 
-Not in the first version: several storefronts, price lists per customer group, tiered prices, several warehouses,
-partial shipments, carrier integrations and catalogue promotions as rules.
+Later decisions added prices for groups and quantities ([ADR 079](079-one-agreement-for-groups-and-quantities.md)), promotions ([ADR 080](080-a-promotion-splits-the-line.md)), labels of carriers
+([ADR 083](083-a-shipping-service-makes-the-label.md)) and places in a warehouse ([ADR 086](086-places-and-stock-are-two-numbers.md)). Several storefronts are still out of scope.
 
 ## Consequences
 
@@ -92,7 +92,7 @@ withdrawal and price history. A host that replaces `StockInterface` has one more
 ## Affected contexts
 
 `Catalog` (extension points), `Submission` (releasing part of a reservation), `Form` (field roles for delivery), `Tax`
-(country of delivery), `Ordering` (delivery address), and the new `Shop`.
+(country of delivery), `Ordering` (delivery address), and `Shop`.
 
 ## Enforcement
 

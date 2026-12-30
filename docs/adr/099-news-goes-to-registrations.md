@@ -23,6 +23,15 @@ that stops halfway leaves nobody sure who has their money.
 - It cannot be undone. A new date is a copy of the event.
 - Who bought at the door hears nothing, and gets the money back at the door.
 
+## Alternatives considered
+
+- **Three buttons**: stop the sale, mail everybody, refund everybody. Rejected: somebody forgets one of them.
+- **One message for everybody.** Rejected: what breaks halfway leaves nobody sure who has their money.
+
+## Affected contexts
+
+`Ticket`, `Ordering`, `Notification`.
+
 ## Enforcement
 
 - `tests/Functional/Ticket/TicketNewsFunctionalTest.php`: everybody hears it once, and what a cancelled ticket cost goes back.

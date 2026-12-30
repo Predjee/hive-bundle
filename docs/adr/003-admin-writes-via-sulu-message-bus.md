@@ -27,16 +27,16 @@ The website side already dispatches `Submission\Application\Message\CompleteSubm
 
 ## Decision
 
-1. **Messages.** Every admin write is a message with one synchronous handler:
+1. **Messages.** Every admin write is a message with one synchronous handler, in every context with admin screens. These were the first:
 
    | Message | Handler returns |
    |---------|-----------------|
    | `Form\Application\Admin\Message\CreateFormMessage` | the new `FormInterface` |
    | `Form\Application\Admin\Message\ModifyFormMessage` | the changed `FormInterface` |
    | `Form\Application\Admin\Message\RemoveFormMessage` | nothing; an unknown form is a no-op |
-   | `Commerce\Application\Admin\Message\CreateDiscountCodeMessage` | the new `DiscountCode` |
-   | `Commerce\Application\Admin\Message\ModifyDiscountCodeMessage` | the changed `DiscountCode` |
-   | `Commerce\Application\Admin\Message\RemoveDiscountCodeMessage` | nothing |
+   | `Discount\Application\Admin\Message\CreateDiscountCodeMessage` | the new `DiscountCode` |
+   | `Discount\Application\Admin\Message\ModifyDiscountCodeMessage` | the changed `DiscountCode` |
+   | `Discount\Application\Admin\Message\RemoveDiscountCodeMessage` | nothing |
    | `Submission\Application\Admin\Message\ModifySubmissionMessage` | the changed `SubmissionInterface` |
    | `Submission\Application\Admin\Message\RemoveSubmissionMessage` | nothing; the uploaded files are deleted after the flush |
 
@@ -47,10 +47,10 @@ The website side already dispatches `Submission\Application\Message\CompleteSubm
    only exists with Sulu. They never flush. Missing targets throw `FormNotFound` / `DiscountCodeNotFound` /
    `SubmissionNotFound`;
    invalid input throws `InvalidFormDefinition` / `InvalidDiscountCode` (the message is an `admin` translation key).
-3. **Controllers** only build the message, dispatch it through `HandleTrait` in an `Envelope` with `EnableFlushStamp`,
-   and map the exceptions to 404, 400 or 422. They inject the bus explicitly
-   (`#[Autowire(service: 'sulu_message_bus')]`), so a host that changes `framework.messenger.default_bus` does not
-   lose the flush middleware.
+3. **Controllers** only build the message and send it with `AdminCommands` of `Shared\UserInterface\Admin`, which puts it in an `Envelope` with `EnableFlushStamp` on
+   `sulu_message_bus`, so a host with another default bus keeps the flush. A `RefusedChangeInterface` or `MissingRecordInterface` a handler throws is answered by the admin
+   itself: no controller catches it ([ADR 070](070-one-way-for-every-admin-controller.md)).
+
 4. **Repositories** do not flush in the write paths the handlers use: `FormRepositoryInterface::add()` and
    `remove()`, `DiscountCodeRepositoryInterface::add()` and `remove()` and `SubmissionRepositoryInterface::remove()`
    only register the change.
@@ -98,7 +98,7 @@ sequenceDiagram
 
 ## Affected contexts
 
-`Form`, `Commerce` and `Submission`: the Application layer (`Admin/Message`, `Admin/MessageHandler`), the admin controllers in
+`Form`, `Pricing`, `Discount`, `Tax`, `Payment`, `Ordering` and `Submission`: the Application layer (`Admin/Message`, `Admin/MessageHandler`), the admin controllers in
 UserInterface and the Doctrine repositories in Infrastructure.
 
 ## Enforcement

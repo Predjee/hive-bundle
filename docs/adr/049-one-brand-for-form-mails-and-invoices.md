@@ -88,7 +88,8 @@ flowchart LR
     D[BrandDefaults] --> C[yiggle_hive.brand<br/>host configuration]
     C --> P[BrandProviderInterface<br/>by priority]
     P --> S[House style screen<br/>shop-wide, editor]
-    S --> F[Form settings<br/>per form, editor]
+    S --> L[Look of an event<br/>by name, editor]
+    L --> F[Form settings<br/>per form, editor]
     F --> B[Brand]
 ```
 
@@ -101,9 +102,8 @@ flowchart LR
 - **The *House style* screen** in the admin settings: what an editor sets for the whole site. It is part of `Shared`,
   stored in one row of `hive_brand`, and exists without commerce. A host that wants to keep the brand in code takes
   away the security context `yiggle.hive.brand`; the screen is then read-only.
-- **Per form**, on the form's settings: only `colors.primary` and `logo`. The colour and logo a form's mail can set
-  today move here and reach the form as well. Fonts, the other colours and radii are never set per form, so a site
-  keeps one typography.
+- **Per form**, on the form's settings: a [look](105-an-event-can-look-different-from-the-site.md) by its name, and on top of it `colors.primary` and `logo`. Fonts, the other
+  colours and radii are never set by hand per form.
 
 Editor values come after providers on purpose: what an editor sets is what they see. Invoices never read the per-form
 layer: an invoice belongs to the shop, not to a form.
@@ -117,7 +117,7 @@ the same files with dompdf, mails name the family with its fallback (mail client
 from a third-party host.
 
 Two fonts are built in and need no files, because dompdf ships them: `modern` (DejaVu Sans, fallback `sans-serif`)
-and `classic` (DejaVu Serif, fallback `serif`). They replace `InvoiceFont`. The default brand uses `modern` on the
+and `classic` (DejaVu Serif, fallback `serif`). The default brand uses `modern` on the
 invoice and the system font stack (`system`, no files) in the form and mails, as today.
 
 ### 4. Templates per channel, overridable like the form
@@ -133,11 +133,10 @@ invoice and the system font stack (`system`, no files) in the form and mails, as
 
 ### 5. Invoices keep their look once issued
 
-Publishing an invoice layout version stores the brand values the invoice uses in the version: the accent colour, the
+A version of an invoice layout holds the brand values the invoice uses in the version: the accent colour, the
 body and heading font, and the logo's bytes (the logo column exists). An issued invoice therefore renders the same
-after the house style changes; a new look reaches new invoices once the editor publishes the layout again, and the
-layout editor says so when the brand differs from its last version. `InvoiceStyle` keeps only `footerText`;
-`AccentColor`, `InvoiceFont` and the layout's own logo upload go. The layout editor shows the colour, font and logo
+after the house style changes; a new look is taken when the next invoice is
+issued ([ADR 051](051-invoices-take-the-house-style-when-issued.md)). `InvoiceStyle` has only a `footerText`: a layout has no colour, font or logo of its own. The layout editor shows the colour, font and logo
 read-only from the house style, with a link to it.
 
 The invoice's accent colours headings and totals as text on white paper, so it is the brand's `primaryText`, the
@@ -165,14 +164,11 @@ their status.
 
 ### 8. What changes for hosts (0.7 → 0.8)
 
-- `yiggle_hive.mail.brand_color`, `mail.logo_url` and `mail.theme.*` are removed without an alias; UPGRADE.md maps
-  each to its `yiggle_hive.brand` key. `mail.footer_text` and `mail.templates` stay: they are mail content.
-- The theme variables in mail templates are renamed (`on_brand` → `on_primary`, `body` → `text`, `subtle` and
-  `border_strong` become derived, `font_family` → `font_body`); UPGRADE.md lists them for overridden templates.
+- Mails have no colours or logo of their own in the configuration. `mail.footer_text` and `mail.templates` are content.
+- The theme variables in mail templates have the names above.
 - The 0.8 migration creates `hive_brand` and `hive_form_brand`, one row per form that sets a brand of its own, and
   moves `brandColor` and `logoMediaId` out of every form's `mail_branding` into it; `footerText` and `template` stay
   there. The form's brand is a table of its own, not columns of `hive_forms`, so `FormInterface` gains no method.
-- Invoice layouts are new in 0.8, so their `style` changes without a migration step.
 
 ### 9. The installer, later
 
@@ -191,8 +187,6 @@ without a deploy. `yiggle_hive.brand` in configuration stays the developer's pla
 
 **Negative**
 
-- Hosts on 0.7 that set `mail.brand_color`, `mail.logo_url` or `mail.theme.*`, or override `form_mail.html.twig`,
-  have UPGRADE steps.
 - A form now shows a colour an editor set for its mails; a host that kept the form's look in CSS only sees a change
   when an editor set a mail colour, and the migration note says so.
 - A changed house style reaches invoices only after the layout is published again: one more step for the editor,

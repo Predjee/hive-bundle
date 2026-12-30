@@ -22,7 +22,7 @@ description* of a product type are replaced by SEO on the record.
 ## Decision
 
 1. **A live preview beside the product and category form.** Their edit views are Sulu preview form views
-   (`PreviewFormViewBuilder`) with a `PreviewDefaultsProviderInterface` per resource key. The provider renders the
+   (`createPreviewFormViewBuilder()`) with a `PreviewDefaultsProviderInterface` per resource key. The provider renders the
    website's own templates (`catalog/product.html.twig`, `catalog/category.html.twig`), in the host's page template
    when it has one and the bundle's standalone page otherwise, so the preview is what visitors get. The unsaved form
    is applied with the product writer inside a database transaction that is always rolled back and never flushed:
@@ -33,10 +33,7 @@ description* of a product type are replaced by SEO on the record.
    translation rows. They are filled in in a section *Search engines* on the product and category page, with a search
    result preview and a character count. Empty falls back: the title to the name, the description to the record's
    first text property (the product's *Description* when it has one), the URL part to the name.
-3. **The roles go.** `AttributeRole::SeoTitle` and `AttributeRole::SeoDescription`, the fields `role_seo_title` and
-   `role_seo_description` of the product type and its section *On the product page* for them are removed; the role
-   *Picture* stays. No release had them, so nothing is copied; the release migration of 0.9 creates the SEO columns. `ProductView::seoTitle()` and `seoDescription()`
-   keep their names and read the SEO row with its fallback, so templates do not change.
+3. **There is one place for these texts**, the record itself (`ProductSeo`). A product type has no role for them. `ProductView::seoTitle()` and `seoDescription()` read it, with its fallback.
 4. **The page head is written for the editor.** A partial `catalog/_seo.html.twig`, rendered in the pages' `meta`
    block, prints the title and description, `robots` `noindex` when chosen, a canonical link (a variant's page points
    to its product), `hreflang` links to the languages the product or category is shown in, Open Graph and Twitter

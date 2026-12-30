@@ -39,7 +39,7 @@ sale, prices keep their history, and the shop also owns fulfilment, delivery and
 
 ### 1. One repository, one Composer package, switchable slices
 
-Two contexts join the existing eight: **`Catalog`** (the PIM) and **`Shop`** (selling catalogue items). Each is
+Two contexts join the others: **`Catalog`** (the PIM) and **`Shop`** (selling catalogue items). Each is
 switched on with its own key, off by default:
 
 ```yaml
@@ -49,15 +49,13 @@ yiggle_hive:
     shop: { enabled: true }   # requires catalog and commerce; the container build fails otherwise
 ```
 
-A switched-off slice registers no routes, services, admin navigation, settings sections or setup checks. Its tables are
-still created by the bundle's migrations ([ADR 012](012-bundle-owned-migrations.md)): migrations that depend on
-configuration are error-prone, and an empty table costs nothing.
+A switched-off slice registers no routes, services, admin navigation, settings sections or setup checks, and has no tables ([ADR 084](084-a-site-has-the-tables-it-uses.md)).
 
 ```mermaid
 flowchart LR
     subgraph core[Core: Shared, Form, Submission, Upload, Mail, Webhook, Processing]
     end
-    Commerce[Commerce: orders, tax, invoices, refunds, payments]
+    Commerce["money: orders, tax, invoices, refunds, payments"]
     Catalog[Catalog: products, variants, attributes, categories]
     Shop[Shop: prices, stock, cart, checkout]
     Commerce --> core
@@ -72,9 +70,9 @@ flowchart LR
 | Context | May use besides itself |
 |---------|------------------------|
 | `Catalog` | `Shared` |
-| `Shop` | `Catalog`, `Commerce`, `Form`, `Submission`, `Shared` |
-| `Commerce` | core contexts, as today; never `Catalog` or `Shop` |
-| core contexts | as today; never `Commerce`, `Catalog` or `Shop` |
+| `Shop` | `Catalog`, the money contexts, the forms and the core |
+| money contexts | the forms, the core and each other; never `Catalog` or `Shop` |
+| forms and core | never money, `Catalog` or `Shop` |
 
 The catalogue never knows it is sold. A site uses `Catalog` alone as a product information system, and a forms-only
 site (such as an event registration) uses neither.
@@ -91,7 +89,7 @@ onto them. Code uses the class names; editors see plain words and never a code o
 | Family | `ProductType` | Product type / Producttype |
 | Attribute | `Attribute` | Property / Eigenschap |
 | Attribute group | `AttributeGroup` | Tab / Tabblad |
-| Product model with variant axes | `Product` with `VariantAxis` | Product |
+| Product model with variant axes | `Product`, with the axes of its type (`ProductTypeAxes`) | Product |
 | Variant product | `Variant` | Variant |
 | Attribute option | `AttributeOption` | Choice / Keuze |
 | Category | `Category` | Category / Categorie |
@@ -169,23 +167,10 @@ The catalogue holds what a product *is*; the shop holds how it is *sold*:
   registration form can offer catalogue items as a dropdown without a cart.
 - The cart is emptied when `OrderPaidEvent` arrives, never while pricing.
 
-### 7. Everything is stable at 1.0; Catalog and Shop mature in 0.x releases
+### 7. Everything is stable at 1.0
 
-*Superseded by [ADR 038](038-release-based-contracts.md) (2026-12-11): 0.6 Forms, 0.7 Money for forms, 0.8 Catalog,
-0.9 Shop, 0.10 CRM, 1.0.*
-
-1.0 freezes the `@api` of every context, `Catalog` and `Shop` included; there is no experimental marker. They mature
-in pre-releases that run in real projects, where a break is still allowed and listed in UPGRADE.md:
-
-| Release | Contents |
-|---------|----------|
-| 0.6 | Everything since 0.5.0 (visual form builder, the commerce of ADR 019 so far) under the new name, after the Phase 10 security review |
-| 0.7 | `Catalog` |
-| 0.8 | `Shop` |
-| 1.0 | All contexts stable; the BC check covers every `@api` type |
-
-This lets the form builder go live in projects now, without freezing a catalogue or shop API that no project has
-used yet.
+From 1.0 on the `@api` of every context keeps its promise; there is no experimental marker. Until then a break is allowed and listed in UPGRADE.md
+([ADR 038](038-release-based-contracts.md)).
 
 ### 8. The package is renamed to Yiggle Hive in 0.6
 
@@ -198,13 +183,11 @@ set and UPGRADE.md steps for existing sites:
 | Root namespace | `Yiggle\FormWizardBundle\` | `Yiggle\Hive\` |
 | Bundle class | `YiggleFormWizardBundle` | `YiggleHiveBundle` |
 | Configuration root, translation domain, service tag prefix | `yiggle_form_wizard` | `yiggle_hive` |
-| Twig namespace | `@YiggleFormWizard` | `@YiggleHive` |
+| Twig namespace | the old name | `@YiggleHive` |
 | Tables | `fw_*` | `hive_*`, one migration; released migrations stay untouched (ADR 012) |
 | Sulu security contexts, admin API paths, Stimulus identifiers | `fw` names | `hive` names, role grants migrated like the permissions per task |
 
-Feature names stay where they describe a feature: the form *wizard*, `make:wizard-*` makers and the `/_wizard` website
-routes belong to `Form` and keep their names. The bee is branding (logo, README, website); class names stay plain
-(`Catalog`, `Shop`, `Commerce`, `Form`), never `Honeycomb` or `Cell`.
+The bee is branding (logo, README, website); class names stay plain (`Catalog`, `Shop`, `Form`), never named after a hive.
 
 ### 9. Not in v1
 
@@ -261,7 +244,7 @@ Each of these gets its own ADR when real demand shows its shape; none is built i
 
 ## Affected contexts
 
-New: `Catalog`, `Shop`. Constrained: `Commerce` (must not use either), `Form` (checkout kind and option sources are
+New: `Catalog`, `Shop`. Constrained: the money contexts (must not use either), `Form` (checkout kind and option sources are
 used by `Shop`), `Submission` (availability references for `shop:` items), `Shared`. The rename touches every context.
 
 ## Enforcement

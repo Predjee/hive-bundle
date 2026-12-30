@@ -68,7 +68,7 @@ A product has no draft/live stage, no versions and no review workflow: a saved c
 gates are *enabled* and completeness in the locale. SEO title and description are ordinary translatable properties.
 Content around a product (blocks, campaigns) lives on a Sulu page that shows it through the product selection. The
 rest of ADR 023 §5 stays: `ProductView`, Sulu routes per locale (variants reached as `?variant=` by default), smart
-content, and SEAL search, with one multi-valued faceted `attribute_values` field of `code:value` tokens for choices
+content, and SEAL search, with one multi-valued faceted field (`CatalogIndexFields::VALUES`) of `code:value` tokens for choices
 and booleans and one integer field per filterable number or measurement. Search documents are filled by tagged `@api`
 contributors, so the Shop adds price and stock.
 

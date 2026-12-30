@@ -2,9 +2,8 @@
 
 ## Status
 
-Accepted (2026-12-09); points 1 and 5 superseded by [ADR 041](041-tax-facts-belong-to-seller-and-product.md). Amends [ADR 019](019-order-in-core-shop-in-bridge-product-in-pim.md) and
-[ADR 021](021-shop-settings-and-tax-rates.md) on cross-border decisions. Reviewed by the maintainers against the text
-of the VAT Directive, not by a tax adviser; see [Sources and review](#sources-and-review). Amended by [ADR 029](029-tax-regimes-around-a-neutral-core.md): its rules are those of the EU VAT regime, around a neutral core.
+Accepted (2026-12-09), as the rules of the EU regime of [ADR 029](029-tax-regimes-around-a-neutral-core.md). What is sold is said per product or price, not per form
+([ADR 041](041-tax-facts-belong-to-seller-and-product.md)). Reviewed by the maintainers against the text of the VAT Directive, not by a tax adviser; see [Sources and review](#sources-and-review).
 
 ## Context
 
@@ -45,37 +44,27 @@ data.
 
 ## Decision
 
-1. **Every price says what kind of supply it is.** `Shared\Domain\Tax\SupplyKind` (`@api`, next to `TaxCategory`):
-   `Admission`, `VirtualEvent`, `Service`, `GoodsSent`, `GoodsCollected` and `Digital`.
-   - A form has one supply kind for all its prices, stored with its payment settings; the default is `Admission`.
-   - A developer's source can give a line its own: `SourceLine::$supplyKind` and `SourceOption::$supplyKind`
-     (optional, the form's applies when null), as with the tax category.
-   - The catalog (0.7) gives a product type a supply kind, and the shop's shipping lines are `GoodsSent`. The PIM
-     carries it as an attribute next to the tax category, never a rate.
+1. **Every price says what kind of supply it is.** `Shared\Domain\Tax\SupplyKind` (`@api`): `Admission`, `VirtualEvent`, `Service`, `GoodsSent`, `GoodsCollected` and `Digital`. A price field, a product and
+   a line or option from a source each say their own ([ADR 041](041-tax-facts-belong-to-seller-and-product.md)).
 
-2. **The resolver decides from the supply kind.** `TaxQuestion` gains `supplyKind` (default `Admission`) and
-   `sellerAboveEuThreshold`. `TaxRateResolver::decide()` follows the table above:
-   - `Admission` and `GoodsCollected` use the seller's country, for every customer, and never reverse charge.
-     Admission abroad is out of scope: the place is the seller's country until a form can say where its event
-     takes place (see *Alternatives*).
-   - `Service` uses the seller's country for a consumer anywhere; a business with a valid VAT number in another EU
-     country is reverse charged, a business outside the EU pays none (`OutsideEu`).
-   - `GoodsSent` and `Digital` to a consumer in another EU country use that country's rate when the seller is above
-     the threshold, otherwise the seller's. A business with a valid EU VAT number is reverse charged. Outside the EU
-     no VAT applies (`OutsideEu`).
-   - `VirtualEvent` follows `Digital` without the threshold: a consumer in another EU country always pays their
-     country's rate.
-   - The seller without VAT (ADR 021, point 3) and `TaxCategory::Exempt` still give `Exempt`, before any of this.
-   - A rate the customer's country lacks still falls back to the seller's, as now.
+2. **`EuVatRules` decides from the supply kind**, whether the seller is above the threshold, and where the customer is:
+
+   - `Admission` and `GoodsCollected`: the seller's country, for every customer, never reverse charge. An event abroad is out of scope until a form can say where it is.
+   - `Service`: the seller's country for a consumer anywhere; a business with a valid VAT number in another EU country is reverse charged, a business outside the EU pays none.
+   - `GoodsSent` and `Digital` to a consumer in another EU country: that country's rate when the seller is above the threshold, else the seller's. A business with a valid number of another EU
+     country is reverse charged; with a number of the seller's own country it pays the seller's VAT. Goods sent outside the EU are an export at 0%. Something digital there carries the
+     seller's VAT, unless the seller is registered in that country ([ADR 028](028-vat-where-the-seller-is-registered-outside-the-eu.md)).
+   - `VirtualEvent`: as `Digital`, without the threshold: a consumer in another EU country always pays their country's rate.
+   - A seller who charges no VAT, and the category *exempt*, give `Exempt` before any of this. A rate the customer's country lacks falls back to the seller's.
 
 3. **The threshold is one question in the shop settings.** *Shop settings > VAT*: "Did you sell more than EUR 10,000
    in goods sent or digital services to consumers in other EU countries, this calendar year or last, or are you
-   registered for OSS?" (`ShopSettings::$aboveEuThreshold`), unanswered until the seller answers, which counts as
+   registered for OSS?" (kept in `TaxProfile`), unanswered until the seller answers, which counts as
    below. Only sellers whose forms sell goods sent or digital services see it. The bundle does not count the turnover:
    it cannot see sales outside it.
 
 4. **The order line keeps the supply kind.** `OrderLine` stores it next to the tax decision (`supply_kind`), so an
-   invoice and a later check show why a rate applied. The unreleased 0.6 migration adds the column (ADR 012).
+   invoice and a later check show why a rate applied.
 
 5. **A form only asks what its supply kind needs.** A VAT number only changes the VAT of `Service`, `GoodsSent`,
    `Digital` and `VirtualEvent`. A form whose prices are all `Admission` or `GoodsCollected` asks no VAT number for tax, and its
@@ -83,22 +72,20 @@ data.
 
 ```mermaid
 flowchart TD
-    Q[TaxQuestion] --> X{Seller charges VAT<br/>and not exempt?}
-    X -- no --> E[Exempt]
+    X{Seller charges VAT<br/>and not exempt?} -- no --> E[Exempt]
     X -- yes --> K{Supply kind}
-    K -- Admission / GoodsCollected --> S[Seller's country]
-    K -- Service --> SB{Business with valid<br/>VAT number abroad?}
-    SB -- EU --> R[Reverse charge]
-    SB -- outside EU --> O[Outside EU]
+    K -- "Admission, GoodsCollected" --> S["Origin: the seller's rate"]
+    K -- Service --> SB{Business abroad?}
+    SB -- "EU, valid number" --> R[ReverseCharge]
+    SB -- outside the EU --> O["ZeroRated: 0%"]
     SB -- no --> S
-    K -- GoodsSent / Digital / VirtualEvent --> GB{Customer}
-    GB -- business, valid EU VAT number --> R
-    GB -- outside EU --> O
-    GB -- EU consumer abroad --> V{Virtual event?}
-    V -- yes --> C[Customer's country]
-    V -- no --> T{Above threshold?}
-    T -- yes --> C
-    T -- no --> S
+    K -- "GoodsSent, Digital, VirtualEvent" --> GB{Customer}
+    GB -- "EU business, valid number" --> R
+    GB -- "outside the EU, goods" --> O
+    GB -- "outside the EU, digital" --> S
+    GB -- EU consumer abroad --> V{Virtual event, or<br/>above the threshold?}
+    V -- yes --> C["Destination: the customer's rate"]
+    V -- no --> S
 ```
 
 ### What the bundle leaves to the seller
@@ -114,11 +101,8 @@ The resolver decides the rate on the receipt. The conditions around it stay the 
   with the supply kind.
 - **The threshold from 2027** counts only goods sent from the seller's own member state; the question's wording covers
   the usual case of one establishment.
-- **Tax outside the EU.** `OutsideEu` is 0% as the EU sees it. The United Kingdom, Norway, Switzerland and others tax
-  digital services and some goods to their own consumers, and may require the seller to register. The bundle tells
-  instead of taxes: the *Payment* tab shows a note beside *Where are your customers?* when the form sells products sent,
-  something digital or an online event abroad. Charging those taxes needs rates and a registration question per
-  country; that waits for a host that needs it.
+- **Tax outside the EU.** The United Kingdom, Norway, Switzerland and others tax digital services and some goods to their own consumers. A seller registered there says so
+  ([ADR 028](028-vat-where-the-seller-is-registered-outside-the-eu.md)); for the rest the screen tells.
 
 
 ## Consequences
@@ -130,8 +114,7 @@ works for forms, catalog products and shipping alike, because the supply kind tr
 *Negative.* Every form and source gains one more setting; the default covers most forms, so editors rarely touch it.
 The threshold is the seller's own statement: a wrong answer gives wrong VAT, and the bundle cannot detect it. The
 table is a summary of EU law with exceptions it leaves out (restaurant and catering services, passenger transport,
-services related to land, margin schemes); a seller whose sales fall under one needs a custom
-`TaxRateResolverInterface`.
+services related to land, margin schemes); a seller whose sales fall under one needs a regime of its own.
 
 ## Alternatives considered
 
@@ -147,8 +130,7 @@ services related to land, margin schemes); a seller whose sales fall under one n
 
 ## Affected contexts
 
-`Shared` (domain: `SupplyKind`), `Commerce` (resolver, `TaxQuestion`, shop settings, order lines, payment settings,
-customer questions), `Form` (source option), and `Catalog` from 0.7.
+`Shared` (`SupplyKind`), `Tax` (the EU regime), `Ordering` (order lines, business settings), `Form` (options from a source), `Shop`.
 
 ## Enforcement
 

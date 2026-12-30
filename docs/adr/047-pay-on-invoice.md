@@ -48,13 +48,12 @@ Facts that bound the decision:
    `#[AsPaymentReferenceScheme(alias: '...')]`) makes a reference from the invoice number and validates one. Shipped:
    `rf` (ISO 11649 creditor reference, the default), `be_structured` (Belgian structured communication) and
    `invoice_number`. The shop chooses one. The reference is part of the invoice snapshot.
-6. **A bank account, not an IBAN.** `Iban` is replaced by `BankAccount` (`Ordering/Domain/Shop`): either an
+6. **A bank account, not an IBAN.** `BankAccount` holds either an
    IBAN with an optional BIC, or a domestic account (account number, bank or routing code, bank name). The invoice
    snapshot holds it with its payment means code (UNCL 4461: 58 for an IBAN in the SEPA area, 30 otherwise).
    `OnPlacement` cannot be chosen without an account; the setup check reports it. Changing the account is an
    activity log entry and never changes an issued invoice.
-7. **An order keeps the payments received by hand.** `Order::receivePayment()` takes an amount and a day and adds a
-   `ReceivedPayment` to the order. The order's open amount is its total minus what was received. The order becomes
+7. **An order keeps the payments received by hand.** `OrderPayments::receive()` takes an amount and a day and adds a `ReceivedPayment` to the order. The order's open amount is its total minus what was received. The order becomes
    `Paid` (and `OrderPaidEvent` fires) on the day the received amounts reach the total. Online payments keep their
    `SubmissionPayment`; an order is paid either online or by hand, never both.
 8. **Differences are settled, not invented.** A remainder after a short payment (bank charges, rounding) is closed
@@ -94,7 +93,7 @@ stateDiagram-v2
 terms. Sellers outside the euro area and outside the IBAN world can invoice. The shop's time zone also corrects the
 date of invoices issued on payment.
 
-*Negative.* `Order` gains received payments and an open amount, and `receivePayment()` changes its signature.
+*Negative.* `Order` has received payments and an open amount.
 The admin field `iban` of the shop settings becomes `bankAccount`; a stored IBAN stays where it is and the 0.8
 migration only adds the columns of a domestic account. Online forms with pay on invoice give credit to businesses; the
 seller carries that risk. Approving an order before its invoice is issued waits for CRM (0.12), where a customer

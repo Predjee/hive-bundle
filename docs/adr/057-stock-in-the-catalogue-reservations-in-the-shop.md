@@ -68,7 +68,7 @@ count per item: several warehouses or locations are not in v1.
 
 ## Affected contexts
 
-`Catalog` (Domain, Application, Infrastructure, UserInterface), and the future `Shop` (its `AvailabilityInterface`
+`Catalog` (Domain, Application, Infrastructure, UserInterface), and `Shop` (its `AvailabilityInterface`
 implementation).
 
 ## Enforcement

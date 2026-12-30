@@ -48,6 +48,10 @@ what comes after it, until it is repaired; the failed message shows under *Proce
   see an error.
 - **A lock around the call to the provider.** Rejected: a provider that is slow would hold up everybody on the same form.
 
+## Affected contexts
+
+`Payment`, `Ordering`, `Submission`, `Shop`, `Returns`, `Warehouse`; `Shared` (`OneTransaction`).
+
 ## Enforcement
 
 - `tests/Functional/Payment/PaymentInterruptionFunctionalTest.php`: what broke halfway is done later, once.

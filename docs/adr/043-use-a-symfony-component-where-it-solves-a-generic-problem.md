@@ -32,8 +32,7 @@ latest case was Symfony Workflow for payment, order and refund states. The money
 2. **Symfony Workflow is not used for `PaymentStatus`, `OrderState`, `RefundStatus` or `SubmissionStatus`:**
    - their transitions depend on data beyond the current state: the latest attempt (`Order::followPayment()`), the
      payment the order keeps (`Order::keeps()`), a cancelled registration;
-   - concurrent webhooks and return pages are serialised by `SubmissionPaymentStoreInterface::claimTransition()`, a
-     conditional update in the database that Workflow does not provide;
+   - concurrent webhooks and return pages are serialised by `SubmissionPaymentStoreInterface::exclusively()`, a lock in the database that Workflow does not provide;
    - Workflow's marking store needs a setter or a writable property, which these entities do not have;
    - the domain events (`SubmissionCompletedEvent`, `OrderPaidEvent`) already say what happened, so Workflow's
      events would add a second, weaker channel.
@@ -61,7 +60,7 @@ latest case was Symfony Workflow for payment, order and refund states. The money
 ## Affected contexts
 
 All contexts. In particular the Domain layers of `Submission`, `Payment` and `Ordering`, which own the state rules
-named above, and the future `Shop` and CRM contexts, whose configurable processes are where Workflow comes in.
+named above, and `Shop` and `Crm`, whose configurable processes are where Workflow comes in.
 
 ## Enforcement
 

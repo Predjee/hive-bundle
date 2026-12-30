@@ -24,6 +24,15 @@ looks. And a door loaded every ticket there is: 50,000 of them took 472 MB of me
 - Without a connection a door does not know who chose another day.
 - Who leaves without being scanned stays inside until five in the morning. That is what the number on the screen then says.
 
+## Alternatives considered
+
+- **A counter at the door.** Rejected: it says how many are inside, and not who is missing.
+- **A list of everybody on the phone.** Rejected: 50,000 tickets took 472 MB of memory on the server.
+
+## Affected contexts
+
+`Ticket`.
+
 ## Enforcement
 
 - `tests/Functional/Ticket/TicketsFunctionalTest.php`: who is inside, and what a door keeps today.

@@ -38,7 +38,7 @@ against, so the next feature does not reopen it.
        P[Payment provider<br/>trusted only via its API] -->|callback with transaction id| W
        W -->|fetchStatus| P
        E[Editor in Sulu admin<br/>trusted per permission] -->|/admin/api/fw| A[Admin kernel]
-       W --> D[(fw_* tables, upload storage)]
+       W --> D[(hive_* tables, upload storage)]
        A --> D
        D -->|Messenger worker| R[Webhook receiver<br/>verifies signature]
    ```
@@ -49,8 +49,7 @@ against, so the next feature does not reopen it.
    validation. Fixed-value and locked fields are *enforced*: the server writes the configured or linked value and
    ignores what the browser posts.
 3. **Spam and abuse limits run per session and per IP address.** `SpamGuard` combines a honeypot field
-   (`_fw_hp`), a minimum time between opening and finishing a wizard, and fixed-window limits in the application
-   cache (`AttemptLimiter`) for finished wizards, receipt previews and live validation. `DiscountCodeCheck` limits
+   (`_hive_hp`), a minimum time between opening and finishing a wizard, and limits of Symfony RateLimiter ([ADR 044](044-rate-limits-use-symfony-rate-limiter.md)) for finished forms, receipt previews and live validation. `DiscountCodeCheck` limits
    wrong discount codes per IP address and is the only place that decides whether a code applies, for both the step
    and the receipt preview. A captcha (`yiggle_hive.spam_protection.captcha`) is opt-in per form.
 4. **Uploads are private files.** Files are checked against the field's `FileKind` MIME types and its size limit
@@ -59,19 +58,16 @@ against, so the next feature does not reopen it.
    visitor's session; afterwards only `SubmissionFileDownloadController` serves it, behind the Sulu security context
    `SubmissionAdminKeys::SECURITY_CONTEXT`, with a `Content-Disposition` attachment header built by `HeaderUtils`.
 5. **Payments follow a pull model.** `PaymentWebhookController` accepts only a transaction id. `PaymentStatusProcessor`
-   asks the provider for the status (`PaymentProviderInterface::fetchStatus`) instead of trusting the callback body,
-   and `SubmissionPaymentRepositoryInterface::claimTransition` moves the status with a compare-and-set, so two
-   concurrent callbacks complete a submission once. The amount is set by the server when the payment is created and
+   asks the provider for the status (`PaymentProviderInterface::fetchPayment()`) instead of trusting the callback body,
+   and
+   `SubmissionPaymentStoreInterface::exclusively()` stores the answer under a lock, so two concurrent callbacks complete a submission once
+   ([ADR 092](092-stored-first-told-second.md)). The amount is set by the server when the payment is created and
    never read from the browser or the callback.
-6. **Admin access goes through Sulu permissions.** Every admin controller implements `SecuredControllerInterface`
-   with one of three security contexts in the *Form Wizard* group:
-   - `FormAdminPermissions::SECURITY_CONTEXT`: forms, discount codes, webhook attempts and test mails;
-   - `SubmissionAdminKeys::SECURITY_CONTEXT`: submissions, exports, file downloads and resent confirmations;
-   - `ProcessingAdminKeys::SECURITY_CONTEXT`: the processing dashboard.
+6. **Admin access goes through Sulu permissions.** Every admin controller says with `#[RequiresPermission]` which security context and which right it needs, for the class or per
+   action, and `AdminRoutePermissionTest` fails on a route that does not. The contexts are in the group *Yiggle Hive* (`HiveAdminKeys::SECURITY_GROUP`), one per task: forms,
+   submissions and their export, connections, payment, invoices, the sales report, the business settings, the house style, processing, and those of the catalogue, order picking,
+   the warehouse and tickets. Contacts use the context of Sulu's own contacts. An `*Admin` class only registers views the user has permission for.
 
-   The admin classes (`FormAdmin`, `SubmissionAdmin`, `ProcessingAdmin`, `CommerceAdmin`, `WebhookAdmin`) only
-   register views the user has permission for. Form settings, webhook secrets included, are readable with view
-   permission on forms; answers need view permission on submissions.
 7. **Output is escaped where it is rendered.** Twig auto-escaping stays on for mails and admin templates; answers are
    never marked safe. `MailTemplateRenderer` replaces placeholders in a single pass, so a placeholder typed into an
    answer stays literal text. Mail headers are built through Symfony Mime, which rejects line breaks in addresses and
@@ -103,7 +99,7 @@ against, so the next feature does not reopen it.
   from editing the value in the wizard, not from opening a link with another value. Never put a price, a discount or
   an access decision in a link parameter; use a discount code or a separate form instead.
 - **IP-based limits need `trusted_proxies`.** Behind a load balancer or CDN every visitor shares the proxy's address
-  unless `framework.trusted_proxies` and `trusted_headers` are set. The limits then hit all visitors at once, or none
+  unless `framework.trusted_proxies` and its trusted headers are set. The limits then hit all visitors at once, or none
   when the proxy rotates addresses.
 - **The fake payment provider can be forced on.** It is enabled in debug mode only, unless a host sets
   `yiggle_hive.commerce.payment.fake.enabled: true`. Its `hive_fake_payment` route lets anyone mark a payment as
@@ -113,18 +109,17 @@ against, so the next feature does not reopen it.
   settings in `hive_forms`. Anyone with database access can read it; in the admin only users with view permission on
   integrations (see the amendment below). Rotate a secret by
   changing it in the admin and in the receiver.
-- **Limits are best effort.** The fixed-window counters live in the application cache; clearing the cache or using
-  a per-server cache on several servers resets or splits them. They stop casual abuse, not a distributed attack.
+- **Limits are best effort.** The counters live in a cache; clearing it, or a cache per server on several servers,
+  resets or splits them. They stop casual abuse, not a distributed attack.
 
 ### Amendment: permissions per task
 
 Point 6 gives anyone who may view a form its webhook secrets, and anyone who may edit it its payment and integration
 settings. With the settings tabs of [ADR 015](015-settings-screens-for-editors.md) permissions follow the tasks:
 
-- **New security contexts** in the *Form Wizard* group, each with view and edit:
+- **New security contexts** in the *Yiggle Hive* group, each with view and edit:
   `yiggle.hive.integrations` (the *Integrations* tab, webhook log, test message, secret rotation) and
-  `yiggle.hive.payment` (the *Payment* tab and discount codes, registered by `Commerce` only when it is
-  installed).
+  `yiggle.hive.payment` (the *Payment* tab and discount codes, registered only when `commerce` is on).
 - **Export is its own permission** on the submissions context, because an export moves personal data out of the
   admin in bulk; viewing submissions no longer implies it.
 - **Same rule on every path.** Tabs and toolbar actions are only registered when permitted, and every admin controller
@@ -315,7 +310,7 @@ Accepted risks:
 
 The shop (0.10) adds an anonymous cart, prices, delivery, orders to send and an online withdrawal. Its surfaces:
 
-- **The cart is a random token, stored as its hash.** The cookie holds 256 random bits, is `HttpOnly` and
+- **The cart is a random token, stored as its hash.** The cookie holds 256 random bits, is HTTP-only and
   `SameSite=Lax`, and names nothing but products and numbers. A cart changes only for a request from the site itself
   (`Sec-Fetch-Site`, else `Origin`), at most `shop.max_cart_changes` times per interval.
 - **The browser never says what something costs.** A request names a product and a number; price, tax, stock, name and
@@ -350,8 +345,7 @@ sharing. Webhook receivers must implement timestamp and delivery-id checks thems
 - **Sign prefill links.** Makes links tamper-proof but forces editors to generate them through the admin and breaks
   links shared by hand. Links stay convenience only; anything that must not be changed does not go in a link.
 - **Symfony RateLimiter.** Adds `symfony/rate-limiter` and lock configuration for counters the cache already holds.
-  `AttemptLimiter` keeps the dependency list and hosting requirements small; hosts that need more can put a limiter
-  or WAF in front.
+  Rejected at first, and taken after all in [ADR 044](044-rate-limits-use-symfony-rate-limiter.md).
 - **Encrypt webhook secrets at rest.** Moves the problem to a key the same server must read; it protects against a
   leaked database dump only, at the cost of a key-management step for every host.
 - **Refuse the fake provider when `kernel.debug` is false.** Blocks staging environments that run without debug and
@@ -359,8 +353,8 @@ sharing. Webhook receivers must implement timestamp and delivery-id checks thems
 
 ## Affected contexts
 
-`Submission` (UserInterface: flow, field types, spam guard, file download), `Upload`, `Commerce` (payment
-processing, discount codes, orders, VAT and VIES, invoices, refunds, shop settings), `Mail` (templates), `Webhook` (delivery), `Form` (webhook settings, admin permissions).
+`Submission` (UserInterface: flow, field types, spam guard, file download), `Upload`, the money contexts (payment
+processing, discount codes, orders, VAT and VIES, invoices, refunds, shop settings), `Notification` (templates), `Notification` (delivery), `Form` (webhook settings, admin permissions).
 
 ## Enforcement
 

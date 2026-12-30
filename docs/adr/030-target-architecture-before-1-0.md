@@ -59,8 +59,7 @@ new ADR. Two limits stay:
   release's one migration, covered by `MySqlMigrationTest`, with existing rows converted, never dropped.
 - **No compatibility layer.** A rename or move ships without aliases, bridges or deprecations, also for host-facing
   names (classes, configuration, commands, Twig): an UPGRADE.md step and, for PHP, the Rector set describe the
-  migration, and keeping a host compatible is the host's work. Only stored data is migrated
-  (decided 2026-12-10, which removed the bridge `Shared\Infrastructure\Compat` of the Yiggle Hive rename).
+  migration, and keeping a host compatible is the host's work. Only stored data is migrated.
 
 From 1.0 the `@api` surface follows semantic versioning; a new `@api` type is designed for that from the start.
 
@@ -72,14 +71,14 @@ From 1.0 the `@api` surface follows semantic versioning; a new `@api` type is de
 | `Form` | The form definition: form, steps, fields, field type definitions, conditions. |
 | `Submission` | Filling in and storing a form: flow, answers, completion, export, privacy, capacity. |
 | `Upload` | Files sent through file fields and their storage. |
-| `Notification` | Telling someone about a fact: lifecycle mails and outgoing webhooks (today `Mail` and `Webhook`). |
+| `Notification` | Telling someone about a fact: lifecycle mails and outgoing webhooks. |
 | `Processing` | Asynchronous work after completion and its monitoring. |
 | `Pricing` | What something costs: price fields, price lines, totals. |
 | `Discount` | Discount codes and series. |
 | `Tax` | Tax regimes and decisions around the neutral core of [ADR 029](029-tax-regimes-around-a-neutral-core.md). |
 | `Payment` | Payment attempts and providers (`#[AsPaymentProvider]`, Mollie). |
-| `Ordering` | Orders, invoices, refunds and shop settings. |
-| `Catalog`, `Shop` | As [ADR 023](023-one-package-with-catalog-and-shop.md). |
+| `Ordering`, `Invoicing` | Orders, refunds and business settings; invoices ([ADR 046](046-invoices-get-their-own-context.md)). |
+| `Catalog`, `Shop`, and those after them | See [ADR 007](007-bounded-contexts-as-vertical-slices.md). |
 
 The core is `Shared`, `Form`, `Submission`, `Upload`, `Notification` and `Processing`. Money contexts depend on the
 core, never the reverse; one switch per optional group stays as in [ADR 009](009-forms-core-commerce-optional.md).
@@ -105,13 +104,13 @@ flowchart LR
 ```
 
 The same interfaces are the integration surface for hosts (a CRM export column, an extra webhook field). They are
-`@api` and documented in `docs/developer/extending/`. `CommerceFeature` leaves the core; a per-form question that
+`@api` and documented in `docs/developer/extending/`. A per-form question that
 only money contexts can answer ("does this form collect a payment") is a port in the core with a neutral default,
 as [ADR 009](009-forms-core-commerce-optional.md) already does for `PriceCalculatorInterface`.
 
 ### 4. A field type is a definition plus collaborators per concern
 
-A field type is a `FieldTypeDefinition` in `Form\Domain`: its key, configuration schema, value normalisation,
+A field type is a definition (`FieldTypeDefinitionInterface`) in `Form\Domain`: its key, configuration schema, value normalisation,
 validation rules and the condition operators it supports. Each other concern is a separate, optional collaborator
 for that key: website rendering (Symfony Form), admin metadata, export and display formatting, and, in `Pricing`,
 the price contribution. One attribute registers the parts under the key; a missing part falls back to a neutral
@@ -125,16 +124,14 @@ service names change.
 
 ### 6. Entities are final; hosts extend around them
 
-Entities are `final`, `@internal`, and changed only through intention-revealing methods. Replaceable models
-(`objects.*.model`, `ResolveTargetEntitiesPass` for them, `ReplacedModelMetadataListener`, `Base*` classes) are
-removed. A host that needs extra data per form or submission maps its own entity with a relation to it, listens to
+Entities are `final`, `@internal`, and changed only through intention-revealing methods. Models cannot be replaced. A host that needs extra data per form or submission maps its own entity with a relation to it, listens to
 domain events, or uses the contributors of point 3. The `@api` read side is a small set of interfaces or read
 models that do not expose setters.
 
 ### 7. Aggregates guard their invariants; a submission keeps what it was answered against
 
-`Form` is the aggregate root of steps, fields and conditions; changes go through methods such as `addStep()`,
-`moveField()` and `attachCondition()` that enforce the rules `WizardDefinitionValidator` checks today. A submission
+`Form` is the aggregate root of steps, fields and conditions; changes go through methods named after what
+happens ([ADR 035](035-aggregates-guard-their-invariants.md)). A submission
 stores a snapshot of the definition it was answered against (labels, options, prices, versioned) and typed answers
 per field. Export, mails, webhooks and refunds read the snapshot, not the live form. The migration builds the
 snapshot for existing submissions from the current definition, and marks it as reconstructed.
@@ -148,7 +145,7 @@ moves come first, so the design work after them lands in its final place under i
 2. The contexts (point 2): `Commerce` split, `Mail` and `Webhook` merged into `Notification`, every `@api` type in
    its final namespace. Moving `@internal` code between the new contexts may continue in 0.7 before Catalog starts.
 3. Names (point 5), with Rector rules for hosts.
-4. Contributors replace `CommerceFeature` in the core (point 3).
+4. Contributors in place of a switch in the core (point 3).
 5. The field type contract (point 4), with price fields moved to `Pricing`.
 6. Final entities and aggregates (points 6 and 7, first half).
 7. Submission snapshots and typed answers (point 7, second half), with the data migration.
@@ -169,8 +166,7 @@ Each step has its own ADR that supersedes the points it replaces, and its own co
 ### Negative
 
 - 0.6 is later; it carries a large refactor and a data migration of every submission.
-- Hosts that replaced `BaseWizardForm` or `BaseWizardSubmission` must move their fields to a related entity. The
-  UPGRADE.md step describes how; the migration keeps the data in place.
+- A host keeps fields of its own in an entity of its own.
 - Many renamed types for hosts, without aliases: the Rector set in the release reduces the work.
 - Reconstructed snapshots of submissions from before 0.6 reflect the definition at migration time, not at
   submission time.
@@ -195,9 +191,7 @@ All: `Shared`, `Form`, `Submission`, `Upload`, `Mail`, `Webhook`, `Processing`, 
 
 ## Enforcement
 
-- deptrac: core contexts may not depend on any money context (`deptrac.php`). `CommerceFeature` passes that rule
-  today only because it sits in `Form\Application`; a test lists the core's ports to money contexts and fails on a
-  new one that is not a neutral-default port.
+- deptrac: core contexts may not depend on any money context (`deptrac.php`).
 - `tests/Unit/Shared/PublicApiTest.php`: no `@api` type exposes an entity class or a setter.
 - `MySqlMigrationTest`: the migration converts existing rows, including the submission snapshot.
 - Code review: the per-step ADRs and point 1, since no tool can judge whether a break measurably improves the design.

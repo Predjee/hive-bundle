@@ -81,7 +81,7 @@ sequenceDiagram
 
 ## Affected contexts
 
-`Submission` and `Commerce` (Domain/Event, and the Application services that dispatch), `Webhook` (listener).
+`Submission` and the money contexts (Domain/Event, and the Application services that dispatch), `Notification` (listener).
 
 ## Enforcement
 

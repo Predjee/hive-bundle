@@ -33,37 +33,33 @@ Constraints:
 ## Decision
 
 1. **One extension point: a settings section.** Every section on a form settings tab is a service implementing the
-   `@api` interface `Form\Application\Admin\Settings\FormSettingsSectionInterface` (tag
-   `yiggle_hive.admin.settings_section`, added to every autoconfigured implementation). One class holds
+   `@api` interface `Form\Application\Admin\Settings\FormSettingsSectionInterface` (autoconfigured, tagged with its own name). One class holds
    everything about one section:
    - static `key()`: unique id, prefixed by its owner (`form.general`, `commerce.payment`, `app.cost_center`); the
      part after the first dot names the section on its tab;
    - static `payloadKeys()`: the top-level admin payload keys the section reads and writes;
    - `tab()`: the tab it belongs to (constants on `FormSettingsTab`; a host may use its own tab key);
    - `position()`: order within the tab, in steps of 100 so others can slot in between;
-   - `isAvailable()`: whether the section exists in this installation (for example `Commerce` enabled);
+   - `isAvailable()`: whether the section exists in this installation (for example `commerce` on);
    - `build(SettingsSectionBuilder $section)`: title, help line and fields;
    - `read(FormInterface $form): array` and `write(FormInterface $form, array $payload): void`: the
      values, including derived switches (ADR 015, point 5, unchanged in substance).
 2. **The bundle uses the same extension point.** All bundle sections are implementations of that interface in the
    context that owns them, under `<Context>/Infrastructure/Sulu/Settings/` because some choices come from Sulu-side
-   providers: `Form` (general, registering, after sending, privacy, advanced), `Mail` (sender, branding, admin mail,
-   customer mail), `Commerce` (payment, payment texts, discount codes, payment mails) and `Webhook` (webhooks).
+   providers: `Form` (general, registering, after sending, privacy, advanced), `Notification` (sender, branding, mails, webhooks), and the money contexts (payment, texts while paying, discount codes, payment mails).
    There is no second way for bundle code. A field that only exists with an optional context is left out by the
    section that builds it (the receipt switches of the mail sections), never hidden afterwards.
-3. **Fields through a small builder, not Sulu metadata classes.** `SettingsSectionBuilder` (`@api`, in `Form`
-   Application) offers the field kinds the screens use (text, text area, rich text, number, email, url, link,
+3. **Fields through a small builder, not Sulu metadata classes.** `SettingsSectionBuilder` (`@api`, in `Shared` Application) offers the field kinds the screens use (text, text area, rich text, number, email, url, link,
    date and time, color, image, switch, checkbox, select, single select, blocks, custom field type) plus `colspan`,
    `required`, help text, `visibleWhen()` / `visibleIf()`, choices from a list or a service. It records plain
    definitions (`SettingsField`, `SettingsBlockType`, `SettingsFieldOption`), because the Application layer may
-   not use Sulu. `SettingsMetadataFactory` (`Form` Infrastructure) is the only class that turns them into Sulu
+   not use Sulu. `SettingsMetadataFactory` (`Shared` Infrastructure) is the only class that turns them into Sulu
    metadata, so a Sulu upgrade changes one place. Custom Sulu field types (webhook card, sentence editors) are used
    through the builder's custom field kind.
-4. **One loader builds the tabs.** `SettingsFormMetadataLoader` (`Form`, Infrastructure, tag
-   `sulu_admin.form_metadata_loader`) serves the form key of each tab (`hive_form_<tab>`) from the available sections
-   in `position()` order. `isAvailable()` depends on installation and configuration only, never on the current user,
-   because Sulu caches form metadata; per-user permission stays on the tab view (`*Admin` classes) and on the write.
-5. **One payload, checked keys.** `FormSettingsSections` (`@internal`, replaces `WizardFormAdminSections`) merges
+4. **One loader builds the tabs.** `SettingsScreenMetadataLoader` serves the form key of each tab (`hive_form_<tab>`) from the available sections in `position()` order. `isAvailable()` depends on
+   installation and configuration only, never on the current user, because Sulu caches form metadata; the right of a user is checked on the tab and on the write.
+
+5. **One payload, checked keys.** `FormSettingsSections` (`@internal`) merges
    `read()` results into the form resource and hands the raw payload to every `write()`. Two sections claiming the
    same payload key or the same `key()` fail at container compile time (`SettingsSectionKeysPass`, after decoration)
    with a message naming both services; that is why both methods are static. Two sections with the same name on
@@ -73,35 +69,34 @@ Constraints:
    key.
 6. **Replacing or removing a bundle section** uses Symfony service decoration of that section's service (its class
    name). No extra configuration keys.
-7. **Removed:** the settings XML files (`fw_form_details.xml`, `fw_form_email.xml`, `fw_form_payment.xml`),
-   `WizardFormAdminSectionInterface`, `WizardFormAdminSections` and the visitors that only patched those forms.
-   `hive_form_add.xml` (title only) and `hive_form_steps.xml` (builder) were left as XML at first; point 8 moved them.
+7. **No XML.** The bundle ships no form or list XML and no visitor that patches one.
+
 8. **Every other admin list and form follows the same pattern**. A list is an `AdminListInterface` service
    (`key()`, `build(AdminListBuilder)`), a form that is not a settings tab an `AdminFormInterface` service (`key()`,
-   `build(AdminFormBuilder)`, with the field kinds of point 3), both `@api` in `Form\Application\Admin\Metadata`,
+   `build(AdminFormBuilder)`, with the field kinds of point 3), both `@api` in
+   `Shared\Application\Admin\Metadata`,
    autoconfigured, and implemented by the context that owns the screen (`FormsList`, `SubmissionsList`,
    `DiscountCodeForm`, ...). `AdminLists` (list metadata loader and field descriptor factory, so the forms list
-   controller reads its Doctrine field descriptors from the same definition) and `AdminFormMetadataLoader` serve
+   controller reads its Doctrine field descriptors from the same definition) and `SettingsScreenMetadataLoader` serve
    them before Sulu's XML loaders; `AdminListMetadataFactory` and `SettingsMetadataFactory` are the only classes
    that know Sulu's metadata. A list that depends on an optional context leaves its columns out itself
-   (`SubmissionsList` without Commerce) instead of a list visitor. Duplicate keys fail at container compile time
-   (`AdminMetadataKeysPass`); a host replaces or extends a list or form by decorating its service. The bundle ships
-   no `config/lists/` or `config/forms/` and no longer adds them to Sulu's directories.
+   (`SubmissionsList` without `commerce`) instead of a list visitor. Duplicate keys fail at container compile time
+   (`AdminMetadataKeysPass`); a host replaces or extends a list or form by decorating its service.
 
 ```mermaid
 flowchart LR
     subgraph Contexts
         F[Form sections]
         M[Mail sections]
-        C[Commerce sections<br/>isAvailable: Commerce on]
-        W[Webhook sections]
+        C[Payment sections<br/>isAvailable: commerce on]
+        W[Notification sections]
         H[Host sections]
     end
     F & M & C & W & H -->|tag| Loader[SettingsFormMetadataLoader<br/>build via SettingsSectionBuilder]
     Loader --> Tabs[Sulu form metadata<br/>hive_form_settings, hive_form_emails, ...]
     F & M & C & W & H -->|tag| Sections[FormSettingsSections<br/>read / write]
     Sections <--> Resource[Form admin resource payload]
-    Sections --> Tables[(fw_* tables, unchanged)]
+    Sections --> Tables[(hive_* tables, unchanged)]
 ```
 
 A host section:
@@ -133,13 +128,8 @@ together, typed and unit-testable. Hosts extend the admin with the same interfac
 XML knowledge. Optional contexts leave their sections out instead of hiding them afterwards. Payload key clashes are
 caught at build time instead of silently overwriting each other.
 
-*Negative.* BC break for hosts: a `WizardFormAdminSectionInterface` implementation or an XML override of
-`fw_form_details` / `fw_form_email` / `fw_form_payment` must be rewritten as a section (UPGRADE.md shows the
-before/after; stored data does not change). The builder is bundle code to maintain and must grow when a section needs
-a Sulu field option it does not cover yet; the custom field kind is the escape hatch meanwhile. Field layout is no
-longer readable in one XML file; the metadata parity test and the user guide take over that role. Point 8 adds a
-second BC break: a host list or form XML with a bundle key (typically an extra column on `hive_forms_list`) becomes a
-decorator of the bundle's list or form.
+*Negative.* The builder is code of the bundle and grows when a section needs a field option it does not have yet; the custom field kind is the way out meanwhile. The layout of a screen is no longer
+readable in one file; the metadata parity test and the user guide take over that role.
 
 ## Alternatives considered
 
@@ -154,15 +144,13 @@ decorator of the bundle's list or form.
 
 ## Affected contexts
 
-`Form` (interfaces, builders, loaders, `FormSettingsSections`, its own sections, lists and forms; Application and
-Infrastructure), `Mail`, `Webhook` (their sections), `Commerce` (its sections, list and form), `Submission` and
-`Processing` (their lists), `Shared` (none expected).
+`Shared` (builders, factories and loaders), `Form` (the section interface and its sections), and every context with a list, a form or a section.
 
 ## Enforcement
 
 - Unit tests: two sections with the same `key()` or payload key fail container compilation
-  (`SettingsSectionKeysPassTest`); every bundle section is tagged in a Sulu host and the `Commerce` ones only with
-  `Commerce` (`SettingsSectionsRegistrationTest`).
+  (`SettingsSectionKeysPassTest`); every bundle section is tagged in a Sulu host and those of the money contexts only with
+  `commerce` (`SettingsSectionsRegistrationTest`).
 - Metadata parity test (`tests/Integration/Form/SettingsFormMetadataParityTest.php`): every tab's generated metadata
   matches a fixture captured from the XML before the switch (property names, types, `visibleCondition`, sections).
 - `tests/Functional/Form/FormRoundTripFunctionalTest.php`: stored values identical after a save through every tab.
@@ -171,5 +159,5 @@ Infrastructure), `Mail`, `Webhook` (their sections), `Commerce` (its sections, l
 - Admin metadata parity test (`tests/Integration/Form/AdminMetadataParityTest.php`): every list's metadata and field
   descriptors and every form's metadata and schema match a fixture captured from the XML;
   `AdminMetadataKeysPassTest` covers duplicate keys.
-- Code review: no new `config/lists/*.xml` or `config/forms/*.xml`, and no metadata visitor on the bundle's own lists
+- Code review: no XML for a list or a form, and no metadata visitor on the bundle's own lists
   and forms; a test cannot tell a deliberate exception from a regression here.

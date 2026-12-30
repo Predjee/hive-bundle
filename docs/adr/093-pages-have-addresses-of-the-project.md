@@ -58,6 +58,10 @@ a site links to at one address.
 - **Redirecting the old addresses.** Rejected: a signature covers the address, so a redirect breaks it or signs again what somebody else sent.
 - **Slugs in the database.** Rejected for now: routes are compiled, and an address changes once in the life of a site.
 
+## Affected contexts
+
+`Shared`, and every context with a page for visitors.
+
 ## Enforcement
 
 - `tests/Functional/Shop/PageAddressesFunctionalTest.php` and `tests/Unit/Shared/Infrastructure/Symfony/PageRoutesTest.php`: both addresses, per language and webspace.

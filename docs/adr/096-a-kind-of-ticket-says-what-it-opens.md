@@ -31,6 +31,16 @@ somebody chose and a ticket from the shop did not fit at all. Each could be a fe
 - The names of kinds are in one language.
 - Seats with numbers, turnstiles and knowing who left again stay out of reach.
 
+## Alternatives considered
+
+- **A feature for each case**: a card of ten, a drink, a chosen time. Rejected: no two would work together.
+- **A copy of what is allowed on every ticket.** Rejected: an hour that moves would have to be changed on a thousand tickets.
+- **A field type of its own.** Rejected: rules, prices, mails and exports would have to be made again.
+
+## Affected contexts
+
+`Ticket`, `Submission`, `Shop`.
+
 ## Enforcement
 
 - `tests/Unit/Ticket/JudgementTest.php` and `tests/js/tickets.test.mjs` run the same `tests/Fixtures/door-cases.json`, so the phone and the server agree.

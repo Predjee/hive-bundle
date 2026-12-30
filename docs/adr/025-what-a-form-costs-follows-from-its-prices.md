@@ -32,22 +32,16 @@ against a released version.
 
 ## Decision
 
-1. **A form costs money when it has a price.** That means a price field (a handler implementing
-   `PriceAwareFieldTypeHandlerInterface`, also inside a repeating group), a base price on a question, order lines
-   from its kind, or a fixed amount above zero. `Form\Application\Pricing\FormPrices::onFields()` answers for the
-   questions; `FormDefinitionValidator` uses it instead of its own scan. `Commerce\Application\Payment\FormCharges`
-   adds the fixed amount and order lines and answers both questions of §4. The core reads them through
-   `CommerceFeature::costsMoney()` and `collectsPayment()`, which answer false without commerce. Nothing is stored
-   and there is no switch.
+1. **A form costs money when it has a price.** That means a price field (also inside a repeating group), a base price on a question, order lines from its kind, or a fixed amount above zero.
+   `FormPrices::onFields()` of `Payment` answers for the questions, and `FormCharges` adds the fixed amount and the order lines. The forms ask `FormPaymentProfileInterface`
+   ([ADR 033](033-money-questions-through-a-port-and-contributors.md)), which answers *no* without commerce. Nothing is stored and there is no switch.
 
 2. **The *Payment* tab asks only how visitors pay.** `PaymentMode` gets two cases:
 
    | Case | Label (EN / NL) | Behaviour |
    |---|---|---|
-   | `Offline` (default) | *Themselves, in cash or by bank transfer* / *Zelf, contant of met een overboeking* | Prices, total, cost overview and `{{total}}` in mails. The submission completes at once (`DirectCompletionGate`). No payment provider, payment texts, payment mails or invoices. |
-   | `Online` | *Online, when they send the form* / *Online, bij het versturen* | As today's `Required`: `PaymentCompletionGate` holds the submission until the payment completes. |
-
-   `None`, `Afterward` and `Required` are removed.
+   | `Offline` (default) | *Themselves, in cash or by bank transfer* / *Zelf, contant of met een overboeking* | Prices, total, cost overview and `{{total}}` in mails. The submission completes at once (`DirectCompletionGate`). No payment provider, texts while paying or mails about paying. |
+   | `Online` | *Online, when they send the form* / *Online, bij het versturen* | `PaymentCompletionGate` holds the submission until the payment completes. |
 
 3. **A form without prices shows no payment questions.** The *Payment* tab shows the fixed amount and the sentence
    *This form costs nothing. Give a field a price or fill in a fixed amount to let visitors pay.* Every other part
@@ -59,21 +53,16 @@ against a released version.
    | Question | Answer | Used by |
    |---|---|---|
    | Does the form cost money? | `FormCharges::costsMoney()` | Currency, *Show an overview of the costs*, *Customers*, discount codes, VAT rate warnings (`ShopSetupCheck`), missing VAT number or country field (`PaymentWarnings`), the amount columns of the export |
-   | Does it collect online? | `FormCharges::collectsOnline()`: costs money and `PaymentMode::Online` | `CommerceFeature::collectsPayment()`, `PaymentCompletionGate::holds()`, payment provider, *Texts while paying*, *Payment mails*, *Invoices*, the provider warning, the payment status export column |
+   | Does it collect online? | `FormCharges::collectsOnline()`: costs money and `PaymentMode::Online` | `FormPaymentProfile::collectsPayment()`, `PaymentCompletionGate::holds()`, payment provider, *Texts while paying*, *Payment mails*, the provider warning, the payment status export column |
 
-   Invoices go out on an online payment only, so the business details warning (`ShopSetupIssue::MISSING_DETAILS`)
-   only concerns online forms that send invoices.
+   Invoices follow the money, however it comes in ([ADR 042](042-money-received-by-hand-pays-the-order.md), [ADR 047](047-pay-on-invoice.md)).
 
 5. **An online form cannot be in a state visitors cannot finish.** After all sections of a save are written,
    `FormSettingsSections::write()` asks every `Form\Application\Publishing\PublishBlockerInterface` about the saved
-   state, so settings of several tabs in one save count together. `Commerce` implements it with
+   state, so settings of several tabs in one save count together. `Payment` implements it with
    `OnlinePaymentPublishBlocker`: a form paid online whose provider is missing or not enabled cannot go online
    (error at *Status*), and an online form cannot switch to that state (error at *Pay through*). A form that was
    already in it keeps its other settings saveable. An offline form never blocks: it needs nothing to work.
-
-6. **Stored values move in the unreleased 0.6 migration** (ADR 012). `payment_mode` `none` becomes `offline`, and
-   `required` and `afterward` become `online`. A form keeps exactly what it did: a free form stays free because it
-   has no prices, and a form with prices and `none` keeps showing them.
 
 ## Consequences
 
@@ -88,7 +77,7 @@ against a released version.
 **Negative**
 
 - `PaymentMode` changes cases. Host code that compares against `PaymentMode::None` or `Required` must move to
-  `Offline` or `Online`; UPGRADE.md lists it. That code exists for 0.6 release candidates only.
+  `Offline` or `Online`; UPGRADE.md lists it.
 - `costsMoney` reads the form's questions each time it is asked. That is a walk over objects already loaded, so it
   has no memo; order line sources are only asked whether they serve the form's kind, never for lines.
 - Offline payment status is not tracked. Marking an offline submission paid in the inbox is a separate decision.
@@ -106,7 +95,7 @@ against a released version.
 
 ## Affected contexts
 
-`Form` (Application: `FormPrices`, `CommerceFeature`, `PublishBlockerInterface`, `FormSettingsSections`), `Commerce`
+`Form` (Application: `PublishBlockerInterface`, `FormSettingsSections`), `Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`
 (Domain: `PaymentMode`; Application: `FormCharges`, `OnlinePaymentPublishBlocker`, `ShopSetupCheck`,
 `PaymentCompletionGate`, `FormPaymentProfile`; Infrastructure: the *Payment* tab sections and overview warnings),
 `Submission` (export amounts follow `costsMoney`, the status column `collectsPayment`).
@@ -118,4 +107,4 @@ against a released version.
 - A functional test shows that a form with prices and `Offline` completes without a payment and without warnings,
   and that an `Online` form without a provider cannot go online.
 - `MySqlMigrationTest` covers the `payment_mode` move.
-- deptrac keeps `FormPrices` and `PublishBlockerInterface` in `Form` with no dependency on `Commerce` (ADR 009).
+- deptrac: `PublishBlockerInterface` is of `Form`, which uses no context about money ([ADR 009](009-forms-core-commerce-optional.md)).
