@@ -1,7 +1,10 @@
 // What an empty settings field follows, read from the form data at the path its `inherited_from` option names.
 // Free of React and Sulu, so node tests cover it.
 
-const HEX = /^#[0-9a-f]{6}$/i;
+import { beneathOf } from './brandPreview.js';
+import { isHex } from './readable.js';
+
+const BENEATH = '_preview.beneath.';
 
 const isEmpty = (value) => value === null || value === undefined || value === '';
 
@@ -19,11 +22,11 @@ export function inheritedValue(field, data, choices = []) {
     return null;
   }
 
-  const value = valueAt(data, path);
+  const value = path.startsWith(BENEATH) ? beneathOf(data)[path.slice(BENEATH.length)] : valueAt(data, path);
   if (isEmpty(value)) {
     return null;
   }
-  if (typeof value === 'string' && HEX.test(value)) {
+  if (isHex(value)) {
     return { text: value.toLowerCase(), swatch: value.toLowerCase(), source: field.options.inherited_source ?? null };
   }
 

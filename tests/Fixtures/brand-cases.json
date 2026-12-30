@@ -1,0 +1,44 @@
+[
+    {
+        "primary": "#f2c94c",
+        "text": "#0f172a",
+        "surface": "#ffffff",
+        "onPrimary": "#0f172a",
+        "primaryText": "#856f2a"
+    },
+    {
+        "primary": "#2340a8",
+        "text": "#0f172a",
+        "surface": "#ffffff",
+        "onPrimary": "#ffffff",
+        "primaryText": "#2340a8"
+    },
+    {
+        "primary": "#c2502e",
+        "text": "#0f172a",
+        "surface": "#ffffff",
+        "onPrimary": "#ffffff",
+        "primaryText": "#c2502e"
+    },
+    {
+        "primary": "#8fb134",
+        "text": "#0f172a",
+        "surface": "#f1f0ed",
+        "onPrimary": "#0f172a",
+        "primaryText": "#5d7322"
+    },
+    {
+        "primary": "#000000",
+        "text": "#0f172a",
+        "surface": "#ffffff",
+        "onPrimary": "#ffffff",
+        "primaryText": "#000000"
+    },
+    {
+        "primary": "#ffffff",
+        "text": "#0f172a",
+        "surface": "#ffffff",
+        "onPrimary": "#0f172a",
+        "primaryText": "#737373"
+    }
+]

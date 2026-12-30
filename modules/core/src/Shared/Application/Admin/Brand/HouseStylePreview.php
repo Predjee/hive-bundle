@@ -14,9 +14,9 @@ use Yiggle\Hive\Shared\Domain\Brand\BrandRadius;
 
 /**
  * What the screen's preview needs besides the fields: the value an empty field falls back to, under the field's own
- * name, and the font stack of every font on offer.
+ * name, which colours go along with another primary, and the font stack of every font on offer.
  *
- * @phpstan-type Preview array{beneath: array<string, string|int>, fonts: array<string, string>}
+ * @phpstan-type Preview array{beneath: array<string, string|int>, follows: list<string>, fonts: array<string, string>}
  * @internal
  */
 final readonly class HouseStylePreview
@@ -37,7 +37,11 @@ final readonly class HouseStylePreview
             HouseStyleFields::BODY_FONT => $brand->typography->body->name,
             HouseStyleFields::HEADING_FONT => $brand->typography->heading->name,
         ];
+        $follows = [];
         foreach (BrandColorRole::cases() as $role) {
+            if ($brand->colors->isLeftToPrimary($role)) {
+                $follows[] = HouseStyleFields::colorField($role);
+            }
             $beneath[HouseStyleFields::colorField($role)] = $brand->colors->get($role)->hex;
         }
         foreach (BrandRadius::cases() as $radius) {
@@ -46,6 +50,7 @@ final readonly class HouseStylePreview
 
         return [
             'beneath' => $beneath,
+            'follows' => $follows,
             'fonts' => array_map(static fn (BrandFont $font): string => $font->stack(), $this->configured->fonts()),
         ];
     }

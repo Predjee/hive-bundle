@@ -51,6 +51,22 @@ final class BrandColorsTest extends TestCase
         yield 'white' => ['#ffffff'];
     }
 
+    /**
+     * The preview in the admin works with the same answers, see `tests/js/brand_preview.test.mjs`.
+     */
+    public function testTheAnswersThatThePreviewInTheAdminShares(): void
+    {
+        $cases = json_decode((string) file_get_contents(__DIR__ . '/../../../../Fixtures/brand-cases.json'), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertIsArray($cases);
+        foreach ($cases as $case) {
+            $colors = self::defaults()->with(array_map(BrandColor::fromHex(...), array_intersect_key($case, array_flip(['primary', 'text', 'surface']))));
+
+            self::assertTrue($colors->isLeftToPrimary(BrandColorRole::OnPrimary));
+            self::assertFalse($colors->isLeftToPrimary(BrandColorRole::Text));
+            self::assertSame([$case['onPrimary'], $case['primaryText']], [$colors->get(BrandColorRole::OnPrimary)->hex, $colors->get(BrandColorRole::PrimaryText)->hex], $case['primary']);
+        }
+    }
+
     public function testALightPrimaryCarriesDarkText(): void
     {
         $colors = self::defaults()->with(self::colors(primary: '#facc15'));

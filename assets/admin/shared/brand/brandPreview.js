@@ -1,15 +1,30 @@
+import { asText, isHex, textOn } from './readable.js';
+
 const COLORS = ['primary', 'onPrimary', 'primaryText', 'text', 'muted', 'border', 'surface', 'background', 'danger'];
 const RADII = ['small', 'medium', 'large'];
 
-// An empty field shows the value beneath the house style: the configuration and the host's providers.
-export function previewValues(data) {
-  const beneath = data?._preview?.beneath ?? {};
-  const fonts = data?._preview?.fonts ?? {};
-  const value = (field) => {
-    const own = data?.[field];
+const isEmpty = (value) => value === null || value === undefined || value === '';
 
-    return own === null || own === undefined || own === '' ? beneath[field] : own;
-  };
+/**
+ * What an empty field shows: the value of the configuration and the host's providers. Colours that nobody set go along
+ * with the primary that somebody fills in, as they will on the site.
+ */
+export function beneathOf(data) {
+  const beneath = data?._preview?.beneath ?? {};
+  const own = (field) => (isEmpty(data?.[field]) ? beneath[field] : data[field]);
+  const [primary, text, surface] = ['primaryColor', 'textColor', 'surfaceColor'].map(own);
+  if (primary === beneath.primaryColor || ![primary, text, surface].every(isHex)) {
+    return beneath;
+  }
+  const following = { onPrimaryColor: () => textOn(primary, text), primaryTextColor: () => asText(primary, surface) };
+
+  return { ...beneath, ...Object.fromEntries((data._preview.follows ?? []).map((field) => [field, following[field]()])) };
+}
+
+export function previewValues(data) {
+  const beneath = beneathOf(data);
+  const fonts = data?._preview?.fonts ?? {};
+  const value = (field) => (isEmpty(data?.[field]) ? beneath[field] : data[field]);
 
   return {
     colors: Object.fromEntries(COLORS.map((role) => [role, value(`${role}Color`)])),

@@ -68,10 +68,17 @@ final readonly class BrandColors
         return new self($colors->colors, array_diff_key($this->unset, $overrides), $this->defaultPrimary);
     }
 
+    /**
+     * Whether nobody set this colour, so that another primary changes it too.
+     */
+    public function isLeftToPrimary(BrandColorRole $role): bool
+    {
+        return \in_array($role, [BrandColorRole::PrimaryText, BrandColorRole::OnPrimary], true) && isset($this->unset[$role->value]);
+    }
+
     private function followsPrimary(BrandColorRole $role): bool
     {
-        return \in_array($role, [BrandColorRole::PrimaryText, BrandColorRole::OnPrimary], true)
-            && isset($this->unset[$role->value])
+        return $this->isLeftToPrimary($role)
             && $this->defaultPrimary !== null
             && ! $this->defaultPrimary->equals($this->colors[BrandColorRole::Primary->value]);
     }
