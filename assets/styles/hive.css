@@ -382,6 +382,7 @@ turbo-frame[id^="hive-frame-"] {
     border-radius: var(--hive-radius-md);
     border: 1px solid var(--hive-border);
     background: var(--hive-card);
+    color: var(--hive-text);
     font-size: 16px;
     line-height: 1.25;
     box-sizing: border-box;
