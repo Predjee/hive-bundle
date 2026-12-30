@@ -4,7 +4,7 @@
     padding: 32px 16px;
     background: var(--hive-bg);
     color: var(--hive-text);
-    font-family: system-ui, sans-serif;
+    font-family: var(--hive-font-body);
 }
 
 .hive-page-card {
