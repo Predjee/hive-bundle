@@ -47,6 +47,7 @@ midnight belongs to the day it started, as a new day begins at five in the morni
 | Two drinks with a ticket | Check *Bar*, and make a ticket *Two drinks* that *comes on top of a ticket*. It goes on the same code |
 | A family ticket with one code | A ticket that opens the entrance five times. The door says how many are left |
 | A backstage pass | Check *Backstage*, and open it with one kind of ticket |
+| An audio guide, a programme or a lunch | Make a ticket that *comes on top of a ticket*. It opens *No* at the entrance by itself, or one ticket would let two people in. The door shows it below the name |
 | A water park that only goes with the park | Check it by itself, and make a ticket that *comes on top of a ticket* and is there *Only with a ticket*. A form refuses it without one |
 | An early price | Two tickets: one that is *On sale until* the first of March, one that is *On sale from* then. *How many there are* ends it sooner |
 | Not more than 60 on the balcony | *How many there are* on that ticket. It counts the site, the shop and the door together |

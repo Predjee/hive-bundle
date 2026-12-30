@@ -407,6 +407,7 @@ yiggle_hive:
       kind_days_text: 'After somebody got it, such as 365. Empty for as long as what it opens.'
       kind_extra: 'Comes on top of a ticket'
       kind_extra_text: 'Such as two drinks. It goes on the same ticket.'
+      kind_again: 'With this on top, one ticket lets somebody in once more at {parts}. Choose No for something like an audio guide.'
       kind_needs: 'Only with a ticket'
       kind_needs_text: 'Who has no ticket in the same form cannot choose it.'
       kind_from: 'On sale from'

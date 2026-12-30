@@ -407,6 +407,7 @@ yiggle_hive:
       kind_days_text: 'Nadat iemand het kreeg, zoals 365. Leeg voor zolang als wat het opent.'
       kind_extra: 'Komt bovenop een ticket'
       kind_extra_text: 'Zoals twee drankjes. Het komt op hetzelfde ticket.'
+      kind_again: 'Met dit erbovenop laat één ticket nog een keer iemand binnen bij {parts}. Kies Nee voor iets als een audiotour.'
       kind_needs: 'Alleen samen met een ticket'
       kind_needs_text: 'Wie in hetzelfde formulier geen ticket kiest, kan dit niet kiezen.'
       kind_from: 'Te koop vanaf'

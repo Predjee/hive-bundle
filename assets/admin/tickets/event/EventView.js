@@ -7,7 +7,7 @@ import { withHelp } from '../../shared/help';
 import { getJson, sendJson, sendForJson } from '../../shared/request';
 import { Card, ConsequenceDialog, FieldLabel, Hint, ListFrame, Note, TextInput } from '../../shared/ui';
 import styles from '../Tickets.scss';
-import { copyOf, started, usesTimes, withNewKind, withNewPart, withKind, withPart, withoutKind, withoutPart } from './eventModel';
+import { copyOf, started, usesTimes, withExtra, withNewKind, withNewPart, withKind, withPart, withoutKind, withoutPart } from './eventModel';
 import EventTabs from '../EventTabs';
 import EventStart from './EventStart';
 import KindsCard from './KindsCard';
@@ -135,7 +135,7 @@ class EventView extends React.Component {
           h(TextInput, { id: 'hive-event-place', value: event.place, maxLength: 190, 'aria-describedby': 'hive-event-place-hint', onChange: ({ target }) => this.change({ place: target.value }) }),
           h(Hint, { id: 'hive-event-place-hint' }, t('place_text'))))),
       h(PartsCard, { parts: event.parts, onAdd: this.with(withNewPart), onChange: this.with(withPart), onRemove: this.with(withoutPart) }),
-      h(KindsCard, { event, ...about, onAdd: this.with(withNewKind), onChange: this.with(withKind), onRemove: this.with(withoutKind) }),
+      h(KindsCard, { event, ...about, onAdd: this.with(withNewKind), onChange: this.with(withKind), onExtra: this.with(withExtra), onRemove: this.with(withoutKind) }),
       usesTimes(event) && h(TimesOffer, { event, isSaved: this.id !== undefined, onOffer: this.change }),
       this.id !== undefined && h(OfferCard, { event, disabled: this.state.dirty, makesForms: this.props.router.route.options.makesForms, onMade: (form) => this.props.router.navigate(FORM_VIEW, { id: form.id }) }),
       this.renderRemoving()));

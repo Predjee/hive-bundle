@@ -327,6 +327,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - `yiggle:hive:check` no longer warns about a page of yours at `/tickets`, which works beside the tickets below it, or about the stock of a shop that sells tickets too.
 - `SubmissionInterface::getAnswer('wheelchair')` gives one answer by the name of its question, and `SubmissionRepositoryInterface::findByUuids()` many submissions in one query.
 - The phones at the door write times as their owner is used to: 14:00 or 2:00 PM.
+- **An extra no longer lets a second person in.** An audio guide that *comes on top of a ticket* opened the entrance once more, so the same code was good for two. Such an extra opens nothing now
+  that the ticket opens already; choose otherwise and the screen says what that does. Have a look at the extras of your events.
 - **The font of the house style is on every page.** The shop, tickets and paying had the font of the computer for everything but the headings.
 - **A form in the language of the site is in a language the site has.** Without a language of its own it took that of the project, so a site in `en_gb` showed *2:00 PM* and one in Dutch
   wrote its dates and mails in English until somebody changed `default_locale`.

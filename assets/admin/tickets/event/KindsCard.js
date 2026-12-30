@@ -3,7 +3,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { interfaceLocale } from '../../shared/interfaceLocale';
 import { Button, Card, Hint, MoneyInput, SectionHeader, Select, TextInput } from '../../shared/ui';
 import styles from '../Tickets.scss';
-import { numberOf, openingOf, OPENING_KEYS, timesOf, withOpening, withTimes } from './eventModel';
+import { againAt, numberOf, openingOf, OPENING_KEYS, timesOf, withOpening, withTimes } from './eventModel';
 import KindMore from './KindMore';
 
 const h = React.createElement;
@@ -27,8 +27,9 @@ function Opening({ kind, part, onChange }) {
     ['times', 'daily_times'].includes(opening) && h(TextInput, { type: 'number', min: 1, className: styles.count, 'aria-label': t('opens_number', { name: part.name }), value: timesOf(kind, part), onChange: ({ target }) => onChange(withTimes(kind, part, numberOf(target.value))) }));
 }
 
-function Kind({ event, kind, currency, hasShop, onChange, onRemove }) {
+function Kind({ event, kind, currency, hasShop, onChange, onExtra, onRemove }) {
   const id = `hive-kind-${kind.id}`;
+  const again = againAt(event, kind);
   const change = (values) => onChange(kind.id, values);
 
   return h('tbody', null,
@@ -40,7 +41,8 @@ function Kind({ event, kind, currency, hasShop, onChange, onRemove }) {
         h(TextInput, { id: `${id}-places`, type: 'number', min: 0, 'aria-label': t('kind_places'), placeholder: '∞', value: kind.places ?? '', onChange: ({ target }) => change({ places: numberOf(target.value) }) }),
         kind.taken > 0 && h(Hint, null, t('kind_taken', { count: kind.taken })))),
     h('tr', { className: styles.moreOf }, h('td', { colSpan: event.parts.length + 3 },
-      h(KindMore, { id, kind, hasShop, change }),
+      again.length > 0 && h(Hint, null, t('kind_again', { parts: again.map((part) => part.name).join(', ') })),
+      h(KindMore, { id, kind, hasShop, change, onExtra: (extra) => onExtra(kind.id, extra) }),
       event.kinds.length > 1 && !kind.inUse && h(Button, { small: true, variant: 'ghost', icon: 'trash', onClick: () => onRemove(kind.id) }, t('kind_remove', { name: kind.name })))));
 }
 

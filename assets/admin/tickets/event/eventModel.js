@@ -95,6 +95,19 @@ export function withOpening(kind, part, opening) {
   return opening === 'not' ? others : [...others, { part: part.id, ...OPENINGS[opening] }];
 }
 
+const opensAt = (kind, part) => kind.access.some((access) => access.part === part);
+
+/** The parts where an extra lets a second person in with the same ticket, as another ticket opens them already. */
+export const againAt = (event, kind) => (kind.extra ? event.parts.filter((part) => opensAt(kind, part.id) && event.kinds.some((one) => !one.extra && opensAt(one, part.id))) : []);
+
+/** What goes on top, such as an audio guide, opens nothing a second time unless somebody asks for that. */
+export function withExtra(event, id, extra) {
+  const kind = event.kinds.find((one) => one.id === id);
+  const twice = againAt(event, { ...kind, extra }).map((part) => part.id);
+
+  return withKind(event, id, { extra, needsTicket: extra && kind.needsTicket, access: kind.access.filter((access) => !twice.includes(access.part)) });
+}
+
 export const timesOf = (kind, part) => kind.access.find((access) => access.part === part.id)?.times ?? null;
 
 export const withTimes = (kind, part, times) => kind.access.map((access) => (access.part === part.id ? { ...access, times: Math.max(1, times || 1) } : access));

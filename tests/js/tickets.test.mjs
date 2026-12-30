@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { counts, found, isComplete, isOnce } from '../../assets/door/counts.js';
 import { dayAt, detailsOf, isInside, judged, judgedOut, mayBeOverruled, merged, opensPart, partToCheck, ticketOf, timesElsewhere, timesLeft, timeToMove, withTicket, withVisit, written } from '../../assets/door/model.js';
-import { copyOf, openingOf, started, withNewPart, withOpening, withoutPart, withTimes } from '../../assets/admin/tickets/event/eventModel.js';
+import { againAt, copyOf, openingOf, started, withExtra, withKind, withNewKind, withNewPart, withOpening, withoutPart, withTimes } from '../../assets/admin/tickets/event/eventModel.js';
 import { weekdays } from '../../assets/admin/tickets/event/timesModel.js';
 import { dayOf, hoursText, isAllDay, momentText, moneyText, priceAt, whenText } from '../../assets/door/when.js';
 import { filled } from '../../assets/door/texts.js';
@@ -342,4 +342,19 @@ test('a door tells who comes in where else they are expected, and moves only a t
   assert.equal(timeToMove(hall, ticket), null, 'They came already.');
   assert.equal(timeToMove(water, ticket), slot);
   assert.equal(timeToMove(water, { ...ticket, state: 'blocked' }), null);
+});
+
+test('what comes on top does not let a second person in with the same ticket', () => {
+  const event = withNewKind(started('times', { entrance: 'Entrance', ticket: 'Adult' }));
+  const guide = event.kinds[1].id;
+  const [entrance] = event.parts;
+
+  const withGuide = withExtra(event, guide, true);
+  assert.equal(openingOf(withGuide.kinds[1], entrance), 'not');
+  assert.deepEqual(againAt(withGuide, withGuide.kinds[1]), []);
+  assert.equal(openingOf(withGuide.kinds[0], entrance), 'once');
+
+  // Such as another visit on a card: possible, and said.
+  const again = withKind(withGuide, guide, { access: withOpening(withGuide.kinds[1], entrance, 'once') });
+  assert.deepEqual(againAt(again, again.kinds[1]).map((part) => part.name), ['Entrance']);
 });

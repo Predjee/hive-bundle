@@ -66,7 +66,7 @@ final readonly class OccasionEditor
         if ($reason !== null) {
             throw OccasionNotChanged::because($reason);
         }
-        $closed = array_find($input->kinds, static fn (KindInput $kind): bool => $kind->access === []);
+        $closed = array_find($input->kinds, static fn (KindInput $kind): bool => $kind->access === [] && ! $kind->extra);
         if ($closed !== null) {
             throw OccasionNotChanged::because('opens_nothing', $closed->name);
         }

@@ -136,6 +136,38 @@ final class TicketKindsFunctionalTest extends FunctionalTestCase
         self::assertSame([$slots[0]['id']], array_column($this->json('GET', $times)['times'], 'id'), 'Only the time nobody chose is gone.');
     }
 
+    public function testAnExtraMayOpenNothingAndATicketMayNot(): void
+    {
+        $kind = static fn (string $name, bool $extra): array => [
+            'id' => $name,
+            'name' => $name,
+            'price' => 4,
+            'extra' => $extra,
+            'access' => [],
+        ];
+        $adult = [
+            'access' => [[
+                'part' => 'hall',
+                'times' => 1,
+                'per' => 'total',
+            ]],
+        ] + $kind('Adult', false);
+        $museum = static fn (array $kinds): array => [
+            'title' => 'Museum',
+            'parts' => [[
+                'id' => 'hall',
+                'name' => 'Hall',
+            ]],
+            'kinds' => $kinds,
+        ];
+
+        $event = $this->json('POST', self::EVENTS, $museum([$adult, $kind('Audio guide', true)]));
+        self::assertSame([1, 0], array_map(static fn (array $one): int => \count($one['access']), $event['kinds']));
+
+        $this->client->jsonRequest('POST', self::EVENTS, $museum([$adult, $kind('Student', false)]));
+        self::assertResponseStatusCodeSame(422);
+    }
+
     public function testTheTimesAreThoseOfTheDaySomebodyChose(): void
     {
         $event = $this->json('POST', self::EVENTS, [
