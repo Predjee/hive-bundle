@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 /**
@@ -44,6 +45,18 @@ final class DocNamesTest extends TestCase
         }
 
         self::assertSame([], array_values(array_unique($missing)), 'Docs name bundle types or methods that do not exist.');
+    }
+
+    /**
+     * Whoever copies the example gets a container that does not build.
+     */
+    public function testNoExampleTakesTheKeyOfAFieldOfTheBundle(): void
+    {
+        $taken = array_values(new \ReflectionClass(CoreFieldType::class)->getConstants());
+        foreach (glob(\dirname(__DIR__, 3) . '/docs/developer/{,extending/}*.md', \GLOB_BRACE) ?: [] as $file) {
+            preg_match_all("/FieldTypeHandler implements.*?const string KEY = '(\\w+)'/s", (string) file_get_contents($file), $found);
+            self::assertSame([], array_values(array_intersect($found[1], $taken)), basename($file));
+        }
     }
 
     /**

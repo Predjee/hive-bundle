@@ -46,75 +46,51 @@ Sulu admin; `--locale` names other languages. Or write it by hand as below.
 
 ## 2. Write the handler
 
-A star rating from 1 to a maximum the editor sets:
+A colour visitors pick, with a text the editor writes below it:
 
 ```php
-// src/HiveForm/RatingFieldTypeHandler.php
+// src/HiveForm/FieldType/ColourFieldTypeHandler.php
 <?php
 
 declare(strict_types=1);
 
-namespace App\HiveForm;
+namespace App\HiveForm\FieldType;
 
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Symfony\Component\Form\Extension\Core\Type\ColorType;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
-use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 #[AsFieldType(self::KEY)]
-final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
+final class ColourFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
 {
-    public const string KEY = 'rating';
-
-    public function getValueKind(): FieldValueKind
-    {
-        return FieldValueKind::Options;
-    }
-
-    public function getSymfonyType(): string
-    {
-        return ChoiceType::class;
-    }
+    public const string KEY = 'colour';
 
     public function getSuluProperties(): array
     {
         return FieldSetting::list(
-            FieldSetting::number('max', 'app.hive.rating.max')->min('2')->max('10')->colspan(6),
+            FieldSetting::textLine('help', 'app.hive.colour.help'),
         );
+    }
+
+    public function getSymfonyType(): string
+    {
+        return ColorType::class;
     }
 
     public function buildSymfonyOptions(array $config): array
     {
-        $range = range(1, $this->max($config));
-
         return [
-            'expanded' => true,
-            'choices' => array_combine(array_map('strval', $range), $range),
+            'html5' => true, // refuses what is no #rrggbb
+            'help' => $config['help'] ?? null,
         ];
-    }
-
-    public function getSupportedConditionOperators(): array
-    {
-        return [...parent::getSupportedConditionOperators(), ConditionOperator::GreaterThan, ConditionOperator::LessThan];
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     */
-    private function max(array $config): int
-    {
-        $max = $config['max'] ?? 5;
-
-        return \is_numeric($max) ? max(2, min(10, (int) $max)) : 5;
     }
 }
 ```
 
 - The **key** is stored with every answer. Never change it once forms use it. Two handlers with the same key fail
-  the container build.
+  the container build, also when the other is of the bundle: `debug:hive` lists the keys that are taken.
 - `getSuluProperties()` returns Sulu form properties; `FieldSetting` builds them (`textLine()`, `number()`,
   `money()`, `toggle()`, `singleSelect()`, `block()` or `of()` for any other Sulu type). Their values arrive as
   `$config` in `buildSymfonyOptions()`
@@ -138,11 +114,11 @@ yiggle_hive:
     form:
         field:
             type:
-                rating: 'Rating'
+                colour: 'Colour'
 app:
     hive:
-        rating:
-            max: 'Highest rating'
+        colour:
+            help: 'What visitors read below it'
 ```
 
 Clear the admin cache (`bin/adminconsole cache:clear`) and check the registration:
@@ -186,11 +162,11 @@ The visual form builder lists field types by their translated
 name in groups. By default a field type appears under *Advanced* with a pen icon. To place it elsewhere:
 
 ```php
-final class RatingFieldTypeHandler extends AbstractFieldTypeHandler
+final class ColourFieldTypeHandler extends AbstractFieldTypeHandler
 {
     public function getAdminIcon(): string
     {
-        return 'su-heart'; // any Sulu admin icon
+        return 'su-paint'; // any Sulu admin icon
     }
 
     public function getAdminCategory(): string
@@ -225,18 +201,18 @@ field is an ordinary input that costs nothing.
   shows it with the form's currency and stores the decimal the editor typed, which `Currency::toMinor()` reads.
 
 ```php
-// src/HiveForm/RatingPrice.php
-#[AsFieldType(RatingFieldTypeHandler::KEY)]
-final readonly class RatingPrice implements FieldPriceInterface
+// src/HiveForm/ColourPrice.php
+#[AsFieldType(ColourFieldTypeHandler::KEY)]
+final readonly class ColourPrice implements FieldPriceInterface
 {
     public function priceItems(array $config, mixed $value, Currency $currency): array
     {
-        return is_numeric($value) ? [new PriceItem((int) $value, $currency->toMinor('2.50'))] : [];
+        return \is_string($value) && $value !== '#ffffff' ? [new PriceItem(1, $currency->toMinor('2.50'))] : [];
     }
 
     public function receiptDescription(array $config, mixed $value, Currency $currency): ?string
     {
-        return is_numeric($value) ? $value . ' stars' : null;
+        return \is_string($value) ? 'Mixed for you: ' . $value : null;
     }
 
     public function triggersReceiptUpdate(array $config): bool

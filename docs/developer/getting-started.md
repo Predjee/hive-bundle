@@ -13,7 +13,7 @@ rules:
 3. **Name everything in both languages.** Editors see English or Dutch, so every label goes into
    `translations/admin.en.yaml` and `admin.nl.yaml`.
 
-This page builds one extension end to end: a star rating editors can add to a form. The other extension points work
+This page builds one extension end to end: a colour that visitors pick, such as for a glaze or a team shirt. The other extension points work
 the same way; [Where next](#where-next) points to them.
 
 ## 1. Generate it
@@ -21,58 +21,46 @@ the same way; [Where next](#where-next) points to them.
 With `symfony/maker-bundle` installed (as a dev dependency):
 
 ```bash
-bin/console make:hive-field-type Rating
+bin/console make:hive-field-type Colour
 ```
 
-This writes `src/HiveForm/FieldType/RatingFieldTypeHandler.php` (a text field to start from) and a unit test in
+This writes `src/HiveForm/FieldType/ColourFieldTypeHandler.php` (a text field to start from) and a unit test in
 `tests/HiveForm/FieldType/`, and adds the type's name to `translations/admin.<language>.yaml` for every language the
 Sulu admin is translated into (`sulu_core.translations`; without Sulu, `framework.enabled_locales`), or prints the lines to add when the file exists. Name other
 languages with `--locale`, once per language: `--locale=de --locale=fr`. The attribute `#[AsFieldType]` registers it;
 there is nothing else to wire.
 
-## 2. Make it a rating
+## 2. Make it a colour
 
-Replace the generated class with a rating from 1 to a maximum the editor picks. Extending
-`AbstractFieldTypeHandler` gives sensible defaults, so you only write what differs:
+The class extends `AbstractFieldTypeHandler`, which has sensible defaults, so you only write what differs. Change what
+the maker wrote into:
 
 ```php
-// src/HiveForm/FieldType/RatingFieldTypeHandler.php
+// src/HiveForm/FieldType/ColourFieldTypeHandler.php
 namespace App\HiveForm\FieldType;
 
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Symfony\Component\Form\Extension\Core\Type\ColorType;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
+use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 #[AsFieldType(self::KEY)]
-final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
+final class ColourFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
 {
-    public const string KEY = 'rating';
-
-    // The website: a row of choices from 1 to the maximum.
-    public function getSymfonyType(): string
-    {
-        return ChoiceType::class;
-    }
-
-    public function buildSymfonyOptions(array $config): array
-    {
-        $range = range(1, $this->max($config));
-
-        return ['expanded' => true, 'choices' => array_combine(array_map('strval', $range), $range)];
-    }
+    public const string KEY = 'colour';
 
     // The builder: one setting, and a place in the palette.
     public function getSuluProperties(): array
     {
-        return [['name' => 'max', 'type' => 'number', 'meta' => ['title' => 'app.hive.rating.max'], 'colspan' => 6]];
+        return FieldSetting::list(
+            FieldSetting::textLine('help', 'app.hive.colour.help'),
+        );
     }
 
     public function getAdminIcon(): string
     {
-        return 'su-list-ol';
+        return 'su-paint';
     }
 
     public function getAdminCategory(): string
@@ -80,32 +68,27 @@ final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements W
         return self::CATEGORY_CHOICE;
     }
 
-    // Conditions and the export filter: a rating compares as a choice, also "more than" and "less than".
-    public function getValueKind(): FieldValueKind
+    // The website: any form type of Symfony, with its options.
+    public function getSymfonyType(): string
     {
-        return FieldValueKind::Options;
+        return ColorType::class;
     }
 
-    public function getSupportedConditionOperators(): array
+    public function buildSymfonyOptions(array $config): array
     {
-        return [...parent::getSupportedConditionOperators(), ConditionOperator::GreaterThan, ConditionOperator::LessThan];
-    }
-
-    /** @param array<string, mixed> $config */
-    private function max(array $config): int
-    {
-        $max = $config['max'] ?? 5;
-
-        return \is_numeric($max) ? max(2, min(10, (int) $max)) : 5;
+        return [
+            'html5' => true, // refuses what is no #rrggbb
+            'help' => $config['help'] ?? null,
+        ];
     }
 }
 ```
 
-A required rating is checked on the server by the base class; you never rely on the browser alone.
+That a required colour is filled in is checked on the server by the base class; you never rely on the browser alone.
 
 ## 3. Name it
 
-The maker added the type's name. Add the setting's label next to it, in both files:
+The maker added the type's name. Add the setting's label next to it, in every file it wrote:
 
 ```yaml
 # translations/admin.en.yaml
@@ -113,11 +96,11 @@ yiggle_hive:
     form:
         field:
             type:
-                rating: 'Rating'
+                colour: 'Colour'
 app:
     hive:
-        rating:
-            max: 'Highest rating'
+        colour:
+            help: 'What visitors read below it'
 ```
 
 ```yaml
@@ -126,40 +109,35 @@ yiggle_hive:
     form:
         field:
             type:
-                rating: 'Beoordeling'
+                colour: 'Kleur'
 app:
     hive:
-        rating:
-            max: 'Hoogste waardering'
+        colour:
+            help: 'Wat bezoekers eronder lezen'
 ```
 
 ## 4. Try it
 
 ```bash
 bin/adminconsole cache:clear
-bin/console debug:hive          # lists "rating" among the field types
+bin/console debug:hive          # lists "colour" among the field types
 ```
 
-Open a form's *Steps & fields* tab: *Add field* shows *Rating* under *Choices*. Add it, set the highest rating, set
-the form *Online* and fill it in on the website. The answer shows in the inbox, the export and the mails like any
-other, and a later field can be shown only when the rating is more than 3.
+Open a form's *Steps & fields* tab: *Add field* shows *Colour* under *Choices*. Add it, set the form *Online* and
+fill it in on the website. The answer shows in the inbox, the export and the mails like any other, and a later field
+can be shown only when a colour is filled in.
 
 ## 5. Test it
 
-The generated test was written for the text field you replaced: keep its key and required cases, and test the
-rating's own rules instead of the placeholder:
+The generated test was written for the text field you replaced: keep its key and required cases, and test what is
+your own instead of the placeholder:
 
 ```php
-public function testOffersOneChoicePerStarUpToTheMaximum(): void
+public function testWhatTheEditorWritesIsBelowIt(): void
 {
-    $options = (new RatingFieldTypeHandler())->buildSymfonyOptions(['max' => 3]);
+    $options = (new ColourFieldTypeHandler())->buildSymfonyOptions(['help' => 'We mix it for you.']);
 
-    self::assertSame(['1' => 1, '2' => 2, '3' => 3], $options['choices']);
-}
-
-public function testKeepsTheMaximumBetweenTwoAndTen(): void
-{
-    self::assertCount(10, (new RatingFieldTypeHandler())->buildSymfonyOptions(['max' => 50])['choices']);
+    self::assertSame('We mix it for you.', $options['help']);
 }
 ```
 
@@ -173,7 +151,7 @@ vendor/bin/phpunit tests/HiveForm/FieldType
 
 | You want to | Read |
 |-------------|------|
-| Give the rating a price | [Field types: a price](extending/field-types.md#a-price) |
+| Give an answer a price | [Field types: a price](extending/field-types.md#a-price) |
 | Change what visitors see, or add to it | [Frontend](extending/frontend.md) |
 | Store your own data on a form, with a setting in the admin | [Own data](extending/own-data.md) |
 | Do something when a submission is completed | [Events](extending/events.md) |

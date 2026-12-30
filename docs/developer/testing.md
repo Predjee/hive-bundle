@@ -13,38 +13,29 @@ A handler has no dependencies on a request or the database; test it directly. `m
 test like this next to the handler:
 
 ```php
-// tests/HiveForm/RatingFieldTypeHandlerTest.php
+// tests/HiveForm/FieldType/ColourFieldTypeHandlerTest.php
 <?php
 
 declare(strict_types=1);
 
-namespace App\Tests\HiveForm;
+namespace App\Tests\HiveForm\FieldType;
 
-use App\HiveForm\RatingFieldTypeHandler;
+use App\HiveForm\FieldType\ColourFieldTypeHandler;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
-final class RatingFieldTypeHandlerTest extends TestCase
+final class ColourFieldTypeHandlerTest extends TestCase
 {
     public function testRequiredFieldIsNotBlank(): void
     {
-        $constraints = (new RatingFieldTypeHandler())->getConstraints(['required' => true]);
+        $constraints = (new ColourFieldTypeHandler())->getConstraints(['required' => true]);
 
         self::assertNotEmpty(array_filter($constraints, static fn (object $c): bool => $c instanceof NotBlank));
     }
 
-    public function testOffersOneChoicePerStar(): void
+    public function testWithoutATextOfTheEditorThereIsNone(): void
     {
-        $options = (new RatingFieldTypeHandler())->buildSymfonyOptions(['max' => '3']);
-
-        self::assertSame(['1' => 1, '2' => 2, '3' => 3], $options['choices']);
-    }
-
-    public function testIgnoresAnUnusableMaximum(): void
-    {
-        $options = (new RatingFieldTypeHandler())->buildSymfonyOptions(['max' => 'many']);
-
-        self::assertCount(5, $options['choices']);
+        self::assertNull((new ColourFieldTypeHandler())->buildSymfonyOptions([])['help']);
     }
 }
 ```

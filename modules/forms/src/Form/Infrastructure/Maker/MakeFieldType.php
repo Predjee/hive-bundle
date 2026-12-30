@@ -16,6 +16,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 
 /**
  * @internal Registered only when symfony/maker-bundle is installed.
@@ -35,6 +36,7 @@ final class MakeFieldType extends AbstractMaker
      * @param list<string> $adminLocales the languages of the Sulu admin, or the enabled locales without Sulu
      */
     public function __construct(
+        private readonly FieldTypeRegistryInterface $types,
         private readonly array $adminLocales = [],
     ) {
     }
@@ -53,7 +55,7 @@ final class MakeFieldType extends AbstractMaker
     #[\Override]
     public function configureCommand(Command $command, InputConfiguration $inputConfig): void
     {
-        $command->addArgument('name', InputArgument::OPTIONAL, 'Name of the field type (e.g. <fg=yellow>Rating</>)');
+        $command->addArgument('name', InputArgument::OPTIONAL, 'Name of the field type (e.g. <fg=yellow>Colour</>)');
         $command->addOption(self::LOCALE_OPTION, null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Admin language to write the label for; repeat it for more. Default: the languages of the Sulu admin.');
     }
 
@@ -68,6 +70,7 @@ final class MakeFieldType extends AbstractMaker
         $name = (string) $input->getArgument('name');
         $handler = $generator->createClassNameDetails($name, 'HiveForm\\FieldType\\', 'FieldTypeHandler');
         $key = Str::asSnakeCase(Str::removeSuffix($handler->getShortName(), 'FieldTypeHandler'));
+        $this->types->has($key) && throw new RuntimeCommandException(\sprintf('There is a field type "%s" already. The key is stored with every answer, so give yours a name of its own.', $key));
         $label = ucfirst(str_replace('_', ' ', $key));
         $locales = $this->locales($input);
 

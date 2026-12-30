@@ -48,6 +48,7 @@ use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypePart;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\Hive\Form\Infrastructure\Maker\MakeFieldType;
 use Yiggle\Hive\Form\Infrastructure\Maker\MakeFormKind;
@@ -246,7 +247,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {
-        $container->services()->set(MakeFieldType::class)->args([param($config['enable_sulu'] ? 'sulu_core.translations' : 'kernel.enabled_locales')])->tag('maker.command');
+        $container->services()->set(MakeFieldType::class)->args([service(FieldTypeRegistryInterface::class), param($config['enable_sulu'] ? 'sulu_core.translations' : 'kernel.enabled_locales')])->tag('maker.command');
         $container->services()->set(MakeFormKind::class)->tag('maker.command');
         $container->services()->set(MakeOptionSource::class)->tag('maker.command');
     }
