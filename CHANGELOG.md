@@ -326,7 +326,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
-- A copy of an event has its planning too: the usual week, the periods and the single days, also of parts with times of their own.
+- A copy of an event has its planning too: the usual week, the periods and the single days, also of parts with times of their own. You can save it at once, without changing something first.
 - The Sendcloud, DHL, MyParcel and Stripe packages say which part of Hive to switch on when it is off, instead of naming a class that is missing. A package of your own can do the same with `NeedsPartPass`.
 - *Available* on a product and in the wish list has enough contrast on its green background to be read by everybody.
 - What somebody types is readable in a dark look: a text box takes the colour of the text of the house style.

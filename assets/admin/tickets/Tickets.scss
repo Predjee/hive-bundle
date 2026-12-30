@@ -224,6 +224,10 @@
 
 .more {
     width: 100%;
+
+    .stack + & {
+        margin-top: $space-l;
+    }
 }
 
 .tabs {

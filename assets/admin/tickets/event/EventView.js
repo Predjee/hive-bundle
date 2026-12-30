@@ -48,7 +48,7 @@ class EventView extends React.Component {
 
   componentDidMount() {
     const isNew = this.id === undefined;
-    getJson(`${URL}/${isNew ? 'new' : encodeURIComponent(this.id)}`).then((data) => !this.gone && this.setState({ about: { currency: data.currency, hasShop: data.hasShop, clock: data.clock, isOff: minutesOff(data.clock) !== 0 }, event: isNew ? copied : data }, () => {
+    getJson(`${URL}/${isNew ? 'new' : encodeURIComponent(this.id)}`).then((data) => !this.gone && this.setState({ about: { currency: data.currency, hasShop: data.hasShop, clock: data.clock, isOff: minutesOff(data.clock) !== 0 }, event: isNew ? copied : data, dirty: isNew && copied !== null }, () => {
       copied = null;
     }), this.fail);
   }
@@ -125,6 +125,7 @@ class EventView extends React.Component {
       this.id !== undefined && h(EventTabs, { router: this.props.router, disabled: this.state.dirty }),
       error !== null && h(Note, { tone: 'attention' }, error),
       about.isOff && h(Note, { tone: 'attention' }, t('other_clock', { time: timeOf(about.clock) })),
+      event.copyOf !== undefined && usesTimes(event) && h(Note, { tone: 'info' }, t('copy_plan')),
       event.calledOff && h(Note, { tone: 'attention' }, t('is_off')),
       h(Card, null, h('div', { className: styles.fields },
         h('div', { className: styles.field },

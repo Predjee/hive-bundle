@@ -456,6 +456,7 @@ yiggle_hive:
       save: 'Save'
       saved: 'Saved'
       copy: 'Copy'
+      copy_plan: 'The planning comes along when you save. Then give its periods and single days their new dates under Planning.'
       is_off: 'This is called off. Its tickets let nobody in, and nobody can get one.'
       times_tell: 'Tell them'
       copied: '{name} (copy)'

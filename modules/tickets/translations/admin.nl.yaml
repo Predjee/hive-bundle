@@ -456,6 +456,7 @@ yiggle_hive:
       save: 'Bewaren'
       saved: 'Bewaard'
       copy: 'Kopiëren'
+      copy_plan: 'De planning gaat mee als je bewaart. Geef de periodes en losse dagen daarna hun nieuwe datum bij Planning.'
       is_off: 'Dit is afgelast. Met de tickets komt niemand binnen, en niemand kan er nog een krijgen.'
       times_tell: 'Laat het weten'
       copied: '{name} (kopie)'
