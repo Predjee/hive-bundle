@@ -141,8 +141,8 @@
     font-size: $font-size-small;
     line-height: 1.35;
     text-align: left;
-    background: $avatar-1;
-    border: 0;
+    background: $color-paper;
+    border: 1px solid $color-line;
     border-radius: $space-s;
 }
 
@@ -159,7 +159,6 @@ button.block {
 }
 
 .off {
-    background: $color-paper;
     border: 1px dashed $color-line-strong;
 }
 

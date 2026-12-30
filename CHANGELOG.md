@@ -322,6 +322,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- The times of a usual week in the planning of an event no longer have the colour that the legend keeps for *Only this week or day*.
 - A filled in name of a product no longer says *Required, and missing in this language* when the admin runs in another language than the product. What is required has a star.
 - **Editors can set up an event right after installing.** The right *Ticket events* had no *View*, so a role that got its rights from the installer or `yiggle:hive:grant-rights` saw *New event*
   and then a refusal. Did you use the version before? Tick *View* at *Ticket events* under *Settings > User roles*.
