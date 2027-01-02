@@ -10,7 +10,7 @@
     "@playwright/test": "1.66.1",
     "postcss": "8.5.34",
     "postcss-import": "16.2.0",
-    "postcss-modules": "6.0.1",
+    "postcss-modules": "9.1.4",
     "postcss-nested": "7.0.2",
     "postcss-simple-vars": "7.0.1",
     "react": "17.0.2",
