@@ -10,6 +10,7 @@ import EventTabs from '../EventTabs';
 import styles from '../Tickets.scss';
 import DoorCode from './DoorCode';
 import DoorForm from './DoorForm';
+import DoorMachines from './DoorMachines';
 import { isScanning, newDoor } from './doorsModel';
 
 const h = React.createElement;
@@ -21,7 +22,7 @@ const EVERY = 10000;
 
 /** Where people come in, and the phones that scan there. */
 class DoorsView extends React.Component {
-  state = { view: null, error: null, changing: null, showing: null, removing: null };
+  state = { view: null, error: null, changing: null, showing: null, removing: null, opening: null };
 
   componentDidMount() {
     this.load();
@@ -74,7 +75,8 @@ class DoorsView extends React.Component {
 
   renderDoor = (door) => {
     const part = this.state.view.parts.find((one) => one.id === door.part);
-    const facts = [part?.name, `${t('until')} ${dateText(door.until, interfaceLocale())}`, door.sells && t('sells'), door.blocks && t('blocks')];
+    const opens = this.state.view.machines.filter((machine) => door.machines.includes(machine.id)).map((machine) => machine.name);
+    const facts = [part?.name, `${t('until')} ${dateText(door.until, interfaceLocale())}`, door.sells && t('sells'), door.blocks && t('blocks'), opens.length > 0 && translate('yiggle_hive.tickets.machines.at', { names: opens.join(', ') })];
 
     return h(Card, { key: door.id, as: 'section' },
       h('div', { className: styles.person },
@@ -84,6 +86,7 @@ class DoorsView extends React.Component {
           door.over && h('span', { className: styles.badges }, h(Badge, { tone: 'neutral' }, t('over')))),
         h('span', { className: styles.presses },
           !door.over && h(Button, { variant: 'primary', onClick: () => this.setState({ showing: door.id }) }, t('code')),
+          !door.over && h(Button, { onClick: () => this.setState({ opening: door.id }) }, translate('yiggle_hive.tickets.machines.title')),
           h(Button, { onClick: () => this.setState({ changing: door }) }, t('change')),
           h(Button, { variant: 'ghost', onClick: () => this.setState({ removing: door }) }, t('remove')))),
       h('p', { className: styles.sub }, t('phones', { count: door.phones.length })),
@@ -91,12 +94,14 @@ class DoorsView extends React.Component {
   };
 
   renderDialogs() {
-    const { view, changing, showing, removing } = this.state;
+    const { view, changing, showing, removing, opening } = this.state;
+    const opened = view.doors.find((door) => door.id === opening);
     const shown = view.doors.find((door) => door.id === showing);
 
     return h(React.Fragment, null,
       changing !== null && h(DoorForm, { door: changing, parts: view.parts, maySell: view.maySell, mayBlock: view.mayBlock, onSave: this.save, onClose: () => this.setState({ changing: null }) }),
       shown !== undefined && h(DoorCode, { door: shown, onRenew: () => this.ask('POST', `/${shown.id}/link`), onClose: () => this.setState({ showing: null }) }),
+      opened !== undefined && h(DoorMachines, { door: opened, machines: view.machines, accessUrl: view.accessUrl, onChanged: this.load, onClose: () => this.setState({ opening: null }) }),
       removing !== null && h(Dialog, { open: true, title: t('remove_title', { name: removing.name }), cancelText: t('cancel'), confirmText: t('remove'), onCancel: () => this.setState({ removing: null }), onConfirm: this.remove }, t('remove_text', { count: removing.phones.length })));
   }
 

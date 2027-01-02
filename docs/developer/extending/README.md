@@ -58,6 +58,7 @@ flowchart TD
 | Report an order as sent from a warehouse or carrier | [Orders, stock and prices of another system](orders-elsewhere.md#sent) | Call `OrderHandlingInterface` |
 | Check what the law asks in the countries you sell to, or refuse an order | [Rules of a market](market-rules.md) | `MarketRulesInterface`, `SubmittedDataProcessorInterface` |
 | Tell whoever scans tickets something | [Something the door has to know](door-notes.md) | `DoorNotesInterface` |
+| Open gates and turnstiles, for a ticket or for something of your own | [Gates and turnstiles](access.md) | `POST /_hive/access`, `AccessPointsInterface` |
 | Pick the orders of another shop, a marketplace or an ERP | [Orders to pick](orders-to-pick.md) | `OrdersToPickInterface` |
 | Move a running site to another PIM or shop, or back | [Moving to another PIM or shop](switching.md) | `shop.selling`, `ProductSyncInterface` |
 | Keep contacts in another CRM than Sulu | [Contacts in another CRM](people-elsewhere.md) | Alias of `PeopleInterface` |

@@ -10,6 +10,7 @@ use Yiggle\Hive\Ticket\Application\Gate\GateDays;
 use Yiggle\Hive\Ticket\Application\Gate\GateLinkInterface;
 use Yiggle\Hive\Ticket\Application\TicketPicture;
 use Yiggle\Hive\Ticket\Domain\Model\Gate;
+use Yiggle\Hive\Ticket\Domain\Model\GateMachine;
 use Yiggle\Hive\Ticket\Domain\Model\GatePhone;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
 use Yiggle\Hive\Ticket\Domain\Model\Part;
@@ -46,6 +47,12 @@ final readonly class GateView
                 'id' => $part->getId(),
                 'name' => $part->getName(),
             ], $occasion->getParts()),
+            'accessUrl' => $site . '/_hive/access',
+            'machines' => array_map(static fn (GateMachine $machine): array => [
+                'id' => $machine->getId(),
+                'name' => $machine->getName(),
+                'seenAt' => $machine->getSeenAt()?->format(\DATE_ATOM),
+            ], $this->gates->machines()),
             'doors' => array_map(fn (Gate $gate): array => $this->door($gate, $this->link->of($gate, $site, $locale)), $this->gates->ofOccasion($occasion)),
         ];
     }
@@ -66,6 +73,8 @@ final readonly class GateView
             'blocks' => $gate->blocks(),
             'link' => $link,
             'picture' => 'data:image/svg+xml;base64,' . base64_encode($this->picture->svg($link)),
+            'opensAlone' => $gate->onlyPart() !== null,
+            'machines' => array_map(static fn (GateMachine $machine): string => $machine->getId(), $gate->getMachines()),
             'phones' => array_map(static fn (GatePhone $phone): array => [
                 'id' => $phone->getId(),
                 'name' => $phone->getName(),

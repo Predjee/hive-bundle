@@ -157,7 +157,19 @@ Who registered before you switched it on gets a ticket too, within a minute. The
 With the [shop](shop.md) on, a ticket has *Products in the shop that are this ticket*, under *More*. Who buys two gets two codes, once it is paid. The price is the one of the product. A
 product has no time to choose; sell those with a form.
 
-### At the door
+### Gates that open by themselves
+
+A turnstile or a gate with a reader can let people in by itself, by the same rules as a phone. Press *Gates* at a door, give the gate a name and press *Add the gate*. You see an address and a
+key. Send both to whoever installs the gate, with [this page](../developer/extending/access.md). The key shows once.
+
+The gate stays known. For your next event, press *Gates* at its door and switch it on: nobody has to touch the gate. It can work at the doors of several events at once, and the ticket says which
+one it is for.
+
+- A gate checks one thing. Does your event have several, such as the entrance and backstage, then choose at *Change* what this door checks.
+- Keep somebody near with a phone. A gate cannot let somebody in anyway, and without a connection it stays closed while a phone goes on.
+- A gate is gone or its key got out? *Remove everywhere* stops it at once.
+
+## At the door
 
 Switch on *Sells tickets* for a door, and its phones have a button *Sell*. Choose the ticket, how many and how they paid, and let them in right away. For a ticket they need again, such as a card of ten, they scan the code on your
 screen with their own phone and keep the page.

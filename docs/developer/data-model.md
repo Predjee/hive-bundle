@@ -217,6 +217,7 @@ erDiagram
     hive_ticket_occasions ||--o{ hive_ticket_gates : "has doors"
     hive_ticket_gates }o--o| hive_ticket_parts : "checks"
     hive_ticket_gates ||--o{ hive_ticket_gate_phones : "is scanned by"
+    hive_ticket_gates }o--o{ hive_ticket_machines : "opens by itself with"
 ```
 
 | Table | One row says |
@@ -233,6 +234,8 @@ erDiagram
 | `hive_ticket_entries` | Somebody came in, once per ticket, part and `turn`: `#1` of a card, `2027-05-18#1` of a day. `left_at` when they were scanned on the way out |
 | `hive_ticket_gates` | A door, until when it works and what its phones may do. Another `round` is another link; the link itself is not stored |
 | `hive_ticket_gate_phones` | A phone that scans there, whose it is and a hash of what it proves itself with. Gone when it is disconnected |
+| `hive_ticket_machines` | A turnstile or another gate of the site that opens by itself, a hash of its key and when it last asked |
+| `hive_ticket_gate_has_machine` | At which doors it does |
 
 Places that are taken are rows of `hive_reservations`, as for any form, with `ticket:` and the id of the kind or the time.
 

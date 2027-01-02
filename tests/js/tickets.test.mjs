@@ -7,7 +7,7 @@ import { againAt, copyOf, openingOf, started, withExtra, withKind, withNewKind, 
 import { weekdays } from '../../assets/admin/tickets/event/timesModel.js';
 import { dayOf, hoursText, isAllDay, momentText, moneyText, priceAt, whenText } from '../../assets/door/when.js';
 import { filled } from '../../assets/door/texts.js';
-import { isScanning, newDoor, written as writtenDoor } from '../../assets/admin/tickets/doors/doorsModel.js';
+import { isScanning, newDoor, withMachine, written as writtenDoor } from '../../assets/admin/tickets/doors/doorsModel.js';
 import { doorPart, doorQueue } from '../../assets/door/queue.js';
 import { DoorSync } from '../../assets/door/sync.js';
 import { visitId } from '../../assets/door/visit-id.js';
@@ -358,4 +358,10 @@ test('what comes on top does not let a second person in with the same ticket', (
   // Such as another visit on a card: possible, and said.
   const again = withKind(withGuide, guide, { access: withOpening(withGuide.kinds[1], entrance, 'once') });
   assert.deepEqual(againAt(again, again.kinds[1]).map((part) => part.name), ['Entrance']);
+});
+
+test('a gate is switched on at a door once, and off again', () => {
+  assert.deepEqual(withMachine(['a'], 'b', true), ['a', 'b']);
+  assert.deepEqual(withMachine(['a', 'b'], 'b', true), ['a', 'b']);
+  assert.deepEqual(withMachine(['a', 'b'], 'a', false), ['b']);
 });

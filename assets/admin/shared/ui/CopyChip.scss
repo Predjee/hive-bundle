@@ -13,10 +13,13 @@
     font-weight: 600;
     letter-spacing: .04em;
     line-height: 1.6;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .button {
     display: grid;
+    flex: none;
     place-items: center;
     width: 24px;
     height: 24px;

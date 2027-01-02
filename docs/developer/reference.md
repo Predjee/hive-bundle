@@ -229,9 +229,10 @@ The bundle ships English and Dutch. Override a key in your own `translations/<do
 |-------|------|-----|
 | `hive_form` | `/_hive/form/{id}` | The form's Turbo frame; every step posts here. |
 | `hive_form_entry` | `/_hive/form-entry/{id}` | Opens a form for an editor who fills it in for somebody, from a signed link in the admin. |
+| `hive_access` | `POST /_hive/access` | [Gates and turnstiles](extending/access.md) ask whether a code may pass. |
 | `hive_payment_webhook` | `POST /_hive/webhook/{provider}` | Payment provider notifications. |
 | `hive_pay` | `/_hive/{_locale}/pay/{submission}` | The pay-again page. |
 | `hive_receipt_preview` | `POST /_hive/receipt-preview/{id}` | Receipt preview while the visitor answers. |
 
-The last three exist only when Commerce is enabled. Pages embed the form with `hive_form()` or the Sulu
+The payment routes exist only when Commerce is enabled. Pages embed the form with `hive_form()` or the Sulu
 content controller, see [Installation](../user/installation.md).

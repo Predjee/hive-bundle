@@ -119,6 +119,7 @@ reopen settled questions without new arguments.
 | [106](106-a-decision-is-checked-like-code.md) | A decision is checked like code | Accepted | none |
 | [107](107-the-quality-of-code-is-a-gate.md) | The quality of code is a gate, not an opinion | Accepted | all |
 | [108](108-times-that-meet-count-together.md) | Times that meet count together | Accepted | `Ticket`, `Submission` |
+| [109](109-a-gate-asks-one-question.md) | A gate asks one question at one address | Accepted | `Shared`, `Ticket` |
 
 ## Status legend
 

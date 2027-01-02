@@ -53,6 +53,15 @@ class Gate
     ])]
     private Collection $phones;
 
+    /**
+     * @var Collection<int, GateMachine>
+     */
+    #[ORM\ManyToMany(targetEntity: GateMachine::class)]
+    #[ORM\JoinTable(name: 'hive_ticket_gate_has_machine')]
+    #[ORM\JoinColumn(name: 'gate_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    #[ORM\InverseJoinColumn(name: 'machine_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
+    private Collection $machines;
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Occasion::class)]
         #[ORM\JoinColumn(name: 'occasion_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
@@ -64,6 +73,7 @@ class Gate
     ) {
         $this->id = Uuid::v7()->toRfc4122();
         $this->phones = new ArrayCollection();
+        $this->machines = new ArrayCollection();
     }
 
     public function getId(): string
@@ -122,6 +132,23 @@ class Gate
         }
     }
 
+    /**
+     * @return list<GateMachine>
+     */
+    public function getMachines(): array
+    {
+        return array_values($this->machines->toArray());
+    }
+
+    /**
+     * @param list<GateMachine> $machines all that open here; those left out stop
+     */
+    public function openWith(array $machines): void
+    {
+        $this->machines->clear();
+        array_map($this->machines->add(...), $machines);
+    }
+
     public function change(string $name, \DateTimeImmutable $until, ?Part $part): void
     {
         $this->name = $name;
@@ -143,6 +170,16 @@ class Gate
     public function worksAt(\DateTimeImmutable $now): bool
     {
         return $now < $this->until;
+    }
+
+    /**
+     * What is checked when nobody is there to choose; null when that has to be said first.
+     */
+    public function onlyPart(): ?Part
+    {
+        $parts = $this->occasion->getParts();
+
+        return $this->part ?? (\count($parts) === 1 ? $parts[0] : null);
     }
 
     /**

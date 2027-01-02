@@ -6,6 +6,9 @@ export const newDoor = ({ lastDay, doors }, name) => ({ id: null, name: doors.le
 /** What the server gets of it. */
 export const written = ({ name, part, until, sells, blocks }) => ({ name: name.trim(), part, until, sells, blocks });
 
+/** The gates at a door, with one more or one less. */
+export const withMachine = (machines, id, on) => [...machines.filter((one) => one !== id), ...(on ? [id] : [])];
+
 const NOW = 2 * 60 * 1000;
 
 /** A phone that is open asks every few seconds, and the server writes that down once a minute. */

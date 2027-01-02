@@ -25,4 +25,5 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(\Yiggle\Hive\Ticket\Application\Admin\NewsRightsInterface::class, \Yiggle\Hive\Ticket\Infrastructure\Sulu\Security\NewsRights::class);
     $services->load('Yiggle\\Hive\\Ticket\\UserInterface\\Controller\\Door\\', '../../modules/tickets/src/Ticket/UserInterface/Controller/Door/');
     $services->load('Yiggle\\Hive\\Ticket\\UserInterface\\Controller\\Admin\\', '../../modules/tickets/src/Ticket/UserInterface/Controller/Admin/');
+    $services->set(\Yiggle\Hive\Ticket\UserInterface\Door\MachinesAtDoors::class);
 };

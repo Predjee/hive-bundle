@@ -107,7 +107,7 @@ final class EInvoiceDeliveryFunctionalTest extends FunctionalTestCase
         $shop = InvoiceFixtures::completeShop();
         $shop->changeBusiness($shop->business()->withChamberOfCommerceNumber('40123456'));
         $layoutVersion = InvoiceFixtures::layoutVersion();
-        $invoice = Invoice::forOrder($order, $shop, $layoutVersion, '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $invoice = Invoice::forOrder($order, $shop, $layoutVersion, 'BY-HAND-1', new \DateTimeImmutable('2027-03-01'));
         foreach ([$form, $submission, $order, $shop, $layoutVersion->getLayout(), $invoice] as $entity) {
             $this->em->persist($entity);
         }

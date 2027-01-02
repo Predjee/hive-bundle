@@ -18,6 +18,7 @@ final class WebsitePostsAreGuardedTest extends TestCase
     private const string GUARD = '/\b(SameSite::(require|isProven)|(Cart|AskedMail|Return)Guard|PhoneAtDoor|checkRequest\()/';
 
     private const array OTHERWISE = [
+        'AccessController' => 'no visitor: a gate proves itself with a key no browser sends by itself',
         'EInvoiceWebhookController' => 'no visitor: the channel checks the signature',
         'PaymentWebhookController' => 'no visitor: only the provider is believed',
         'WebhookController' => 'no visitor: a bridge checks the signature',

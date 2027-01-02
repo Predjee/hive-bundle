@@ -48,7 +48,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Ticket/Application/TicketNotFound.php',
             __DIR__ . '/../../src/Ticket/Infrastructure/{Commerce,Scheduler,Shop,Sulu}/',
             // Doors are made in the admin, and what they do goes over its bus.
-            ...($config['enable_sulu'] ? [] : [__DIR__ . '/../../src/Ticket/UserInterface/Controller/{Admin,Door}/']),
+            ...($config['enable_sulu'] ? [] : [__DIR__ . '/../../src/Ticket/UserInterface/Controller/{Admin,Door}/', __DIR__ . '/../../src/Ticket/UserInterface/Door/MachinesAtDoors.php']),
         ]);
     $services->load('Yiggle\\Hive\\Ticket\\Domain\\Repository\\', '../../src/Ticket/Domain/Repository/');
     if (interface_exists(ScheduleProviderInterface::class)) {

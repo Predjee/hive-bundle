@@ -138,6 +138,27 @@ final class Version20280501120000 extends TablesOfASlice
                     'fk_14d8d939455e54b1' => ['form_uuid', 'hive_forms', 'uuid', 'CASCADE'],
                 ],
             ],
+            'hive_ticket_gate_has_machine' => [
+                'columns' => [
+                    'gate_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'machine_id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                ],
+                'primary' => ['gate_id', 'machine_id'],
+                'indexes' => [
+                    'idx_29183df3897f2cf6' => ['gate_id'],
+                    'idx_29183df3f6b75b26' => ['machine_id'],
+                ],
+                'foreignKeys' => [
+                    'fk_29183df3897f2cf6' => ['gate_id', 'hive_ticket_gates', 'id', 'CASCADE'],
+                    'fk_29183df3f6b75b26' => ['machine_id', 'hive_ticket_machines', 'id', 'CASCADE'],
+                ],
+            ],
             'hive_ticket_gate_phones' => [
                 'columns' => [
                     'id' => [
@@ -295,6 +316,30 @@ final class Version20280501120000 extends TablesOfASlice
                     'fk_ddda3094034998f' => ['occasion_id', 'hive_ticket_occasions', 'id', 'CASCADE'],
                 ],
             ],
+            'hive_ticket_machines' => [
+                'columns' => [
+                    'id' => [
+                        Types::STRING, [
+                            'length' => 36,
+                        ]],
+                    'seen_at' => [
+                        Types::DATETIME_IMMUTABLE, [
+                            'notnull' => false,
+                        ]],
+                    'name' => [
+                        Types::STRING, [
+                            'length' => 80,
+                        ]],
+                    'key_hash' => [
+                        Types::STRING, [
+                            'length' => 64,
+                        ]],
+                ],
+                'primary' => ['id'],
+                'unique' => [
+                    'hive_ticket_machines_key' => ['key_hash'],
+                ],
+            ],
             'hive_ticket_news' => [
                 'columns' => [
                     'id' => [
@@ -442,10 +487,6 @@ final class Version20280501120000 extends TablesOfASlice
                             'length' => 190,
                         ]],
                     'position' => [Types::SMALLINT, []],
-                    'occasion_id' => [
-                        Types::STRING, [
-                            'length' => 36,
-                        ]],
                     'most_inside' => [
                         Types::INTEGER, [
                             'notnull' => false,
@@ -453,6 +494,10 @@ final class Version20280501120000 extends TablesOfASlice
                     'stay_minutes' => [
                         Types::SMALLINT, [
                             'notnull' => false,
+                        ]],
+                    'occasion_id' => [
+                        Types::STRING, [
+                            'length' => 36,
                         ]],
                 ],
                 'primary' => ['id'],
