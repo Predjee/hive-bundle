@@ -99,7 +99,7 @@ class DoorsView extends React.Component {
     const shown = view.doors.find((door) => door.id === showing);
 
     return h(React.Fragment, null,
-      changing !== null && h(DoorForm, { door: changing, parts: view.parts, maySell: view.maySell, mayBlock: view.mayBlock, onSave: this.save, onClose: () => this.setState({ changing: null }) }),
+      changing !== null && h(DoorForm, { door: changing, parts: view.parts, openers: view.openers, maySell: view.maySell, mayBlock: view.mayBlock, onSave: this.save, onClose: () => this.setState({ changing: null }) }),
       shown !== undefined && h(DoorCode, { door: shown, onRenew: () => this.ask('POST', `/${shown.id}/link`), onClose: () => this.setState({ showing: null }) }),
       opened !== undefined && h(DoorMachines, { door: opened, machines: view.machines, accessUrl: view.accessUrl, onChanged: this.load, onClose: () => this.setState({ opening: null }) }),
       removing !== null && h(Dialog, { open: true, title: t('remove_title', { name: removing.name }), cancelText: t('cancel'), confirmText: t('remove'), onCancel: () => this.setState({ removing: null }), onConfirm: this.remove }, t('remove_text', { count: removing.phones.length })));

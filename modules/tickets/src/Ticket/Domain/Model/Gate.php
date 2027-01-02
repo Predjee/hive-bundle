@@ -21,6 +21,8 @@ class Gate
 {
     public const int MAX_LENGTH = 80;
 
+    public const int OPENS_LENGTH = 160;
+
     #[ORM\Id]
     #[ORM\Column(name: 'id', length: 36)]
     private string $id;
@@ -43,6 +45,12 @@ class Gate
 
     #[ORM\Column(name: 'may_block', type: Types::BOOLEAN)]
     private bool $blocks = false;
+
+    /**
+     * A gate that opens when a phone here lets somebody in, as `make:gate`; null when people just walk in.
+     */
+    #[ORM\Column(name: 'opens', length: self::OPENS_LENGTH, nullable: true)]
+    private ?string $opens = null;
 
     /**
      * @var Collection<int, GatePhone>
@@ -160,6 +168,16 @@ class Gate
     {
         $this->sells = $sells;
         $this->blocks = $blocks;
+    }
+
+    public function getOpens(): ?string
+    {
+        return $this->opens;
+    }
+
+    public function openFor(?string $gate): void
+    {
+        $this->opens = $gate;
     }
 
     public function renewLink(): void

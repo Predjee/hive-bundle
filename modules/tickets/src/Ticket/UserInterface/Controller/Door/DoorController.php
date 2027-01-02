@@ -16,6 +16,7 @@ use Yiggle\Hive\Ticket\Application\Admin\Message\TakeBackEntry;
 use Yiggle\Hive\Ticket\Application\Door\ClaimedVisit;
 use Yiggle\Hive\Ticket\Application\Door\DoorAnswer;
 use Yiggle\Hive\Ticket\Application\Door\DoorList;
+use Yiggle\Hive\Ticket\Application\Gate\OpensGate;
 use Yiggle\Hive\Ticket\Application\TicketNotFound;
 use Yiggle\Hive\Ticket\Domain\Model\Gate;
 use Yiggle\Hive\Ticket\Domain\Model\Ticket;
@@ -35,6 +36,7 @@ final readonly class DoorController
         private DoorList $list,
         private AdminCommands $commands,
         private SiteClock $clock,
+        private OpensGate $gate,
     ) {
     }
 
@@ -62,15 +64,17 @@ final readonly class DoorController
     {
         $phone = $this->phone->of($request);
         $data = $request->getPayload();
+        $at = $this->clock->read($data->getString('at'));
         $answer = $this->commands->write(new LetIn(
             $phone->getGate()->getOccasion()->getId(),
             self::part($phone->getGate(), $data->getString('part')),
             $data->getString('ticket'),
-            new ClaimedVisit($this->clock->read($data->getString('at')), $phone->getName(), $data->getString('visit') ?: null, $data->getBoolean('anyway'), $data->getBoolean('out')),
+            new ClaimedVisit($at, $phone->getName(), $data->getString('visit') ?: null, $data->getBoolean('anyway'), $data->getBoolean('out')),
         ), DoorAnswer::class);
 
         return new JsonResponse([
             'admission' => $answer->admission->value,
+            'gate' => $this->gate->after($phone->getGate(), $answer->admission, $at),
             'ticket' => $answer->ticket === null ? null : $this->row($answer->ticket, $request),
         ]);
     }

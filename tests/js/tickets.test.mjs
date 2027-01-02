@@ -124,8 +124,8 @@ function door(answers, waiting = []) {
 
     return next;
   };
-  const one = { asked, list: null, wrong: [] };
-  one.sync = new DoorSync({ url: 'door', get: async (path) => answer(path), send: async (method, path) => answer(path), queue, change: (next) => { one.list = next(one.list); }, contradicted: (admission) => one.wrong.push(admission) });
+  const one = { asked, list: null, wrong: [], closed: 0 };
+  one.sync = new DoorSync({ url: 'door', get: async (path) => answer(path), send: async (method, path) => answer(path), queue, change: (next) => { one.list = next(one.list); }, contradicted: (admission) => one.wrong.push(admission), gateClosed: () => { one.closed++; } });
 
   return one;
 }
@@ -325,9 +325,9 @@ test('a phone that is refused does not go on from what it kept', async () => {
 });
 
 test('a new door works for all of the event and only scans', () => {
-  assert.deepEqual(newDoor({ lastDay: '2027-05-21', doors: [] }, 'Entrance'), { id: null, name: 'Entrance', part: null, until: '2027-05-21', sells: false, blocks: false });
+  assert.deepEqual(newDoor({ lastDay: '2027-05-21', doors: [] }, 'Entrance'), { id: null, name: 'Entrance', part: null, until: '2027-05-21', sells: false, blocks: false, opens: null });
   assert.equal(newDoor({ lastDay: '2027-05-21', doors: [{}] }, 'Entrance').name, '');
-  assert.deepEqual(writtenDoor({ id: '1', name: ' Gate ', part: null, until: '2027-05-21', sells: true, blocks: false, link: 'x' }), { name: 'Gate', part: null, until: '2027-05-21', sells: true, blocks: false });
+  assert.deepEqual(writtenDoor({ id: '1', name: ' Gate ', part: null, until: '2027-05-21', sells: true, blocks: false, link: 'x' }), { name: 'Gate', part: null, until: '2027-05-21', sells: true, blocks: false, opens: null });
   assert.equal(isScanning({ seenAt: '2027-05-21T20:00:00+02:00' }, new Date('2027-05-21T20:01:30+02:00')), true);
   assert.equal(isScanning({ seenAt: '2027-05-21T20:00:00+02:00' }, new Date('2027-05-21T20:03:00+02:00')), false);
 });
@@ -364,4 +364,14 @@ test('a gate is switched on at a door once, and off again', () => {
   assert.deepEqual(withMachine(['a'], 'b', true), ['a', 'b']);
   assert.deepEqual(withMachine(['a', 'b'], 'b', true), ['a', 'b']);
   assert.deepEqual(withMachine(['a', 'b'], 'a', false), ['b']);
+});
+
+test('whoever scans hears that the gate stayed closed, and nothing when there is none', async () => {
+  const visit = { ticket: jan.id, part: walk, visit: 'v' };
+  for (const [gate, closed] of [[false, 1], [true, 0], [null, 0]]) {
+    const here = door([{ ...list, next: null, tickets: [jan] }, { admission: 'welcome', ticket: jan, gate }], [visit]);
+    await here.sync.open();
+    await here.sync.tell();
+    assert.deepEqual([here.closed, here.wrong], [closed, []]);
+  }
 });

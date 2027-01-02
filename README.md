@@ -59,6 +59,7 @@ changes only come in a major release and are listed in
 | [`yiggle/hive-stripe`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-stripe/README.md) | Pay with Stripe | payments |
 | [`yiggle/hive-sendcloud`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-sendcloud/README.md) | Labels and tracking of Sendcloud | the shop |
 | [`yiggle/hive-myparcel`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-myparcel/README.md) | Labels and pick-up points of MyParcel, for a shop in the Netherlands | the shop |
+| [`yiggle/hive-assa-abloy`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-assa-abloy/README.md) | Opens speed gates, and the example for another make | tickets |
 | [`yiggle/hive-dhl`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-dhl/README.md) | Labels and return labels of DHL Paket, for a shop in Germany | the shop |
 | [`yiggle/hive-woocommerce`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-woocommerce/README.md) | Sell or pick for a WooCommerce shop | the shop, or order picking |
 

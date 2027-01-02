@@ -47,12 +47,6 @@ final readonly class GateView
                 'id' => $part->getId(),
                 'name' => $part->getName(),
             ], $occasion->getParts()),
-            'accessUrl' => $site . '/_hive/access',
-            'machines' => array_map(static fn (GateMachine $machine): array => [
-                'id' => $machine->getId(),
-                'name' => $machine->getName(),
-                'seenAt' => $machine->getSeenAt()?->format(\DATE_ATOM),
-            ], $this->gates->machines()),
             'doors' => array_map(fn (Gate $gate): array => $this->door($gate, $this->link->of($gate, $site, $locale)), $this->gates->ofOccasion($occasion)),
         ];
     }
@@ -71,6 +65,7 @@ final readonly class GateView
             'over' => ! $gate->worksAt($this->clock->now()),
             'sells' => $gate->sells(),
             'blocks' => $gate->blocks(),
+            'opens' => $gate->getOpens(),
             'link' => $link,
             'picture' => 'data:image/svg+xml;base64,' . base64_encode($this->picture->svg($link)),
             'opensAlone' => $gate->onlyPart() !== null,

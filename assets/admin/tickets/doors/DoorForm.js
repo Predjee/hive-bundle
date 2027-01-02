@@ -8,7 +8,7 @@ const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.tickets.doors.${key}`);
 
 /** What a door is called, what it checks and what its phones may do. */
-export default function DoorForm({ door, parts, maySell, mayBlock, onSave, onClose }) {
+export default function DoorForm({ door, parts, openers, maySell, mayBlock, onSave, onClose }) {
   const [value, setValue] = useState(door);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -36,6 +36,10 @@ export default function DoorForm({ door, parts, maySell, mayBlock, onSave, onClo
         h(FieldLabel, { htmlFor: 'hive-door-until' }, t('until')),
         h(TextInput, { id: 'hive-door-until', type: 'date', value: value.until, onChange: ({ target }) => change('until')(target.value) }),
         h(Hint, null, t('until_text'))),
+      openers.length > 0 && h('div', null,
+        h(FieldLabel, { htmlFor: 'hive-door-opens' }, t('opens')),
+        h(Select, { id: 'hive-door-opens', value: value.opens ?? '', items: [{ value: '', label: t('opens_none') }, ...openers.map((gate) => ({ value: gate.id, label: gate.name }))], onChange: (gate) => change('opens')(gate || null) }),
+        h(Hint, null, t('opens_text'))),
       h(SwitchRow, { id: 'hive-door-sells', label: t('sells'), describedBy: 'hive-door-sells-text', checked: value.sells, disabled: !maySell, onChange: change('sells') }),
       h(Hint, { id: 'hive-door-sells-text' }, maySell ? t('sells_text') : t('no_right')),
       h(SwitchRow, { id: 'hive-door-blocks', label: t('blocks'), describedBy: 'hive-door-blocks-text', checked: value.blocks, disabled: !mayBlock, onChange: change('blocks') }),

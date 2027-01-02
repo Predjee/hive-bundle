@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ticket\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Yiggle\Hive\Shared\Application\Access\GateOpeners;
 use Yiggle\Hive\Ticket\Application\Admin\GateInput;
 use Yiggle\Hive\Ticket\Application\Admin\Message\DisconnectPhone;
 use Yiggle\Hive\Ticket\Application\Admin\Message\RemoveGate;
@@ -26,6 +27,7 @@ final readonly class GateHandlers
         private OccasionRepositoryInterface $occasions,
         private GateRepositoryInterface $gates,
         private GateDays $days,
+        private GateOpeners $openers,
     ) {
     }
 
@@ -41,6 +43,7 @@ final readonly class GateHandlers
         }
         $gate->change($message->input->name, $until, $message->input->part === null ? null : $occasion->part($message->input->part));
         $gate->allow($message->input->sells, $message->input->blocks);
+        $gate->openFor($this->opens($message->input->opens, $gate));
 
         return $gate;
     }
@@ -61,6 +64,14 @@ final readonly class GateHandlers
     public function disconnect(DisconnectPhone $message): void
     {
         $this->gate($message->gateId)->disconnect($message->phoneId);
+    }
+
+    /**
+     * One that is not connected at the moment stays; another has to be one of those there are.
+     */
+    private function opens(?string $wanted, Gate $gate): ?string
+    {
+        return $wanted === null || $wanted === $gate->getOpens() || \array_key_exists($wanted, $this->openers->all()) ? $wanted : throw OccasionNotChanged::because('opens');
     }
 
     private function until(GateInput $input): \DateTimeImmutable

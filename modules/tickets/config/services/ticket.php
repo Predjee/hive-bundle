@@ -11,6 +11,7 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
 use Yiggle\Hive\Ticket\Application\Admin\GateView;
+use Yiggle\Hive\Ticket\Application\Admin\MachinesView;
 use Yiggle\Hive\Ticket\Application\Admin\NewsRightsInterface;
 use Yiggle\Hive\Ticket\Application\Admin\NewsView;
 use Yiggle\Hive\Ticket\Application\Admin\OccasionEditor;
@@ -68,7 +69,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Ticket\\Application\\Admin\\MessageHandler\\', '../../src/Ticket/Application/Admin/MessageHandler/');
         $services->load('Yiggle\\Hive\\Ticket\\Infrastructure\\Sulu\\', '../../src/Ticket/Infrastructure/Sulu/');
-        foreach ([GateView::class, NewsView::class, OccasionEditor::class, OccasionView::class, PlanEditor::class, PlanView::class, SalesView::class, TimeEditor::class] as $service) {
+        foreach ([GateView::class, MachinesView::class, NewsView::class, OccasionEditor::class, OccasionView::class, PlanEditor::class, PlanView::class, SalesView::class, TimeEditor::class] as $service) {
             $services->set($service);
         }
         $services->alias(NewsRightsInterface::class, NewsRights::class);

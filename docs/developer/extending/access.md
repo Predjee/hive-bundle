@@ -41,6 +41,44 @@ There is no name in it. A gate does not need to know who passes, and its log is 
 > **Good to know:** the gate opens when Hive says so, and that somebody then walks through is a matter of the gate. What has to open in an emergency is up to the gate and the building, never
 > to this answer.
 
+## When a phone or a till reads the code
+
+Then the gate has to hear that it may open. For each make that is a small package of its own, as a payment provider is; `yiggle/hive-assa-abloy` is [the example](../../../packages/hive-assa-abloy/README.md).
+It implements `Yiggle\Hive\Shared\Application\Access\GateOpenerInterface`, and its gates show at every door under *Gate that opens*.
+
+```php
+namespace App\Access;
+
+use Yiggle\Hive\Shared\Application\Access\GateOpenerInterface;
+use Yiggle\Hive\Shared\Application\Access\GateStaysClosed;
+
+final readonly class RelayGates implements GateOpenerInterface
+{
+    public function __construct(private Relays $relays)
+    {
+    }
+
+    public function key(): string
+    {
+        return 'relay';
+    }
+
+    public function gates(): array
+    {
+        return ['1' => 'Entrance', '2' => 'Exit'];
+    }
+
+    public function open(string $gate): void
+    {
+        if (! $this->relays->pulse((int) $gate)) {
+            throw new GateStaysClosed('The relay does not answer.');
+        }
+    }
+}
+```
+
+`open()` runs while somebody waits, so give up within seconds. When it throws `GateStaysClosed`, the phone tells to open the gate by hand, and the log has the reason.
+
 ## Something else than a ticket
 
 A receipt at the exit of a shop, the badge of staff or a number plate at the car park: give your own service `Yiggle\Hive\Shared\Application\Access\AccessPointsInterface`. It keeps

@@ -13,6 +13,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - **Gates and turnstiles open by themselves.** Add a gate once, switch it on at the doors of your events, and it lets people in by the same rules as a phone. Any make works that can send a request
   to one address, `/_hive/access`; see [Gates and turnstiles](docs/developer/extending/access.md). For developers: `AccessPointsInterface` lets the same gate open for something else, such as a receipt or a badge.
+- **A phone at the door can open the gate.** Each make is a package of its own behind `GateOpenerInterface`; [`yiggle/hive-assa-abloy`](packages/hive-assa-abloy/README.md) for speed gates with Modbus is the example. It was not tried on a real gate yet.
 - Say how many people can be inside at once, for an event or a part with times of its own, and how long somebody stays. Times that run through each other then count together: on the site, at the door and when somebody changes their time.
 - Somebody who chooses the time of a second part reads which times are at the same time as what they chose before. The planning says when hours you enter run through each other.
 - **Addresses of your site from the start.** The installer proposes `/cart`, `/my-account` or `/winkelwagen` in place of `/_hive/en/cart`, also with `--addresses`. The link to pay, an invoice, going

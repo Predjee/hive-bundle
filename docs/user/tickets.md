@@ -169,6 +169,11 @@ one it is for.
 - Keep somebody near with a phone. A gate cannot let somebody in anyway, and without a connection it stays closed while a phone goes on.
 - A gate is gone or its key got out? *Remove everywhere* stops it at once.
 
+### A phone that opens the gate
+
+Is there no reader in the gate, then a phone at the door can open it. Your developer connects the gates of your make once. After that you choose at a door, under *Change*, the *Gate that opens*.
+Whoever is let in there walks through. Does the gate not react, then the phone says so and somebody opens it by hand.
+
 ## At the door
 
 Switch on *Sells tickets* for a door, and its phones have a button *Sell*. Choose the ticket, how many and how they paid, and let them in right away. For a ticket they need again, such as a card of ten, they scan the code on your

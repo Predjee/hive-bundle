@@ -15,6 +15,7 @@ use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Ticket\Application\Admin\GateInput;
 use Yiggle\Hive\Ticket\Application\Admin\GateView;
+use Yiggle\Hive\Ticket\Application\Admin\MachinesView;
 use Yiggle\Hive\Ticket\Application\Admin\Message\DisconnectPhone;
 use Yiggle\Hive\Ticket\Application\Admin\Message\RemoveGate;
 use Yiggle\Hive\Ticket\Application\Admin\Message\RenewGateLink;
@@ -40,6 +41,7 @@ final readonly class GateAdminController
         private OccasionRepositoryInterface $occasions,
         private GateRepositoryInterface $gates,
         private GateView $view,
+        private MachinesView $machines,
         private AdminCommands $commands,
         private SecurityCheckerInterface $security,
     ) {
@@ -52,7 +54,7 @@ final readonly class GateAdminController
     }
 
     /**
-     * `{name, part, until, sells, blocks}`
+     * `{name, part, until, sells, blocks, opens}`
      */
     #[Route(self::PATH, name: 'hive_ticket_gate_add', methods: ['POST'])]
     public function add(string $id, Request $request): JsonResponse
@@ -104,6 +106,7 @@ final readonly class GateAdminController
             $input->until,
             $this->may(PermissionTypes::ADD) ? $input->sells : $now?->sells() === true,
             $this->may(PermissionTypes::DELETE) ? $input->blocks : $now?->blocks() === true,
+            $input->opens,
         );
     }
 
@@ -118,6 +121,7 @@ final readonly class GateAdminController
 
         return new JsonResponse([
             ...$this->view->of($occasion, $request->getSchemeAndHttpHost(), $request->getLocale()),
+            ...$this->machines->of($request->getSchemeAndHttpHost()),
             'maySell' => $this->may(PermissionTypes::ADD),
             'mayBlock' => $this->may(PermissionTypes::DELETE),
         ], $status);

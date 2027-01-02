@@ -31,6 +31,7 @@ export class Door extends Component {
       url: this.props.url, get, send, queue: doorQueue(window.localStorage, this.props.id),
       change: (next) => this.setState(({ list }) => ({ list: next(list) }), () => this.keeper.see(this.sync.state(this.state.list))),
       contradicted: this.contradicted,
+      gateClosed: () => !this.gone && this.say(t('door.gate_closed')),
     });
     document.addEventListener('visibilitychange', this.keepNow);
     this.sync.open(this.props.kept).then(this.tick, this.props.onRefused);

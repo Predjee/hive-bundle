@@ -200,6 +200,11 @@ final class Version20280501120000 extends TablesOfASlice
                     'round' => [Types::INTEGER, []],
                     'may_sell' => [Types::BOOLEAN, []],
                     'may_block' => [Types::BOOLEAN, []],
+                    'opens' => [
+                        Types::STRING, [
+                            'length' => 160,
+                            'notnull' => false,
+                        ]],
                     'name' => [
                         Types::STRING, [
                             'length' => 80,

@@ -13,11 +13,12 @@ export class DoorSync {
   minutesOff = 0;
 
   /**
-   * @param {{url: string, get: Function, send: Function, queue: object, change: Function, contradicted: Function}} door `change` gets a function
-   *   from the list to the next one; `contradicted` hears about somebody who was let in here and should not have been.
+   * @param {{url: string, get: Function, send: Function, queue: object, change: Function, contradicted: Function, gateClosed?: Function}} door `change` gets a function
+   *   from the list to the next one; `contradicted` hears about somebody who was let in here and should not have been,
+   *   `gateClosed` about a gate that did not open for somebody.
    */
-  constructor({ url, get, send, queue, change, contradicted }) {
-    Object.assign(this, { url, get, send, queue, contradicted });
+  constructor({ url, get, send, queue, change, contradicted, gateClosed = () => {} }) {
+    Object.assign(this, { url, get, send, queue, contradicted, gateClosed });
     this.change = (next) => !this.stopped && change(next);
   }
 
@@ -90,11 +91,13 @@ export class DoorSync {
   /** The oldest first, as they came. What fails stays for the next time. */
   async tellAll() {
     for (let [visit] = this.queue.waiting(); visit && !this.stopped; [visit] = this.queue.waiting()) {
-      const { admission, ticket } = await this.send('POST', `${this.url}/entries`, visit);
+      const { admission, ticket, gate } = await this.send('POST', `${this.url}/entries`, visit);
       this.queue.done(visit);
       this.change((list) => withTicket(list, ticket));
       if (!['welcome', 'goodbye'].includes(admission)) {
         this.contradicted(admission, ticket, visit);
+      } else if (gate === false) {
+        this.gateClosed();
       }
     }
   }

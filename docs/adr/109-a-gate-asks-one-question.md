@@ -15,6 +15,8 @@ a list with names.
 - **One address for every gate**: `POST /_hive/access` with a code, answered with `open` and a `reason`. It is a public interface. The make of the gate is not in Hive.
 - **Who decides is open**: services with `AccessPointsInterface` answer for the keys they know and say null to the rest. Tickets are the first, `MachinesAtDoors`.
 - **A gate belongs to the site, not to an event.** `GateMachine` has a name and the hash of a key. An editor switches it on at the doors of events; the ticket says which door it is.
+- **The other way around is an interface too.** When a phone reads the code, `GateOpenerInterface` opens the gate. Each make is a package of its own, as payment providers are
+  ([ADR 088](088-stripe-is-a-package-with-a-webhook-of-its-own.md)); `yiggle/hive-assa-abloy` is the first and the example. A visit a phone tells later opens nothing.
 - **The same rules as a phone**: it goes through the same `LetIn`. A gate never overrules, never sells, and gets no name.
 
 ```mermaid
@@ -31,21 +33,22 @@ sequenceDiagram
 
 ## Consequences
 
-- Any gate, of any make, works when it or a controller beside it can send a request. Somebody has to connect that: Hive has no driver for one.
+- Any gate, of any make, works when it or a controller beside it can send a request, or when a package opens it. The core knows none of them.
 - Without a connection a gate gets no answer and stays closed. A phone at the door still works, as it has the list.
 - A door with several things to check needs one chosen before a gate can work there.
 
 ## Alternatives considered
 
-- **A bridge for each make.** Rejected as the basis: every one needs hardware and a contract to test. It can still be a package that calls this address.
+- **A bridge for each make, and no address.** Rejected: a gate that can ask by itself needs none.
 - **A key per event.** Rejected: somebody would have to enter a new key in the gate for every evening.
 - **Give a gate the list, as a phone.** Rejected for now: names and codes of everybody in a device of a third party.
 
 ## Affected contexts
 
-`Shared`; `Ticket`.
+`Shared`; `Ticket`; `packages/hive-assa-abloy`.
 
 ## Enforcement
 
 - `tests/Functional/Ticket/AccessFunctionalTest.php`: one key at several events, the same scan twice, a removed gate and a door where nothing was chosen.
+- `tests/Unit/Bridge/AssaAbloyTest.php`: the example against a device that speaks Modbus.
 - `tests/Unit/Shared/PublicApiTest.php`: the interface and what goes through it stay as they are.

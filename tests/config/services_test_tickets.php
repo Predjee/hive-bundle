@@ -14,6 +14,7 @@ return static function (ContainerConfigurator $container): void {
         ->autoconfigure();
     $services->load('Yiggle\\Hive\\Ticket\\Application\\Admin\\MessageHandler\\', '../../modules/tickets/src/Ticket/Application/Admin/MessageHandler/');
     $services->set(\Yiggle\Hive\Ticket\Application\Admin\GateView::class);
+    $services->set(\Yiggle\Hive\Ticket\Application\Admin\MachinesView::class);
     $services->set(\Yiggle\Hive\Ticket\Application\Admin\NewsView::class);
     $services->set(\Yiggle\Hive\Ticket\Application\Admin\OccasionEditor::class);
     $services->set(\Yiggle\Hive\Ticket\Application\Admin\OccasionView::class);
@@ -26,4 +27,5 @@ return static function (ContainerConfigurator $container): void {
     $services->load('Yiggle\\Hive\\Ticket\\UserInterface\\Controller\\Door\\', '../../modules/tickets/src/Ticket/UserInterface/Controller/Door/');
     $services->load('Yiggle\\Hive\\Ticket\\UserInterface\\Controller\\Admin\\', '../../modules/tickets/src/Ticket/UserInterface/Controller/Admin/');
     $services->set(\Yiggle\Hive\Ticket\UserInterface\Door\MachinesAtDoors::class);
+    $services->set(\Yiggle\Hive\Tests\Support\Ticket\FakeGates::class)->public();
 };

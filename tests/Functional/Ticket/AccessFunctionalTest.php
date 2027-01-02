@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Ticket;
 
+use Yiggle\Hive\Tests\Support\Ticket\FakeGates;
 use Yiggle\Hive\Ticket\Domain\Model\DoorSale;
 use Yiggle\Hive\Ticket\Domain\Model\Gate;
 use Yiggle\Hive\Ticket\Domain\Model\Occasion;
@@ -123,6 +124,62 @@ final class AccessFunctionalTest extends TicketFunctionalTestCase
         ]);
         self::assertResponseStatusCodeSame(422);
         self::assertStringContainsString('Choose what this door checks first', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testAPhoneThatLetsSomebodyInOpensTheGate(): void
+    {
+        $gates = self::getContainer()->get(FakeGates::class);
+        self::assertInstanceOf(FakeGates::class, $gates);
+        $tide = $this->door('Night Tide')->getOccasion();
+        $phone = $this->atTheDoorOf($tide->getId());
+        $door = basename($phone);
+        $admin = '/admin/api/hive/tickets/' . $tide->getId() . '/doors';
+        $view = $this->json('PUT', $admin . '/' . $door, [
+            'name' => 'Entrance',
+            'until' => new \DateTimeImmutable('+1 day')->format('Y-m-d'),
+            'opens' => 'fake:left',
+        ]);
+        self::assertSame([[
+            'id' => 'fake:left',
+            'name' => 'Left',
+        ], [
+            'id' => 'fake:broken',
+            'name' => 'Broken',
+        ]], $view['openers']);
+        $this->client->jsonRequest('PUT', $admin . '/' . $door, [
+            'name' => 'Entrance',
+            'until' => new \DateTimeImmutable('+1 day')->format('Y-m-d'),
+            'opens' => 'fake:gone',
+        ]);
+        self::assertResponseStatusCodeSame(422);
+
+        $this->asThePhone();
+        $ticket = $this->ticket($this->em->find(Gate::class, $door) ?? self::fail('It is not there.'));
+        $shown = [
+            'ticket' => $ticket->getCode(),
+            'part' => $ticket->getOccasion()->getParts()[0]->getId(),
+        ];
+        self::assertTrue($this->json('POST', $phone . '/entries', $shown)['gate']);
+        self::assertNull($this->json('POST', $phone . '/entries', $shown)['gate'], 'Already in, so it stays closed.');
+        self::assertSame(['left'], $gates->opened);
+
+        $late = $this->ticket($this->em->find(Gate::class, $door) ?? self::fail('It is not there.'));
+        $answer = $this->json('POST', $phone . '/entries', [
+            ...$shown,
+            'ticket' => $late->getCode(),
+            'at' => new \DateTimeImmutable('-5 minutes')->format(\DATE_ATOM),
+        ]);
+        self::assertSame(['welcome', null], [$answer['admission'], $answer['gate']], 'They walked through long ago.');
+
+        $this->expectLoggedErrors('/fake:broken did not open: It is broken/');
+        ($this->em->find(Gate::class, $door) ?? self::fail('It is not there.'))->openFor('fake:broken');
+        $this->em->flush();
+        $answer = $this->json('POST', $phone . '/entries', [
+            ...$shown,
+            'ticket' => $this->ticket($this->em->find(Gate::class, $door) ?? self::fail('It is not there.'))->getCode(),
+        ]);
+        self::assertSame(['welcome', false], [$answer['admission'], $answer['gate']]);
+        self::assertSame(['left'], $gates->opened);
     }
 
     private function door(string $title): Gate
